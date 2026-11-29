@@ -23,29 +23,34 @@ import { isEditorialLook, type Look } from "@/lib/looks/types";
 import { requestInstallSheet } from "@/lib/pwa/display";
 import { useStandaloneDisplay } from "@/lib/pwa/use-display";
 import { useSettingsStore } from "@/lib/settings/store";
-import { shareCacheHeaders } from "@/lib/share-meta";
+import { recordShareView } from "@/lib/share/api";
+import { creatorShareMeta, notFoundShareHead, shareCacheHeaders, shareHead } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/creators/$userId")({
-  // SSR only reports whether the creator exists (HTTP status + robots); the page
-  // still loads its own data, including a signed-in user's empty profile.
+  ssr: true,
   loader: async ({ params }) => {
-    if (!import.meta.env?.SSR) return { exists: true };
     try {
-      return { exists: Boolean(await getCreator({ data: params.userId })) };
+      const profile = await getCreator({ data: params.userId });
+      const share = await recordShareView({
+        data: { kind: "creator", id: params.userId, found: Boolean(profile) },
+      });
+      return { profile, origin: share.origin };
     } catch {
-      return { exists: true };
+      return { profile: undefined, origin: "" };
     }
   },
-  headers: ({ loaderData }) => (loaderData && !loaderData.exists ? shareCacheHeaders(false) : {}),
-  head: ({ loaderData }) =>
-    loaderData && !loaderData.exists
-      ? { meta: [{ title: "Creator not found — Looktag" }, { name: "robots", content: "noindex" }] }
-      : {},
+  headers: ({ loaderData }) => (loaderData?.profile === null ? shareCacheHeaders(false) : {}),
+  head: ({ loaderData }) => {
+    if (loaderData?.profile === null) return notFoundShareHead("creator");
+    if (!loaderData?.profile) return {};
+    return shareHead(creatorShareMeta(loaderData.profile.creator, loaderData.origin, loaderData.profile.looks[0]?.imageSrc));
+  },
   component: CreatorPage,
 });
 
 function CreatorPage() {
   const { userId } = Route.useParams();
+  const loaded = Route.useLoaderData();
   const { user, isPending } = useCurrentUserState();
   const standalone = useStandaloneDisplay();
   const labelsEnabled = useSettingsStore((s) => s.labelsEnabled);
@@ -53,7 +58,7 @@ function CreatorPage() {
   const sessionState = resolveYouSessionState({ user, isPending });
   const admin = sessionState === "admin";
   const [data, setData] = useState<{ creator: CreatorProfile; looks: Look[] } | null | undefined>(
-    undefined,
+    loaded.profile,
   );
   const [house, setHouse] = useState<FashionLabel | null>(null);
   const [sessionAction, setSessionAction] = useState<"signout" | "switch" | null>(null);

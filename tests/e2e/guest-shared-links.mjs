@@ -12,7 +12,7 @@
  * Real assertion failures still exit 1.
  */
 import { mkdirSync } from "node:fs";
-import { chromium, devices } from "playwright";
+import { chromium, devices, webkit } from "playwright";
 import { BOOT_SKIP_KEY, SCREENSHOT_DIR, resolveOrigin } from "./helpers.mjs";
 
 const origin = resolveOrigin();
@@ -21,6 +21,8 @@ const HOUSE_PATH = "/houses/label-atelier-noir";
 const LINE_PATH = "/houses/label-atelier-noir/kinkistyles";
 const STYLE_PATH = "/houses/label-atelier-noir/kinkistyles/style-noir-column";
 const MISSING_PATH = "/looks/guest-missing-look";
+const CREATOR_PATH = "/creators/seed-maya-chen";
+const MISSING_CREATOR_PATH = "/creators/guest-missing-creator";
 const PRICE_RE = /[$€£]\s?\d|\b\d{2,4}[.,]\d{2}\b/;
 const PIN_SIGNAL_RE =
   /looktag\.funnel\.pin_tap|looktag\.funnel\.pin_open|looktag\.funnel\.pin_select|looktag\.ui\.pin|"pin_tap"/;
@@ -477,6 +479,36 @@ async function unknownLook(page, viewport) {
   pass(name, `status=${status}; Look not found, no crash`);
 }
 
+async function sharedCreator(page, viewport) {
+  const response = await page.request.get(`${origin}${CREATOR_PATH}`);
+  const html = await response.text();
+  check(`${viewport}.creator.ssr`, response.status() === 200 && html.includes("Maya Chen") &&
+    html.includes('property="og:title"') && html.includes(CREATOR_PATH), `status=${response.status()}`);
+  await directPage(page, viewport, CREATOR_PATH, "creator", () =>
+    page.getByRole("heading", { name: "Maya Chen" }).waitFor({ timeout: 12_000 }),
+  );
+  await assertShareMeta(page, viewport, "creator", "Maya Chen", CREATOR_PATH);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  check(`${viewport}.creator.reload`, await page.getByRole("heading", { name: "Maya Chen" }).isVisible());
+
+  const missing = await page.goto(`${origin}${MISSING_CREATOR_PATH}`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Creator not found" }).waitFor({ timeout: 12_000 });
+  check(`${viewport}.creator.missing`, missing?.status() === 404, `status=${missing?.status()}`);
+
+  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  const link = page.locator(viewport === "phone" || viewport === "webkit-phone"
+    ? ".echo-meta a.echo-kicker" : ".wide-kicker-link").filter({ visible: true }).first();
+  await link.waitFor({ timeout: 15_000 });
+  const path = await link.getAttribute("href");
+  await link.click();
+  await page.waitForURL((url) => url.pathname === path, { timeout: 15_000 });
+  check(`${viewport}.creator.feed-navigation`, Boolean(path?.startsWith("/creators/")), `path=${path}`);
+  await page.goBack({ waitUntil: "domcontentloaded" });
+  check(`${viewport}.creator.back`, new URL(page.url()).pathname === "/");
+  await page.goForward({ waitUntil: "domcontentloaded" });
+  check(`${viewport}.creator.forward`, new URL(page.url()).pathname === path);
+}
+
 async function runViewport(browser, viewport) {
   const context = await browser.newContext(contextOptions(viewport));
   await context.addInitScript((bootKey) => {
@@ -506,6 +538,7 @@ async function runViewport(browser, viewport) {
     await sharedLook(page, viewport, bodies);
     await sharedHouses(page, viewport);
     await unknownLook(page, viewport);
+    await sharedCreator(page, viewport);
   } catch (error) {
     fail(`${viewport}.suite`, error instanceof Error ? error.message : String(error));
     await shot(page, `${viewport}-throw`);
@@ -521,6 +554,21 @@ try {
   await runViewport(browser, "desktop");
 } finally {
   await browser.close();
+}
+
+const safari = await webkit.launch({ headless: true });
+try {
+  const context = await safari.newContext(contextOptions("phone"));
+  const page = await context.newPage();
+  try {
+    await sharedCreator(page, "webkit-phone");
+  } catch (error) {
+    fail("webkit-phone.creator.suite", error instanceof Error ? error.message : String(error));
+  } finally {
+    await context.close();
+  }
+} finally {
+  await safari.close();
 }
 
 const failed = results.filter((row) => row.status === "fail");

@@ -329,11 +329,6 @@ export function EchoHome({ looks }: { looks: Look[] }) {
     setMode("lane");
   }
 
-  function openCreator(look: Look) {
-    setAnchorId(look.id);
-    setMode("creator");
-  }
-
   function backToFeed() {
     if (mode !== "feed") track("feed_view_switched", { to: "for_you" });
     setTrail([]);
@@ -582,9 +577,9 @@ export function EchoHome({ looks }: { looks: Look[] }) {
               <div className="echo-meta">
                 {kicker ? (
                   <span className="echo-kicker-row">
-                    <button type="button" className="echo-kicker" onClick={() => openCreator(look)}>
+                    <Link to="/creators/$userId" params={{ userId: look.userId }} className="echo-kicker">
                       {kicker}
-                    </button>
+                    </Link>
                     {feedFollowOn && mode === "feed" && plateIndex === 0 && look.userId ? (
                       <FollowButton creatorId={look.userId} name={kicker} variant="text-light" />
                     ) : null}
