@@ -192,7 +192,10 @@ export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin
   const canonical = absoluteUrl(`/creators/${encodeURIComponent(creator.userId)}`, origin);
   const title = `${creator.displayName} — ${APP_NAME}`;
   const description = creator.bio.trim() || `Explore looks by ${creator.displayName} on ${APP_NAME}.`;
-  const image = absoluteUrl(imageSrc || "/og.jpg", origin);
+  const image = absoluteUrl(
+    /^(?:https?:\/\/|\/(?!\/))/i.test(imageSrc) ? imageSrc : "/og.jpg",
+    origin,
+  );
   return {
     kind: "creator",
     title,

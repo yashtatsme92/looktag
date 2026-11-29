@@ -60,6 +60,10 @@ describe("creatorShareMeta", () => {
     assert.ok(!head.scripts[0].children.includes("</script>"));
     assert.equal(JSON.parse(head.scripts[0].children).description, creator.bio);
     assert.equal(creatorShareMeta({ ...creator, bio: "" }, "https://looktag.example").description, "Explore looks by Maya Chen on Looktag.");
+    assert.equal(
+      creatorShareMeta(creator, "https://looktag.example", "data:image/jpeg;base64,AAAA").image,
+      "https://looktag.example/og.jpg",
+    );
   });
 });
 

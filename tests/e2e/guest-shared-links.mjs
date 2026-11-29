@@ -561,6 +561,11 @@ try {
   const context = await safari.newContext(contextOptions("phone"));
   const page = await context.newPage();
   try {
+    await page.route(/\/assets\/.*\.js(?:\?.*)?$/, (route) => route.abort());
+    await page.goto(`${origin}${CREATOR_PATH}`, { waitUntil: "domcontentloaded" });
+    check("webkit-phone.creator.static-splash", await page.locator("html.boot-done").count() === 1);
+    await page.unrouteAll();
+    await page.evaluate(() => sessionStorage.clear());
     await sharedCreator(page, "webkit-phone");
   } catch (error) {
     fail("webkit-phone.creator.suite", error instanceof Error ? error.message : String(error));

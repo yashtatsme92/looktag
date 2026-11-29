@@ -74,6 +74,11 @@ function CreatorPage() {
   useEffect(() => {
     let alive = true;
 
+    if (loaded.profile?.creator.userId === userId) {
+      setData((current) => current?.creator.userId === userId ? current : loaded.profile);
+      return;
+    }
+
     if (user?.id === userId) {
       setData((current) =>
         current ??
@@ -144,7 +149,7 @@ function CreatorPage() {
       alive = false;
       window.clearTimeout(failSafe);
     };
-  }, [userId, user?.id, user?.displayName, user?.primaryEmail, isPending]);
+  }, [loaded.profile, userId, user?.id, user?.displayName, user?.primaryEmail, isPending]);
 
   useEffect(() => {
     if (!mine || !labelsEnabled) {
