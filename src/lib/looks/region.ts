@@ -85,6 +85,7 @@ const HOST_HINTS: [string, string][] = [
   ["uniqlo.com", "uniqlo"],
   ["asos.com", "asos"],
   ["sezane.com", "sezane"],
+  ["hugoboss.com", "hugoboss"],
   ["otto.de", "otto"],
   ["breuninger.com", "breuninger"],
   ["nordstrom.com", "nordstrom"],

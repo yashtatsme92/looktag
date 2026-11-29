@@ -5,6 +5,7 @@ import path from "node:path";
 import { openMemoryPglite, type EmbeddedDb } from "./providers/db/pglite.ts";
 import { runMigrate } from "../../scripts/apply-migrations.mjs";
 import { closeSeedLoader, seedDatabase, toSql } from "../../scripts/seed.mjs";
+import { SEED_LABEL_LOOKS } from "./labels/seed.ts";
 
 function adapt(pg: EmbeddedDb) {
   return {
@@ -64,11 +65,11 @@ describe("migrate and seed idempotency", () => {
     const houseLedger = await pg.query<{ id: string }>(
       "select id from seeded_items where kind = 'house_look' order by id",
     );
-    assert.equal(houseLedger.rows.length, 7);
+    assert.equal(houseLedger.rows.length, SEED_LABEL_LOOKS.length);
     const cropped = await pg.query<{ n: number }>(
       "select count(*)::int as n from looks where id like 'house-%' and crop_json like '%\"w\"%'",
     );
-    assert.equal(Number(cropped.rows[0]?.n), 7);
+    assert.equal(Number(cropped.rows[0]?.n), SEED_LABEL_LOOKS.length);
 
     await seedDatabase(sql);
     const reseeded = await counts(pg);
