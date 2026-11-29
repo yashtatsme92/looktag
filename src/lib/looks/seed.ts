@@ -1988,8 +1988,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     tags: [
       worn(
         "ecs-blazer",
-        46,
-        38,
+        52,
+        32,
         "Waisted tailored wool blazer",
         "COS",
         "299",
@@ -1998,8 +1998,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "ecs-trousers",
-        52,
-        72,
+        54,
+        70,
         "Tailored wool straight-leg trousers",
         "COS",
         "199",
@@ -2008,8 +2008,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "ecs-shopper",
-        28,
-        62,
+        30,
+        70,
         "Suede maxi shopper",
         "Zara",
         "129",
@@ -2018,8 +2018,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "ecs-pumps",
-        48,
-        93,
+        60,
+        88,
         "Leather block-heel pumps",
         "& Other Stories",
         "103.20",
@@ -2070,8 +2070,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "jgb-loafers",
-        52,
-        93,
+        46,
+        89,
         "Soft leather loafer",
         "Massimo Dutti",
         "160",
@@ -2092,8 +2092,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     tags: [
       worn(
         "eks-coat",
-        42,
-        40,
+        36,
+        36,
         "Manteco wool coat with lapels",
         "Mango",
         "119.99",
@@ -2103,7 +2103,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       worn(
         "eks-knit",
         50,
-        32,
+        38,
         "Soft merino wool jumper",
         "Arket",
         "79",
@@ -2112,8 +2112,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "eks-trousers",
-        52,
-        72,
+        50,
+        68,
         "Barrel-leg trousers",
         "Arket",
         "99",
@@ -2122,13 +2122,23 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "eks-boots",
-        48,
-        93,
+        58,
+        88,
         "Chunky leather ankle boots",
         "H&M",
         "96.75",
         "https://www2.hm.com/de_de/productpage.1346151001.html",
         "hm",
+      ),
+      worn(
+        "eks-bag",
+        36,
+        52,
+        "Mini leather crossbody bag",
+        "& Other Stories",
+        "95.20",
+        "https://www.stories.com/en-de/product/mini-leather-crossbody-bag-black-1370604001/",
+        "stories",
       ),
     ],
   },
@@ -2144,8 +2154,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     tags: [
       worn(
         "etc-coat",
-        46,
-        36,
+        48,
+        32,
         "Double-breasted wool-mix car coat",
         "H&M",
         "149",
@@ -2155,7 +2165,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       worn(
         "etc-jeans",
         54,
-        72,
+        70,
         "Coated straight-leg jeans",
         "H&M",
         "60",
@@ -2164,7 +2174,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "etc-bag",
-        36,
+        34,
         52,
         "Curved leather bag",
         "& Other Stories",
@@ -2174,8 +2184,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "etc-pumps",
-        50,
-        93,
+        58,
+        88,
         "Leather block-heel pumps",
         "& Other Stories",
         "103.20",
@@ -2206,8 +2216,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "elr-earrings",
-        62,
-        16,
+        55,
+        12,
         "Coil hoop earrings",
         "& Other Stories",
         "20",
@@ -2216,8 +2226,8 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
       ),
       worn(
         "elr-pumps",
-        50,
-        91,
+        54,
+        89,
         "Leather block-heel pumps",
         "& Other Stories",
         "103.20",

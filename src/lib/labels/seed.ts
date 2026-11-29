@@ -759,7 +759,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "desk-hours",
     name: "Wool Jacket",
     description: "A slim grey wool jacket with a soft shoulder for the desk.",
-    imageSrc: "/looks/jonas-grey-briefing.jpg",
+    imageSrc: "/looks/houses/stein-binder_wool-jacket.jpg",
+    images: ["/looks/houses/stein-binder_wool-jacket.jpg", "/looks/houses/stein-binder_wool-jacket-worn.jpg"],
     sortOrder: 0,
   },
   {
@@ -769,7 +770,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "desk-hours",
     name: "Pressed Trouser",
     description: "A narrow black trouser with a clean break.",
-    imageSrc: "/looks/jonas-grey-briefing.jpg",
+    imageSrc: "/looks/houses/stein-binder_pressed-trouser.jpg",
+    images: ["/looks/houses/stein-binder_pressed-trouser.jpg", "/looks/houses/stein-binder_pressed-trouser-worn.jpg"],
     sortOrder: 1,
   },
   {
@@ -779,7 +781,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "desk-hours",
     name: "Linen Shirt",
     description: "A white linen shirt, open at the collar.",
-    imageSrc: "/looks/jonas-grey-briefing.jpg",
+    imageSrc: "/looks/houses/stein-binder_linen-shirt.jpg",
+    images: ["/looks/houses/stein-binder_linen-shirt.jpg", "/looks/houses/stein-binder_linen-shirt-worn.jpg"],
     sortOrder: 2,
   },
   {
@@ -789,7 +792,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "saturday-line",
     name: "Merino Column",
     description: "A navy merino jumper, close at the neck.",
-    imageSrc: "/looks/elena-kreuzberg-saturday.jpg",
+    imageSrc: "/looks/houses/allee-cloth_merino-column.jpg",
+    images: ["/looks/houses/allee-cloth_merino-column.jpg", "/looks/houses/allee-cloth_merino-column-worn.jpg"],
     sortOrder: 0,
   },
   {
@@ -799,7 +803,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "saturday-line",
     name: "Barrel Trouser",
     description: "A black trouser with a soft barrel through the leg.",
-    imageSrc: "/looks/elena-kreuzberg-saturday.jpg",
+    imageSrc: "/looks/houses/allee-cloth_barrel-trouser.jpg",
+    images: ["/looks/houses/allee-cloth_barrel-trouser.jpg", "/looks/houses/allee-cloth_barrel-trouser-worn.jpg"],
     sortOrder: 1,
   },
   {
@@ -809,7 +814,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "saturday-line",
     name: "Car Coat",
     description: "A brown wool coat with a quiet lapel, made for walking.",
-    imageSrc: "/looks/elena-kreuzberg-saturday.jpg",
+    imageSrc: "/looks/houses/allee-cloth_car-coat.jpg",
+    images: ["/looks/houses/allee-cloth_car-coat.jpg", "/looks/houses/allee-cloth_car-coat-worn.jpg"],
     sortOrder: 2,
   },
   {
@@ -819,7 +825,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "late-light",
     name: "Satin Mini",
     description: "A black satin dress that holds the light and nothing else.",
-    imageSrc: "/looks/elena-late-reservation.jpg",
+    imageSrc: "/looks/houses/casa-velato_satin-mini.jpg",
+    images: ["/looks/houses/casa-velato_satin-mini.jpg", "/looks/houses/casa-velato_satin-mini-worn.jpg"],
     sortOrder: 0,
   },
   {
@@ -829,7 +836,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "late-light",
     name: "Coil Hoop",
     description: "One gold hoop, a quiet line at the ear.",
-    imageSrc: "/looks/elena-late-reservation.jpg",
+    imageSrc: "/looks/houses/casa-velato_coil-hoop.jpg",
+    images: ["/looks/houses/casa-velato_coil-hoop.jpg", "/looks/houses/casa-velato_coil-hoop-worn.jpg"],
     sortOrder: 1,
   },
   {
@@ -839,7 +847,8 @@ export const SEED_STYLES: FashionStyle[] = [
     collectionSlug: "late-light",
     name: "Block Pump",
     description: "A black leather pump on a low block heel.",
-    imageSrc: "/looks/elena-late-reservation.jpg",
+    imageSrc: "/looks/houses/casa-velato_block-pump.jpg",
+    images: ["/looks/houses/casa-velato_block-pump.jpg", "/looks/houses/casa-velato_block-pump-worn.jpg"],
     sortOrder: 2,
   },
 ];
@@ -1058,14 +1067,14 @@ export const SEED_LABEL_LOOKS: Look[] = [
     userId: "label-stein-binder",
     collectionId: "col-stein-binder-desk-hours",
     title: "Desk Hours",
-    caption: "Grey wool, a white linen shirt, brown loafers.",
+    caption: "Grey wool, a white linen shirt, a clean break.",
     creator: "Stein & Binder",
-    imageSrc: "/looks/jonas-grey-briefing.jpg",
+    imageSrc: "/looks/stein-binder-desk.jpg",
     createdAt: CREATED + 60,
     updatedAt: CREATED + 60,
     moods: ["tailored"],
     tags: [
-      piece("hsb-jacket", 48, 32, "Wool Jacket", "Stein & Binder", [
+      piece("hsb-jacket", 64, 36, "Wool Jacket", "Stein & Binder", [
         offer(
           "hsb-jacket-boss",
           "hugoboss",
@@ -1073,7 +1082,7 @@ export const SEED_LABEL_LOOKS: Look[] = [
           "https://www.hugoboss.com/de/slim-fit-jacke-aus-stretch-wolle/hbeu50479994_021.html",
         ),
       ]),
-      piece("hsb-shirt", 50, 40, "Linen Shirt", "Stein & Binder", [
+      piece("hsb-shirt", 50, 36, "Linen Shirt", "Stein & Binder", [
         offer(
           "hsb-shirt-boss",
           "hugoboss",
@@ -1098,12 +1107,12 @@ export const SEED_LABEL_LOOKS: Look[] = [
     title: "Saturday Line",
     caption: "A brown wool coat, navy merino, barrel trousers.",
     creator: "Allee Cloth",
-    imageSrc: "/looks/elena-kreuzberg-saturday.jpg",
+    imageSrc: "/looks/allee-saturday.jpg",
     createdAt: CREATED + 70,
     updatedAt: CREATED + 70,
     moods: ["street"],
     tags: [
-      piece("hac-coat", 42, 40, "Car Coat", "Allee Cloth", [
+      piece("hac-coat", 40, 42, "Car Coat", "Allee Cloth", [
         offer(
           "hac-coat-mango",
           "mango",
@@ -1111,7 +1120,7 @@ export const SEED_LABEL_LOOKS: Look[] = [
           "https://shop.mango.com/de/de/p/damen/mantel/mantel/manteco-wollmantel-mit-reverskragen/17048292/09/00",
         ),
       ]),
-      piece("hac-knit", 50, 32, "Merino Column", "Allee Cloth", [
+      piece("hac-knit", 50, 36, "Merino Column", "Allee Cloth", [
         offer(
           "hac-knit-arket",
           "arket",
@@ -1119,7 +1128,7 @@ export const SEED_LABEL_LOOKS: Look[] = [
           "https://www.arket.com/de-de/product/merino-wool-jumper-navy-1357765001/",
         ),
       ]),
-      piece("hac-trousers", 52, 72, "Barrel Trouser", "Allee Cloth", [
+      piece("hac-trousers", 52, 70, "Barrel Trouser", "Allee Cloth", [
         offer(
           "hac-trousers-arket",
           "arket",
@@ -1136,7 +1145,7 @@ export const SEED_LABEL_LOOKS: Look[] = [
     title: "Late Light",
     caption: "Black satin, gold hoops, a block heel.",
     creator: "Casa Velato",
-    imageSrc: "/looks/elena-late-reservation.jpg",
+    imageSrc: "/looks/casa-late-light.jpg",
     createdAt: CREATED + 80,
     updatedAt: CREATED + 80,
     moods: ["evening"],
@@ -1149,7 +1158,7 @@ export const SEED_LABEL_LOOKS: Look[] = [
           "https://www.stories.com/en-de/product/satin-mini-dress-black-1275948006/",
         ),
       ]),
-      piece("hcv-ear", 62, 16, "Coil Hoop", "Casa Velato", [
+      piece("hcv-ear", 57, 13, "Coil Hoop", "Casa Velato", [
         offer(
           "hcv-ear-stories",
           "stories",
@@ -1157,7 +1166,7 @@ export const SEED_LABEL_LOOKS: Look[] = [
           "https://www.stories.com/en-de/product/coil-hoop-earrings-gold-1342204001/",
         ),
       ]),
-      piece("hcv-pumps", 50, 91, "Block Pump", "Casa Velato", [
+      piece("hcv-pumps", 54, 89, "Block Pump", "Casa Velato", [
         offer(
           "hcv-pumps-stories",
           "stories",
