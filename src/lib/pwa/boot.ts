@@ -10,6 +10,7 @@ export const BOOT_CROSSFADE_MS = 150;
 export function isSharePath(pathname: string): boolean {
   if (/^\/looks\/[^/]+$/.test(pathname)) return true;
   if (/^\/creators\/[^/]+$/.test(pathname)) return true;
+  if (/^\/@[^/]+$/.test(pathname)) return true;
   if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return true;
   if (/^\/houses\/[^/]+$/.test(pathname)) return true;
   return false;

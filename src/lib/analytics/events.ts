@@ -21,6 +21,8 @@ export const ANALYTICS_EVENTS = [
   "look_published",
   "echo_used",
   "look_shared",
+  "profile_shared",
+  "profile_viewed",
   "house_viewed",
   "style_card_tapped",
   "feed_view_switched",

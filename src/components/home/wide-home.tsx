@@ -1,3 +1,4 @@
+import { CreatorLink } from "@/components/looks/creator-link";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Radio } from "lucide-react";
@@ -484,7 +485,7 @@ function DesktopLead({
         </Link>
       </div>
       <div className="wide-lead-copy">
-        <Kicker text={kicker} creatorId={look.userId} follow={follow} />
+        <Kicker text={kicker} creatorId={look.userId} creatorHandle={look.creatorHandle} follow={follow} />
         <h2>{look.title || "Untitled look"}</h2>
         <span className="wide-rule" />
         {pieceLine(look) ? <p className="wide-meta">{pieceLine(look)}</p> : null}
@@ -523,7 +524,7 @@ function TabletLead({
       </Link>
       <span className="wide-peel" aria-hidden />
       <div className="wide-tile-cap wide-leadcard-cap">
-        <Kicker text={kicker} creatorId={look.userId} light follow={follow} />
+        <Kicker text={kicker} creatorId={look.userId} creatorHandle={look.creatorHandle} light follow={follow} />
         <h2>{look.title || "Untitled look"}</h2>
         <span className="wide-rule wide-rule-light" />
         <div className="wide-tile-row">
@@ -591,7 +592,7 @@ function Tile({
   );
 }
 
-function Kicker({ text, creatorId, light = false, follow = "" }: { text: string; creatorId: string; light?: boolean; follow?: string }) {
+function Kicker({ text, creatorId, creatorHandle, light = false, follow = "" }: { text: string; creatorId: string; creatorHandle?: string; light?: boolean; follow?: string }) {
   const parts = text.split(" · ");
   const followBtn = follow ? (
     <FollowButton creatorId={follow} name={text || "this creator"} variant={light ? "text-light" : "text-ink"} />
@@ -600,9 +601,9 @@ function Kicker({ text, creatorId, light = false, follow = "" }: { text: string;
     return (
       <span className="echo-kicker-row">
         <p className={cn("wide-kicker", light && "wide-kicker-light")}>
-          <Link to="/creators/$userId" params={{ userId: creatorId }} className="wide-kicker-link">
+          <CreatorLink userId={creatorId} handle={creatorHandle} className="wide-kicker-link">
             {text}
-          </Link>
+          </CreatorLink>
         </p>
         {followBtn}
       </span>
@@ -613,9 +614,9 @@ function Kicker({ text, creatorId, light = false, follow = "" }: { text: string;
       <p className={cn("wide-kicker", light && "wide-kicker-light")}>
         {parts[0]}
         {" · "}
-        <Link to="/creators/$userId" params={{ userId: creatorId }} className="wide-kicker-link">
+        <CreatorLink userId={creatorId} handle={creatorHandle} className="wide-kicker-link">
           {parts.slice(1).join(" · ")}
-        </Link>
+        </CreatorLink>
       </p>
       {followBtn}
     </span>

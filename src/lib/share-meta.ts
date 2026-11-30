@@ -12,6 +12,7 @@ export type SharePageKind = "look" | "house" | "collection" | "creator";
 export function shareKindFromPath(pathname: string): SharePageKind | "app" {
   if (/^\/looks\/[^/]+$/.test(pathname)) return "look";
   if (/^\/creators\/[^/]+$/.test(pathname)) return "creator";
+  if (/^\/@[^/]+$/.test(pathname)) return "creator";
   if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return "collection";
   if (/^\/houses\/[^/]+$/.test(pathname)) return "house";
   return "app";
@@ -189,9 +190,9 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
 }
 
 export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), imageSrc = ""): ShareMeta {
-  const canonical = absoluteUrl(`/creators/${encodeURIComponent(creator.userId)}`, origin);
-  const title = `${creator.displayName} — ${APP_NAME}`;
-  const description = creator.bio.trim() || `Explore looks by ${creator.displayName} on ${APP_NAME}.`;
+  const canonical = absoluteUrl(`/@${encodeURIComponent(creator.handle)}`, origin);
+  const title = `${creator.displayName} (@${creator.handle}) on ${APP_NAME}`;
+  const description = creator.bio.trim() || `${creator.looks} ${creator.looks === 1 ? "look" : "looks"} on ${APP_NAME}`;
   const image = absoluteUrl(
     /^(?:https?:\/\/|\/(?!\/))/i.test(imageSrc) ? imageSrc : "/og.jpg",
     origin,

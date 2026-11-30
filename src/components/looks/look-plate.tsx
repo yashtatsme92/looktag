@@ -1,3 +1,4 @@
+import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
@@ -538,9 +539,9 @@ export function LookPlate({
           <span className="echo-kicker-row">
             {kicker ? (
               look.userId ? (
-                <Link to="/creators/$userId" params={{ userId: look.userId }} className="look-plate-kicker">
+                <CreatorLink userId={look.userId} handle={look.creatorHandle} className="look-plate-kicker">
                   {kicker}
-                </Link>
+                </CreatorLink>
               ) : (
                 <p className="look-plate-kicker">{kicker}</p>
               )

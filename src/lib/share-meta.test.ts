@@ -19,6 +19,8 @@ describe("isSharePath", () => {
   it("treats look, house, and collection profiles as anonymous share pages", () => {
     assert.equal(isSharePath("/looks/seed-sunday-coat"), true);
     assert.equal(isSharePath("/creators/seed-maya-chen"), true);
+    assert.equal(isSharePath("/@maya-chen"), true);
+    assert.equal(isSharePath("/@maya-chen/edit"), false);
     assert.equal(isSharePath("/creators/seed-maya-chen/edit"), false);
     assert.equal(isSharePath("/houses/label-atelier-noir"), true);
     assert.equal(isSharePath("/houses/label-atelier-noir/kinkistyles"), true);
@@ -32,6 +34,7 @@ describe("shareKindFromPath", () => {
   it("names look, house, and collection permalinks", () => {
     assert.equal(shareKindFromPath("/looks/seed-sunday-coat"), "look");
     assert.equal(shareKindFromPath("/creators/seed-maya-chen"), "creator");
+    assert.equal(shareKindFromPath("/@maya-chen"), "creator");
     assert.equal(shareKindFromPath("/houses/label-atelier-noir"), "house");
     assert.equal(shareKindFromPath("/houses/label-atelier-noir/kinkistyles"), "collection");
     assert.equal(shareKindFromPath("/"), "app");
@@ -52,14 +55,14 @@ describe("creatorShareMeta", () => {
       score: 0,
     };
     const meta = creatorShareMeta(creator, "https://looktag.example", "/looks/maya.jpg");
-    assert.equal(meta.title, "Maya Chen — Looktag");
-    assert.equal(meta.canonical, "https://looktag.example/creators/seed-maya-chen");
+    assert.equal(meta.title, "Maya Chen (@maya-chen) on Looktag");
+    assert.equal(meta.canonical, "https://looktag.example/@maya-chen");
     assert.equal(meta.image, "https://looktag.example/looks/maya.jpg");
     const head = shareHead(meta);
     assert.ok(head.meta.some((row) => "property" in row && row.property === "og:type" && row.content === "profile"));
     assert.ok(!head.scripts[0].children.includes("</script>"));
     assert.equal(JSON.parse(head.scripts[0].children).description, creator.bio);
-    assert.equal(creatorShareMeta({ ...creator, bio: "" }, "https://looktag.example").description, "Explore looks by Maya Chen on Looktag.");
+    assert.equal(creatorShareMeta({ ...creator, bio: "" }, "https://looktag.example").description, "1 look on Looktag");
     assert.equal(
       creatorShareMeta(creator, "https://looktag.example", "data:image/jpeg;base64,AAAA").image,
       "https://looktag.example/og.jpg",

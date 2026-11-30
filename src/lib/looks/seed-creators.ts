@@ -34,11 +34,9 @@ export async function ensureSeededCreators(sql: Sql, looks: readonly SeededLookL
       select user_id from profiles where user_id = ${userId} limit 1
     `;
     if (existing[0]) continue;
-    const handle = userId === EDITORIAL_USER_ID ? "editorial" : seededCreatorHandle(name);
+    const handle = seededCreatorHandle(name);
     await sql`
-      insert into profiles (user_id, display_name, handle, city, bio)
-      values (${userId}, ${name}, ${handle}, ${""}, ${""})
-      on conflict (user_id) do nothing
+      select username_save_seed_profile(${userId}, ${name}, ${handle})
     `;
   }
   seededCreatorsDone.add(sql);

@@ -1,3 +1,4 @@
+import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type UIEvent } from "react";
 import { publicUrl } from "@/lib/site/public-url";
 import { Link } from "@tanstack/react-router";
@@ -577,9 +578,9 @@ export function EchoHome({ looks }: { looks: Look[] }) {
               <div className="echo-meta">
                 {kicker ? (
                   <span className="echo-kicker-row">
-                    <Link to="/creators/$userId" params={{ userId: look.userId }} className="echo-kicker">
+                    <CreatorLink userId={look.userId} handle={look.creatorHandle} className="echo-kicker">
                       {kicker}
-                    </Link>
+                    </CreatorLink>
                     {feedFollowOn && mode === "feed" && plateIndex === 0 && look.userId ? (
                       <FollowButton creatorId={look.userId} name={kicker} variant="text-light" />
                     ) : null}

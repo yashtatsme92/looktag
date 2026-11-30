@@ -20,6 +20,8 @@ export function isYouPath(pathname: string) {
   return (
     pathname.startsWith("/login") ||
     pathname.startsWith("/creators/") ||
+    pathname.startsWith("/@") ||
+    pathname.startsWith("/settings/profile") ||
     pathname.startsWith("/admin")
   );
 }

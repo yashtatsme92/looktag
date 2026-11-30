@@ -1,4 +1,5 @@
 import { getSql, type Sql } from "@/lib/db";
+import { PublicError } from "@/lib/errors/public-error";
 import { lookStats } from "@/lib/looks/rank";
 import { type Look, type ProductTag } from "@/lib/looks/types";
 import { normalizeLookTags } from "@/lib/looks/offers";
@@ -236,11 +237,17 @@ export async function uniqueHandle(sql: Sql, name: string, userId: string): Prom
   const base = collectionSlug(name).replace(/-/g, "").slice(0, 14) || "house";
   const suffix = userId.replace(/[^a-z0-9]/gi, "").slice(-6) || "xx";
   const candidate = `${base}${suffix}`.slice(0, 24);
-  const existing = await sql<{ handle: string }>`
-    select handle from fashion_labels where handle = ${candidate} limit 1
-  `;
-  if (!existing[0]) return candidate;
-  return `${base}${suffix}${Date.now().toString(36).slice(-4)}`.slice(0, 24);
+  for (let i = 1; i < 10000; i++) {
+    const tail = i === 1 ? "" : String(i);
+    const handle = candidate.slice(0, 24 - tail.length) + tail;
+    const existing = await sql<{ taken: boolean }>`
+      select exists(select 1 from username_namespace where key=username_key(${handle})
+        and (kind <> 'hold' or expires_at is null or expires_at > now()))
+        or exists(select 1 from username_reserved where key=username_key(${handle})) as taken
+    `;
+    if (!existing[0]?.taken) return handle;
+  }
+  throw new PublicError("Can't use that one");
 }
 
 export async function ownedHouse(sql: Sql, userId: string): Promise<FashionLabel | null> {

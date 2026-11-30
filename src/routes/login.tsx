@@ -15,9 +15,9 @@ import { authClient, authEnabled, GROK_PROVIDERS, signIn } from "@/lib/auth/clie
 import { identify, setAnalyticsSignedIn, track } from "@/lib/analytics/runtime";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { clearPendingSave } from "@/lib/looks/pending-save";
+import { clearPendingFollow } from "@/lib/home/pending-follow";
 import { captureSessionToken, postAuthPath, resumeCreateInsteadOfReplace, safeNext, withTimeout } from "@/lib/login-next";
 import { ensureMyProfile } from "@/lib/looks/api";
-import { parseHandle, suggestHandle } from "@/lib/looks/handle";
 import { signupMethodCount, visibleOauthProviders } from "@/lib/settings/model";
 import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
@@ -56,6 +56,7 @@ function installPendingSaveTraverseClear(): void {
   const clearIfArmed = (navigationType: string | undefined) => {
     if (!pendingSaveTraverseToken || navigationType !== "traverse") return;
     clearPendingSave();
+    clearPendingFollow();
   };
   const navigation = (
     window as Window & {
@@ -91,8 +92,6 @@ function Login() {
   const methodCount = signupMethodCount(settings);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
-  const [handle, setHandle] = useState("");
-  const [handleTouched, setHandleTouched] = useState(false);
   const [city, setCity] = useState("");
   const [email, setEmail] = useState(initialEmail ?? "");
   const [password, setPassword] = useState("");
@@ -156,7 +155,6 @@ function Login() {
           ensureMyProfile({
             data: {
               displayName,
-              handle: parseHandle(handle).ok ? handle.trim() : undefined,
               city: city.trim() ? city.trim() : undefined,
             },
           }).then(
@@ -224,12 +222,6 @@ function Login() {
     if (mode === "signup") {
       if (name.trim().length < 2) {
         setFieldErrors({ name: "Give your name." });
-        setBusy(false);
-        return;
-      }
-      const parsedHandle = parseHandle(handle);
-      if (!parsedHandle.ok) {
-        setFieldErrors({ handle: parsedHandle.error });
         setBusy(false);
         return;
       }
@@ -385,6 +377,18 @@ function Login() {
           ? "You're browsing as a guest. Sign in to publish looks or edit your profile."
           : "Looks you keep live here. An account is only for publishing."}
       </p>
+      <button
+        type="button"
+        className="mb-4 text-sm text-muted-foreground underline"
+        disabled={busy}
+        onClick={() => {
+          clearPendingSave();
+          clearPendingFollow();
+          void navigate({ to: dest as "/", replace: true });
+        }}
+      >
+        Cancel
+      </button>
 
       <SavedLooks variant="rail" />
 
@@ -481,33 +485,11 @@ function Login() {
                         maxLength={80}
                         value={name}
                         onChange={(event) => {
-                          const next = event.target.value;
-                          setName(next);
-                          if (!handleTouched) setHandle(suggestHandle(next));
+                          setName(event.target.value);
                           setFieldErrors((current) => ({ ...current, name: undefined }));
                         }}
                         placeholder="Your name"
                       />
-                    </Field>
-                    <Field label="Handle" htmlFor="creator-handle" error={fieldErrors.handle} live="assertive">
-                      <div className="flex h-11 items-center rounded-md border border-input bg-card shadow-sm transition-[box-shadow,border-color] duration-150 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
-                        <span className="pl-3 text-base text-muted-foreground">@</span>
-                        <input
-                          id="creator-handle"
-                          autoComplete="username"
-                          spellCheck={false}
-                          minLength={2}
-                          maxLength={24}
-                          value={handle}
-                          placeholder="your-handle"
-                          className="h-11 min-w-0 flex-1 bg-transparent pr-3 pl-1 text-base text-foreground outline-none placeholder:text-muted-foreground"
-                          onChange={(event) => {
-                            setHandleTouched(true);
-                            setHandle(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
-                            setFieldErrors((current) => ({ ...current, handle: undefined }));
-                          }}
-                        />
-                      </div>
                     </Field>
                     <Field label="City" htmlFor="creator-city" error={fieldErrors.city} live="assertive">
                       <Input

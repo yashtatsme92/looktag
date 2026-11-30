@@ -50,19 +50,19 @@ export const listPublicLooks = createServerFn({ method: "GET" }).handler(async (
     const settings = await withSpan("looktag.settings.read", async () => readSettings());
     const rows = settings.labelsEnabled
       ? await sql<LookRow>`
-          select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-                 created_at, updated_at, collection_id, crop_json
-          from looks
-          where published = true
-          order by created_at desc
+          select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+                 l.created_at, l.updated_at, l.collection_id, l.crop_json
+          from looks l left join profiles p on p.user_id = l.user_id
+          where l.published = true
+          order by l.created_at desc
         `
       : await sql<LookRow>`
-          select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-                 created_at, updated_at, collection_id, crop_json
-          from looks
-          where published = true
-            and user_id not in (select id from fashion_labels)
-          order by created_at desc
+          select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+                 l.created_at, l.updated_at, l.collection_id, l.crop_json
+          from looks l left join profiles p on p.user_id = l.user_id
+          where l.published = true
+            and l.user_id not in (select id from fashion_labels)
+          order by l.created_at desc
         `;
     span.setAttribute("looktag.looks.count", rows.length);
     return rows.map(parseLook);
@@ -81,10 +81,10 @@ export const getLookById = createServerFn({ method: "GET" })
           await seedAndBackfillLooks(sql);
         });
         const rows = await sql<LookRow>`
-          select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-                 created_at, updated_at, collection_id, crop_json
-          from looks
-          where id = ${id} and published = true
+          select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+                 l.created_at, l.updated_at, l.collection_id, l.crop_json
+          from looks l left join profiles p on p.user_id = l.user_id
+          where l.id = ${id} and l.published = true
           limit 1
         `;
         const look = rows[0] ? parseLook(rows[0]) : null;
@@ -167,3 +167,44 @@ export const getCreator = createServerFn({ method: "GET" })
       compared: settings.scoreCompared,
     });
   });
+
+export const getPublicCreator = createServerFn({ method: "GET" })
+    .validator((input: { username?: string; userId?: string }) => input)
+    .handler(async ({ data }) => {
+      const sql = await getSql();
+      await seedAndBackfillLooks(sql);
+      const username = (data.username ?? "").toLowerCase();
+      const rows = data.userId
+        ? await sql<{ user_id: string }>`select user_id from profiles where user_id = ${data.userId} and disabled = false and user_id not in (select id from fashion_labels) limit 1`
+        : await sql<{ user_id: string }>`
+            select p.user_id from profiles p
+            where lower(p.handle) = ${username} and p.disabled = false and p.user_id not in (select id from fashion_labels)
+            union all
+            select p.user_id from username_redirects r
+            join profiles p on p.user_id = r.user_id
+            where r.old_handle = ${username} and (r.expires_at is null or r.expires_at > now())
+              and p.disabled = false and p.user_id not in (select id from fashion_labels)
+              and not exists (select 1 from profiles current_profile where lower(current_profile.handle) = ${username})
+            limit 1
+          `;
+      if (!rows[0]) return null;
+      const settings = await readSettings();
+      const profile = await creatorPayload(sql, rows[0].user_id, {
+        look: settings.scoreLook, pin: settings.scorePin, compared: settings.scoreCompared,
+      });
+      if (!profile) return null;
+      const users = await sql<{ image: string | null }>`select image from "user" where id = ${rows[0].user_id} limit 1`;
+      return { ...profile, avatar: users[0]?.image ?? "" };
+    });
+
+export const listPublicCreatorHandles = createServerFn({ method: "GET" }).handler(async () => {
+    const sql = await getSql();
+    await seedAndBackfillLooks(sql);
+    const rows = await sql<{ handle: string }>`
+      select distinct p.handle from profiles p
+      join looks l on l.user_id = p.user_id and l.published = true
+      where p.disabled = false and p.user_id not in (select id from fashion_labels)
+      order by p.handle
+    `;
+    return rows.map((row) => row.handle);
+});
