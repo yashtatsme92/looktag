@@ -105,6 +105,9 @@ Two layers. Registry: [`src/lib/config.ts`](src/lib/config.ts).
 | `ADMIN_BOOTSTRAP_PASSWORD` | One-time admin bootstrap password | Only when bootstrapping | No admin user is seeded |
 | `ADMIN_BOOTSTRAP` | Explicit bootstrap flag | **Required with password in production** | Bootstrap disabled in production |
 | `XAI_API_KEY` | Grok shop search and look suggestions | Optional | Engines that do not need a key |
+| `EMAIL_PROVIDER` | `console` (default) or `resend` | Optional | `console` |
+| `RESEND_API_KEY` | Resend API key. Production exits at startup when `EMAIL_PROVIDER=resend` and this is empty | **Yes** when `EMAIL_PROVIDER=resend` | Send fails |
+| `EMAIL_FROM` | From address, e.g. `Looktag <feedback@thelooktag.com>` | Optional | `Looktag <feedback@thelooktag.com>` |
 | `APP_URL` | Canonical public origin, e.g. `https://thelooktag.com`. Canonical, OG, sitemap, robots, share and email links all use it | **Yes** | Request origin (local dev / previews only) |
 | `TRUSTED_ORIGINS` | Extra sign-in origins, comma-separated (e.g. `https://looktag.onrender.com` during the domain move). Invalid entries fail boot | Optional | None |
 | `CONTACT_EMAIL` | Footer Contact link and legal pages | Optional | `hello@thelooktag.com` |
