@@ -1,4 +1,4 @@
-export type EmailProviderName = "console";
+export type EmailProviderName = "console" | "resend";
 
 export type OutboundEmail = {
   to: string;

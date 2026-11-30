@@ -14,7 +14,7 @@ const CASES: Array<{ name: string; env: Record<string, string>; pattern: RegExp 
   { name: "SHOP_SEARCH_PROVIDER", env: { SHOP_SEARCH_PROVIDER: "bing" }, pattern: /Unknown SHOP_SEARCH_PROVIDER "bing"\. Expected brave\|google-cse\|duckduckgo\./ },
   { name: "STORAGE_PROVIDER", env: { STORAGE_PROVIDER: "s4" }, pattern: /Unknown STORAGE_PROVIDER "s4"\. Expected local\|s3\|r2\./ },
   { name: "TELEMETRY_PROVIDER", env: { TELEMETRY_PROVIDER: "jaeger" }, pattern: /Unknown TELEMETRY_PROVIDER "jaeger"\. Expected otlp\|none\./ },
-  { name: "EMAIL_PROVIDER", env: { EMAIL_PROVIDER: "smtp" }, pattern: /Unknown EMAIL_PROVIDER "smtp"\. Expected console\./ },
+  { name: "EMAIL_PROVIDER", env: { EMAIL_PROVIDER: "smtp" }, pattern: /Unknown EMAIL_PROVIDER "smtp"\. Expected console\|resend\./ },
   { name: "AUTH_PROVIDER", env: { AUTH_PROVIDER: "auth0" }, pattern: /Unknown AUTH_PROVIDER "auth0"\. Expected better-auth\./ },
   { name: "SUGGEST_PROVIDER", env: { SUGGEST_PROVIDER: "google" }, pattern: /Unknown SUGGEST_PROVIDER "google"\. Expected shop-search\./ },
 ];
@@ -93,6 +93,40 @@ describe("provider startup", () => {
 
   it("starts in development on DB_PROVIDER=pglite", () => {
     const result = boot({ NODE_ENV: "development", DB_PROVIDER: "pglite" });
+    assert.equal(result.status, 0, `${result.stderr}${result.stdout}`);
+  });
+
+  it("exits in production when Resend is selected and the key is missing", () => {
+    const result = boot({
+      NODE_ENV: "production",
+      DB_PROVIDER: "postgres",
+      DATABASE_URL: "postgres://db.example/looktag",
+      EMAIL_PROVIDER: "resend",
+      RESEND_API_KEY: "",
+    });
+    const output = `${result.stderr}${result.stdout}`;
+    assert.notEqual(result.status, 0);
+    assert.match(output, /EMAIL_PROVIDER=resend requires RESEND_API_KEY/);
+    assert.doesNotMatch(output, /db\.example/);
+    assert.doesNotMatch(output, /Listening/);
+  });
+
+  it("starts in production when Resend is selected and the key is set", () => {
+    const result = boot({
+      NODE_ENV: "production",
+      DB_PROVIDER: "postgres",
+      DATABASE_URL: "postgres://db.example/looktag",
+      EMAIL_PROVIDER: "resend",
+      RESEND_API_KEY: "re_test_key",
+    });
+    const output = `${result.stderr}${result.stdout}`;
+    assert.equal(result.status, 0, output);
+    assert.doesNotMatch(output, /re_test_key/);
+    assert.doesNotMatch(output, /db\.example/);
+  });
+
+  it("starts in development when Resend is selected and the key is missing", () => {
+    const result = boot({ NODE_ENV: "development", EMAIL_PROVIDER: "resend", RESEND_API_KEY: "" });
     assert.equal(result.status, 0, `${result.stderr}${result.stdout}`);
   });
 
