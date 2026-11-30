@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { useKeyboardDock } from "@/components/looks/use-keyboard-dock";
 import { surfaceFrom } from "@/lib/analytics/context";
 import { track } from "@/lib/analytics/runtime";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -40,11 +41,22 @@ export function FeedbackHost() {
   const wasOpen = useRef(false);
   const phaseRef = useRef<Phase>("idle");
   const privacyId = useId();
+  const ideaRef = useRef<HTMLButtonElement>(null);
+  const openerArmed = useRef(false);
   const guest = !isPending && !user;
   const locked = phase === "sending";
   const shell = chrome === "desktop" ? "modal" : "sheet";
   const ready = message.trim().length >= FEEDBACK_MIN;
   phaseRef.current = phase;
+  useKeyboardDock();
+  if (!open) openerArmed.current = false;
+  if (typeof document !== "undefined" && open && !openerArmed.current) {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && !active.closest("[data-feedback-shell]")) {
+      opener.current = active;
+    }
+    openerArmed.current = true;
+  }
 
   useEffect(() => {
     const sync = () => setOffline(typeof navigator !== "undefined" && navigator.onLine === false);
@@ -65,12 +77,22 @@ export function FeedbackHost() {
     wasOpen.current = open;
   }, [open, source, type]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!open) return;
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body && !active.closest("[data-feedback-shell]")) {
-      opener.current = active;
-    }
+    const pin = () => {
+      const node = ideaRef.current;
+      if (!node || document.activeElement !== node) return;
+      const scroller = node.closest(".feedback-scroll");
+      if (scroller instanceof HTMLElement && scroller.scrollTop > 0) scroller.scrollTop = 0;
+    };
+    const frame = window.requestAnimationFrame(pin);
+    const soon = window.setTimeout(pin, 50);
+    const settled = window.setTimeout(pin, 550);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(soon);
+      window.clearTimeout(settled);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -178,6 +200,10 @@ export function FeedbackHost() {
           event.preventDefault();
           opener.current?.focus({ preventScroll: true });
         }}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          ideaRef.current?.focus({ preventScroll: true });
+        }}
         onPointerDownOutside={(event) => {
           event.preventDefault();
         }}
@@ -186,8 +212,10 @@ export function FeedbackHost() {
           if (phaseRef.current !== "sending") dismiss();
         }}
       >
-        <div className="feedback-scroll">
+        <DrawerHeader>
           <DrawerTitle>Send feedback</DrawerTitle>
+        </DrawerHeader>
+        <div className="feedback-scroll">
           {phase === "success" ? (
             <p className="feedback-thanks" role="status">
               Thanks, we read every message.
@@ -198,6 +226,7 @@ export function FeedbackHost() {
                 {FEEDBACK_TYPES.map((value) => (
                   <button
                     key={value}
+                    ref={value === "idea" ? ideaRef : undefined}
                     type="button"
                     role="radio"
                     aria-checked={type === value}

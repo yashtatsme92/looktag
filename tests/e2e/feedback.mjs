@@ -71,6 +71,51 @@ async function openFrom(page, testId, kind) {
   await page.locator(`[data-feedback-shell="${kind}"]`).waitFor({ timeout: 8_000 });
 }
 
+async function waitSheetSettled(page) {
+  await page.waitForFunction(() => {
+    const shell = document.querySelector("[data-feedback-shell]");
+    const title = shell?.querySelector("h2");
+    const chip = shell?.querySelector(".feedback-types button");
+    const send = shell?.querySelector(".feedback-send");
+    if (!shell || !title || !chip || !send) return false;
+    const tr = title.getBoundingClientRect();
+    const cr = chip.getBoundingClientRect();
+    const sr = send.getBoundingClientRect();
+    return tr.top >= 0 && cr.top >= tr.bottom + 12 && sr.top >= 0 && sr.bottom <= window.innerHeight + 2;
+  }, null, { timeout: 4_000 });
+}
+
+async function shortSheetFits(page) {
+  return page.evaluate(() => {
+    const shell = document.querySelector("[data-feedback-shell]");
+    const title = shell?.querySelector("h2");
+    const email = shell?.querySelector(".feedback-email");
+    const send = shell?.querySelector(".feedback-send");
+    const scroll = shell?.querySelector(".feedback-scroll");
+    if (!shell || !title || !email || !send || !scroll) return { ok: false, reason: "missing" };
+    const tr = title.getBoundingClientRect();
+    const er = email.getBoundingClientRect();
+    const sr = send.getBoundingClientRect();
+    const cr = scroll.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const titleVisible = tr.top >= -1 && tr.bottom <= vh + 1 && tr.height >= 16;
+    const sendVisible = sr.top >= -1 && sr.bottom <= vh + 2;
+    const visibleEmailBottom = Math.min(er.bottom, cr.bottom);
+    const visibleEmailTop = Math.max(er.top, cr.top);
+    const emailShows = visibleEmailBottom - visibleEmailTop > 8;
+    const overlaps = emailShows && visibleEmailBottom > sr.top + 1 && visibleEmailTop < sr.bottom - 1;
+    return {
+      ok: titleVisible && sendVisible && !overlaps,
+      titleTop: Math.round(tr.top),
+      titleBottom: Math.round(tr.bottom),
+      emailTop: Math.round(visibleEmailTop),
+      emailBottom: Math.round(visibleEmailBottom),
+      sendTop: Math.round(sr.top),
+      vh,
+    };
+  });
+}
+
 async function waitOpened(page) {
   await page.waitForTimeout(3200);
 }
@@ -143,6 +188,12 @@ try {
   await mobile.waitForFunction(() => document.documentElement.dataset.chrome === "phone", null, { timeout: 15_000 });
   record("phone.no-footer-feedback", (await mobile.getByTestId("footer-feedback").count()) === 0);
   await openFrom(mobile, "you-feedback", "sheet");
+  await mobile.setViewportSize({ width: 390, height: 450 });
+  await waitSheetSettled(mobile);
+  await mobile.locator(".feedback-email").focus();
+  const short = await shortSheetFits(mobile);
+  record("phone.short-450", short.ok === true, JSON.stringify(short));
+  await mobile.setViewportSize({ width: 390, height: 844 });
   const font = await mobile.locator(".feedback-message").evaluate((el) => getComputedStyle(el).fontSize);
   const scroll = await mobile.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
   record("phone.no-zoom-font", font === "16px", font);
@@ -351,7 +402,13 @@ try {
   });
   const page = await context.newPage();
   await gotoPath(page, "/login");
+  await page.setViewportSize({ width: 390, height: 450 });
   await openFrom(page, "you-feedback", "sheet");
+  await waitSheetSettled(page);
+  await page.locator(".feedback-email").focus();
+  const short = await shortSheetFits(page);
+  record("iphone.short-450", short.ok === true, JSON.stringify(short));
+  await page.setViewportSize({ width: 390, height: 844 });
   const viewportMeta = await page.locator('meta[name="viewport"]').getAttribute("content");
   record("iphone.viewport-locks-scale", (viewportMeta || "").includes("maximum-scale=1"), viewportMeta || "");
   await page.locator(".feedback-message").focus();

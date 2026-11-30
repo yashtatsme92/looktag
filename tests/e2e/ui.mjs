@@ -910,7 +910,7 @@ async function screenHouses(page) {
   record("screen.house.hero", Boolean(hero && hero.includes("/looks/")), hero ?? "");
   const houseTitle = await centerDelta(page, ".native-header-title");
   record("flow.header.house-title", houseTitle <= 8, String(Math.round(houseTitle)));
-  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.waitForFunction(() => location.pathname === "/houses", null, { timeout: 8_000 });
   record("flow.header.back", new URL(page.url()).pathname === "/houses");
   await goto(page, "/houses/label-atelier-noir/kinkistyles");
@@ -931,7 +931,7 @@ async function screenHouses(page) {
   );
   await goto(page, "/houses/label-atelier-noir");
   await page.getByRole("heading", { name: "Atelier Noir", exact: true }).waitFor({ timeout: 8_000 });
-  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.waitForFunction(() => location.pathname === "/houses", null, { timeout: 8_000 });
   record("flow.header.back-direct", new URL(page.url()).pathname === "/houses");
 }
@@ -1514,7 +1514,7 @@ async function screenDesktopLook(page) {
     Boolean(m.back) && m.backH === 44 && m.back.left < m.plate.left + 8 && m.back.bottom <= m.plate.top,
     JSON.stringify({ back: m.back, plateTop: m.plate.top }),
   );
-  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.waitForFunction(() => location.pathname === "/", null, { timeout: 8_000 });
   record("flow.desktop.look-back-nav", new URL(page.url()).pathname === "/");
   // At 1440x900 the card still ends inside the viewport.
