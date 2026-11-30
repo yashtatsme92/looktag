@@ -12,7 +12,6 @@ import {
   type LabelRow,
   type CollectionRow,
   type LookRow,
-  ensureFashionLabels,
   labelsEnabled,
   collectionsForLabel,
   parseLabel,
@@ -32,7 +31,6 @@ export const listFashionLabels = createServerFn({ method: "GET" }).handler(async
       return [] as FashionLabel[];
     }
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const rows = await sql<LabelRow>`
       select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
       from fashion_labels
@@ -52,7 +50,6 @@ export const listFashionCollections = createServerFn({ method: "GET" }).handler(
       return [] as FashionCollection[];
     }
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const rows = await sql<CollectionRow>`
       select c.id, c.label_id, c.name, c.slug, c.caption, c.season, c.moods_json, c.sort_order, c.created_at
       from fashion_collections c
@@ -77,8 +74,7 @@ export const getFashionLabel = createServerFn({ method: "GET" })
           return null;
         }
         const sql = await getSql();
-        await ensureFashionLabels(sql);
-        const labels = await sql<LabelRow>`
+            const labels = await sql<LabelRow>`
           select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
           from fashion_labels
           where id = ${id}
@@ -151,8 +147,7 @@ export const getFashionCollection = createServerFn({ method: "GET" })
           return null;
         }
         const sql = await getSql();
-        await ensureFashionLabels(sql);
-        const labels = await sql<LabelRow>`
+            const labels = await sql<LabelRow>`
           select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
           from fashion_labels
           where id = ${data.labelId}
@@ -202,7 +197,6 @@ export const listFashionStyles = createServerFn({ method: "GET" }).handler(async
       return [] as FashionStyle[];
     }
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const styles = await listPublicStyles(sql);
     span.setAttribute("looktag.styles.count", styles.length);
     return styles;
@@ -216,7 +210,6 @@ export const listRankedLabels = createServerFn({ method: "GET" }).handler(async 
       return [] as RankedLabel[];
     }
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const labels = await sql<LabelRow>`
       select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
       from fashion_labels

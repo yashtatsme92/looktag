@@ -1,5 +1,6 @@
 import { assertProviderEnv } from "./assert-env.ts";
 import { refuseEphemeralDatabase } from "./db/refuse-ephemeral.ts";
+import { resolveEmailProvider } from "./email/index.ts";
 
 /**
  * Validate provider env and the production database guard.
@@ -12,6 +13,7 @@ export function bootProviders(env: NodeJS.ProcessEnv = process.env): void {
   try {
     assertProviderEnv(env);
     refuseEphemeralDatabase(env);
+    console.info(`[email] provider ${resolveEmailProvider(env)}`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);

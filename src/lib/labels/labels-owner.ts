@@ -9,7 +9,6 @@ import {
   type LabelRow,
   type CollectionRow,
   collectionsForLabel,
-  ensureFashionLabels,
   parseLabel,
   parseCollection,
   uniqueHandle,
@@ -28,7 +27,6 @@ export const getMyHouse = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const rows = await sql<LabelRow>`
       select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
       from fashion_labels
@@ -47,8 +45,7 @@ export const applyHouse = createServerFn({ method: "POST" })
       const name = data.name.trim();
       if (name.length < 2) throw new PublicError("Give the house a name.");
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const existing = await sql<LabelRow>`
+        const existing = await sql<LabelRow>`
         select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
         from fashion_labels
         where owner_user_id = ${context.userId}
@@ -87,8 +84,7 @@ export const updateMyHouse = createServerFn({ method: "POST" })
       const name = data.name.trim();
       if (name.length < 2) throw new PublicError("Give the house a name.");
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await ownedHouse(sql, context.userId);
+        const house = await ownedHouse(sql, context.userId);
       if (!house) throw new PublicError("Register a house first.");
       const nextStatus = house.status === "rejected" ? "pending" : house.status;
       const website = data.website === undefined ? (house.website ?? "") : normalizeHouseWebsite(data.website);
@@ -118,7 +114,6 @@ export const listMyCollections = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const house = await ownedHouse(sql, context.userId);
     if (!house) return [] as FashionCollection[];
     return collectionsForLabel(sql, house.id);
@@ -132,8 +127,7 @@ export const saveMyCollection = createServerFn({ method: "POST" })
       const name = data.name.trim();
       if (name.length < 2) throw new PublicError("Give the line a name.");
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await ownedHouse(sql, context.userId);
+        const house = await ownedHouse(sql, context.userId);
       if (!house) throw new PublicError("Register a house first.");
       if (house.status !== "approved") throw new PublicError("Your House isn't live yet.");
       const caption = data.caption.trim();
@@ -184,8 +178,7 @@ export const deleteMyCollection = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     return withSpan("looktag.houses.collection_delete", async (span) => {
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await ownedHouse(sql, context.userId);
+        const house = await ownedHouse(sql, context.userId);
       if (!house) throw new PublicError("Register a house first.");
       if (house.status !== "approved") throw new PublicError("Your House isn't live yet.");
       span.setAttribute("looktag.collection.id", data.id);
@@ -208,8 +201,7 @@ export const moveMyCollection = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     return withSpan("looktag.houses.line_move", async () => {
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await ownedHouse(sql, context.userId);
+        const house = await ownedHouse(sql, context.userId);
       if (!house) throw new PublicError("Register a house first.");
       if (house.status !== "approved") throw new PublicError("Your House isn't live yet.");
       const current = await collectionsForLabel(sql, house.id);
@@ -238,7 +230,6 @@ export const listMyStyles = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const house = await ownedHouse(sql, context.userId);
     if (!house || house.status !== "approved") return [] as FashionStyle[];
     return listStylesForLabel(sql, house.id);
@@ -250,8 +241,7 @@ export const saveMyStyle = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     return withSpan("looktag.houses.style_save", async (span) => {
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await liveHouse(sql, context.userId);
+        const house = await liveHouse(sql, context.userId);
       const saved = await saveStyleForHouse(sql, house.id, data);
       span.setAttribute("looktag.style.id", saved.id);
       return saved;
@@ -264,8 +254,7 @@ export const deleteMyStyle = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     return withSpan("looktag.houses.style_delete", async (span) => {
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await liveHouse(sql, context.userId);
+        const house = await liveHouse(sql, context.userId);
       span.setAttribute("looktag.style.id", data.id);
       await deleteStyleForHouse(sql, house.id, data.id);
       return { ok: true };
@@ -278,8 +267,7 @@ export const moveMyStyle = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     return withSpan("looktag.houses.style_move", async () => {
       const sql = await getSql();
-      await ensureFashionLabels(sql);
-      const house = await liveHouse(sql, context.userId);
+        const house = await liveHouse(sql, context.userId);
       return moveStyleForHouse(sql, house.id, data.id, data.direction);
     });
   });

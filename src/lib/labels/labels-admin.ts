@@ -10,7 +10,6 @@ import {
   type AdminHouse,
   type LabelRow,
   type LookRow,
-  ensureFashionLabels,
   parseLabel,
   parseLook,
 } from "./labels-shared";
@@ -23,7 +22,6 @@ export const setLabelScouted = createServerFn({ method: "POST" })
       span.setAttribute("looktag.house.id", data.id);
       span.setAttribute("looktag.house.scouted", data.scouted);
       const sql = await getSql();
-      await ensureFashionLabels(sql);
       await sql`
         update fashion_labels set scouted = ${data.scouted} where id = ${data.id}
       `;
@@ -40,7 +38,6 @@ export const listAdminHouses = createServerFn({ method: "GET" })
   .handler(async () => {
   return withSpan("looktag.houses.admin_list", async (span) => {
     const sql = await getSql();
-    await ensureFashionLabels(sql);
     const rows = await sql<LabelRow>`
       select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
       from fashion_labels
@@ -81,7 +78,6 @@ export const setHouseStatus = createServerFn({ method: "POST" })
       span.setAttribute("looktag.house.id", data.id);
       span.setAttribute("looktag.house.status", data.status);
       const sql = await getSql();
-      await ensureFashionLabels(sql);
       if (data.status !== "approved") {
         await sql`
           update fashion_labels set status = ${data.status}, scouted = false where id = ${data.id}

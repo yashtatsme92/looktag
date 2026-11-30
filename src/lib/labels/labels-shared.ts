@@ -1,4 +1,5 @@
 import { getSql, type Sql } from "@/lib/db";
+import { insertValues, uniqueBy, updatePairs } from "@/lib/db/batch";
 import { lookStats } from "@/lib/looks/rank";
 import { type Look, type ProductTag } from "@/lib/looks/types";
 import { normalizeLookTags } from "@/lib/looks/offers";
@@ -17,7 +18,7 @@ import {
   type RankedLabel,
 } from "./model";
 import { SEED_COLLECTIONS, SEED_LABEL_LOOKS, SEED_LABELS, SEED_STYLES } from "./seed";
-import { ensureHouseStyleSchema, insertSeedStyles, listStylesForLabel } from "./style-record";
+import { ensureHouseStyleSchema, insertSeedStyles, listStylesForLabels } from "./style-record";
 
 export type FashionLabelPage = RankedLabel & {
   collection: Look[];
@@ -170,51 +171,158 @@ export async function insertLook(sql: Sql, look: Look) {
   }
 }
 
+const LABEL_CASTS = ["text", "text", "text", "text", "text", "text", "boolean", "bigint", "text"] as const;
+const PROFILE_CASTS = ["text", "text", "text"] as const;
+const COLLECTION_CASTS = ["text", "text", "text", "text", "text", "text", "text", "integer", "bigint"] as const;
+const HOUSE_LOOK_CASTS = [
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "integer",
+  "integer",
+  "integer",
+  "bigint",
+  "bigint",
+  "text",
+] as const;
+
+async function insertHouseLooks(sql: Sql, looks: readonly Look[]) {
+  const unique = uniqueBy(looks, (look) => look.id);
+  if (unique.length === 0) return;
+  const params: unknown[] = [];
+  const tuples = unique.map((look) => {
+    const stats = lookStats(look);
+    const values = [
+      look.id,
+      look.userId,
+      look.title,
+      look.caption,
+      look.creator,
+      look.imageSrc,
+      JSON.stringify(look.moods ?? []),
+      JSON.stringify(look.tags),
+      stats.pinCount,
+      stats.comparedCount,
+      stats.retailerCount,
+      look.createdAt,
+      look.updatedAt,
+      look.collectionId ?? null,
+    ];
+    const cells = values.map((value, column) => {
+      params.push(value);
+      const cast = HOUSE_LOOK_CASTS[column];
+      return `$${params.length}::${cast}`;
+    });
+    return `(${cells.join(", ")})`;
+  });
+  await sql.query(
+    `with input(
+      id, user_id, title, caption, creator_name, image_src, moods_json, tags_json,
+      pin_count, compared_count, retailer_count, created_at, updated_at, collection_id
+    ) as (
+      values ${tuples.join(", ")}
+    ),
+    new_seed as (
+      insert into seeded_items (kind, id)
+      select 'house_look', id from input
+      on conflict (kind, id) do nothing
+      returning id
+    )
+    insert into looks (
+      id, user_id, title, caption, creator_name, image_src, moods_json, tags_json,
+      pin_count, compared_count, retailer_count, published, created_at, updated_at, collection_id
+    )
+    select
+      input.id, input.user_id, input.title, input.caption, input.creator_name, input.image_src,
+      input.moods_json, input.tags_json, input.pin_count, input.compared_count, input.retailer_count,
+      true, input.created_at, input.updated_at, input.collection_id
+    from input
+    inner join new_seed on new_seed.id = input.id
+    on conflict (id) do nothing`,
+    params,
+  );
+  await updatePairs(
+    sql,
+    "looks",
+    "id",
+    "collection_id",
+    unique.filter((look) => look.collectionId).map((look) => [look.id, look.collectionId ?? ""]),
+  );
+}
+
 export async function ensureFashionLabels(sql: Sql) {
   await ensureHouseStyleSchema(sql);
-  for (const label of SEED_LABELS) {
-    await sql`
-      insert into fashion_labels (id, name, handle, bio, city, moods_json, scouted, created_at, status)
-      values (
-        ${label.id}, ${label.name}, ${label.handle}, ${label.bio}, ${label.city},
-        ${JSON.stringify(label.moods)}, ${label.scouted}, ${label.createdAt}, ${label.status}
-      )
-      on conflict (id) do nothing
-    `;
-    await sql`
-      insert into profiles (user_id, display_name, handle)
-      values (${label.id}, ${label.name}, ${label.handle})
-      on conflict (user_id) do nothing
-    `;
-  }
-  for (const collection of SEED_COLLECTIONS) {
-    await sql`
-      insert into fashion_collections (
-        id, label_id, name, slug, caption, season, moods_json, sort_order, created_at
-      ) values (
-        ${collection.id}, ${collection.labelId}, ${collection.name}, ${collection.slug},
-        ${collection.caption}, ${collection.season}, ${JSON.stringify(collection.moods)},
-        ${collection.sortOrder}, ${collection.createdAt}
-      )
-      on conflict (id) do nothing
-    `;
-  }
-  for (const look of SEED_LABEL_LOOKS) {
-    await insertLook(sql, look);
-  }
+  await insertValues(
+    sql,
+    "fashion_labels",
+    ["id", "name", "handle", "bio", "city", "moods_json", "scouted", "created_at", "status"],
+    uniqueBy(SEED_LABELS, (label) => label.id).map((label) => [
+      label.id,
+      label.name,
+      label.handle,
+      label.bio,
+      label.city,
+      JSON.stringify(label.moods),
+      label.scouted,
+      label.createdAt,
+      label.status,
+    ]),
+    "on conflict (id) do nothing",
+    LABEL_CASTS,
+  );
+  await insertValues(
+    sql,
+    "profiles",
+    ["user_id", "display_name", "handle"],
+    uniqueBy(SEED_LABELS, (label) => label.id).map((label) => [label.id, label.name, label.handle]),
+    "on conflict (user_id) do nothing",
+    PROFILE_CASTS,
+  );
+  await insertValues(
+    sql,
+    "fashion_collections",
+    ["id", "label_id", "name", "slug", "caption", "season", "moods_json", "sort_order", "created_at"],
+    uniqueBy(SEED_COLLECTIONS, (collection) => collection.id).map((collection) => [
+      collection.id,
+      collection.labelId,
+      collection.name,
+      collection.slug,
+      collection.caption,
+      collection.season,
+      JSON.stringify(collection.moods),
+      collection.sortOrder,
+      collection.createdAt,
+    ]),
+    "on conflict (id) do nothing",
+    COLLECTION_CASTS,
+  );
+  await insertHouseLooks(sql, SEED_LABEL_LOOKS);
   await insertSeedStyles(sql, SEED_STYLES);
   const bare = await sql<{ id: string }>`select id from fashion_labels where cover_src = ''`;
-  for (const row of bare) {
-    const collections = await collectionsForLabel(sql, row.id);
-    const styles = await listStylesForLabel(sql, row.id);
-    const cover = houseCoverSrc(publicLines(collections, styles));
-    if (!cover) continue;
-    await sql`
-      update fashion_labels
-      set cover_src = ${cover}
-      where id = ${row.id} and cover_src = ''
-    `;
+  if (bare.length === 0) return;
+  const ids = bare.map((row) => row.id);
+  const marks = ids.map((_, index) => `$${index + 1}`).join(", ");
+  const collectionRows = await sql.query<CollectionRow>(
+    `select id, label_id, name, slug, caption, season, moods_json, sort_order, created_at
+     from fashion_collections
+     where label_id in (${marks})`,
+    ids,
+  );
+  const styles = await listStylesForLabels(sql, ids);
+  const covers: Array<readonly [string, string]> = [];
+  for (const id of ids) {
+    const collections = collectionRows.filter((row) => row.label_id === id).map(parseCollection);
+    const cover = houseCoverSrc(publicLines(collections, styles.filter((style) => style.labelId === id)));
+    if (cover) covers.push([id, cover]);
   }
+  await updatePairs(sql, "fashion_labels", "id", "cover_src", covers, {
+    andSql: "t.cover_src = ''",
+  });
 }
 
 export async function labelsEnabled(): Promise<boolean> {

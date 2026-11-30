@@ -1,3 +1,4 @@
+import { insertValues } from "../db/batch.ts";
 import { PublicError } from "../errors/public-error.ts";
 import { couldNot } from "../errors/copy.ts";
 import type { Sql } from "@/lib/db";
@@ -66,6 +67,21 @@ export async function ensureHouseStyleSchema(sql: Sql) {
   `);
   await sql.query(`create index if not exists fashion_styles_collection_idx on fashion_styles (collection_id, sort_order)`);
   await sql.query(`create index if not exists fashion_styles_label_idx on fashion_styles (label_id)`);
+}
+
+export async function listStylesForLabels(sql: Sql, labelIds: readonly string[]): Promise<FashionStyle[]> {
+  if (labelIds.length === 0) return [];
+  const params = [...labelIds];
+  const marks = params.map((_, index) => `$${index + 1}`).join(", ");
+  const rows = await sql.query<StyleRow>(
+    `select ${STYLE_COLUMNS}, c.slug as collection_slug
+     from fashion_styles s
+     inner join fashion_collections c on c.id = s.collection_id
+     where s.label_id in (${marks})
+     order by s.sort_order asc, s.name asc`,
+    params,
+  );
+  return rows.map(parseStyle);
 }
 
 export async function listStylesForLabel(sql: Sql, labelId: string): Promise<FashionStyle[]> {
@@ -159,18 +175,40 @@ export async function saveStyleForHouse(
 }
 
 export async function insertSeedStyles(sql: Sql, styles: readonly FashionStyle[]) {
-  for (const style of styles) {
+  const rows = styles.map((style) => {
     const images = style.images?.length ? style.images : style.imageSrc ? [style.imageSrc] : [];
-    await sql`
-      insert into fashion_styles (
-        id, label_id, collection_id, name, description, image_src, images_json, sort_order, created_at
-      ) values (
-        ${style.id}, ${style.labelId}, ${style.collectionId}, ${style.name}, ${style.description},
-        ${style.imageSrc}, ${JSON.stringify(images)}, ${style.sortOrder}, ${1}
-      )
-      on conflict (id) do nothing
-    `;
-  }
+    return [
+      style.id,
+      style.labelId,
+      style.collectionId,
+      style.name,
+      style.description,
+      style.imageSrc,
+      JSON.stringify(images),
+      style.sortOrder,
+      1,
+    ] as const;
+  });
+  const unique = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) unique.set(String(row[0]), row);
+  await insertValues(
+    sql,
+    "fashion_styles",
+    [
+      "id",
+      "label_id",
+      "collection_id",
+      "name",
+      "description",
+      "image_src",
+      "images_json",
+      "sort_order",
+      "created_at",
+    ],
+    [...unique.values()],
+    "on conflict (id) do nothing",
+    ["text", "text", "text", "text", "text", "text", "text", "integer", "bigint"],
+  );
 }
 
 export async function deleteLineStyles(sql: Sql, labelId: string, collectionId: string) {

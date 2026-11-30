@@ -2,70 +2,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
 import { withSpan } from "@/lib/observability/instrument";
 import { EDITORIAL_USER_ID } from "./types";
-import { lookStats, rankScore, type CreatorRank } from "./rank";
+import { rankScore, type CreatorRank } from "./rank";
 import { isLabelUserId } from "@/lib/labels/model";
-import { readSettings } from "@/lib/settings/store.server";
-import { backfillLookCrops } from "../../../scripts/backfill-look-crops.mjs";
+import { loadHomeLooks } from "@/lib/home/load-home";
+import { readPublicSettings } from "./public-read";
 import {
   type LookRow,
   parseLook,
-  seedCatalog,
   creatorPayload,
 } from "./looks-shared";
-import { requestPhotoMigrationEnabled } from "./image-variants";
-
-const cropsBackfilled = new WeakSet<object>();
-let photoMigration: Promise<void> | null = null;
-
-async function maybeMigratePhotos(sql: Awaited<ReturnType<typeof getSql>>) {
-  if (!requestPhotoMigrationEnabled(process.env)) {
-    if (process.env.MIGRATE_LOOK_PHOTOS === "1") {
-      console.error(
-        "[photos] MIGRATE_LOOK_PHOTOS is ignored when NODE_ENV=production. Run scripts/migrate-look-photos.mjs --apply instead.",
-      );
-    }
-    return;
-  }
-  photoMigration ??= import("./migrate-photos.server").then(({ migrateLookPhotos }) =>
-    migrateLookPhotos(sql).then(() => undefined),
-  );
-  await photoMigration;
-}
-
-async function seedAndBackfillLooks(sql: Awaited<ReturnType<typeof getSql>>) {
-  await seedCatalog(sql);
-  if (!cropsBackfilled.has(sql)) {
-    await backfillLookCrops(sql);
-    cropsBackfilled.add(sql);
-  }
-  await maybeMigratePhotos(sql);
-}
 
 export const listPublicLooks = createServerFn({ method: "GET" }).handler(async () => {
   return withSpan("looktag.looks.list", async (span) => {
-    const sql = await getSql();
-    await withSpan("looktag.looks.seed", async () => {
-      await seedAndBackfillLooks(sql);
-    });
-    const settings = await withSpan("looktag.settings.read", async () => readSettings());
-    const rows = settings.labelsEnabled
-      ? await sql<LookRow>`
-          select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-                 created_at, updated_at, collection_id, crop_json
-          from looks
-          where published = true
-          order by created_at desc
-        `
-      : await sql<LookRow>`
-          select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-                 created_at, updated_at, collection_id, crop_json
-          from looks
-          where published = true
-            and user_id not in (select id from fashion_labels)
-          order by created_at desc
-        `;
-    span.setAttribute("looktag.looks.count", rows.length);
-    return rows.map(parseLook);
+    const page = await loadHomeLooks(await getSql());
+    span.setAttribute("looktag.looks.count", page.looks.length);
+    return page.looks;
   });
 });
 
@@ -77,9 +28,6 @@ export const getLookById = createServerFn({ method: "GET" })
       async (span) => {
         span.setAttribute("looktag.look.id", id);
         const sql = await getSql();
-        await withSpan("looktag.looks.seed", async () => {
-          await seedAndBackfillLooks(sql);
-        });
         const rows = await sql<LookRow>`
           select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
                  created_at, updated_at, collection_id, crop_json
@@ -89,7 +37,7 @@ export const getLookById = createServerFn({ method: "GET" })
         `;
         const look = rows[0] ? parseLook(rows[0]) : null;
         if (look && isLabelUserId(look.userId)) {
-          const settings = await readSettings();
+          const settings = await readPublicSettings(sql);
           if (!settings.labelsEnabled) return null;
         }
         span.setAttribute("looktag.look.found", Boolean(look));
@@ -103,8 +51,7 @@ export const getLookById = createServerFn({ method: "GET" })
 export const listRankedCreators = createServerFn({ method: "GET" }).handler(async () => {
   return withSpan("looktag.rank.list", async (span) => {
     const sql = await getSql();
-    await seedAndBackfillLooks(sql);
-    const settings = await readSettings();
+    const settings = await readPublicSettings(sql);
     const rows = await sql<{
       user_id: string;
       display_name: string;
@@ -158,8 +105,7 @@ export const getCreator = createServerFn({ method: "GET" })
   .validator((userId: string) => userId)
   .handler(async ({ data: userId }) => {
     const sql = await getSql();
-    await seedAndBackfillLooks(sql);
-    const settings = await readSettings();
+    const settings = await readPublicSettings(sql);
     if (isLabelUserId(userId) && !settings.labelsEnabled) return null;
     return creatorPayload(sql, userId, {
       look: settings.scoreLook,

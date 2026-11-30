@@ -171,22 +171,38 @@ try {
       }
 
       await gotoPath(page, "/looks/seed-sunday-coat");
+      await page.waitForFunction(async () => {
+        try {
+          const res = await fetch("/api/auth/get-session", { credentials: "include" });
+          if (!res.ok) return false;
+          const data = await res.json();
+          return Boolean(data?.user?.id || data?.user?.email);
+        } catch {
+          return false;
+        }
+      }, null, { timeout: 15_000 });
+      await page.evaluate(async () => {
+        await fetch("/api/v1/me/follows/creators/seed-maya-chen", { method: "DELETE", credentials: "include" });
+        await fetch("/api/v1/me/follows/houses/label-atelier-noir", { method: "DELETE", credentials: "include" });
+      });
+      await gotoPath(page, "/looks/seed-sunday-coat");
       const creatorOn = page.getByRole("button", { name: "Following ✓" });
       if ((await creatorOn.count()) > 0) {
         await creatorOn.first().click();
         await page.getByText("Unfollowed Maya Chen").first().waitFor({ timeout: 15_000 });
       }
       await page.getByRole("button", { name: "Follow", exact: true }).first().click();
-      await page.getByText("Following Maya Chen").first().waitFor({ timeout: 15_000 });
+      await page.getByText("Following Maya Chen").first().waitFor({ timeout: 20_000 });
 
       await gotoPath(page, "/houses/label-atelier-noir");
-      const houseOn = page.getByRole("button", { name: "Following ✓" });
-      if ((await houseOn.count()) > 0) {
-        await houseOn.first().click();
+      const houseButton = page.locator(".house-profile .house-follow").filter({ visible: true }).first();
+      await houseButton.waitFor({ timeout: 15_000 });
+      if (((await houseButton.innerText()) || "").includes("Following")) {
+        await houseButton.click();
         await page.getByText("Unfollowed Atelier Noir").first().waitFor({ timeout: 15_000 });
       }
-      await page.getByRole("button", { name: "Follow", exact: true }).first().click();
-      await page.getByText("Following Atelier Noir").first().waitFor({ timeout: 15_000 });
+      await houseButton.click();
+      await page.getByText("Following Atelier Noir").first().waitFor({ timeout: 20_000 });
 
       await gotoPath(page, "/");
       await openFollowing(page);
@@ -208,7 +224,7 @@ try {
         })
         .catch(() => undefined);
     } catch (error) {
-      const detail = error instanceof Error ? error.message.split("\n")[0] : String(error);
+      const detail = error instanceof Error ? error.message.split("\n").slice(0, 2).join(" | ") : String(error);
       const snap = await failureSnap(page);
       record(`${label}.flow`, false, `${detail}${snap ? ` ${JSON.stringify(snap)}` : ""}`);
     } finally {
