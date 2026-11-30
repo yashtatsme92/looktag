@@ -11,9 +11,8 @@
  *
  * Houses, collections, and styles that also ship in SQL migrations are applied
  * by `npm run db:migrate`. Editorial looks and the rest of the house catalog
- * are inserted by `seedCatalog` — the same function the server runs on first
- * read. Inserts are `on conflict do nothing`, so running this again changes
- * nothing.
+ * are inserted by `seedCatalog`. Run this script to seed a database. The dev
+ * server runs it once at startup. Production requests never seed.
  *
  * The Vite loader does not watch files (`server.watch` is null). Seed needs
  * the dev dependency `vite` on the machine that runs it.
@@ -21,7 +20,7 @@
  *   npm run db:migrate && npm run db:seed
  *   npm run db:seed:audit
  *
- * No DATABASE_URL -> skip. PGLite seeds itself on first request.
+ * No DATABASE_URL -> skip. The dev server seeds PGLite once at startup.
  */
 import { createServer } from "vite";
 import { backfillLookCrops } from "./backfill-look-crops.mjs";
@@ -98,7 +97,7 @@ async function main() {
   }
   if (!databaseUrl) {
     console.log(
-      "[seed] DATABASE_URL not set — skipping. PGLite runs seedCatalog on first request.",
+      "[seed] DATABASE_URL not set. Skipping. The dev server seeds PGLite once at startup.",
     );
     return;
   }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isSameSiteAllowed } from "@/lib/auth/same-site";
+import { settleRequestError } from "@/lib/http/client-abort";
 import {
   listLooksRequestSchema,
   lookResponseSchema,
@@ -37,6 +38,9 @@ export const Route = createFileRoute("/api/v1/looks")({
           }
           return json(response, 200);
         } catch (error) {
+          if (settleRequestError(error).handled) {
+            return json(looksApiErrorSchema.parse({ error: "Client closed request" }), 499);
+          }
           console.error("[api/v1/looks] request failed", error);
           return json(looksApiErrorSchema.parse({ error: "Internal server error" }), 500);
         }

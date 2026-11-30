@@ -1,4 +1,5 @@
 import { createMiddleware } from "@tanstack/react-start";
+import { settleRequestError } from "@/lib/http/client-abort.ts";
 import { errorRef, isPublicError, toClientError } from "./public-error.ts";
 
 type FnMeta = { name?: unknown; id?: unknown; functionName?: unknown; filename?: unknown } | undefined;
@@ -19,6 +20,7 @@ export const serverFnErrorMiddleware = createMiddleware({ type: "function" }).se
     try {
       return await next();
     } catch (error) {
+      if (settleRequestError(error).handled) throw error;
       const ref = errorRef();
       const outgoing = toClientError(error, ref);
       // A PublicError that wraps an internal failure (`cause`) still gets the

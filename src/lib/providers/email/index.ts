@@ -28,10 +28,17 @@ export function resolveEmailProvider(env: Env = process.env): EmailProviderName 
 }
 
 export function emailSender(env: Env = process.env): EmailSender {
-  if (resolveEmailProvider(env) === "resend") return { send: (message) => resendSend(message, env) };
-  return { send: consoleSend };
+  const provider = resolveEmailProvider(env);
+  const inner: EmailSender =
+    provider === "resend" ? { send: (message) => resendSend(message, env) } : { send: consoleSend };
+  return {
+    send: async (message) => {
+      console.info(`[email] sending with ${provider}`);
+      await inner.send(message);
+    },
+  };
 }
 
-export async function send(message: OutboundEmail): Promise<void> {
-  await emailSender().send(message);
+export async function send(message: OutboundEmail, env: Env = process.env): Promise<void> {
+  await emailSender(env).send(message);
 }

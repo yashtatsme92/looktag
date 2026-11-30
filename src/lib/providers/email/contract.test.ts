@@ -20,7 +20,8 @@ describe("email provider", () => {
     } finally {
       console.info = original;
     }
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0]?.[0], "[email]");
+    assert.equal(lines.length, 2);
+    assert.equal(lines[0]?.[0], "[email] sending with console");
+    assert.equal(lines[1]?.[0], "[email]");
   });
 });

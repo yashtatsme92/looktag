@@ -23,6 +23,28 @@ export type FeedbackResult =
   | { status: "limited" }
   | { status: "send_failed"; id: string };
 
+export type FeedbackHttpBody =
+  | { ok: true; emailed: boolean; stored: boolean }
+  | { error: string; emailed?: boolean; stored?: boolean };
+
+export type FeedbackHttpResult = { status: number; body: FeedbackHttpBody };
+
+/** Map a submit result to the public JSON body. Spam drops stay 200 with emailed false. */
+export function presentFeedback(result: FeedbackResult): FeedbackHttpResult {
+  if (result.status === "invalid") return { status: 400, body: { error: "Invalid" } };
+  if (result.status === "limited") return { status: 429, body: { error: "rate_limited" } };
+  if (result.status === "send_failed") {
+    return { status: 502, body: { error: "send_failed", emailed: false, stored: true } };
+  }
+  if (result.status === "ignored") {
+    console.info("[feedback] ignored");
+    return { status: 200, body: { ok: true, emailed: false, stored: false } };
+  }
+  const emailed = result.email !== null;
+  if (result.email) noteFeedbackEmail(result.email);
+  return { status: 200, body: { ok: true, emailed, stored: true } };
+}
+
 const captured: OutboundEmail[] = [];
 let storedCount = 0;
 let failNextSend = false;
@@ -153,4 +175,28 @@ export async function submitFeedback(
     return { status: "send_failed", id };
   }
   return { status: "ok", id, email };
+}
+
+export async function deliverFeedback(
+  sql: Sql,
+  raw: Parameters<typeof parseFeedback>[0],
+  ctx: {
+    now: Date;
+    ip: string;
+    user: FeedbackUser | null;
+    limiter: FeedbackLimiter;
+    version: string;
+    commit: string;
+    userAgent: string;
+    env?: NodeJS.ProcessEnv;
+  },
+): Promise<FeedbackHttpResult> {
+  const env = ctx.env ?? process.env;
+  const { send } = await import("../../lib/providers/email/index.ts");
+  const result = await submitFeedback(sql, raw, {
+    ...ctx,
+    env,
+    send: (message) => send(message, env),
+  });
+  return presentFeedback(result);
 }

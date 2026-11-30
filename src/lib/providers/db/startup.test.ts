@@ -94,6 +94,7 @@ describe("provider startup", () => {
   it("starts in development on DB_PROVIDER=pglite", () => {
     const result = boot({ NODE_ENV: "development", DB_PROVIDER: "pglite" });
     assert.equal(result.status, 0, `${result.stderr}${result.stdout}`);
+    assert.match(`${result.stderr}${result.stdout}`, /\[email\] provider console/);
   });
 
   it("exits in production when Resend is selected and the key is missing", () => {
@@ -121,6 +122,7 @@ describe("provider startup", () => {
     });
     const output = `${result.stderr}${result.stdout}`;
     assert.equal(result.status, 0, output);
+    assert.match(output, /\[email\] provider resend/);
     assert.doesNotMatch(output, /re_test_key/);
     assert.doesNotMatch(output, /db\.example/);
   });

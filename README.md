@@ -55,7 +55,8 @@ recorded in `_migrations`.
 | `0007_houses_admin.sql` | House owner + approval status |
 
 **No `DATABASE_URL`.** The app uses PGLite (Postgres compiled to WASM).
-Migrations and `seedCatalog` run on first query. Fine for local work, tests, and CI.
+Migrations run on first query. The dev server runs `seedCatalog` once at startup.
+Request handlers do not seed. Fine for local work, tests, and CI.
 Production (`NODE_ENV=production`) without `DATABASE_URL` refuses to boot, because
 that database is wiped on restart. `LOOKTAG_ALLOW_EPHEMERAL_DB=1` is the only opt-in,
 and CI's prod-server job is the only place that sets it.
@@ -75,12 +76,13 @@ npm run db:migrate   # also runs at the end of npm run build
 npm run db:seed      # idempotent; safe to run again
 ```
 
-`scripts/dev.sh` runs `npm run db:migrate` before the server. Seed is a separate
-step so CI never needs a network database. Editorial looks are not a second SQL
-file: `db:seed` calls the same `seedCatalog` the server runs, inserting code
-seeds (`src/lib/looks/seed.ts`, `src/lib/labels/seed.ts`) with `on conflict do nothing`
-through `seeded_items` (editorial looks and `house-*` looks). `db:seed` also
-computes centred crops, so they are not left null until the next migrate.
+`scripts/dev.sh` runs `npm run db:migrate` before the server. The dev server
+runs `seedCatalog` once at startup. Production requests do not seed. Editorial
+looks are not a second SQL file: `db:seed` calls the same `seedCatalog`,
+inserting code seeds (`src/lib/looks/seed.ts`, `src/lib/labels/seed.ts`) with
+`on conflict do nothing` through `seeded_items` (editorial looks and `house-*`
+looks). `db:seed` also computes centred crops, so they are not left null until
+the next migrate.
 
 Prefer host-injected secrets in deploy. For local reference, copy
 [`.env.example`](.env.example) to a private `.env` that is **never committed**.

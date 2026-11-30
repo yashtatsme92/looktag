@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/v1/feedback")({
         const { getSql } = await import("@/lib/db");
         const { appVersion, currentAppCommit } = await import("@/lib/build-info");
         const { cleanAgent: scrubAgent } = await import("@/lib/feedback/message");
-        const { noteFeedbackEmail, submitFeedback } = await import("@/server/services/feedback");
+        const { presentFeedback, submitFeedback } = await import("@/server/services/feedback");
         const { send } = await import("@/lib/providers/email");
         const user = await userFromRequest(request);
         const sql = await getSql();
@@ -48,16 +48,13 @@ export const Route = createFileRoute("/api/v1/feedback")({
           ip: clientIp(request),
           user: user ? { id: user.id, email: user.email } : null,
           limiter,
-          send,
+          send: (message) => send(message),
           version: appVersion,
           commit: currentAppCommit(),
           userAgent: scrubAgent(request.headers.get("user-agent") ?? ""),
         });
-        if (result.status === "invalid") return json({ error: "Invalid" }, 400);
-        if (result.status === "limited") return json({ error: "rate_limited" }, 429);
-        if (result.status === "send_failed") return json({ error: "send_failed" }, 502);
-        if (result.status === "ok" && result.email) noteFeedbackEmail(result.email);
-        return json({ ok: true }, 200);
+        const http = presentFeedback(result);
+        return json(http.body, http.status);
       },
     },
   },
