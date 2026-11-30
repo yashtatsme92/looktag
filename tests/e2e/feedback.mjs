@@ -133,8 +133,25 @@ try {
   await footer.focus();
   await footer.click();
   await page.locator('[data-feedback-shell="modal"]').waitFor({ timeout: 8_000 });
+  await waitSheetSettled(page);
   const box = await page.locator('[data-feedback-shell="modal"]').boundingBox();
   record("desktop.modal-480", box !== null && Math.round(box.width) === 480, box ? `width ${Math.round(box.width)}` : "no box");
+  const header = await page.evaluate(() => {
+    const shell = document.querySelector('[data-feedback-shell="modal"]');
+    const bar = shell?.querySelector(":scope > [data-vaul-handle] + div");
+    const title = shell?.querySelector("h2");
+    const chip = shell?.querySelector(".feedback-types button");
+    const actions = shell?.querySelector(".feedback-actions");
+    if (!bar || !title || !chip || !actions) return null;
+    return {
+      pad: getComputedStyle(bar).paddingTop,
+      gap: Math.round(chip.getBoundingClientRect().top - title.getBoundingClientRect().bottom),
+      bottom: getComputedStyle(actions).paddingBottom,
+    };
+  });
+  record("desktop.header-pad-24", header?.pad === "24px", header ? header.pad : "missing");
+  record("desktop.title-gap-16", header !== null && header.gap >= 16, header ? String(header.gap) : "missing");
+  record("desktop.bottom-pad-24", header?.bottom === "24px", header ? header.bottom : "missing");
   await page.keyboard.press("Tab");
   const trapped = await page.evaluate(() => {
     const root = document.querySelector("[data-feedback-shell]");
@@ -188,6 +205,8 @@ try {
   await mobile.waitForFunction(() => document.documentElement.dataset.chrome === "phone", null, { timeout: 15_000 });
   record("phone.no-footer-feedback", (await mobile.getByTestId("footer-feedback").count()) === 0);
   await openFrom(mobile, "you-feedback", "sheet");
+  const phonePad = await mobile.locator("[data-feedback-shell] > [data-vaul-handle] + div").evaluate((el) => getComputedStyle(el).paddingTop);
+  record("phone.header-pad-12", phonePad === "12px", phonePad);
   await mobile.setViewportSize({ width: 390, height: 450 });
   await waitSheetSettled(mobile);
   await mobile.locator(".feedback-email").focus();
@@ -270,6 +289,8 @@ try {
   await gotoPath(pad, "/login");
   await pad.waitForFunction(() => document.documentElement.dataset.chrome === "tablet", null, { timeout: 15_000 });
   await openFrom(pad, "you-feedback", "sheet");
+  const tabletPad = await pad.locator("[data-feedback-shell] > [data-vaul-handle] + div").evaluate((el) => getComputedStyle(el).paddingTop);
+  record("tablet.header-pad-12", tabletPad === "12px", tabletPad);
   record("tablet.sheet", (await pad.locator('[data-feedback-shell="sheet"]').count()) === 1);
   await pad.keyboard.press("Escape");
 
