@@ -74,6 +74,9 @@ describe("editorial look seeding", () => {
       const { SEED_LOOKS } = (await vite.ssrLoadModule(
         "/src/lib/looks/seed.ts",
       )) as typeof import("./seed.ts");
+      const { SEED_LABEL_LOOKS } = (await vite.ssrLoadModule(
+        "/src/lib/labels/seed.ts",
+      )) as typeof import("../labels/seed.ts");
       const { pg, sql } = databases[0]!;
       assert.deepEqual(await sql`select id from seeded_items`, []);
       const existing = SEED_LOOKS[0];
@@ -210,7 +213,7 @@ describe("editorial look seeding", () => {
       assert.equal(afterUpgrade.some((row) => row.id === deleted.id), false);
       assert.equal(
         afterUpgrade.filter((row) => !legacyLooks.some((look) => look.id === row.id)).length,
-        28,
+        SEED_LOOKS.length - legacyLooks.length,
       );
       for (const row of existingRows) {
         const migrated = afterUpgrade.find((candidate) => candidate.id === row.id);
@@ -274,12 +277,40 @@ describe("editorial look seeding", () => {
       const backfilledIds = await sql<{ id: string }>`
         select id from seeded_items where kind = 'editorial_look' order by id
       `;
+      // 0012 is a one-time historical list. Later seed looks are added by seedCatalog, not this migration.
+      const historicalCreatorIds = [
+        "seed-slow-knit",
+        "seed-earth-layers",
+        "seed-soft-cardigan",
+        "seed-brown-study",
+        "seed-nora-camel-grey",
+        "seed-nora-quiet-office",
+        "seed-nora-black-satin",
+        "seed-nora-tofu-denim",
+        "seed-ines-ruby-hour",
+        "seed-ines-emerald-cocktail",
+        "seed-ines-midnight-champagne",
+        "seed-ines-velvet-soiree",
+        "seed-tobias-park-walk",
+        "seed-tobias-quiet-office-cord",
+        "seed-tobias-raw-denim-sunday",
+        "seed-tobias-wax-merino",
+        "seed-amara-oatmeal-utility-knit",
+        "seed-amara-charcoal-fleece-pleats",
+        "seed-amara-oat-cardigan-wide-denim",
+        "seed-amara-quilted-cord-commute",
+        "seed-leo-black-tie-minimal",
+        "seed-leo-midnight-navy",
+        "seed-leo-bordeaux-supper-club",
+        "seed-leo-black-on-black",
+        "seed-sofia-breton-weekend",
+        "seed-sofia-dune-path-midi",
+        "seed-sofia-sardine-blue-set",
+        "seed-sofia-sun-bleached-linen",
+      ];
       assert.deepEqual(
         backfilledIds.map((row) => row.id),
-        SEED_LOOKS.slice(6)
-          .filter((look) => look.id !== missingDuringBackfill.id)
-          .map((look) => look.id)
-          .sort(),
+        historicalCreatorIds.filter((id) => id !== missingDuringBackfill.id).sort(),
       );
 
       await seedCatalog(sql);
@@ -297,9 +328,15 @@ describe("editorial look seeding", () => {
       assert.ok(allLooks.every((row) => row.user_id.startsWith("seed-")));
       assert.equal(
         ledgerBeforeDelete.filter((row) => row.kind === "editorial_look").length,
-        34,
+        SEED_LOOKS.length,
       );
-      assert.equal(ledgerBeforeDelete.filter((row) => row.kind === "house_look").length, 7);
+      const { SEED_LABEL_LOOKS } = (await vite.ssrLoadModule(
+        "/src/lib/labels/seed.ts",
+      )) as typeof import("../labels/seed.ts");
+      assert.equal(
+        ledgerBeforeDelete.filter((row) => row.kind === "house_look").length,
+        SEED_LABEL_LOOKS.length,
+      );
 
       const deleted = SEED_LOOKS[10]!;
       await sql`delete from looks where id = ${deleted.id}`;
