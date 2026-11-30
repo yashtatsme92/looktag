@@ -35,10 +35,12 @@ import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
 import { Route as HousesApplyRouteImport } from './routes/houses_.apply'
 import { Route as LooksLookIdRouteImport } from './routes/looks.$lookId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiV1FeedbackRouteImport } from './routes/api/v1/feedback'
 import { Route as ApiV1LooksRouteImport } from './routes/api/v1/looks'
 import { Route as ApiV1MeRouteImport } from './routes/api/v1/me'
 import { Route as HousesLabelIdCollectionIdRouteImport } from './routes/houses_.$labelId_.$collectionId'
 import { Route as LooksLookIdEditRouteImport } from './routes/looks.$lookId_.edit'
+import { Route as ApiV1FeedbackOutboxRouteImport } from './routes/api/v1/feedback.outbox'
 import { Route as ApiV1LooksIdRouteImport } from './routes/api/v1/looks.$id'
 import { Route as ApiV1MeFollowsRouteImport } from './routes/api/v1/me.follows'
 import { Route as ApiV1MeMergeGuestRouteImport } from './routes/api/v1/me.merge-guest'
@@ -178,6 +180,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1FeedbackRoute = ApiV1FeedbackRouteImport.update({
+  id: '/api/v1/feedback',
+  path: '/api/v1/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1LooksRoute = ApiV1LooksRouteImport.update({
   id: '/api/v1/looks',
   path: '/api/v1/looks',
@@ -198,6 +205,11 @@ const LooksLookIdEditRoute = LooksLookIdEditRouteImport.update({
   id: '/looks/$lookId_/edit',
   path: '/looks/$lookId/edit',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1FeedbackOutboxRoute = ApiV1FeedbackOutboxRouteImport.update({
+  id: '/outbox',
+  path: '/outbox',
+  getParentRoute: () => ApiV1FeedbackRoute,
 } as any)
 const ApiV1LooksIdRoute = ApiV1LooksIdRouteImport.update({
   id: '/$id',
@@ -270,10 +282,12 @@ export interface FileRoutesByFullPath {
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
+  '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRoute
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -310,10 +324,12 @@ export interface FileRoutesByTo {
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
+  '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRoute
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -351,10 +367,12 @@ export interface FileRoutesById {
   '/houses_/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/houses_/$labelId_/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId_/edit': typeof LooksLookIdEditRoute
+  '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRoute
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -393,10 +411,12 @@ export interface FileRouteTypes {
     | '/houses/apply'
     | '/looks/$lookId'
     | '/api/auth/$'
+    | '/api/v1/feedback'
     | '/api/v1/looks'
     | '/api/v1/me'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
+    | '/api/v1/feedback/outbox'
     | '/api/v1/looks/$id'
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
@@ -433,10 +453,12 @@ export interface FileRouteTypes {
     | '/houses/apply'
     | '/looks/$lookId'
     | '/api/auth/$'
+    | '/api/v1/feedback'
     | '/api/v1/looks'
     | '/api/v1/me'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
+    | '/api/v1/feedback/outbox'
     | '/api/v1/looks/$id'
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
@@ -473,10 +495,12 @@ export interface FileRouteTypes {
     | '/houses_/apply'
     | '/looks/$lookId'
     | '/api/auth/$'
+    | '/api/v1/feedback'
     | '/api/v1/looks'
     | '/api/v1/me'
     | '/houses_/$labelId_/$collectionId'
     | '/looks/$lookId_/edit'
+    | '/api/v1/feedback/outbox'
     | '/api/v1/looks/$id'
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
@@ -514,6 +538,7 @@ export interface RootRouteChildren {
   HousesApplyRoute: typeof HousesApplyRoute
   LooksLookIdRoute: typeof LooksLookIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiV1FeedbackRoute: typeof ApiV1FeedbackRouteWithChildren
   ApiV1LooksRoute: typeof ApiV1LooksRouteWithChildren
   ApiV1MeRoute: typeof ApiV1MeRouteWithChildren
   HousesLabelIdCollectionIdRoute: typeof HousesLabelIdCollectionIdRoute
@@ -705,6 +730,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/feedback': {
+      id: '/api/v1/feedback'
+      path: '/api/v1/feedback'
+      fullPath: '/api/v1/feedback'
+      preLoaderRoute: typeof ApiV1FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/looks': {
       id: '/api/v1/looks'
       path: '/api/v1/looks'
@@ -732,6 +764,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/looks/$lookId/edit'
       preLoaderRoute: typeof LooksLookIdEditRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/feedback/outbox': {
+      id: '/api/v1/feedback/outbox'
+      path: '/outbox'
+      fullPath: '/api/v1/feedback/outbox'
+      preLoaderRoute: typeof ApiV1FeedbackOutboxRouteImport
+      parentRoute: typeof ApiV1FeedbackRoute
     }
     '/api/v1/looks/$id': {
       id: '/api/v1/looks/$id'
@@ -791,6 +830,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiV1FeedbackRouteChildren {
+  ApiV1FeedbackOutboxRoute: typeof ApiV1FeedbackOutboxRoute
+}
+
+const ApiV1FeedbackRouteChildren: ApiV1FeedbackRouteChildren = {
+  ApiV1FeedbackOutboxRoute: ApiV1FeedbackOutboxRoute,
+}
+
+const ApiV1FeedbackRouteWithChildren = ApiV1FeedbackRoute._addFileChildren(
+  ApiV1FeedbackRouteChildren,
+)
 
 interface ApiV1LooksRouteChildren {
   ApiV1LooksIdRoute: typeof ApiV1LooksIdRoute
@@ -872,6 +923,7 @@ const rootRouteChildren: RootRouteChildren = {
   HousesApplyRoute: HousesApplyRoute,
   LooksLookIdRoute: LooksLookIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiV1FeedbackRoute: ApiV1FeedbackRouteWithChildren,
   ApiV1LooksRoute: ApiV1LooksRouteWithChildren,
   ApiV1MeRoute: ApiV1MeRouteWithChildren,
   HousesLabelIdCollectionIdRoute: HousesLabelIdCollectionIdRoute,

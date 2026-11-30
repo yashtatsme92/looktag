@@ -43,6 +43,9 @@ jobs:
           export GROK_AUTH_ISSUER=https://auth.grok.me
           # Exercise baked seeded photos in the ephemeral PGlite test app; the backfill CLI is never run in CI.
           export MIGRATE_LOOK_PHOTOS=1
+          export EMAIL_PROVIDER=console
+          export FEEDBACK_CAPTURE=1
+          export FEEDBACK_TO=feedback@thelooktag.com
           npm run dev > /tmp/looktag-e2e-dev.log 2>&1 &
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
@@ -76,6 +79,7 @@ jobs:
           npm run test:e2e:auth-methods
           npm run test:ui
           npm run test:e2e:account
+          npm run test:e2e:feedback
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:domain
           # Links ON: wheel-scroll + footer hit-test at phone/tablet/desktop (#188 r2).
           kill "$app_pid" 2>/dev/null || true; pkill -f "vite dev" || true

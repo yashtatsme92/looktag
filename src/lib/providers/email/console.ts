@@ -7,5 +7,6 @@ export async function send(message: OutboundEmail): Promise<void> {
     subject: message.subject,
     text: message.text ?? "",
     html: message.html ?? "",
+    replyTo: message.replyTo ?? "",
   });
 }

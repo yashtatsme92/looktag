@@ -24,6 +24,8 @@ export const ANALYTICS_EVENTS = [
   "house_viewed",
   "style_card_tapped",
   "feed_view_switched",
+  "feedback_opened",
+  "feedback_sent",
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

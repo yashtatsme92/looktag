@@ -1,13 +1,14 @@
 import { FEED_FEATURES, type FeedFeatureKey } from "../home/engagement.ts";
 
 const ENUMS = {
-  source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin"]),
+  source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin", "footer"]),
   method: new Set(["google", "email"]),
   from: new Set(["feed", "house", "share", "deeplink"]),
   result: new Set(["ok", "gated", "unavailable", "quota"]),
   channel: new Set(["copy", "native", "sheet"]),
   to: new Set(["for_you", "following"]),
   surface: new Set(["phone", "tablet", "desktop", "pwa"]),
+  type: new Set(["idea", "problem", "other"]),
 } as const;
 
 const FEED_KEYS = new Set<string>(FEED_FEATURES.map((feature) => feature.key));

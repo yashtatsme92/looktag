@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { useRouterState } from "@tanstack/react-router";
 import { Download } from "lucide-react";
 import { InstallSheet } from "@/components/layout/install-sheet";
+import { FeedbackHost } from "@/components/feedback/feedback-host";
 import { NativeHeader } from "@/components/layout/native-header";
 import { NativePortalProvider } from "@/components/layout/native-portal";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -171,6 +172,7 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
           </main>
           {isFocusedRoute(pathname) ? null : <TabBar />}
           <InstallSheet />
+          <FeedbackHost />
         </div>
       </NativePortalProvider>
     </div>

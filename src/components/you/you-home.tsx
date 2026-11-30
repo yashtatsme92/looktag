@@ -16,6 +16,7 @@ import { useAccountSavedLoading, useSavedLookIds } from "@/lib/account/library";
 import { useLooksStore } from "@/lib/looks/store";
 import type { Look } from "@/lib/looks/types";
 import { useCachedLoad } from "@/lib/loading/cached-load";
+import { useFeedback } from "@/lib/feedback/store";
 
 type YouPane = "saved" | "drafts" | "profile";
 
@@ -67,6 +68,10 @@ export function YouHome({ user }: { user: AppUser | null }) {
       ) : null}
       {pane === "drafts" ? <DraftsPane draft={draft} /> : null}
       {pane === "profile" ? <ProfilePane user={user} onSignIn={() => setSheetOpen(true)} /> : null}
+
+      <button type="button" className="you-feedback" data-testid="you-feedback" onClick={() => useFeedback.getState().show("you")}>
+        Send feedback
+      </button>
 
       <AccountSheet
         open={sheetOpen}
