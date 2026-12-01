@@ -500,6 +500,7 @@ async function sharedCreator(page, viewport) {
   check(`${viewport}.creator.missing`, missing?.status() === 404, `status=${missing?.status()}`);
 
   await page.goto(origin, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.dataset.routeReady === "true", null, { timeout: 15_000 });
   const link = page.locator(viewport === "phone" || viewport === "webkit-phone"
     ? ".echo-meta a.echo-kicker" : ".wide-kicker-link").filter({ visible: true }).first();
   await link.waitFor({ timeout: 15_000 });

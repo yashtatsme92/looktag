@@ -41,8 +41,9 @@ where username_valid(lower(handle)) and not exists(select 1 from username_reserv
 order by username_key(handle), created_at, user_id
 on conflict (key) do nothing;
 do $$
-declare p record; next_handle text; why text; expiry timestamptz;
+declare p record; next_handle text; why text; expiry timestamptz; days integer;
 begin
+  select hold_days into days from username_settings where id='default';
   for p in select * from username_migration_profiles
     order by case when username_valid(lower(handle)) then 0 else 1 end, created_at, user_id loop
     why := null;
@@ -52,7 +53,7 @@ begin
     if why is not null then
       next_handle := username_default(p.display_name);
       update profiles set handle = next_handle, username_notice = true where user_id = p.user_id;
-      expiry := now() + interval '90 days';
+      expiry := case when days is null then null else now() + make_interval(days => days) end;
       insert into username_redirects values (lower(p.handle), p.user_id, expiry) on conflict do nothing;
       if not exists(select 1 from username_namespace where key = username_key(p.handle)) then
         insert into username_namespace values (username_key(p.handle), lower(p.handle), 'hold', p.user_id, expiry) on conflict do nothing;
@@ -109,6 +110,13 @@ begin
   return new;
 end $$;
 create trigger username_profile_guard before insert or update of handle or delete on profiles for each row execute function username_profile_guard();
+create function username_delete_user() returns trigger language plpgsql as $$
+begin
+  delete from looks where user_id=old.id;
+  delete from profiles where user_id=old.id;
+  return old;
+end $$;
+create trigger username_delete_user after delete on "user" for each row execute function username_delete_user();
 create function username_house_guard() returns trigger language plpgsql as $$
 declare held username_namespace%rowtype;
 begin

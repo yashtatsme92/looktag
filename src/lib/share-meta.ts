@@ -189,14 +189,12 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
   };
 }
 
-export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), imageSrc = ""): ShareMeta {
+export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), imageSrc = "", avatar = ""): ShareMeta {
   const canonical = absoluteUrl(`/@${encodeURIComponent(creator.handle)}`, origin);
   const title = `${creator.displayName} (@${creator.handle}) on ${APP_NAME}`;
   const description = creator.bio.trim() || `${creator.looks} ${creator.looks === 1 ? "look" : "looks"} on ${APP_NAME}`;
-  const image = absoluteUrl(
-    /^(?:https?:\/\/|\/(?!\/))/i.test(imageSrc) ? imageSrc : "/og.jpg",
-    origin,
-  );
+  const publicImage = (src: string) => /^(?:https?:\/\/|\/(?!\/))/i.test(src);
+  const image = absoluteUrl(publicImage(imageSrc) ? imageSrc : publicImage(avatar) ? avatar : "/og.jpg", origin);
   return {
     kind: "creator",
     title,

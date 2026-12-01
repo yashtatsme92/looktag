@@ -212,7 +212,7 @@ describe("error surfaces", () => {
 
   it("sign-out and profile load failures use the new copy", () => {
     assert.match(source("src/lib/auth/gates.tsx"), /COPY\.signOutFailed/);
-    assert.match(source("src/routes/creators.$userId.tsx"), /COPY\.signOutFailed/);
+    assert.match(source("src/routes/settings.profile.tsx"), /COPY\.signOutFailed/);
     assert.equal(COPY.signOutFailed, "We couldn't sign you out. Please try again.");
     assert.equal(COPY.loadProfile, "We couldn't load your profile. Try again.");
   });

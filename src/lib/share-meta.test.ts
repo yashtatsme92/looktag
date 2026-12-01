@@ -67,6 +67,10 @@ describe("creatorShareMeta", () => {
       creatorShareMeta(creator, "https://looktag.example", "data:image/jpeg;base64,AAAA").image,
       "https://looktag.example/og.jpg",
     );
+    assert.equal(
+      creatorShareMeta(creator, "https://looktag.example", "data:image/jpeg;base64,AAAA", "/avatar.jpg").image,
+      "https://looktag.example/avatar.jpg",
+    );
   });
 });
 

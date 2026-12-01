@@ -9,7 +9,7 @@ import { track } from "@/lib/analytics/runtime";
 import { getPublicCreator } from "@/lib/looks/looks-read";
 import { shareOrCopy } from "@/lib/looks/share";
 import { recordShareView } from "@/lib/share/api";
-import { absoluteUrl, creatorShareMeta, shareCacheHeaders, shareHead } from "@/lib/share-meta";
+import { absoluteUrl, creatorShareMeta, shareHead } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/@{$username}")({
   ssr: true,
@@ -22,11 +22,14 @@ export const Route = createFileRoute("/@{$username}")({
     }
     return { profile, origin: share.origin };
   },
-  headers: ({ loaderData }) => loaderData?.profile.looks.length ? shareCacheHeaders(true) : { "X-Robots-Tag": "noindex" },
+  headers: ({ loaderData }) => ({
+    "Cache-Control": "private, no-store",
+    ...(loaderData?.profile.looks.length ? {} : { "X-Robots-Tag": "noindex" }),
+  }),
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Creator not found — Looktag" }, { name: "robots", content: "noindex" }] };
     const { profile, origin } = loaderData;
-    const head = shareHead(creatorShareMeta(profile.creator, origin, profile.looks[0]?.images?.card || profile.looks[0]?.imageSrc || profile.avatar));
+    const head = shareHead(creatorShareMeta(profile.creator, origin, profile.looks[0]?.images?.card || profile.looks[0]?.imageSrc, profile.avatar));
     if (!profile.looks.length) head.meta = head.meta.map((tag) => "name" in tag && tag.name === "robots" ? { name: "robots", content: "noindex" } : tag);
     return head;
   },

@@ -22,6 +22,18 @@ test('migration, atomic claims, holds, cooldown, admin and House protection', as
     assert.equal(map.collision.username_notice, true);
     const audit = await pg.query<{old_handle:string;reason:string}>(`select old_handle,reason from username_audit order by old_handle`);
     assert.deepEqual(audit.rows, [{old_handle:'HouseBrand',reason:'conflict'},{old_handle:'a--b',reason:'invalid'}]);
+    const houseConflict = await pg.query<{user_id:string}>(`
+      select p.user_id from username_redirects r
+      join profiles p on p.user_id=r.user_id
+      where r.old_handle='housebrand' and (r.expires_at is null or r.expires_at > now())
+        and not exists (
+          select 1 from profiles current_profile where lower(current_profile.handle)='housebrand'
+          and current_profile.user_id not in (select id from fashion_labels)
+        )
+    `);
+    assert.equal(houseConflict.rows[0]?.user_id, 'collision');
+    const migrationHolds = await pg.query<{days:number}>(`select extract(day from (expires_at-created_at))::int as days from username_audit where action='reassignment'`);
+    assert.ok(migrationHolds.rows.every(row => row.days === 90));
     await pg.query(`select username_save_profile('email','x@y.example',null,null,null)`);
     assert.equal((await pg.query<{handle:string}>(`select handle from profiles where user_id='email'`)).rows[0].handle, 'creator2');
     await assert.rejects(pg.query(`select username_save_profile('new','Name','ADA',null,null)`), /username_taken/);
@@ -39,11 +51,22 @@ test('migration, atomic claims, holds, cooldown, admin and House protection', as
     await pg.query(`select username_save_profile('new','Name','ada',null,null)`);
     await pg.query(`select username_force_rename('new','admin')`);
     assert.equal((await pg.query<{username_notice:boolean}>(`select username_notice from profiles where user_id='new'`)).rows[0].username_notice,true);
+    const forced = await pg.query<{old_handle:string;new_handle:string;actor_id:string}>(`select old_handle,new_handle,actor_id from username_audit where action='force_rename' and user_id='new'`);
+    assert.equal(forced.rows.length,1);
+    assert.notEqual(forced.rows[0].old_handle,forced.rows[0].new_handle);
+    assert.equal(forced.rows[0].actor_id,'admin');
     await pg.query(`select username_admin_reserve('admin','ada',true)`);
     await assert.rejects(pg.query(`select username_admin_reserve('admin','admin',false)`), /username_locked_or_missing/);
     await pg.query(`delete from profiles where user_id='other'`);
     assert.equal((await pg.query<{user_id:string|null}>(`select user_id from username_redirects where old_handle='another'`)).rows[0].user_id,null);
     await assert.rejects(pg.query(`select username_save_profile('third','Name','another',null,null)`), /username_taken/);
+    await pg.query(`insert into "user" (id,name,email,"emailVerified") values ('deleted','Deleted','deleted@example.test',true)`);
+    await pg.query(`select username_save_profile('deleted','Deleted','deletedname',null,null)`);
+    await pg.query(`insert into looks (id,user_id,title,caption,creator_name,image_src,moods_json,tags_json,pin_count,compared_count,retailer_count,published,created_at,updated_at) values ('deleted-look','deleted','Look','','Deleted','','[]','[]',0,0,0,true,1,1)`);
+    await pg.query(`delete from "user" where id='deleted'`);
+    assert.equal((await pg.query(`select * from profiles where user_id='deleted'`)).rows.length,0);
+    assert.equal((await pg.query(`select * from looks where user_id='deleted'`)).rows.length,0);
+    await assert.rejects(pg.query(`select username_save_profile('third','Name','deletedname',null,null)`), /username_taken/);
     const results = await Promise.allSettled([
       pg.query(`select username_save_profile('race1','Race','race.name',null,null)`),
       pg.query(`select username_save_profile('race2','Race','race_name',null,null)`),

@@ -184,7 +184,11 @@ export const getPublicCreator = createServerFn({ method: "GET" })
             join profiles p on p.user_id = r.user_id
             where r.old_handle = ${username} and (r.expires_at is null or r.expires_at > now())
               and p.disabled = false and p.user_id not in (select id from fashion_labels)
-              and not exists (select 1 from profiles current_profile where lower(current_profile.handle) = ${username})
+              and not exists (
+                select 1 from profiles current_profile
+                where lower(current_profile.handle) = ${username}
+                  and current_profile.user_id not in (select id from fashion_labels)
+              )
             limit 1
           `;
       if (!rows[0]) return null;
