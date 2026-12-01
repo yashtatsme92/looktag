@@ -488,6 +488,15 @@ async function sharedCreator(page, viewport) {
   check(`${viewport}.creator.canonical-redirect`,
     mixedCase.status() === 301 && mixedCase.headers().location === CREATOR_PATH,
     `status=${mixedCase.status()} location=${mixedCase.headers().location}`);
+  const houseLook = await page.request.get(`${origin}/looks/house-noir-column`);
+  const houseHtml = await houseLook.text();
+  check(`${viewport}.creator.house-link`,
+    houseLook.status() === 200 && houseHtml.includes('href="/houses/label-atelier-noir"'),
+    `status=${houseLook.status()}`);
+  const oldHouse = await page.request.get(`${origin}/creators/label-atelier-noir`, { maxRedirects: 0 });
+  check(`${viewport}.creator.legacy-house-link`,
+    oldHouse.status() === 302 && oldHouse.headers().location === "/houses/label-atelier-noir",
+    `status=${oldHouse.status()} location=${oldHouse.headers().location}`);
   await directPage(page, viewport, CREATOR_PATH, "creator", () =>
     page.getByRole("heading", { name: "Maya Chen" }).waitFor({ timeout: 12_000 }),
   );

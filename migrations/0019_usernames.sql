@@ -30,6 +30,18 @@ end $$;
 -- Houses win; their corresponding profile rows are intentionally not creator claims.
 insert into username_namespace(key,handle,kind,owner_id)
 select distinct on (username_key(handle)) username_key(handle), lower(handle), 'house', id from fashion_labels order by username_key(handle), id;
+insert into username_namespace(key,handle,kind,owner_id)
+select username_key(seed.handle), seed.handle, 'house', seed.id
+from (values
+  ('label-atelier-noir','ateliernoir'), ('label-salt-loom','saltloom'),
+  ('label-press-line','pressline'), ('label-sunday-studio','sundaystudio'),
+  ('label-halvard-dune','halvarddune'), ('label-fernhollow','fernhollow'),
+  ('label-maison-calve','maisoncalve'), ('label-casimir-noon','casimirnoon'),
+  ('label-nordmark-knit','nordmarkknit'), ('label-ashby-reed','ashbyreed'),
+  ('label-baltic-hem','baltichem'), ('label-thistlewick','thistlewick')
+) as seed(id,handle)
+where not exists(select 1 from fashion_labels where id=seed.id)
+on conflict (key) do nothing;
 create temporary table username_migration_profiles on commit drop as
 select * from profiles where not exists (select 1 from fashion_labels f where f.id = profiles.user_id);
 update profiles set handle = '~migration~' || md5(user_id)
@@ -126,7 +138,9 @@ begin
   if tg_op='UPDATE' and lower(new.handle)=lower(old.handle) then return new; end if;
   select * into held from username_namespace where key=username_key(new.handle);
   if found then
-    if held.kind='hold' and held.expires_at is not null and held.expires_at <= now() then
+    if held.kind='house' and held.owner_id=new.id then
+      return new;
+    elsif held.kind='hold' and held.expires_at is not null and held.expires_at <= now() then
       delete from username_namespace where key=held.key;
       delete from username_redirects where username_key(old_handle)=held.key and expires_at is not null and expires_at <= now();
     else raise exception 'username_taken' using errcode='23505'; end if;
@@ -170,6 +184,7 @@ begin
   next_handle := username_default(p.display_name);
   update profiles set username_changed_at=null where user_id=uid;
   update profiles set handle=next_handle, username_notice=true where user_id=uid;
+  update profiles set username_changed_at=null where user_id=uid;
   update username_audit set action='force_rename',actor_id=actor,reason='admin action'
     where id=(select max(id) from username_audit where action='rename' and user_id=uid);
 end $$;

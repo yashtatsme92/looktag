@@ -18,7 +18,12 @@ export const Route = createFileRoute("/@{$username}")({
     const share = await recordShareView({ data: { kind: "creator", id: params.username, found: Boolean(profile) } });
     if (!profile) throw notFound();
     if (params.username !== profile.creator.handle) {
-      throw redirect({ href: `/@${profile.creator.handle}`, statusCode: 301 });
+      const caseOnly = params.username.toLowerCase() === profile.creator.handle;
+      throw redirect({
+        href: `/@${profile.creator.handle}`,
+        statusCode: caseOnly ? 301 : 302,
+        headers: caseOnly ? undefined : { "Cache-Control": "private, no-store" },
+      });
     }
     return { profile, origin: share.origin };
   },
