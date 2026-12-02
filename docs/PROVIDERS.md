@@ -89,11 +89,17 @@ Env: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID`, `APPLE_CLIEN
 
 ## email
 
-Interface: `send({ to, subject, html, text })`.
+Interface: `send({ to, subject, html, text, replyTo })`.
 
-Adapter: `console.ts` only. Not wired to any flow.
+Adapters: `console.ts` (default) and `resend.ts`.
 
-Env: `EMAIL_PROVIDER=console` (default `console`).
+Env:
+
+- `EMAIL_PROVIDER=console|resend`. Unset is `console`, including local and tests.
+- `RESEND_API_KEY` when `EMAIL_PROVIDER=resend`. Production exits at startup if that key is missing. The key is never logged.
+- `EMAIL_FROM`, such as `Looktag <feedback@thelooktag.com>`. Unset uses that address. It must be on a domain verified in Resend.
+
+A Resend HTTP error throws. Feedback stores the row, returns `send_failed`, and the form keeps the text.
 
 ## Boundary check
 

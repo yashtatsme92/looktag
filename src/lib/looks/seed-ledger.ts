@@ -1,5 +1,6 @@
 import type { Sql } from "@/lib/db";
 import { SEED_STYLES, SEED_LABELS, SEED_LABEL_LOOKS } from "@/lib/labels/seed";
+import { insertValues, uniqueBy } from "@/lib/db/batch";
 import { imageKey, productKey } from "../../../scripts/seed-ledger.mjs";
 import { SEED_LOOKS } from "./seed";
 
@@ -28,11 +29,13 @@ export async function recordRepoSeedLedger(sql: Sql): Promise<void> {
       if (image) rows.push(["image", image]);
     }
   }
-  for (const [kind, id] of rows) {
-    await sql`
-      insert into seeded_items (kind, id)
-      values (${kind}, ${id})
-      on conflict (kind, id) do nothing
-    `;
-  }
+  const unique = uniqueBy(rows, ([kind, id]) => `${kind}\0${id}`);
+  await insertValues(
+    sql,
+    "seeded_items",
+    ["kind", "id"],
+    unique,
+    "on conflict (kind, id) do nothing",
+    ["text", "text"],
+  );
 }

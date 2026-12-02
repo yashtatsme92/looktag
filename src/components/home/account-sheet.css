@@ -19,4 +19,9 @@
   html[data-chrome="desktop"] [data-vaul-drawer].account-sheet-modal [data-vaul-handle] {
     display: none;
   }
+
+  /* DrawerHeader is the block after the handle. 24px only on the desktop modal. */
+  html[data-chrome="desktop"] [data-vaul-drawer].account-sheet-modal > [data-vaul-handle] + div {
+    padding-top: 24px;
+  }
 }

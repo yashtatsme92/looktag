@@ -46,6 +46,7 @@ export const RETAILERS: Retailer[] = [
   { id: "aritzia", name: "Aritzia", domains: ["aritzia.com"] },
   { id: "reformation", name: "Reformation", domains: ["thereformation.com"] },
   { id: "sezane", name: "Sézane", domains: ["sezane.com"] },
+  { id: "hugoboss", name: "Hugo Boss", domains: ["hugoboss.com"] },
   { id: "everlane", name: "Everlane", domains: ["everlane.com"] },
   { id: "madewell", name: "Madewell", domains: ["madewell.com"] },
   { id: "jcrew", name: "J.Crew", domains: ["jcrew.com"] },
@@ -191,6 +192,7 @@ export function isProductUrl(value: string): boolean {
       return /\/product\//i.test(path);
     }
     if (host.includes("sezane.com")) return /\/product\//i.test(path);
+    if (host.includes("hugoboss.com")) return /hbeu\d+/i.test(path);
 
     return true;
   } catch {

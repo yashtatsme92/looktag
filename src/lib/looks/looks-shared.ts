@@ -11,6 +11,7 @@ import { SEED_LOOKS } from "./seed";
 import { parseStoredLookImages, toPublicImages } from "./image-variants";
 import { recordRepoSeedLedger } from "./seed-ledger";
 import { ensureFashionLabels } from "@/lib/labels/api";
+import { uniqueBy } from "@/lib/db/batch";
 
 export type CreatorProfile = {
   userId: string;
@@ -141,25 +142,31 @@ export async function insertLookRow(sql: Sql, look: Look, userId: string) {
 const editorialLooksSeeded = new WeakSet<Sql>();
 const editorialSeedPromises = new WeakMap<Sql, Promise<void>>();
 
-async function insertEditorialSeed(sql: Sql, look: Look) {
-  const stats = lookStats(look);
-  await sql.query(
-    `with new_seed as (
-      insert into seeded_items (kind, id)
-      values ('editorial_look', $1)
-      on conflict (kind, id) do nothing
-      returning id
-    ),
-    inserted_look as (
-      insert into looks (${LOOK_INSERT_COLUMNS})
-      select
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, true, $12, $13, $14, $15
-      from new_seed
-      on conflict (id) do nothing
-      returning id
-    )
-    select id from inserted_look`,
-    [
+const EDITORIAL_CASTS = [
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "text",
+  "integer",
+  "integer",
+  "integer",
+  "bigint",
+  "bigint",
+  "text",
+  "text",
+] as const;
+
+async function insertEditorialSeed(sql: Sql, looks: readonly Look[]) {
+  const unique = uniqueBy(looks, (look) => look.id);
+  if (unique.length === 0) return;
+  const params: unknown[] = [];
+  const tuples = unique.map((look) => {
+    const stats = lookStats(look);
+    const values = [
       look.id,
       look.userId || EDITORIAL_USER_ID,
       look.title.trim(),
@@ -175,7 +182,35 @@ async function insertEditorialSeed(sql: Sql, look: Look) {
       look.updatedAt,
       look.collectionId ?? null,
       look.crop ? JSON.stringify(look.crop) : null,
-    ],
+    ];
+    const cells = values.map((value, column) => {
+      params.push(value);
+      return `$${params.length}::${EDITORIAL_CASTS[column]}`;
+    });
+    return `(${cells.join(", ")})`;
+  });
+  await sql.query(
+    `with input(
+      id, user_id, title, caption, creator_name, image_src, moods_json, tags_json,
+      pin_count, compared_count, retailer_count, created_at, updated_at, collection_id, crop_json
+    ) as (
+      values ${tuples.join(", ")}
+    ),
+    new_seed as (
+      insert into seeded_items (kind, id)
+      select 'editorial_look', id from input
+      on conflict (kind, id) do nothing
+      returning id
+    )
+    insert into looks (${LOOK_INSERT_COLUMNS})
+    select
+      input.id, input.user_id, input.title, input.caption, input.creator_name, input.image_src,
+      input.moods_json, input.tags_json, input.pin_count, input.compared_count, input.retailer_count,
+      true, input.created_at, input.updated_at, input.collection_id, input.crop_json
+    from input
+    inner join new_seed on new_seed.id = input.id
+    on conflict (id) do nothing`,
+    params,
   );
 }
 
@@ -183,11 +218,7 @@ export async function ensureEditorialLooks(sql: Sql) {
   if (editorialLooksSeeded.has(sql)) return;
   let promise = editorialSeedPromises.get(sql);
   if (!promise) {
-    promise = (async () => {
-      for (const look of SEED_LOOKS) {
-        await insertEditorialSeed(sql, look);
-      }
-    })();
+    promise = insertEditorialSeed(sql, SEED_LOOKS);
     editorialSeedPromises.set(sql, promise);
   }
   try {

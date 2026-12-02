@@ -1,6 +1,7 @@
 import { slugHandle } from "./handle.ts";
 import { EDITORIAL_USER_ID } from "./types.ts";
 import type { Sql } from "../providers/db/types.ts";
+import { updatePairs } from "../db/batch.ts";
 
 /** Stable id for a seeded creator. The same name always maps to the same record. */
 export function seededCreatorId(name: string): string {
@@ -21,13 +22,16 @@ const seededCreatorsDone = new WeakSet<Sql>();
 export async function ensureSeededCreators(sql: Sql, looks: readonly SeededLookLink[]): Promise<void> {
   if (seededCreatorsDone.has(sql)) return;
   const creators = new Map<string, string>();
+  const links: Array<readonly [string, string]> = [];
   for (const look of looks) {
-    creators.set(look.userId, look.creator.trim() || "Creator");
-    await sql`
-      update looks set user_id = ${look.userId}
-      where id = ${look.id} and user_id = ${EDITORIAL_USER_ID}
-    `;
+    const name = look.creator.trim() || "Creator";
+    creators.set(look.userId, name);
+    links.push([look.id, look.userId]);
   }
+  await updatePairs(sql, "looks", "id", "user_id", links, {
+    andSql: "t.user_id = $1::text",
+    andParams: [EDITORIAL_USER_ID],
+  });
   creators.set(EDITORIAL_USER_ID, "Editorial");
   for (const [userId, name] of creators) {
     const existing = await sql<{ user_id: string }>`

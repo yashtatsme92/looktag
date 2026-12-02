@@ -1,10 +1,11 @@
-export type EmailProviderName = "console";
+export type EmailProviderName = "console" | "resend";
 
 export type OutboundEmail = {
   to: string;
   subject: string;
   html?: string;
   text?: string;
+  replyTo?: string;
 };
 
 export interface EmailSender {

@@ -322,10 +322,48 @@ export default defineConfig(({ command, isPreview }) => ({
     ingestDevPlugin(),
     {
       name: "looktag-provider-boot",
-      configureServer() {
+      configureServer(server) {
+        let pending: Promise<void> | undefined;
+        const seedDevCatalog = () => {
+          if ((process.env.NODE_ENV ?? "").trim() === "production") return Promise.resolve();
+          pending ??= (async () => {
+            const database = (await server.ssrLoadModule("/src/lib/db.ts")) as {
+              getSql: () => Promise<{ query: (text: string, params?: unknown[]) => Promise<unknown[]> }>;
+            };
+            const looks = (await server.ssrLoadModule("/src/lib/looks/looks-shared.ts")) as {
+              seedCatalog: (sql: object) => Promise<void>;
+            };
+            const crops = (await server.ssrLoadModule("/scripts/backfill-look-crops.mjs")) as {
+              backfillLookCrops: (sql: object) => Promise<unknown>;
+            };
+            const variants = (await server.ssrLoadModule("/src/lib/looks/image-variants.ts")) as {
+              requestPhotoMigrationEnabled: (env: NodeJS.ProcessEnv) => boolean;
+            };
+            const sql = await database.getSql();
+            await looks.seedCatalog(sql);
+            await crops.backfillLookCrops(sql);
+            if (variants.requestPhotoMigrationEnabled(process.env)) {
+              const photos = (await server.ssrLoadModule("/src/lib/looks/migrate-photos.server.ts")) as {
+                migrateLookPhotos: (sql: object) => Promise<unknown>;
+              };
+              await photos.migrateLookPhotos(sql);
+            }
+          })().catch((error: unknown) => {
+            pending = undefined;
+            throw error;
+          });
+          return pending;
+        };
+        server.middlewares.use((_req, _res, next) => {
+          void seedDevCatalog().then(
+            () => next(),
+            (error: unknown) => next(error instanceof Error ? error : new Error("Catalog seed failed")),
+          );
+        });
         return async () => {
           const { bootProviders } = await import("./src/lib/providers/boot.ts");
           bootProviders();
+          void seedDevCatalog();
         };
       },
     },
