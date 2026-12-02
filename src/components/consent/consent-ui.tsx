@@ -81,6 +81,10 @@ function isLookPath(pathname: string): boolean {
   return /^\/looks\/[^/]+$/.test(pathname);
 }
 
+function isStudioPath(pathname: string): boolean {
+  return pathname === "/create" || /\/looks\/[^/]+\/edit$/.test(pathname);
+}
+
 export function ConsentProvider({ boot, children }: { boot: ConsentBoot; children: ReactNode }) {
   const [stored, setStored] = useState<StoredConsent>(boot.stored);
   const [region] = useState<ConsentRegion>(boot.region);
@@ -227,7 +231,7 @@ export function ConsentProvider({ boot, children }: { boot: ConsentBoot; childre
 
   const legal = LEGAL.has(pathname);
   const look = isLookPath(pathname);
-  const show = Boolean(view.banner) && !dismissed && !legal && !overlayOpen && !choicesOpen && !indiaOpen;
+  const show = Boolean(view.banner) && !dismissed && !legal && !isStudioPath(pathname) && !overlayOpen && !choicesOpen && !indiaOpen;
 
   const value: ConsentContextValue = {
     view,
