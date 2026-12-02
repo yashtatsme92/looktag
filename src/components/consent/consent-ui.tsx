@@ -85,6 +85,10 @@ function isStudioPath(pathname: string): boolean {
   return pathname === "/create" || /\/looks\/[^/]+\/edit$/.test(pathname);
 }
 
+function isLoginPath(pathname: string): boolean {
+  return pathname === "/login";
+}
+
 export function ConsentProvider({ boot, children }: { boot: ConsentBoot; children: ReactNode }) {
   const [stored, setStored] = useState<StoredConsent>(boot.stored);
   const [region] = useState<ConsentRegion>(boot.region);
@@ -247,7 +251,8 @@ export function ConsentProvider({ boot, children }: { boot: ConsentBoot; childre
   return (
     <ConsentContext.Provider value={value}>
       {children}
-      {show && chrome !== "phone" && !look ? <ConsentCard /> : null}
+      {/* The bottom-left card covers Admin sign in on a short desktop login page. Phone still uses the dock. */}
+      {show && chrome !== "phone" && !look && !isLoginPath(pathname) ? <ConsentCard /> : null}
       <ConsentDialog open={choicesOpen} phone={chrome === "phone"} title={CHOICES_TITLE} onClose={() => setChoicesOpen(false)}>
         <ChoicesBody view={view} onSave={(on) => act(on ? "save-on" : "save-off")} onCancel={() => setChoicesOpen(false)} />
       </ConsentDialog>
