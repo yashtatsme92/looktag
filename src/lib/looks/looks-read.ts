@@ -118,7 +118,6 @@ export const getPublicCreator = createServerFn({ method: "GET" })
     .validator((input: { username?: string; userId?: string }) => input)
     .handler(async ({ data }) => {
       const sql = await getSql();
-      await seedAndBackfillLooks(sql);
       const username = (data.username ?? "").toLowerCase();
       const rows = data.userId
         ? await sql<{ user_id: string }>`select user_id from profiles where user_id = ${data.userId} and disabled = false and user_id not in (select id from fashion_labels) limit 1`
@@ -138,7 +137,7 @@ export const getPublicCreator = createServerFn({ method: "GET" })
             limit 1
           `;
       if (!rows[0]) return null;
-      const settings = await readSettings();
+      const settings = await readPublicSettings(sql);
       const profile = await creatorPayload(sql, rows[0].user_id, {
         look: settings.scoreLook, pin: settings.scorePin, compared: settings.scoreCompared,
       });
@@ -149,7 +148,6 @@ export const getPublicCreator = createServerFn({ method: "GET" })
 
 export const listPublicCreatorHandles = createServerFn({ method: "GET" }).handler(async () => {
     const sql = await getSql();
-    await seedAndBackfillLooks(sql);
     const rows = await sql<{ handle: string }>`
       select distinct p.handle from profiles p
       join looks l on l.user_id = p.user_id and l.published = true
