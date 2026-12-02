@@ -23,8 +23,9 @@ export const Route = createFileRoute("/api/v1/looks/$id")({
         const parsed = getLookRequestSchema.safeParse(params);
         if (!parsed.success) return json(looksApiErrorSchema.parse({ error: "Bad request" }), 400);
         try {
-          const { getLookById } = await import("@/lib/looks/looks-read");
-          const look = await getLookById({ data: parsed.data.id });
+          const { getSql } = await import("@/lib/db");
+          const { readLookById } = await import("@/server/services/looks");
+          const look = await readLookById(await getSql(), parsed.data.id);
           if (!look) return json(looksApiErrorSchema.parse({ error: "Not found" }), 404);
           const response = getLookResponseSchema.safeParse(look);
           if (!response.success) {

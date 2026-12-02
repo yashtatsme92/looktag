@@ -14,6 +14,7 @@
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY packages/shared/package.json packages/shared/package.json
 RUN npm ci
 COPY . .
 # Declared with no default so the image never bakes a key that is not passed in.
