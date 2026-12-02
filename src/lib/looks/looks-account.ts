@@ -8,6 +8,7 @@ import { getSql } from "@/lib/db";
 import { withSpan } from "@/lib/observability/instrument";
 import { readSettings } from "@/lib/settings/store.server";
 import { parseProfileFields } from "./profile";
+import { readMyAccount } from "@/server/services/profiles";
 import {
   upsertProfile,
   loadAccount,
@@ -35,7 +36,7 @@ export const getMyAccount = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    return loadAccount(sql, context.userId);
+    return readMyAccount(sql, context.userId);
   });
 
 export const updateMyProfile = createServerFn({ method: "POST" })

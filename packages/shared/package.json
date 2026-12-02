@@ -1,0 +1,21 @@
+{
+  "name": "@looktag/shared",
+  "version": "2.5.64",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./account-api": "./src/account-api.ts",
+    "./design": "./src/design.ts",
+    "./feedback-api": "./src/feedback-api.ts",
+    "./look-types": "./src/look-types.ts",
+    "./looks-api": "./src/looks-api.ts",
+    "./offers": "./src/offers.ts",
+    "./price": "./src/price.ts",
+    "./region": "./src/region.ts",
+    "./retailers": "./src/retailers.ts"
+  },
+  "peerDependencies": {
+    "zod": "^4.4.0"
+  }
+}

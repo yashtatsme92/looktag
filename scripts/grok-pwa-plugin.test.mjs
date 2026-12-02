@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { chdir } from "node:process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
@@ -21,6 +22,11 @@ import { isSharePath } from "../src/lib/pwa/boot.ts";
 import { grokPwaPlugin, renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Injector cases assume an empty workspace. Looktag's tracked site.json and
+// public/og.jpg would otherwise replace the title and card these tests pin.
+// Reads of the real app still go through TEMPLATE_ROOT.
+chdir(mkdtempSync(join(tmpdir(), "grok-pwa-empty-")));
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");

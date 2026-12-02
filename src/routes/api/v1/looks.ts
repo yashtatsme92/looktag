@@ -22,8 +22,9 @@ export const Route = createFileRoute("/api/v1/looks")({
         }
         try {
           listLooksRequestSchema.parse(Object.fromEntries(new URL(request.url).searchParams));
-          const { listPublicLooks } = await import("@/lib/looks/looks-read");
-          const looks = await listPublicLooks();
+          const { getSql } = await import("@/lib/db");
+          const { readPublicLookList } = await import("@/server/services/looks");
+          const looks = await readPublicLookList(await getSql());
           const response = [];
           for (const look of looks) {
             const parsed = lookResponseSchema.safeParse(look);
