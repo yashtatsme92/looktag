@@ -34,6 +34,11 @@ function slug(path) {
 
 /** Scroll the footer into view, then hit-test the centre of the footer and every link. */
 async function assertFooterReachable(page, vp) {
+  const decline = page.locator("[data-consent-banner] button").filter({ hasText: /^(Decline|Opt out)$/ });
+  if (await decline.count()) {
+    await decline.first().click();
+    await page.locator("[data-consent-banner]").first().waitFor({ state: "detached", timeout: 8_000 });
+  }
   const footer = page.getByTestId("site-footer");
   await footer.scrollIntoViewIfNeeded({ timeout: 10_000 });
   await page.waitForTimeout(300);
