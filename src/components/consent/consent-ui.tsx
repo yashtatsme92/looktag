@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -22,7 +22,7 @@ import {
   bannerCopy,
 } from "@/lib/consent/copy";
 import { clearPosthogStorage, postConsentDecision, type ConsentBoot } from "@/lib/consent/client";
-import { triggerLookShop } from "@/lib/consent/look-shop";
+import { consumeDockShopFocus, triggerLookShop } from "@/lib/consent/look-shop";
 import {
   choiceStatus,
   consentView,
@@ -402,6 +402,11 @@ export function ConsentPhoneDock() {
 function CompactLine() {
   const { view, openChoices } = useConsent();
   const copy = bannerCopy(view.banner || "opt-in", view.region, true);
+  const shopRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!consumeDockShopFocus()) return;
+    shopRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <>
       <p className="consent-look-line">
@@ -413,6 +418,7 @@ function CompactLine() {
       <ActionRow reviewOnCompact />
       <div className="consent-look-rule" />
       <button
+        ref={shopRef}
         type="button"
         className="look-plate-shop look-plate-shop-ink look-plate-shop-full"
         data-consent-shop=""

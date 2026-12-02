@@ -240,6 +240,31 @@ export async function assertGuestSurface(page, label, kind) {
     }
     if (kind === "look" && label.endsWith(".390")) {
       const shop = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const style = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return style.display !== "none" && style.visibility !== "hidden" && rect.width > 2 && rect.height > 2;
+        };
+        const dock = document.querySelector("[data-consent-shop]");
+        if (visible(dock)) {
+          const style = getComputedStyle(dock);
+          const rect = dock.getBoundingClientRect();
+          const host = dock.parentElement;
+          const hostStyle = host ? getComputedStyle(host) : null;
+          const pad = hostStyle ? parseFloat(hostStyle.paddingLeft) + parseFloat(hostStyle.paddingRight) : 0;
+          const shops = [...document.querySelectorAll(".look-plate-shop")].filter(visible);
+          return {
+            bg: style.backgroundColor,
+            color: style.color,
+            height: rect.height,
+            radius: style.borderRadius,
+            width: rect.width,
+            rowWidth: host ? host.clientWidth - pad : 0,
+            filled: shops.length,
+            filledText: shops.map((el) => el.textContent.replace(/\s+/g, " ").trim()).join("|"),
+          };
+        }
         const meta = document.querySelector(".look-plate-meta");
         const button = meta?.querySelector(".look-plate-shop");
         const row = meta?.querySelector(".echo-kicker-row");
