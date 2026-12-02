@@ -144,6 +144,14 @@ html[data-session="admin"] .consent-dock {
   box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08), 0 12px 32px -12px rgba(17, 17, 17, 0.28);
 }
 
+html[data-consent-card] body {
+  padding-bottom: var(--consent-card-space, 0px);
+}
+
+html[data-consent-card] [data-testid="site-footer"] {
+  scroll-margin-bottom: var(--consent-card-space, 0px);
+}
+
 .consent-strip {
   flex: 1;
   display: flex;

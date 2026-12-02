@@ -455,6 +455,30 @@ function ConsentCard() {
   const { view } = useConsent();
   const ref = useRef<HTMLElement>(null);
   useSeen(view.pendingSeen, ref);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const apply = () => {
+      const el = ref.current;
+      if (!el) return false;
+      // Bottom offset is 24px. Leave a gap so the footer can sit fully above the card.
+      const space = Math.ceil(el.getBoundingClientRect().height + 48);
+      root.setAttribute("data-consent-card", "");
+      root.style.setProperty("--consent-card-space", `${space}px`);
+      return true;
+    };
+    const clear = () => {
+      root.removeAttribute("data-consent-card");
+      root.style.removeProperty("--consent-card-space");
+    };
+    if (apply()) return clear;
+    const id = requestAnimationFrame(() => {
+      apply();
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      clear();
+    };
+  }, [view.banner, view.region]);
   if (typeof document === "undefined") return null;
   return createPortal(
     <section ref={ref} className="consent-banner consent-card" role="region" aria-label="Privacy choice" data-consent-banner="card">
