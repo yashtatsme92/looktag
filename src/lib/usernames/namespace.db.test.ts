@@ -11,7 +11,7 @@ test('migration, atomic claims, holds, cooldown, admin and House protection', as
   try {
     for (const name of ['0001_auth.sql', '0002_looks.sql', '0004_studio.sql', '0007_houses_admin.sql', '0008_profile_details.sql']) await pg.exec(await migration(name));
     await pg.exec(`insert into fashion_labels (id,name,handle,created_at) values ('house','House','housebrand',1);
-      insert into profiles (user_id,display_name,handle) values ('house','House','housebrand'), ('collision','House Brand','HouseBrand'), ('invalid','Ada','a--b'), ('other','Ada','ada'), ('case','Case','CaseName'), ('seed-conflict','Atelier Noir','ateliernoir');`);
+      insert into profiles (user_id,display_name,handle) values ('house','House','housebrand'), ('collision','House Brand','HouseBrand'), ('invalid','Ada','a--b'), ('other','Ada','ada'), ('case','Case','CaseName'), ('seed-conflict','Atelier Noir','ateliernoir'), ('new-seed-conflict','Stein Binder','steinbinder');`);
     await pg.transaction(async tx => tx.exec(await migration('0019_usernames.sql')));
     const profiles = await pg.query<{user_id:string;handle:string;username_notice:boolean}>(`select user_id,handle,username_notice from profiles order by user_id`);
     const map = Object.fromEntries(profiles.rows.map(row => [row.user_id,row]));
@@ -21,9 +21,10 @@ test('migration, atomic claims, holds, cooldown, admin and House protection', as
     assert.equal(map.other.handle, 'ada');
     assert.equal(map.case.handle, 'casename');
     assert.equal(map['seed-conflict'].handle, 'ateliernoir2');
+    assert.equal(map['new-seed-conflict'].handle, 'steinbinder2');
     assert.equal(map.collision.username_notice, true);
     const audit = await pg.query<{old_handle:string;reason:string}>(`select old_handle,reason from username_audit order by old_handle`);
-    assert.deepEqual(audit.rows, [{old_handle:'HouseBrand',reason:'conflict'},{old_handle:'a--b',reason:'invalid'},{old_handle:'ateliernoir',reason:'conflict'}]);
+    assert.deepEqual(audit.rows, [{old_handle:'HouseBrand',reason:'conflict'},{old_handle:'a--b',reason:'invalid'},{old_handle:'ateliernoir',reason:'conflict'},{old_handle:'steinbinder',reason:'conflict'}]);
     const seeded = await pg.query<{owner_id:string;handle:string}>(`select owner_id,handle from username_namespace where kind='house'`);
     for (const house of SEED_LABELS) {
       assert.ok(seeded.rows.some(row => row.owner_id === house.id && row.handle === house.handle));

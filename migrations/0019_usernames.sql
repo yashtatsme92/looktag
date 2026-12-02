@@ -38,7 +38,9 @@ from (values
   ('label-halvard-dune','halvarddune'), ('label-fernhollow','fernhollow'),
   ('label-maison-calve','maisoncalve'), ('label-casimir-noon','casimirnoon'),
   ('label-nordmark-knit','nordmarkknit'), ('label-ashby-reed','ashbyreed'),
-  ('label-baltic-hem','baltichem'), ('label-thistlewick','thistlewick')
+  ('label-baltic-hem','baltichem'), ('label-thistlewick','thistlewick'),
+  ('label-stein-binder','steinbinder'), ('label-allee-cloth','alleecloth'),
+  ('label-casa-velato','casavelato')
 ) as seed(id,handle)
 where not exists(select 1 from fashion_labels where id=seed.id)
 on conflict (key) do nothing;
