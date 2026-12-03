@@ -75,24 +75,52 @@ async function checkField(page, selector, label, offsetTop) {
     const vv = window.visualViewport;
     const field = document.querySelector(sel);
     const f = field.getBoundingClientRect();
-    const dock = document.querySelector("[data-kb-dock]").getBoundingClientRect();
+    const vvBottom = vv.offsetTop + vv.height;
     const corners = [
       [f.left + 2, f.top + 2],
       [f.right - 2, f.top + 2],
       [f.left + 2, f.bottom - 2],
       [f.right - 2, f.bottom - 2],
     ];
+    const hits = corners.every(([x, y]) => document.elementsFromPoint(x, y)[0] === field);
+    const piece = field.closest(".create-piece");
+    if (piece) {
+      const card = piece.getBoundingClientRect();
+      const dock = piece.querySelector("[data-kb-dock]");
+      const d = dock.getBoundingClientRect();
+      return {
+        piece: true,
+        cardBottom: card.bottom,
+        fieldTop: f.top,
+        fieldBottom: f.bottom,
+        dockTop: d.top,
+        dockBottom: d.bottom,
+        vvBottom,
+        dockFixed: getComputedStyle(dock).position === "fixed",
+        hits,
+      };
+    }
+    const dock = document.querySelector("[data-kb-dock]").getBoundingClientRect();
     return {
+      piece: false,
       fieldBottom: f.bottom,
       dockTop: dock.top,
       dockBottom: dock.bottom,
-      vvBottom: vv.offsetTop + vv.height,
-      hits: corners.every(([x, y]) => document.elementsFromPoint(x, y)[0] === field),
+      vvBottom,
+      hits,
     };
   }, selector);
+  const ok = m.piece
+    ? !m.dockFixed &&
+      Math.abs(m.cardBottom - m.vvBottom) <= 4 &&
+      m.fieldTop >= 0 &&
+      m.fieldBottom <= m.dockTop - 15 &&
+      m.dockBottom <= m.cardBottom + 1 &&
+      m.hits
+    : Math.abs(m.dockBottom - m.vvBottom) <= 1 && m.fieldBottom <= m.dockTop - 16 + 1 && m.hits;
   record(
     `create-phone.keyboard.${label}@${offsetTop}`,
-    Math.abs(m.dockBottom - m.vvBottom) <= 1 && m.fieldBottom <= m.dockTop - 16 + 1 && m.hits,
+    ok,
     JSON.stringify(m),
   );
   await page.evaluate(() => document.activeElement?.blur());

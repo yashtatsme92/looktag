@@ -14,6 +14,36 @@ export function viewportContent(width: number, standalone = false, nativeApp = f
   return isAppViewport(width, standalone, nativeApp) ? APP_VIEWPORT : WEB_VIEWPORT;
 }
 
+/**
+ * Visible bottom edge in getBoundingClientRect coordinates.
+ *
+ * Chromium client rects are layout-relative, so the visible bottom is
+ * offsetTop + height. WebKit client rects are visual-relative: a
+ * position:fixed shell parked at top: offsetTop reports a client top near
+ * cssTop - offsetTop, and the visible bottom is the visual height. Mixing
+ * the two pushes the piece card up and leaves Done in the photo gap.
+ */
+export function visibleBottomY(
+  visualHeight: number,
+  offsetTop = 0,
+  shellClientTop: number | null = null,
+  shellCssTop: number | null = null,
+): number {
+  const layoutBottom = visualHeight + Math.max(0, offsetTop);
+  if (
+    shellClientTop === null ||
+    shellCssTop === null ||
+    offsetTop < 1 ||
+    !Number.isFinite(visualHeight)
+  ) {
+    return layoutBottom;
+  }
+  const visualRelative =
+    Math.abs(shellClientTop - (shellCssTop - offsetTop)) <= 4 &&
+    Math.abs(shellClientTop - shellCssTop) > 4;
+  return visualRelative ? visualHeight : layoutBottom;
+}
+
 /** Keyboard overlap in CSS pixels. Zero when the visual viewport is the full window. */
 export function keyboardInset(innerHeight: number, visualHeight: number, offsetTop = 0): number {
   const inset = innerHeight - visualHeight - offsetTop;
@@ -37,12 +67,17 @@ export const BASELINE_MAX_INSET = 200;
 export function appHeightOverride(
   innerHeight: number,
   visualHeight: number,
-  offsetTop = 0,
+  _offsetTop = 0,
   editableFocused = false,
   baseline = 0,
 ): number | null {
   if (!editableFocused) return null;
-  const extra = keyboardInset(innerHeight, visualHeight, offsetTop) - Math.max(0, baseline);
+  // iOS often scrolls (offsetTop) by about the keyboard height, which makes
+  // keyboardInset() ~ 0 while the visual viewport is still short. Pin to the
+  // visual height whenever that shrink, not the leftover gap, is a keyboard.
+  const covered = innerHeight - visualHeight;
+  if (!Number.isFinite(covered)) return null;
+  const extra = Math.round(covered) - Math.max(0, baseline);
   return extra >= KEYBOARD_MIN_INSET ? Math.round(visualHeight) : null;
 }
 
