@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/layout/app-shell";
+import { PrivacyArticle } from "@/components/legal/privacy-article";
 
 export type LegalKind = "impressum" | "privacy" | "terms" | "about";
 
@@ -15,22 +16,7 @@ function Body({ kind, email }: { kind: LegalKind; email: string }) {
     return <p>Looktag. Contact: {mail}.</p>;
   }
   if (kind === "privacy") {
-    return (
-      <>
-        <p>
-          Looktag stores the account details you give it (name, email) and the looks you publish.
-          Questions or deletion requests: {mail}.
-        </p>
-        <h2 className="font-display text-xl mt-6 mb-2">Feedback</h2>
-        <p>
-          If you send feedback, we store the message, the page you were on, the app version, the device type, and the time.
-          If you are signed in, we also store your username and account id. If you are not signed in and you give an email for a reply, we store that email.
-        </p>
-        <p>
-          We email this to the Looktag team. We keep each message for 12 months, then delete it. We do not store your IP address.
-        </p>
-      </>
-    );
+    return null;
   }
   if (kind === "terms") {
     return <p>By using Looktag you agree to post only images you have the right to share. Questions: {mail}.</p>;
@@ -39,6 +25,13 @@ function Body({ kind, email }: { kind: LegalKind; email: string }) {
 }
 
 export function LegalPage({ kind, email }: { kind: LegalKind; email: string }) {
+  if (kind === "privacy") {
+    return (
+      <AppShell title={TITLES.privacy} backTo="/">
+        <PrivacyArticle email={email} />
+      </AppShell>
+    );
+  }
   return (
     <AppShell title={TITLES[kind]} backTo="/">
       <article className="mx-auto max-w-prose py-6 text-sm leading-relaxed" data-testid={`legal-${kind}`}>
