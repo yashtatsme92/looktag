@@ -352,10 +352,13 @@ function PieceChip({
         <div className="create-piece-fields">
           <input
             className="create-piece-name"
-            aria-label="Piece name"
+            name="looktag-piece"
+            aria-label="Piece"
             value={tag.name}
-            placeholder="Piece name"
+            placeholder="Piece"
             autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             onChange={(event) => onChange({ ...tag, name: event.target.value })}
           />
           <input
@@ -376,6 +379,7 @@ function PieceChip({
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
+        autoComplete="off"
         value={tag.url}
         onChange={(event) => {
           const url = event.target.value;

@@ -78,12 +78,30 @@ async function keyboardField(selector, offsetTop) {
   await page.waitForFunction(
     (sel) => {
       const field = document.querySelector(sel);
-      const dock = field?.closest("[data-kb-root]")?.querySelector("[data-kb-dock]");
-      if (!field || !dock || document.activeElement !== field) return false;
+      if (!field || document.activeElement !== field) return false;
+      const piece = field.closest(".create-piece");
       const f = field.getBoundingClientRect();
-      const d = dock.getBoundingClientRect();
       const vv = window.visualViewport;
       const hit = (x, y) => document.elementsFromPoint(x, y)[0] === field;
+      if (piece) {
+        const card = piece.getBoundingClientRect();
+        const dock = piece.querySelector("[data-kb-dock]");
+        if (!dock) return false;
+        const d = dock.getBoundingClientRect();
+        return (
+          Math.abs(card.bottom - (vv.offsetTop + vv.height)) <= 4 &&
+          f.top >= card.top &&
+          f.bottom <= card.bottom &&
+          f.bottom <= d.top + 1 &&
+          d.bottom <= card.bottom + 1 &&
+          getComputedStyle(dock).position !== "fixed" &&
+          hit(f.left + 12, f.top + 12) &&
+          hit(f.right - 12, f.bottom - 12)
+        );
+      }
+      const dock = field?.closest("[data-kb-root]")?.querySelector("[data-kb-dock]");
+      if (!field || !dock || document.activeElement !== field) return false;
+      const d = dock.getBoundingClientRect();
       return (
         Math.abs(d.bottom - (vv.offsetTop + vv.height)) <= 2 &&
         f.top >= vv.offsetTop &&
