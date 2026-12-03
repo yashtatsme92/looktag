@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { randomFillSync } from "node:crypto";
 import sharp from "sharp";
-import { devices, webkit } from "playwright";
+import { devices, webkit, chromium } from "playwright";
 import {
   BOOT_SKIP_KEY,
   BROWSE_COACH_KEY,
@@ -34,7 +34,19 @@ assert.ok(
 );
 console.log(`ok  iphone.fixture — ${metadata.width}x${metadata.height}, ${photo.length} bytes`);
 
-const browser = await webkit.launch();
+const KEYBOARD_PX = 336;
+const ACCESSORY_PX = 56;
+const DETAILS_CLEARANCE = 120;
+
+for (const browserType of [webkit, chromium]) {
+  await runCreate(browserType);
+}
+
+async function runCreate(browserType) {
+const engine = browserType.name();
+const browser = await browserType.launch({
+  headless: browserType.name() === "webkit" ? !process.env.DISPLAY : true,
+});
 const context = await browser.newContext({
   ...devices["iPhone 13"],
   viewport: { width: 390, height: 844 },
@@ -69,51 +81,38 @@ async function step(name) {
 }
 
 async function keyboardField(selector, offsetTop) {
-  await page.evaluate((top) => {
-    window.visualViewport.height = 508;
+  const field = page.locator(selector);
+  assert.equal(await field.getAttribute("autocomplete"), "off");
+  assert.ok(await field.getAttribute("inputmode"), `${selector} inputmode`);
+  assert.ok(await field.getAttribute("enterkeyhint"), `${selector} enterkeyhint`);
+  await page.evaluate(({ top, keyboard }) => {
+    window.visualViewport.height = window.innerHeight - keyboard;
     window.visualViewport.offsetTop = top;
-  }, offsetTop);
-  await page.locator(selector).focus();
-  await page.evaluate(() => window.visualViewport.dispatchEvent(new Event("resize")));
-  await page.waitForFunction(
-    (sel) => {
-      const field = document.querySelector(sel);
-      if (!field || document.activeElement !== field) return false;
-      const piece = field.closest(".create-piece");
-      const f = field.getBoundingClientRect();
-      const vv = window.visualViewport;
-      const hit = (x, y) => document.elementsFromPoint(x, y)[0] === field;
-      if (piece) {
-        const card = piece.getBoundingClientRect();
-        const dock = piece.querySelector("[data-kb-dock]");
-        if (!dock) return false;
-        const d = dock.getBoundingClientRect();
-        return (
-          Math.abs(card.bottom - (vv.offsetTop + vv.height)) <= 4 &&
-          f.top >= card.top &&
-          f.bottom <= card.bottom &&
-          f.bottom <= d.top + 1 &&
-          d.bottom <= card.bottom + 1 &&
-          getComputedStyle(dock).position !== "fixed" &&
-          hit(f.left + 12, f.top + 12) &&
-          hit(f.right - 12, f.bottom - 12)
-        );
-      }
-      const dock = field?.closest("[data-kb-root]")?.querySelector("[data-kb-dock]");
-      if (!field || !dock || document.activeElement !== field) return false;
-      const d = dock.getBoundingClientRect();
-      return (
-        Math.abs(d.bottom - (vv.offsetTop + vv.height)) <= 2 &&
-        f.top >= vv.offsetTop &&
-        f.bottom <= d.top - 15 &&
-        hit(f.left + 12, f.top + 12) &&
-        hit(f.right - 12, f.bottom - 12)
-      );
-    },
-    selector,
-    { timeout: 5_000 },
-  );
-  console.log(`ok  iphone.keyboard ${selector} offset=${offsetTop}`);
+  }, { top: offsetTop, keyboard: KEYBOARD_PX });
+  await field.focus();
+  await page.evaluate(() => {
+    window.visualViewport.dispatchEvent(new Event("resize"));
+    window.visualViewport.dispatchEvent(new Event("scroll"));
+  });
+  const probe = { sel: selector, accessory: ACCESSORY_PX, detailsClearance: DETAILS_CLEARANCE };
+  try {
+    await page.waitForFunction(fieldClearsAccessory, probe, { timeout: 5_000 });
+  } catch (error) {
+    console.error(`fail iphone.keyboard ${engine} ${selector}`, await page.evaluate(keyboardDump, selector));
+    throw error;
+  }
+  await page.evaluate(({ keyboard }) => {
+    window.visualViewport.height = window.innerHeight - keyboard - 8;
+    window.visualViewport.dispatchEvent(new Event("resize"));
+    window.visualViewport.dispatchEvent(new Event("scroll"));
+  }, { keyboard: KEYBOARD_PX });
+  try {
+    await page.waitForFunction(fieldClearsAccessory, probe, { timeout: 5_000 });
+  } catch (error) {
+    console.error(`fail iphone.keyboard.resize ${engine} ${selector}`, await page.evaluate(keyboardDump, selector));
+    throw error;
+  }
+  console.log(`ok  iphone.keyboard ${engine} ${selector} offset=${offsetTop}`);
   await page.evaluate(() => {
     document.activeElement?.blur();
     window.visualViewport.height = innerHeight;
@@ -121,6 +120,80 @@ async function keyboardField(selector, offsetTop) {
     window.visualViewport.dispatchEvent(new Event("resize"));
     window.dispatchEvent(new Event("resize"));
   });
+}
+
+function fieldClearsAccessory({ sel, accessory, detailsClearance }) {
+  const field = document.querySelector(sel);
+  if (!field || document.activeElement !== field) return false;
+  const piece = field.closest(".create-piece");
+  const f = field.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const visible = vv.offsetTop + vv.height;
+  const safe = visible - accessory;
+  const hit = (x, y) => document.elementsFromPoint(x, y)[0] === field;
+  if (piece) {
+    const card = piece.getBoundingClientRect();
+    const dock = piece.querySelector("[data-kb-dock]");
+    const done = dock?.querySelector("button");
+    if (!dock || !done) return false;
+    const d = dock.getBoundingClientRect();
+    const doneBox = done.getBoundingClientRect();
+    return (
+      doneBox.bottom <= safe + 1 &&
+      f.bottom <= safe + 1 &&
+      f.top >= card.top - 1 &&
+      f.bottom <= card.bottom + 1 &&
+      f.bottom <= d.top + 1 &&
+      d.bottom <= card.bottom + 1 &&
+      card.bottom <= visible + 1 &&
+      getComputedStyle(dock).position !== "fixed" &&
+      hit(f.left + 12, f.top + Math.min(12, f.height / 2)) &&
+      hit(f.right - 12, f.bottom - Math.min(12, f.height / 2))
+    );
+  }
+  const root = field.closest("[data-kb-root]");
+  const dock = root?.querySelector("[data-kb-dock]");
+  const scroller = root?.querySelector(".create-details");
+  if (!dock || !scroller) return false;
+  const d = dock.getBoundingClientRect();
+  const pad = Number.parseFloat(getComputedStyle(scroller).paddingBottom);
+  const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  return (
+    Math.abs(d.bottom - visible) <= 2 &&
+    f.top >= vv.offsetTop - 1 &&
+    f.bottom <= visible - detailsClearance + 1 &&
+    f.bottom <= safe + 1 &&
+    f.bottom <= d.top - 15 &&
+    pad + 1 >= inset + detailsClearance &&
+    hit(f.left + 12, f.top + 12) &&
+    hit(f.right - 12, f.bottom - 12)
+  );
+}
+
+function keyboardDump(sel) {
+  const field = document.querySelector(sel);
+  const piece = field?.closest(".create-piece");
+  const dock = (piece || field?.closest("[data-kb-root]"))?.querySelector("[data-kb-dock]");
+  const done = dock?.querySelector("button");
+  const scroller = document.querySelector(".create-details");
+  const vv = window.visualViewport;
+  const box = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) };
+  };
+  return {
+    active: document.activeElement?.id || document.activeElement?.className || null,
+    chrome: document.documentElement.dataset.chrome,
+    vv: vv && { height: vv.height, offsetTop: vv.offsetTop, visible: vv.offsetTop + vv.height },
+    field: box(field),
+    dock: box(dock),
+    done: box(done),
+    card: box(piece),
+    pad: scroller ? getComputedStyle(scroller).paddingBottom : null,
+    photo: box(document.querySelector(".create-details-photo")),
+    kb: field?.closest("[data-kb-root]")?.dataset.kb || null,
+  };
 }
 
 async function canvasState(selector, expectedCrop, pinCount) {
@@ -290,4 +363,5 @@ try {
     await context.close();
     await browser.close();
   }
+}
 }
