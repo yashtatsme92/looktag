@@ -80,7 +80,6 @@ describe("look write HTTP API", { timeout: 180_000 }, () => {
     const port = await freePort();
     base = `http://127.0.0.1:${port}`;
     server = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", String(port)], {
-      cwd: "/tmp/looktag-269",
       stdio: "ignore",
       detached: true,
       env: {
