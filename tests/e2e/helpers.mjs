@@ -343,6 +343,18 @@ export async function fillSignup(page, origin, { name, email, password, handle, 
   await page.locator("form").getByRole("button", { name: "Create account" }).click();
 }
 
+export async function finishPublish(page, timeout = 15_000) {
+  await page.waitForFunction(
+    () => /^\/looks\/(?!seed-)/.test(location.pathname) || Boolean(document.querySelector("#username-picker")),
+    null,
+    { timeout },
+  );
+  if (await page.locator("#username-picker").isVisible()) {
+    await page.getByRole("button", { name: "Confirm username" }).click();
+  }
+  await page.waitForURL(/\/looks\/(?!seed-)/, { timeout });
+}
+
 export async function fillAdminLogin(page, origin) {
   const { email: adminEmail, password: adminPassword } = resolveAdminCredentials();
   const session = await getSession(page).catch(() => null);

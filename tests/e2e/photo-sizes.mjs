@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
-import { resolveOrigin, withPage } from "./helpers.mjs";
+import { finishPublish, resolveOrigin, withPage } from "./helpers.mjs";
 
 const origin = resolveOrigin();
 let failed = false;
@@ -41,7 +41,6 @@ try {
       if (await signupTab.count()) await signupTab.click();
       await page.locator("#creator-name").waitFor();
       await page.locator("#creator-name").fill("Photo Sizes");
-      await page.locator("#creator-handle").fill(`photos${stamp.slice(-6)}`);
       await page.locator("#creator-city").fill("Berlin");
       await page.locator("#creator-email").fill(`e2e-photos-${stamp}@looktag.test`);
       await page.locator("#creator-password").fill("looktag-e2e-pass-1");
@@ -74,7 +73,7 @@ try {
       await page.getByRole("button", { name: "Continue" }).click();
       await page.getByRole("heading", { name: "Ready" }).waitFor();
       await page.getByRole("button", { name: "Publish", exact: true }).click();
-      await page.waitForURL(/\/looks\//, { timeout: 30_000 });
+      await finishPublish(page, 30_000);
       const id = new URL(page.url()).pathname.split("/").filter(Boolean).pop() ?? "";
       record("photo.id", Boolean(id) && !id.startsWith("seed-"), id);
 
