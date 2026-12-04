@@ -25,12 +25,19 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@looktag/shared": [
+        "./packages/shared/src/index.ts"
+      ],
+      "@looktag/shared/*": [
+        "./packages/shared/src/*"
       ]
     },
     "allowImportingTsExtensions": true
   },
   "include": [
     "src",
-    "server"
+    "server",
+    "packages/shared/src"
   ]
 }

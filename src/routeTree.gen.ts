@@ -31,6 +31,7 @@ import { Route as AdminObservabilityRouteImport } from './routes/admin_.observab
 import { Route as AdminShopsRouteImport } from './routes/admin_.shops'
 import { Route as AdminStudioRouteImport } from './routes/admin_.studio'
 import { Route as AdminUsernamesRouteImport } from './routes/admin_.usernames'
+import { Route as ApiConsentRouteImport } from './routes/api/consent'
 import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as CreatorsUserIdRouteImport } from './routes/creators.$userId'
 import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
@@ -162,6 +163,11 @@ const AdminStudioRoute = AdminStudioRouteImport.update({
 const AdminUsernamesRoute = AdminUsernamesRouteImport.update({
   id: '/admin_/usernames',
   path: '/admin/usernames',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConsentRoute = ApiConsentRouteImport.update({
+  id: '/api/consent',
+  path: '/api/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiVersionRoute = ApiVersionRouteImport.update({
@@ -297,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/admin/shops': typeof AdminShopsRoute
   '/admin/studio': typeof AdminStudioRoute
   '/admin/usernames': typeof AdminUsernamesRoute
+  '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/admin/shops': typeof AdminShopsRoute
   '/admin/studio': typeof AdminStudioRoute
   '/admin/usernames': typeof AdminUsernamesRoute
+  '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/admin_/shops': typeof AdminShopsRoute
   '/admin_/studio': typeof AdminStudioRoute
   '/admin_/usernames': typeof AdminUsernamesRoute
+  '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses_/$labelId': typeof HousesLabelIdRoute
@@ -435,6 +444,7 @@ export interface FileRouteTypes {
     | '/admin/shops'
     | '/admin/studio'
     | '/admin/usernames'
+    | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses/$labelId'
@@ -480,6 +490,7 @@ export interface FileRouteTypes {
     | '/admin/shops'
     | '/admin/studio'
     | '/admin/usernames'
+    | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses/$labelId'
@@ -525,6 +536,7 @@ export interface FileRouteTypes {
     | '/admin_/shops'
     | '/admin_/studio'
     | '/admin_/usernames'
+    | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses_/$labelId'
@@ -571,6 +583,7 @@ export interface RootRouteChildren {
   AdminShopsRoute: typeof AdminShopsRoute
   AdminStudioRoute: typeof AdminStudioRoute
   AdminUsernamesRoute: typeof AdminUsernamesRoute
+  ApiConsentRoute: typeof ApiConsentRoute
   ApiVersionRoute: typeof ApiVersionRoute
   CreatorsUserIdRoute: typeof CreatorsUserIdRoute
   HousesLabelIdRoute: typeof HousesLabelIdRoute
@@ -740,6 +753,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/usernames'
       fullPath: '/admin/usernames'
       preLoaderRoute: typeof AdminUsernamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/consent': {
+      id: '/api/consent'
+      path: '/api/consent'
+      fullPath: '/api/consent'
+      preLoaderRoute: typeof ApiConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/version': {
@@ -980,6 +1000,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminShopsRoute: AdminShopsRoute,
   AdminStudioRoute: AdminStudioRoute,
   AdminUsernamesRoute: AdminUsernamesRoute,
+  ApiConsentRoute: ApiConsentRoute,
   ApiVersionRoute: ApiVersionRoute,
   CreatorsUserIdRoute: CreatorsUserIdRoute,
   HousesLabelIdRoute: HousesLabelIdRoute,

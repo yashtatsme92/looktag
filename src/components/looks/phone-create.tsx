@@ -352,10 +352,15 @@ function PieceChip({
         <div className="create-piece-fields">
           <input
             className="create-piece-name"
-            aria-label="Piece name"
+            name="looktag-piece"
+            aria-label="Piece"
             value={tag.name}
-            placeholder="Piece name"
+            placeholder="Piece"
             autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            inputMode="text"
+            enterKeyHint="next"
             onChange={(event) => onChange({ ...tag, name: event.target.value })}
           />
           <input
@@ -364,6 +369,8 @@ function PieceChip({
             value={retailer}
             placeholder="Retailer"
             autoComplete="off"
+            inputMode="text"
+            enterKeyHint="next"
             onChange={(event) => onChange(applyRetailer(tag, event.target.value))}
           />
         </div>
@@ -373,9 +380,11 @@ function PieceChip({
         aria-label="Link"
         placeholder="Link (optional)"
         inputMode="url"
+        enterKeyHint="done"
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
+        autoComplete="off"
         value={tag.url}
         onChange={(event) => {
           const url = event.target.value;
@@ -449,6 +458,8 @@ function DetailsStep({
           placeholder="Name this look"
           autoComplete="off"
           autoCapitalize="sentences"
+          inputMode="text"
+          enterKeyHint="next"
           required
           aria-invalid={titleError && !hasTitle ? "true" : undefined}
           aria-describedby={titleError && !hasTitle ? "create-title-error" : undefined}
@@ -471,6 +482,10 @@ function DetailsStep({
           value={look.caption}
           placeholder="Press linen for Friday."
           rows={3}
+          autoComplete="off"
+          autoCapitalize="sentences"
+          inputMode="text"
+          enterKeyHint="enter"
           onChange={(event) => onPatch({ caption: event.target.value })}
         />
         <button type="button" className="create-btn-ghost create-details-crop" onClick={onEditCrop}>

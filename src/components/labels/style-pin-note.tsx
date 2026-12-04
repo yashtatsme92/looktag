@@ -80,6 +80,8 @@ export function StyleLinkField({
         className="create-piece-link"
         placeholder="Style name"
         autoComplete="off"
+        inputMode="text"
+        enterKeyHint="search"
         value={open ? query : current?.styleName ?? ""}
         onFocus={() => {
           setOpen(true);

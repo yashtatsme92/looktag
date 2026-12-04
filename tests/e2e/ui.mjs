@@ -260,6 +260,7 @@ async function screenLookTabbar(page) {
       return {
         tab: box(".tab-bar"),
         plate: box(".look-plate"),
+        dock: box('[data-consent-banner="look"]'),
         card: box(".look-plate-piece"),
         echo: box(".look-plate-echo"),
         items: [...document.querySelectorAll(".tab-bar .tab-item")].map((el) => el.textContent?.trim()),
@@ -267,6 +268,9 @@ async function screenLookTabbar(page) {
       };
     });
   const m = await read();
+  const plateMeetsBar = m.dock
+    ? Math.abs(m.plate.bottom - m.dock.top) <= 2 && Math.abs(m.dock.bottom - m.tab.top) <= 2
+    : Math.abs(m.plate.bottom - m.tab.top) <= 1;
   record(
     "screen.look.tabbar",
     Boolean(m.tab && m.plate) &&
@@ -274,7 +278,7 @@ async function screenLookTabbar(page) {
       m.tab.height >= 72 &&
       m.items.length === 4 &&
       m.plate.top <= 1 &&
-      Math.abs(m.plate.bottom - m.tab.top) <= 1 &&
+      plateMeetsBar &&
       Math.abs(m.tab.bottom - m.vh) <= 1 &&
       m.echo.bottom <= m.tab.top,
     JSON.stringify(m),

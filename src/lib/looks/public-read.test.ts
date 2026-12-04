@@ -62,12 +62,16 @@ async function openDb() {
 describe("public look reads", () => {
   it("does not write on the home loader or listPublicLooks path", async () => {
     const readSource = await readFile(path.join(process.cwd(), "src/lib/looks/looks-read.ts"), "utf8");
+    const serviceSource = await readFile(path.join(process.cwd(), "src/server/services/looks.ts"), "utf8");
     const homeSource = await readFile(path.join(process.cwd(), "src/routes/index.tsx"), "utf8");
     const apiSource = await readFile(path.join(process.cwd(), "src/routes/api/v1/looks.ts"), "utf8");
-    assert.match(readSource, /loadHomeLooks/);
-    assert.doesNotMatch(readSource, /seedCatalog|seedAndBackfillLooks|ensureFashionLabels/);
+    assert.match(readSource, /readPublicLookList/);
+    assert.doesNotMatch(readSource, /seedCatalog|seedAndBackfillLooks|ensureFashionLabels|recordRepoSeedLedger/);
+    assert.match(serviceSource, /loadHomeLooks/);
+    assert.doesNotMatch(serviceSource, /seedCatalog|seedAndBackfillLooks|ensureFashionLabels|recordRepoSeedLedger/);
     assert.match(homeSource, /listPublicLooks/);
-    assert.match(apiSource, /listPublicLooks/);
+    assert.doesNotMatch(homeSource, /fetch\([`'"]\/api\/v1/);
+    assert.match(apiSource, /readPublicLookList/);
 
     const { pg, sql } = await openDb();
     const vite = await createServer({

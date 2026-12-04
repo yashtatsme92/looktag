@@ -14,8 +14,8 @@ export const Route = createFileRoute("/api/v1/me")({
         if (!isSameSiteAllowed(request.headers, request.method)) {
           return json({ error: "Forbidden" }, 403);
         }
-        const { userFromRequest } = await import("@/lib/auth/request-user.server");
-        const user = await userFromRequest(request);
+        const { readRequestUser } = await import("@/server/services/profiles");
+        const user = await readRequestUser(request);
         if (!user) return json({ error: "Unauthorized" }, 401);
         return json({ user }, 200);
       },

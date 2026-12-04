@@ -1209,6 +1209,11 @@ html[data-theme="moss"] {
     background: linear-gradient(to bottom, rgb(0 0 0 / 0.4), transparent);
   }
 
+  /* The pin mark is z-index 40. Keep Back above the piece card, and the card above the pin. */
+  .create-plate:has(.create-piece) .create-plate-bar {
+    z-index: 46;
+  }
+
   .create-plate-bar > :first-child,
   .create-paper-bar > :first-child,
   .you-bar > :first-child {
@@ -1446,7 +1451,7 @@ html[data-theme="moss"] {
 
   .create-piece {
     position: absolute;
-    z-index: 30;
+    z-index: 45;
     right: 0;
     bottom: 0;
     left: 0;
@@ -1751,8 +1756,37 @@ html[data-theme="moss"] {
   }
 
   html[data-chrome="phone"] [data-kb="open"] .create-piece {
-    bottom: var(--kb-inset, 0px);
-    max-height: calc(100% - var(--kb-inset, 0px));
+    bottom: 0;
+    max-height: calc(100% - 3.5rem);
+    overflow: hidden;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  /* Done stays in the card. The shared dock would pull it out and leave a gap. */
+  html[data-chrome="phone"] [data-kb="open"] .create-piece [data-kb-dock] {
+    position: static;
+    top: auto !important;
+    right: auto;
+    left: auto;
+    z-index: auto;
+    margin: 0;
+    transform: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Phone only: drop the photo while a Details field still cannot clear the accessory bar. */
+  html[data-chrome="phone"] [data-kb-photo="collapse"] .create-details-photo {
+    height: 0;
+    max-height: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
 
   [data-kb="open"] .create-piece [data-kb-dock] {

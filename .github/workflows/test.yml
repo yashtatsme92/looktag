@@ -19,7 +19,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: node scripts/check-provider-imports.mjs
       - run: node --test scripts/check-server-output.test.mjs
-      - run: node --experimental-strip-types --test 'src/lib/**/*.test.ts' 'src/config/**/*.test.ts'
+      - run: node --experimental-strip-types --test 'src/lib/**/*.test.ts' 'src/config/**/*.test.ts' 'src/server/**/*.test.ts' 'packages/shared/**/*.test.ts'
       - run: npm run test:integration
 
   e2e-guest:
@@ -46,6 +46,7 @@ jobs:
           export EMAIL_PROVIDER=console
           export FEEDBACK_CAPTURE=1
           export FEEDBACK_TO=feedback@thelooktag.com
+          export VITE_POSTHOG_KEY=phc_ci_consent_not_real
           npm run dev > /tmp/looktag-e2e-dev.log 2>&1 &
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
@@ -59,6 +60,8 @@ jobs:
             cat /tmp/looktag-e2e-dev.log
             exit 1
           }
+          # Consent banner and privacy page. Dummy PostHog key, no real project.
+          BASE_URL=http://127.0.0.1:8080 npm run test:e2e:consent
           # No Google credentials on this server: no Google button (before any admin toggles).
           GOOGLE_EXPECT=off BASE_URL=http://127.0.0.1:8080 npm run test:e2e:google
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:splash

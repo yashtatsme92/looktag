@@ -1,3 +1,4 @@
+import { feedbackOkSchema } from "@looktag/shared/feedback-api";
 import { slugHandle } from "../../lib/looks/handle.ts";
 import {
   feedbackBody,
@@ -42,7 +43,7 @@ export function presentFeedback(result: FeedbackResult): FeedbackHttpResult {
   }
   const emailed = result.email !== null;
   if (result.email) noteFeedbackEmail(result.email);
-  return { status: 200, body: { ok: true, emailed, stored: true } };
+  return { status: 200, body: feedbackOkSchema.parse({ ok: true, emailed, stored: true }) };
 }
 
 const captured: OutboundEmail[] = [];

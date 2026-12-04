@@ -168,6 +168,28 @@ function onScroll() {
   restoring = false;
 }
 
+let pinnedNativeMain: number | null = null;
+
+/** Remember #native-main scroll across a dock hide, even if a lock armed at 0. */
+export function pinNativeMainScroll(top: number) {
+  pinnedNativeMain = top;
+  const main = document.getElementById("native-main");
+  if (!main) return;
+  for (const item of saved) {
+    if (item.el === main) item.top = top;
+  }
+  if (Math.abs(main.scrollTop - top) > 1) main.scrollTop = top;
+}
+
+export function unpinNativeMainScroll() {
+  pinnedNativeMain = null;
+}
+
+function capturedTop(el: HTMLElement): number {
+  if (el.id === "native-main" && pinnedNativeMain != null) return pinnedNativeMain;
+  return el.scrollTop;
+}
+
 function arm() {
   const html = document.documentElement;
   const body = document.body;
@@ -178,8 +200,13 @@ function arm() {
   // to hidden and that hidden value was then saved as the original.
   htmlSnap = snapOf(html);
   bodySnap = body ? snapOf(body) : { overflow: "", paddingRight: "" };
-  saved = scrollers().map((el) => ({ el, overflow: el.style.overflow, top: el.scrollTop }));
-  for (const item of saved) item.el.style.overflow = "hidden";
+  saved = scrollers().map((el) => ({ el, overflow: el.style.overflow, top: capturedTop(el) }));
+  for (const item of saved) {
+    item.el.style.overflow = "hidden";
+    // overflow:hidden can drop scrollTop. Put the captured position back
+    // before a dock hide or show changes the scroller's size.
+    if (item.el.scrollTop !== item.top) item.el.scrollTop = item.top;
+  }
   html.style.overflow = "hidden";
   const gap = window.innerWidth - html.clientWidth;
   if (gap > 0) html.style.paddingRight = `${gap}px`;

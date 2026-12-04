@@ -8,6 +8,7 @@ import {
   isAppViewport,
   keyboardInset,
   viewportContent,
+  visibleBottomY,
 } from "./viewport.ts";
 
 describe("app viewport", () => {
@@ -63,6 +64,31 @@ describe("appHeightOverride", () => {
   it("pins when the keyboard shrinks the viewport beyond the static baseline", () => {
     assert.equal(appHeightOverride(844, 508, 0, true, 34), 508);
     assert.equal(appHeightOverride(1194, 700, 0, true, 20), 700);
+  });
+
+  it("still pins when iOS scrolls the visual viewport by the keyboard height", () => {
+    // keyboardInset() is 0 here: 844 - 508 - 336. The keyboard is open anyway.
+    assert.equal(keyboardInset(844, 508, 336), 0);
+    assert.equal(appHeightOverride(844, 508, 336, true, 0), 508);
+    assert.equal(appHeightOverride(844, 508, 336, true, 34), 508);
+    assert.equal(appHeightOverride(844, 508, 336, false, 0), null);
+  });
+});
+
+describe("visibleBottomY", () => {
+  it("uses the layout bottom when nothing has scrolled", () => {
+    assert.equal(visibleBottomY(508, 0), 508);
+    assert.equal(visibleBottomY(508, 0, 0, 0), 508);
+  });
+
+  it("keeps Chromium layout coordinates when the shell top matches CSS", () => {
+    assert.equal(visibleBottomY(508, 120, 120, 120), 628);
+  });
+
+  it("uses the visual height when WebKit client rects ignore offsetTop", () => {
+    // Shell CSS top is the scroll offset, but the client top is ~0.
+    assert.equal(visibleBottomY(508, 120, 0, 120), 508);
+    assert.equal(visibleBottomY(400, 336, 0, 336), 400);
   });
 });
 
