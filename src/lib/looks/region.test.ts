@@ -5,6 +5,7 @@ import {
   localizeProductUrl,
   preferredHost,
   resolveRegion,
+  shopIdFromHost,
   shopServesRegion,
   urlMatchesRegion,
 } from "./region.ts";
@@ -32,6 +33,14 @@ describe("shopServesRegion", () => {
     assert.equal(shopServesRegion("nordstrom", "US"), true);
     assert.equal(shopServesRegion("otto", "US"), false);
     assert.equal(shopServesRegion("zara", "DE"), true);
+  });
+});
+
+describe("shopIdFromHost", () => {
+  it("recognizes retailer subdomains but not lookalike domains", () => {
+    assert.equal(shopIdFromHost("shop.zara.com"), "zara");
+    assert.equal(shopIdFromHost("zara.com.attacker.test"), undefined);
+    assert.equal(shopIdFromHost("notzara.com"), undefined);
   });
 });
 
@@ -87,6 +96,7 @@ describe("urlMatchesRegion", () => {
       false,
     );
     assert.equal(urlMatchesRegion("https://www.nordstrom.com/s/coat/123", "DE"), false);
+    assert.equal(urlMatchesRegion("https://zara.com.attacker.test/us/en/item", "DE"), true);
   });
 });
 

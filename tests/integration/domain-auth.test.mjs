@@ -112,6 +112,7 @@ describe("canonical edge (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not se
     "/houses/e2e-missing-house/e2e-missing-line",
     "/houses/e2e-missing-house/e2e-missing-line/e2e-missing-style",
     "/creators/e2e-missing-creator",
+    "/@e2e-missing-creator",
   ]) {
     it(`${path} is HTTP 404 with noindex`, async () => {
       const res = await fetch(`${BASE}${path}`, { headers: { "x-forwarded-proto": "https" } });

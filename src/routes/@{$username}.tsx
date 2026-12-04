@@ -16,7 +16,7 @@ export const Route = createFileRoute("/@{$username}")({
   loader: async ({ params }) => {
     const profile = await getPublicCreator({ data: { username: params.username } });
     const share = await recordShareView({ data: { kind: "creator", id: params.username, found: Boolean(profile) } });
-    if (!profile) throw notFound();
+    if (!profile) throw notFound({ headers: { "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" } });
     if (params.username !== profile.creator.handle) {
       const caseOnly = params.username.toLowerCase() === profile.creator.handle;
       throw redirect({
@@ -40,6 +40,7 @@ export const Route = createFileRoute("/@{$username}")({
   },
   notFoundComponent: () => (
     <AppShell title="Creator" backTo="/">
+      <meta name="robots" content="noindex" />
       <h1 className="font-display text-4xl">Creator not found</h1>
       <Link to="/" className="house-primary mt-6 inline-block">Browse looks</Link>
     </AppShell>
