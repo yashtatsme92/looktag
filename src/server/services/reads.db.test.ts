@@ -83,6 +83,7 @@ describe("read services", () => {
     const vite = await viteServer();
     try {
       const { seedCatalog } = (await vite.ssrLoadModule("/src/lib/looks/looks-shared.ts")) as typeof import("../../lib/looks/looks-shared.ts");
+      const { makeHandle } = (await vite.ssrLoadModule("/src/lib/looks/handle.ts")) as typeof import("../../lib/looks/handle.ts");
       const looks = (await vite.ssrLoadModule("/src/server/services/looks.ts")) as typeof import("./looks.ts");
       const houses = (await vite.ssrLoadModule("/src/server/services/houses.ts")) as typeof import("./houses.ts");
       const profiles = (await vite.ssrLoadModule("/src/server/services/profiles.ts")) as typeof import("./profiles.ts");
@@ -99,7 +100,69 @@ describe("read services", () => {
       await houses.readRankedLabels(counted.sql);
       await profiles.readCreator(counted.sql, list[0].userId);
       await profiles.readMyAccount(counted.sql, list[0].userId);
+      const withProfile = "acct-with-profile";
+      const withoutProfile = "acct-without-profile";
+      await sql`
+        insert into "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt")
+        values
+          (${withProfile}, ${"Ada Lovelace"}, ${"ada@example.com"}, ${true}, now(), now()),
+          (${withoutProfile}, ${"New User"}, ${"new-user@example.com"}, ${false}, now(), now())
+      `;
+      await sql`
+        insert into profiles (user_id, display_name, handle, city, bio)
+        values (${withProfile}, ${"Ada"}, ${"ada-lovelace"}, ${"London"}, ${"Analyst"})
+      `;
+      const beforeAccountReads = counted.queries.length;
+      const existing = await profiles.readMyAccount(counted.sql, withProfile);
+      const fresh = await profiles.readMyAccount(counted.sql, withoutProfile);
+      assert.equal(existing?.name, "Ada");
+      assert.equal(existing?.handle, "ada-lovelace");
+      assert.equal(existing?.city, "London");
+      assert.equal(existing?.bio, "Analyst");
+      assert.equal(existing?.email, "ada@example.com");
+      assert.equal(existing?.hasPassword, false);
+      assert.equal(fresh?.name, "New User");
+      assert.equal(fresh?.email, "new-user@example.com");
+      assert.equal(fresh?.city, "");
+      assert.equal(fresh?.bio, "");
+      assert.equal(fresh?.hasPassword, false);
+      assert.equal(fresh?.handle, makeHandle("New User", withoutProfile));
+      const accountQueries = counted.queries.slice(beforeAccountReads);
+      assert.deepEqual(accountQueries.filter(isWrite), []);
+      const stillMissing = await sql<{ user_id: string }>`
+        select user_id from profiles where user_id = ${withoutProfile}
+      `;
+      assert.equal(stillMissing.length, 0);
       assert.deepEqual(counted.queries.filter(isWrite), []);
+    } finally {
+      await vite.close();
+      await pg.close();
+    }
+  });
+
+  it("creates the profile row on the account write path", async () => {
+    const { pg, sql } = await openDb();
+    const vite = await viteServer();
+    try {
+      const { upsertProfile } = (await vite.ssrLoadModule("/src/lib/looks/looks-shared.ts")) as typeof import("../../lib/looks/looks-shared.ts");
+      const userId = "acct-write-path";
+      await sql`
+        insert into "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt")
+        values (${userId}, ${"Write Path"}, ${"write-path@example.com"}, ${false}, now(), now())
+      `;
+      const before = await sql<{ user_id: string }>`
+        select user_id from profiles where user_id = ${userId}
+      `;
+      assert.equal(before.length, 0);
+      await upsertProfile(sql, userId, "Write Path", { handle: "write-path", city: "Paris" });
+      const after = await sql<{ display_name: string; handle: string; city: string; bio: string }>`
+        select display_name, handle, city, bio from profiles where user_id = ${userId}
+      `;
+      assert.equal(after.length, 1);
+      assert.equal(after[0]?.display_name, "Write Path");
+      assert.equal(after[0]?.handle, "write-path");
+      assert.equal(after[0]?.city, "Paris");
+      assert.equal(after[0]?.bio, "");
     } finally {
       await vite.close();
       await pg.close();
