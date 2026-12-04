@@ -273,13 +273,13 @@ export async function upsertProfile(sql: Sql, userId: string, displayName: strin
   `;
 }
 
+/** Read the signed-in account. Does not create a profile row. */
 export async function loadAccount(sql: Sql, userId: string): Promise<AccountDetails | null> {
   const users = await sql<{ name: string; email: string }>`
     select name, email from "user" where id = ${userId} limit 1
   `;
   const user = users[0];
   if (!user) return null;
-  await upsertProfile(sql, userId, user.name);
   const profiles = await sql<{ display_name: string; handle: string; city: string; bio: string }>`
     select display_name, handle, city, bio from profiles where user_id = ${userId} limit 1
   `;
