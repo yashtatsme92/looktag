@@ -1,15 +1,18 @@
 import type { FashionCollection, FashionLabel } from "./labels/model.ts";
 import type { Look, ProductTag } from "./looks/types.ts";
+import type { CreatorProfile } from "./looks/looks-shared";
 import { isSharePath } from "./pwa/boot.ts";
 
 export { isSharePath };
 
 const APP_NAME = "Looktag";
 
-export type SharePageKind = "look" | "house" | "collection";
+export type SharePageKind = "look" | "house" | "collection" | "creator";
 
 export function shareKindFromPath(pathname: string): SharePageKind | "app" {
   if (/^\/looks\/[^/]+$/.test(pathname)) return "look";
+  if (/^\/creators\/[^/]+$/.test(pathname)) return "creator";
+  if (/^\/@[^/]+$/.test(pathname)) return "creator";
   if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return "collection";
   if (/^\/houses\/[^/]+$/.test(pathname)) return "house";
   return "app";
@@ -186,6 +189,29 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
   };
 }
 
+export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), imageSrc = "", avatar = ""): ShareMeta {
+  const canonical = absoluteUrl(`/@${encodeURIComponent(creator.handle)}`, origin);
+  const title = `${creator.displayName} (@${creator.handle}) on ${APP_NAME}`;
+  const description = creator.bio.trim() || `${creator.looks} ${creator.looks === 1 ? "look" : "looks"} on ${APP_NAME}`;
+  const publicImage = (src: string) => /^(?:https?:\/\/|\/(?!\/))/i.test(src);
+  const image = absoluteUrl(publicImage(imageSrc) ? imageSrc : publicImage(avatar) ? avatar : "/og.jpg", origin);
+  return {
+    kind: "creator",
+    title,
+    description,
+    canonical,
+    image,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      name: creator.displayName,
+      description,
+      url: canonical,
+      image,
+    },
+  };
+}
+
 export function houseShareMeta(
   label: FashionLabel,
   origin = resolveOrigin(),
@@ -253,14 +279,14 @@ export function collectionShareMeta(
 }
 
 export function notFoundShareHead(kind: SharePageKind) {
-  const noun = kind === "house" ? "House" : kind === "collection" ? "Collection" : "Look";
+  const noun = kind === "house" ? "House" : kind === "collection" ? "Collection" : kind === "creator" ? "Creator" : "Look";
   return {
     meta: [{ title: `${noun} not found — ${APP_NAME}` }, { name: "robots", content: "noindex" }],
   };
 }
 
 export function shareHead(meta: ShareMeta) {
-  const ogType = meta.kind === "house" ? "profile" : meta.kind === "collection" ? "website" : "article";
+  const ogType = meta.kind === "house" || meta.kind === "creator" ? "profile" : meta.kind === "collection" ? "website" : "article";
   return {
     meta: [
       { title: meta.title },
@@ -282,7 +308,7 @@ export function shareHead(meta: ShareMeta) {
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(meta.jsonLd),
+        children: JSON.stringify(meta.jsonLd).replace(/</g, "\\u003c"),
       },
     ],
   };

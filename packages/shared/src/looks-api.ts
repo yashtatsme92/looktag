@@ -70,6 +70,7 @@ export const lookResponseSchema = z.object({
   title: z.string(),
   caption: z.string(),
   creator: z.string(),
+  creatorHandle: z.string().optional(),
   imageSrc: z.string(),
   images: lookImagesSchema.optional(),
   crop: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }).optional(),

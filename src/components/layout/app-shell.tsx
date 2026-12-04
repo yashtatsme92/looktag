@@ -64,6 +64,7 @@ function inferTitle(pathname: string) {
   if (/^\/houses\/[^/]+\/[^/]+/.test(pathname)) return "Line";
   if (pathname.startsWith("/houses/")) return "House";
   if (pathname.startsWith("/creators/")) return "You";
+  if (pathname.startsWith("/@")) return "Creator";
   return "Looktag";
 }
 

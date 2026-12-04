@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CreateRouteImport } from './routes/create'
@@ -29,12 +30,14 @@ import { Route as AdminLookRouteImport } from './routes/admin_.look'
 import { Route as AdminObservabilityRouteImport } from './routes/admin_.observability'
 import { Route as AdminShopsRouteImport } from './routes/admin_.shops'
 import { Route as AdminStudioRouteImport } from './routes/admin_.studio'
+import { Route as AdminUsernamesRouteImport } from './routes/admin_.usernames'
 import { Route as ApiConsentRouteImport } from './routes/api/consent'
 import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as CreatorsUserIdRouteImport } from './routes/creators.$userId'
 import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
 import { Route as HousesApplyRouteImport } from './routes/houses_.apply'
 import { Route as LooksLookIdRouteImport } from './routes/looks.$lookId'
+import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1FeedbackRouteImport } from './routes/api/v1/feedback'
 import { Route as ApiV1LooksRouteImport } from './routes/api/v1/looks'
@@ -56,6 +59,12 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtChar123usernameChar125Route =
+  AtChar123usernameChar125RouteImport.update({
+    id: '/@{$username}',
+    path: '/@{$username}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -151,6 +160,11 @@ const AdminStudioRoute = AdminStudioRouteImport.update({
   path: '/admin/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsernamesRoute = AdminUsernamesRouteImport.update({
+  id: '/admin_/usernames',
+  path: '/admin/usernames',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConsentRoute = ApiConsentRouteImport.update({
   id: '/api/consent',
   path: '/api/consent',
@@ -179,6 +193,11 @@ const HousesApplyRoute = HousesApplyRouteImport.update({
 const LooksLookIdRoute = LooksLookIdRouteImport.update({
   id: '/looks/$lookId',
   path: '/looks/$lookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/settings/profile',
+  path: '/settings/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -263,6 +282,7 @@ const ApiV1MeFollowsHousesLabelIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/create': typeof CreateRoute
@@ -282,12 +302,14 @@ export interface FileRoutesByFullPath {
   '/admin/observability': typeof AdminObservabilityRoute
   '/admin/shops': typeof AdminShopsRoute
   '/admin/studio': typeof AdminStudioRoute
+  '/admin/usernames': typeof AdminUsernamesRoute
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
@@ -306,6 +328,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/create': typeof CreateRoute
@@ -325,12 +348,14 @@ export interface FileRoutesByTo {
   '/admin/observability': typeof AdminObservabilityRoute
   '/admin/shops': typeof AdminShopsRoute
   '/admin/studio': typeof AdminStudioRoute
+  '/admin/usernames': typeof AdminUsernamesRoute
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
@@ -350,6 +375,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/create': typeof CreateRoute
@@ -369,12 +395,14 @@ export interface FileRoutesById {
   '/admin_/observability': typeof AdminObservabilityRoute
   '/admin_/shops': typeof AdminShopsRoute
   '/admin_/studio': typeof AdminStudioRoute
+  '/admin_/usernames': typeof AdminUsernamesRoute
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses_/$labelId': typeof HousesLabelIdRoute
   '/houses_/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
@@ -395,6 +423,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/@{$username}'
     | '/about'
     | '/admin'
     | '/create'
@@ -414,12 +443,14 @@ export interface FileRouteTypes {
     | '/admin/observability'
     | '/admin/shops'
     | '/admin/studio'
+    | '/admin/usernames'
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
+    | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
@@ -438,6 +469,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/@{$username}'
     | '/about'
     | '/admin'
     | '/create'
@@ -457,12 +489,14 @@ export interface FileRouteTypes {
     | '/admin/observability'
     | '/admin/shops'
     | '/admin/studio'
+    | '/admin/usernames'
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
+    | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
@@ -481,6 +515,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/@{$username}'
     | '/about'
     | '/admin'
     | '/create'
@@ -500,12 +535,14 @@ export interface FileRouteTypes {
     | '/admin_/observability'
     | '/admin_/shops'
     | '/admin_/studio'
+    | '/admin_/usernames'
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses_/$labelId'
     | '/houses_/apply'
     | '/looks/$lookId'
+    | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
@@ -525,6 +562,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   CreateRoute: typeof CreateRoute
@@ -544,12 +582,14 @@ export interface RootRouteChildren {
   AdminObservabilityRoute: typeof AdminObservabilityRoute
   AdminShopsRoute: typeof AdminShopsRoute
   AdminStudioRoute: typeof AdminStudioRoute
+  AdminUsernamesRoute: typeof AdminUsernamesRoute
   ApiConsentRoute: typeof ApiConsentRoute
   ApiVersionRoute: typeof ApiVersionRoute
   CreatorsUserIdRoute: typeof CreatorsUserIdRoute
   HousesLabelIdRoute: typeof HousesLabelIdRoute
   HousesApplyRoute: typeof HousesApplyRoute
   LooksLookIdRoute: typeof LooksLookIdRoute
+  SettingsProfileRoute: typeof SettingsProfileRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1FeedbackRoute: typeof ApiV1FeedbackRouteWithChildren
   ApiV1LooksRoute: typeof ApiV1LooksRouteWithChildren
@@ -566,6 +606,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/@{$username}': {
+      id: '/@{$username}'
+      path: '/@{$username}'
+      fullPath: '/@{$username}'
+      preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -701,6 +748,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/usernames': {
+      id: '/admin_/usernames'
+      path: '/admin/usernames'
+      fullPath: '/admin/usernames'
+      preLoaderRoute: typeof AdminUsernamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/consent': {
       id: '/api/consent'
       path: '/api/consent'
@@ -741,6 +795,13 @@ declare module '@tanstack/react-router' {
       path: '/looks/$lookId'
       fullPath: '/looks/$lookId'
       preLoaderRoute: typeof LooksLookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/settings/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -918,6 +979,7 @@ const ApiV1MeRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   CreateRoute: CreateRoute,
@@ -937,12 +999,14 @@ const rootRouteChildren: RootRouteChildren = {
   AdminObservabilityRoute: AdminObservabilityRoute,
   AdminShopsRoute: AdminShopsRoute,
   AdminStudioRoute: AdminStudioRoute,
+  AdminUsernamesRoute: AdminUsernamesRoute,
   ApiConsentRoute: ApiConsentRoute,
   ApiVersionRoute: ApiVersionRoute,
   CreatorsUserIdRoute: CreatorsUserIdRoute,
   HousesLabelIdRoute: HousesLabelIdRoute,
   HousesApplyRoute: HousesApplyRoute,
   LooksLookIdRoute: LooksLookIdRoute,
+  SettingsProfileRoute: SettingsProfileRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1FeedbackRoute: ApiV1FeedbackRouteWithChildren,
   ApiV1LooksRoute: ApiV1LooksRouteWithChildren,

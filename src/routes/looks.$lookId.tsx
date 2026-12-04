@@ -49,7 +49,10 @@ function LookPage() {
   const { user } = useCurrentUserState();
   const chrome = useChromeLayout();
   const look =
-    ssrLook?.id === lookId && ssrLook.images?.original && !lookFromStore?.images?.original
+    ssrLook?.id === lookId && (
+      (ssrLook.images?.original && !lookFromStore?.images?.original) ||
+      (ssrLook.creatorHandle && !lookFromStore?.creatorHandle)
+    )
       ? ssrLook
       : lookFromStore ?? (ssrLook && ssrLook.id === lookId ? ssrLook : undefined);
 

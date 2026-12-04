@@ -23,10 +23,10 @@ export async function readLookById(sql: Sql, id: string) {
     async (span) => {
       span.setAttribute("looktag.look.id", id);
       const rows = await sql<LookRow>`
-        select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-               created_at, updated_at, collection_id, crop_json
-        from looks
-        where id = ${id} and published = true
+        select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+               l.created_at, l.updated_at, l.collection_id, l.crop_json
+        from looks l left join profiles p on p.user_id = l.user_id
+        where l.id = ${id} and l.published = true
         limit 1
       `;
       const look = rows[0] ? parseLook(rows[0]) : null;

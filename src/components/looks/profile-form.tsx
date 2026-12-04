@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getMyAccount, updateMyProfile, type AccountDetails } from "@/lib/looks/api";
 import { COPY, couldNot, messageField, offlineNow } from "@/lib/errors/copy";
 import { userMessage } from "@/lib/errors/user-message";
+import { UsernameField } from "@/components/looks/username-picker";
 
 export function ProfileForm({
   seed,
@@ -139,7 +140,7 @@ export function ProfileForm({
     >
       <p className="ds-card-title">Your details</p>
       <p className="mt-1 mb-5 text-sm text-muted-foreground">
-        Name, handle, email, and city from sign-up. Edit any of them here.
+        Edit your name, username, email, and profile details here.
       </p>
       <div className="flex flex-col gap-4">
         <Field label="Name" htmlFor="profile-name" error={fieldErrors.name}>
@@ -153,24 +154,7 @@ export function ProfileForm({
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
-        <Field label="Handle" htmlFor="profile-handle" hint="Letters, numbers, and hyphens." error={fieldErrors.handle}>
-          <div className="flex h-11 items-center rounded-md border border-input bg-card shadow-sm transition-[box-shadow,border-color] duration-150 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
-            <span className="pl-3 text-base text-muted-foreground">@</span>
-            <input
-              id="profile-handle"
-              value={handle}
-              required
-              minLength={2}
-              maxLength={24}
-              autoComplete="username"
-              spellCheck={false}
-              className="h-11 min-w-0 flex-1 bg-transparent pr-3 pl-1 text-base text-foreground outline-none placeholder:text-muted-foreground"
-              onChange={(event) => {
-                setHandle(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
-              }}
-            />
-          </div>
-        </Field>
+        <UsernameField id="profile-handle" value={handle} current={account.handle} onChange={(value) => { setHandle(value); setFieldErrors((current) => ({ ...current, handle: undefined })); }} error={fieldErrors.handle} />
         <Field
           label="Email"
           htmlFor="profile-email"

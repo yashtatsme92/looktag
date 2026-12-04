@@ -7,6 +7,7 @@ import { GROK_PROVIDERS, signIn } from "@/lib/auth/client";
 import { authGateSource } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
 import { clearPendingSave, rememberPendingSave } from "@/lib/looks/pending-save";
+import { clearPendingFollow, rememberPendingFollow } from "@/lib/home/pending-follow";
 import { visibleOauthProviders } from "@/lib/settings/model";
 import { useSettingsStore } from "@/lib/settings/store";
 import "./account-sheet.css";
@@ -23,6 +24,7 @@ export function AccountSheet({
   next,
   intent,
   pendingSave,
+  pendingFollow,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,6 +36,7 @@ export function AccountSheet({
   /** Save returns to this page after sign-in. Cancel returns without leaving. */
   intent?: "publish" | "draft" | "follow" | "save";
   pendingSave?: string;
+  pendingFollow?: string;
 }) {
   const here = useRouterState({ select: (s) => s.location.href });
   const navigate = useNavigate();
@@ -41,7 +44,7 @@ export function AccountSheet({
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
   const oauth = visibleOauthProviders(settings, GROK_PROVIDERS);
   const emailOn = settings.signupEmail;
-  const target = next ?? (intent === "save" ? here : "/");
+  const target = next ?? (intent === "save" || intent === "follow" ? here : "/");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -69,6 +72,7 @@ export function AccountSheet({
       continuing.current = false;
     } else if (!continuing.current) {
       clearPendingSave();
+      clearPendingFollow();
     }
     onOpenChange(nextOpen);
   }
@@ -77,6 +81,7 @@ export function AccountSheet({
     track("auth_method_chosen", { method: "email" });
     clearPendingSave();
     if (intent === "save" && pendingSave) rememberPendingSave(pendingSave);
+    if (intent === "follow" && pendingFollow) rememberPendingFollow(pendingFollow);
     continuing.current = true;
   }
 
@@ -92,15 +97,18 @@ export function AccountSheet({
     if (provider.idp === "google") track("auth_method_chosen", { method: "google" });
     clearPendingSave();
     if (intent === "save" && pendingSave) rememberPendingSave(pendingSave);
+    if (intent === "follow" && pendingFollow) rememberPendingFollow(pendingFollow);
     continuing.current = true;
     setError("");
     if (offlineNow()) {
+      clearPendingFollow();
       setError(COPY.offline);
       continuing.current = false;
       return;
     }
     setBusy(true);
     const unlock = window.setTimeout(() => {
+      clearPendingFollow();
       setBusy(false);
       continuing.current = false;
       setError("That sign-in did not complete. Try again or use another method.");
@@ -113,6 +121,7 @@ export function AccountSheet({
         : undefined;
     void signIn(provider.providerId, { callbackURL: target, social }).catch((err) => {
       window.clearTimeout(unlock);
+      clearPendingFollow();
       setBusy(false);
       continuing.current = false;
       setError(userMessage(err, COPY.signInFailed));

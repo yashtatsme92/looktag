@@ -12,6 +12,7 @@ import { useLooksStore } from "@/lib/looks/store";
 import { CREATE_DRAFT_KEY, persistCreateDraft } from "@/lib/looks/create-draft";
 import { emptyLook, type Look } from "@/lib/looks/types";
 import { userMessage } from "@/lib/errors/user-message";
+import { useUsernamePicker } from "@/components/looks/username-picker";
 
 export const Route = createFileRoute("/create")({ component: CreateLook });
 
@@ -65,6 +66,7 @@ function CreateLook() {
   const { user, isPending } = useCurrentUserState();
   const [look, setLook] = useState<Look>(PLACEHOLDER_LOOK);
   const [draftReady, setDraftReady] = useState(false);
+  const { requestUsername, usernamePicker } = useUsernamePicker();
 
   useLayoutEffect(() => {
     setLook(loadDraft() ?? emptyLook({ creator: "You" }));
@@ -94,6 +96,7 @@ function CreateLook() {
 
   return (
     <AppShell title="Create" largeTitle>
+      {usernamePicker}
       {draftReady ? (
       <LookEditor
         key={look.id}
@@ -122,6 +125,8 @@ function CreateLook() {
             return;
           }
           try {
+            const username = await requestUsername(user.displayName || "Creator");
+            if (!username) return;
             const saved = await addLook({ ...look, userId: user.id, updatedAt: Date.now() });
             recordLookCreated({
               chrome: chromeLayout(),

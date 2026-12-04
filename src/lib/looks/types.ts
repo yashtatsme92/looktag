@@ -39,6 +39,7 @@ export type Look = {
   title: string;
   caption: string;
   creator: string;
+  creatorHandle?: string;
   imageSrc: string;
   /** Sized WebP/JPEG URLs when the photo lives in object storage. */
   images?: LookImages;

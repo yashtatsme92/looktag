@@ -94,8 +94,8 @@ function RankPage() {
               {creators.map((creator, index) => (
                 <li key={creator.userId} className="border-b border-border last:border-b-0">
                   <Link
-                    to="/creators/$userId"
-                    params={{ userId: creator.userId }}
+                    to="/@{$username}"
+                    params={{ username: creator.handle }}
                     className="flex min-h-16 items-center gap-3 px-4 py-3"
                   >
                     <span className="w-7 shrink-0 font-display text-xl tabular-nums text-muted-foreground">

@@ -1,7 +1,7 @@
 import { slugHandle } from "./handle.ts";
 import { EDITORIAL_USER_ID } from "./types.ts";
 import type { Sql } from "../providers/db/types.ts";
-import { insertValues, updatePairs } from "../db/batch.ts";
+import { updatePairs } from "../db/batch.ts";
 
 /** Stable id for a seeded creator. The same name always maps to the same record. */
 export function seededCreatorId(name: string): string {
@@ -33,18 +33,15 @@ export async function ensureSeededCreators(sql: Sql, looks: readonly SeededLookL
     andParams: [EDITORIAL_USER_ID],
   });
   creators.set(EDITORIAL_USER_ID, "Editorial");
-  const profiles = [...creators].map(([userId, name]) => [
-    userId,
-    name,
-    userId === EDITORIAL_USER_ID ? "editorial" : seededCreatorHandle(name),
-  ]);
-  await insertValues(
-    sql,
-    "profiles",
-    ["user_id", "display_name", "handle"],
-    profiles,
-    "on conflict (user_id) do nothing",
-    ["text", "text", "text"],
-  );
+  for (const [userId, name] of creators) {
+    const existing = await sql<{ user_id: string }>`
+      select user_id from profiles where user_id = ${userId} limit 1
+    `;
+    if (existing[0]) continue;
+    const handle = seededCreatorHandle(name);
+    await sql`
+      select username_save_seed_profile(${userId}, ${name}, ${handle})
+    `;
+  }
   seededCreatorsDone.add(sql);
 }

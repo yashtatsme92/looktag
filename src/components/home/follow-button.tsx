@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics/runtime";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { useAccountLibrary } from "@/lib/account/library";
 import { CREATOR_FOLLOWS_KEY, omitSelfFollow, readStoredIds, toggleStoredId, viewerCanFollow, writeStoredIds } from "@/lib/home/follows";
+import { takePendingFollow } from "@/lib/home/pending-follow";
 
 export function FollowButton({
   creatorId,
@@ -24,6 +25,7 @@ export function FollowButton({
   const [ids, setIds] = useState<string[]>([]);
   const [sheet, setSheet] = useState(false);
   const accountCreators = useAccountLibrary((s) => s.creators);
+  const accountReady = useAccountLibrary((s) => s.status === "ready" && s.userId === user?.id);
   useEffect(() => {
     onSheetChange?.(sheet);
   }, [sheet, onSheetChange]);
@@ -38,6 +40,19 @@ export function FollowButton({
     }
     setIds(stored);
   }, [creatorId, user?.id]);
+  useEffect(() => {
+    if (!authEnabled || !user?.id || !accountReady || !takePendingFollow(creatorId)) return;
+    if (!viewerCanFollow(user.id, creatorId) || accountCreators.includes(creatorId)) return;
+    track("auth_action_resumed", { source: "follow" });
+    void useAccountLibrary.getState().toggleCreator(creatorId)
+      .then((following) => {
+        if (following) {
+          track("creator_followed");
+          toast.success(`Following ${name}`);
+        }
+      })
+      .catch(() => undefined);
+  }, [accountCreators, accountReady, creatorId, name, user?.id]);
   if (self) return null;
   const on = authEnabled && user ? accountCreators.includes(creatorId) : ids.includes(creatorId);
   const label = on ? "Following ✓" : "Follow";
@@ -84,6 +99,7 @@ export function FollowButton({
         open={sheet}
         onOpenChange={setSheet}
         intent="follow"
+        pendingFollow={creatorId}
         title="Sign in to follow"
         description="Follow stays on this creator. Cancel returns here."
         primary="Continue with email"

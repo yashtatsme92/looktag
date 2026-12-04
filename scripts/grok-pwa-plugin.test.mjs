@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { chdir } from "node:process";
@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   appNameFromHost,
-  createHeadInjector,
+  createHeadInjector as createHeadInjectorWithContext,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as injectGrokPwaHeadWithContext,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -22,6 +22,16 @@ import { isSharePath } from "../src/lib/pwa/boot.ts";
 import { grokPwaPlugin, renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const emptyWorkspace = mkdtempSync(join(tmpdir(), "grok-pwa-empty-"));
+test.after(() => rmSync(emptyWorkspace, { recursive: true, force: true }));
+
+function injectGrokPwaHead(html, ctx = {}) {
+  return injectGrokPwaHeadWithContext(html, { cwd: emptyWorkspace, ...ctx });
+}
+
+function createHeadInjector(ctx = {}) {
+  return createHeadInjectorWithContext({ cwd: emptyWorkspace, ...ctx });
+}
 
 // Injector cases assume an empty workspace. Looktag's tracked site.json and
 // public/og.jpg would otherwise replace the title and card these tests pin.

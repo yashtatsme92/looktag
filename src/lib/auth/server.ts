@@ -36,7 +36,7 @@ import { bearer, genericOAuth } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { randomBytes } from "node:crypto";
-import { authDatabase, ensureDbReady } from "../db";
+import { authDatabase, ensureDbReady, getSql } from "../db";
 import { emailAndPasswordEnabled } from "./email-password";
 import { GATE_PROVIDER_ID, gateIdentitySessions } from "./gate-session.server";
 import { enforceSignInMethod, methodForAuthRequest } from "./method-gate";
@@ -217,6 +217,20 @@ export const auth = betterAuth({
   trustedOrigins,
 
   socialProviders,
+
+  databaseHooks: {
+    session: {
+      create: {
+        after: async (session) => {
+          const sql = await getSql();
+          const users = await sql<{ name: string }>`select name from "user" where id=${session.userId}`;
+          if (users[0]) {
+            await sql`select username_save_profile(${session.userId}, ${users[0].name || "Creator"}, null, null, null)`;
+          }
+        },
+      },
+    },
+  },
 
   hooks: {
     before: createAuthMiddleware(async (ctx) => {

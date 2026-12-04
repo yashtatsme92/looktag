@@ -114,7 +114,7 @@ describe("editorial look seeding", () => {
       const editorial = await creatorPayload(sql, EDITORIAL_USER_ID, weights);
       assert.ok(editorial);
       assert.equal(editorial.creator.displayName, "Editorial");
-      assert.equal(editorial.creator.handle, "editorial");
+      assert.equal(editorial.creator.handle, "editorial2");
 
       await seedCatalog(toSql(pg));
       await backfillLookCrops(toSql(pg));

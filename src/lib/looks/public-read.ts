@@ -35,19 +35,19 @@ export async function loadPublicLooks(sql: Sql) {
   const settings = await readPublicSettings(sql);
   const rows = settings.labelsEnabled
     ? await sql<LookRow>`
-        select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-               created_at, updated_at, collection_id, crop_json
-        from looks
-        where published = true
-        order by created_at desc
+        select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+               l.created_at, l.updated_at, l.collection_id, l.crop_json
+        from looks l left join profiles p on p.user_id = l.user_id
+        where l.published = true
+        order by l.created_at desc
       `
     : await sql<LookRow>`
-        select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-               created_at, updated_at, collection_id, crop_json
-        from looks
-        where published = true
-          and user_id not in (select id from fashion_labels)
-        order by created_at desc
+        select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+               l.created_at, l.updated_at, l.collection_id, l.crop_json
+        from looks l left join profiles p on p.user_id = l.user_id
+        where l.published = true
+          and l.user_id not in (select id from fashion_labels)
+        order by l.created_at desc
       `;
   return rows.map(parseLook);
 }
