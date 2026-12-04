@@ -154,6 +154,21 @@ describe("account library HTTP API", { timeout: 180_000 }, () => {
     assert.deepEqual(await after.json(), { saves: [] });
   });
 
+  it("returns the session user shape for a brand-new account", async () => {
+    const email = `shape-${randomBytes(4).toString("hex")}@example.com`;
+    const token = await signUp(email);
+    const me = await call("/api/v1/me", { headers: bearerHeader(token) });
+    assert.equal(me.status, 200);
+    assert.equal(me.headers.get("cache-control"), "no-store");
+    const body = await me.json();
+    assert.deepEqual(Object.keys(body).sort(), ["user"]);
+    assert.deepEqual(Object.keys(body.user).sort(), ["email", "emailVerified", "id"]);
+    assert.equal(body.user.email, email);
+    assert.equal(body.user.emailVerified, false);
+    assert.equal(typeof body.user.id, "string");
+    assert.ok(body.user.id.length > 0);
+  });
+
   it("follows a creator and a house, and refuses a second identity change", async () => {
     const token = await signUp(`follows-${randomBytes(4).toString("hex")}@example.com`);
     const headers = bearerHeader(token);
