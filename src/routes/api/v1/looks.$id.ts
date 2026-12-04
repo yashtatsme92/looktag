@@ -44,6 +44,10 @@ export const Route = createFileRoute("/api/v1/looks/$id")({
           return json(looksApiErrorSchema.parse({ error: "Internal server error" }), 500);
         }
       },
+      DELETE: async ({ request, params }) => {
+        const { handleDeleteLook } = await import("@/server/http/looks-write");
+        return handleDeleteLook(request, params.id);
+      },
     },
   },
 });
