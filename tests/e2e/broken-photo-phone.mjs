@@ -143,6 +143,14 @@ try {
           await page.getByRole("button", { name: "Continue" }).click();
         }
         await page.getByRole("button", { name: /^Publish/ }).click();
+        await page.waitForFunction(
+          () => /^\/looks\/(?!seed-)/.test(location.pathname) || Boolean(document.querySelector("#username-picker")),
+          null,
+          { timeout: 15_000 },
+        );
+        if (await page.locator("#username-picker").isVisible()) {
+          await page.getByRole("button", { name: "Confirm username" }).click();
+        }
         await page.waitForURL(/\/looks\/(?!seed-)/, { timeout: 15_000 });
         publishedId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1) ?? "";
         await failImages(page);
