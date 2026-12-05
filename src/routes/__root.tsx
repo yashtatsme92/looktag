@@ -29,6 +29,7 @@ import {
   readStoredSplash,
 } from "@/lib/pwa/splash";
 import { appBuiltAt, appVersion, currentAppCommit } from "@/lib/build-info";
+import { canonicalOrigin, siteJsonLd } from "@/lib/share-meta";
 import appCss from "../styles.css?url";
 import phase1aCss from "../styles.phase1-a.css?url";
 
@@ -245,7 +246,10 @@ export const Route = createRootRoute({
           media: `${media} and (orientation: portrait)`,
         })),
       ],
-      scripts: [{ children: EARLY_CHROME_SCRIPT }],
+      scripts: [
+        { children: EARLY_CHROME_SCRIPT },
+        { type: "application/ld+json", children: JSON.stringify(siteJsonLd(canonicalOrigin())) },
+      ],
     };
   },
   component: RootDocument,

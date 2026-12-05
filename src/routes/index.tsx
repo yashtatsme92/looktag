@@ -10,8 +10,10 @@ import { memoPromise } from "@/lib/loading/memo-promise";
 import { useLooksStore } from "@/lib/looks/store";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
 import { BOOT_FEED_READY_EVENT } from "@/lib/pwa/boot";
+import { feedShareMeta, shareHead } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/")({
+  ssr: true,
   loader: async () => {
     try {
       return { looks: await memoPromise("looks", () => listPublicLooks()) };
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/")({
     }
   },
   staleTime: 30_000,
+  head: ({ loaderData }) => shareHead(feedShareMeta(loaderData?.looks ?? [])),
   component: Home,
 });
 

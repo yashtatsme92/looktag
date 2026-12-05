@@ -8,6 +8,8 @@ const APP_NAME = "Looktag";
 
 export type SharePageKind = "look" | "house" | "collection";
 
+export type ShareMetaKind = SharePageKind | "style" | "feed" | "houses";
+
 export function shareKindFromPath(pathname: string): SharePageKind | "app" {
   if (/^\/looks\/[^/]+$/.test(pathname)) return "look";
   if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return "collection";
@@ -123,13 +125,46 @@ export function shareCacheHeaders(found: boolean): Record<string, string> {
 }
 
 export type ShareMeta = {
-  kind: SharePageKind;
+  kind: ShareMetaKind;
   title: string;
   description: string;
   canonical: string;
   image: string;
   jsonLd: Record<string, unknown>;
+  extraJsonLd?: Record<string, unknown>[];
 };
+
+type Crumb = { name: string; path: string };
+
+function breadcrumbList(crumbs: Crumb[], origin: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: absoluteUrl(crumb.path, origin),
+    })),
+  };
+}
+
+function firstAbsolute(candidates: Array<string | undefined>, fallback: string, origin: string) {
+  for (const candidate of candidates) {
+    const value = candidate?.trim();
+    if (value) return absoluteUrl(value, origin);
+  }
+  return absoluteUrl(fallback, origin);
+}
+
+/** Prefer a stored detail or feed variant, then the look's imageSrc. */
+export function lookShareImage(look: Pick<Look, "imageSrc" | "images">, origin = resolveOrigin()) {
+  return firstAbsolute(
+    [look.images?.detail, look.images?.feed, look.images?.jpeg?.detail, look.images?.jpeg?.feed],
+    look.imageSrc || "/og.jpg",
+    origin,
+  );
+}
 
 function productJsonLd(tag: ProductTag, position: number) {
   const price = String(tag.price || "").trim();
@@ -157,7 +192,7 @@ function productJsonLd(tag: ProductTag, position: number) {
 
 export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
   const canonical = absoluteUrl(`/looks/${look.id}`, origin);
-  const image = absoluteUrl(look.imageSrc || "/og.jpg", origin);
+  const image = lookShareImage(look, origin);
   const description =
     look.caption.trim() || `Shop ${look.title} by ${look.creator} on ${APP_NAME}.`;
   const pieces = look.tags.map((tag, index) => productJsonLd(tag, index + 1));
@@ -183,6 +218,15 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
         itemListElement: pieces,
       },
     },
+    extraJsonLd: [
+      breadcrumbList(
+        [
+          { name: APP_NAME, path: "/" },
+          { name: look.title, path: `/looks/${look.id}` },
+        ],
+        origin,
+      ),
+    ],
   };
 }
 
@@ -214,6 +258,16 @@ export function houseShareMeta(
       slogan: label.scouted ? "Scouted" : undefined,
       address: label.city ? { "@type": "PostalAddress", addressLocality: label.city } : undefined,
     },
+    extraJsonLd: [
+      breadcrumbList(
+        [
+          { name: APP_NAME, path: "/" },
+          { name: "Houses", path: "/houses" },
+          { name: label.name, path: `/houses/${label.id}` },
+        ],
+        origin,
+      ),
+    ],
   };
 }
 
@@ -249,6 +303,137 @@ export function collectionShareMeta(
       },
       about: collection.season || undefined,
     },
+    extraJsonLd: [
+      breadcrumbList(
+        [
+          { name: APP_NAME, path: "/" },
+          { name: "Houses", path: "/houses" },
+          { name: label.name, path: `/houses/${label.id}` },
+          { name: collection.name, path: `/houses/${label.id}/${collection.slug}` },
+        ],
+        origin,
+      ),
+    ],
+  };
+}
+
+const FEED_DESCRIPTION =
+  "Shoppable looks on the web and on your phone. Pin product pages from Zalando, Zara, COS and more — tap a piece to shop its product page.";
+
+export function feedShareMeta(looks: readonly Look[], origin = resolveOrigin()): ShareMeta {
+  const canonical = absoluteUrl("/", origin);
+  const title = `Looks — ${APP_NAME}`;
+  return {
+    kind: "feed",
+    title,
+    description: FEED_DESCRIPTION,
+    canonical,
+    image: absoluteUrl("/og.jpg", origin),
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Looks",
+      url: canonical,
+      numberOfItems: looks.length,
+      itemListElement: looks.map((look, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: look.title,
+        url: absoluteUrl(`/looks/${look.id}`, origin),
+      })),
+    },
+  };
+}
+
+export function housesIndexShareMeta(origin = resolveOrigin()): ShareMeta {
+  const canonical = absoluteUrl("/houses", origin);
+  const title = `Houses — ${APP_NAME}`;
+  const description = "Scouted fashion houses, then the rest. Picked by Looktag.";
+  return {
+    kind: "houses",
+    title,
+    description,
+    canonical,
+    image: absoluteUrl("/og.jpg", origin),
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url: canonical,
+    },
+  };
+}
+
+export type StyleSharePage = {
+  style: { id: string; name: string; imageSrc: string; description?: string };
+  houseName: string;
+  lineName: string;
+  lineSlug: string;
+  labelId: string;
+};
+
+export function styleShareMeta(page: StyleSharePage, origin = resolveOrigin()): ShareMeta {
+  const path = `/houses/${page.labelId}/${page.lineSlug}/${page.style.id}`;
+  const canonical = absoluteUrl(path, origin);
+  const description =
+    page.style.description?.trim() ||
+    `${page.style.name} from ${page.lineName} by ${page.houseName} on ${APP_NAME}.`;
+  const title = `${page.style.name} — ${page.houseName}`;
+  const image = absoluteUrl(page.style.imageSrc || "/og.jpg", origin);
+  const linePath = `/houses/${page.labelId}/${page.lineSlug}`;
+  return {
+    kind: "style",
+    title,
+    description,
+    canonical,
+    image,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: page.style.name,
+      description,
+      url: canonical,
+      image,
+      isPartOf: {
+        "@type": "CollectionPage",
+        name: page.lineName,
+        url: absoluteUrl(linePath, origin),
+      },
+    },
+    extraJsonLd: [
+      breadcrumbList(
+        [
+          { name: APP_NAME, path: "/" },
+          { name: "Houses", path: "/houses" },
+          { name: page.houseName, path: `/houses/${page.labelId}` },
+          { name: page.lineName, path: linePath },
+          { name: page.style.name, path },
+        ],
+        origin,
+      ),
+    ],
+  };
+}
+
+/** Sitewide Organization and WebSite graph for the root layout. */
+export function siteJsonLd(origin = resolveOrigin()) {
+  const url = absoluteUrl("/", origin);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: APP_NAME,
+        url,
+        logo: absoluteUrl("/og.jpg", origin),
+      },
+      {
+        "@type": "WebSite",
+        name: APP_NAME,
+        url,
+      },
+    ],
   };
 }
 
@@ -260,7 +445,7 @@ export function notFoundShareHead(kind: SharePageKind) {
 }
 
 export function shareHead(meta: ShareMeta) {
-  const ogType = meta.kind === "house" ? "profile" : meta.kind === "collection" ? "website" : "article";
+  const ogType = meta.kind === "house" ? "profile" : meta.kind === "look" || meta.kind === "style" ? "article" : "website";
   return {
     meta: [
       { title: meta.title },
@@ -284,6 +469,10 @@ export function shareHead(meta: ShareMeta) {
         type: "application/ld+json",
         children: JSON.stringify(meta.jsonLd),
       },
+      ...(meta.extraJsonLd ?? []).map((block) => ({
+        type: "application/ld+json",
+        children: JSON.stringify(block),
+      })),
     ],
   };
 }

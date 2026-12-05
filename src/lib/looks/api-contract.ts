@@ -1,4 +1,6 @@
 export {
+  createLookRequestSchema,
+  deleteLookResponseSchema,
   getLookRequestSchema,
   getLookResponseSchema,
   listLooksRequestSchema,
@@ -7,4 +9,5 @@ export {
   lookImagesSchema,
   lookResponseSchema,
   looksApiErrorSchema,
+  uploadLookImageRequestSchema,
 } from "@looktag/shared/looks-api";

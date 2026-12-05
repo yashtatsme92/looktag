@@ -21,6 +21,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const lib = (...parts: string[]) => readFileSync(join(here, "..", ...parts), "utf8");
 
 const looksWrite = lib("looks", "looks-write.ts");
+const lookPersist = readFileSync(join(here, "../../server/services/look-writes.ts"), "utf8");
 const labelsAdmin = lib("labels", "labels-admin.ts");
 const suggestSource = lib("ai", "suggest.ts");
 const observabilityApi = lib("observability", "api.ts");
@@ -114,19 +115,20 @@ describe("1) saveLook cross-user edit / ownership", () => {
       hasAuthMiddleware(block),
       "saveLook missing auth check: authMiddleware (session + same-site)",
     );
+    assert.match(block, /persistLook\(/, "saveLook must use the shared persistLook write");
     assert.match(
-      block,
+      lookPersist,
       /existing\[0\]\.user_id !== userId/,
       "saveLook missing auth check: compare existing owner to caller userId",
     );
     assert.match(
-      block,
+      lookPersist,
       /You can only edit your own looks\./,
       "saveLook missing auth check: cross-user ownership denial message",
     );
-    const denyAt = block.indexOf("You can only edit your own looks.");
-    const updateAt = block.indexOf("update looks set");
-    const insertAt = block.indexOf("insert into looks");
+    const denyAt = lookPersist.indexOf("You can only edit your own looks.");
+    const updateAt = lookPersist.indexOf("update looks set");
+    const insertAt = lookPersist.indexOf("insert into looks");
     assert.ok(denyAt >= 0 && updateAt >= 0 && insertAt >= 0);
     assert.ok(
       denyAt < updateAt && denyAt < insertAt,
