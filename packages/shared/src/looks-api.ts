@@ -84,3 +84,29 @@ export const lookResponseSchema = z.object({
 export const listLooksResponseSchema = z.array(lookResponseSchema);
 export const getLookResponseSchema = lookResponseSchema;
 export const looksApiErrorSchema = z.object({ error: z.string() });
+
+const lookCropSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+});
+
+export const createLookRequestSchema = z.object({
+  id: lookIdSchema.optional(),
+  title: z.string().trim().min(1).max(160),
+  caption: z.string().max(4000).optional(),
+  creator: z.string().trim().max(80).optional(),
+  imageSrc: z.string().min(1).max(4_000_000),
+  tags: z.array(productTagSchema).optional(),
+  moods: z.array(z.string().max(40)).max(12).optional(),
+  collectionId: z.string().max(128).optional(),
+  crop: lookCropSchema.optional(),
+});
+
+export const uploadLookImageRequestSchema = z.object({
+  imageSrc: z.string().min(1).max(4_000_000),
+  crop: lookCropSchema.optional(),
+});
+
+export const deleteLookResponseSchema = z.object({ id: lookIdSchema });

@@ -9,7 +9,7 @@ import { HouseStylePending } from "@/components/ds/route-pending";
 import { Button } from "@/components/ui/button";
 import { getFashionCollection, getHousesAvailability } from "@/lib/labels/api";
 import { clientDeferred, isDeferred, useRouteLoad } from "@/lib/loading/route-load";
-import { shareCacheHeaders } from "@/lib/share-meta";
+import { shareCacheHeaders, shareHead, styleShareMeta } from "@/lib/share-meta";
 
 type StyleData = {
   open: boolean;
@@ -60,8 +60,11 @@ export const Route = createFileRoute("/houses_/$labelId_/$collectionId_/$styleId
     return shareCacheHeaders(Boolean(loaderData.page) || !loaderData.open);
   },
   head: ({ loaderData }) => {
-    if (!loaderData || isDeferred(loaderData) || loaderData.page || !loaderData.open) return {};
-    return { meta: [{ title: "Style not found, Looktag" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData || isDeferred(loaderData) || !loaderData.open) return {};
+    if (!loaderData.page) {
+      return { meta: [{ title: "Style not found, Looktag" }, { name: "robots", content: "noindex" }] };
+    }
+    return shareHead(styleShareMeta(loaderData.page));
   },
   pendingMs: 300,
   pendingMinMs: 420,

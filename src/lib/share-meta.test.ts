@@ -4,7 +4,9 @@ import {
   absoluteUrl,
   collectionShareMeta,
   creatorShareMeta,
+  feedShareMeta,
   houseShareMeta,
+  housesIndexShareMeta,
   isCrawler,
   isSharePath,
   lookShareMeta,
@@ -12,6 +14,8 @@ import {
   shareCacheHeaders,
   shareHead,
   shareKindFromPath,
+  siteJsonLd,
+  styleShareMeta,
   surfaceFromUserAgent,
 } from "./share-meta.ts";
 
@@ -37,6 +41,7 @@ describe("shareKindFromPath", () => {
     assert.equal(shareKindFromPath("/@maya-chen"), "creator");
     assert.equal(shareKindFromPath("/houses/label-atelier-noir"), "house");
     assert.equal(shareKindFromPath("/houses/label-atelier-noir/kinkistyles"), "collection");
+    assert.equal(shareKindFromPath("/houses/label-atelier-noir/kinkistyles/style-coat"), "app");
     assert.equal(shareKindFromPath("/"), "app");
   });
 });
@@ -159,6 +164,68 @@ describe("lookShareMeta", () => {
     const ogImage = head.meta.find((row) => "property" in row && row.property === "og:image");
     assert.equal(ogImage?.content, meta.image);
     assert.ok(head.meta.some((row) => "name" in row && row.name === "looktag:share"));
+    const crumbs = JSON.parse(String(head.scripts[1]?.children));
+    assert.equal(crumbs["@type"], "BreadcrumbList");
+    assert.equal(crumbs.itemListElement.at(-1).name, "Sunday Coat");
+  });
+
+  it("prefers the detail variant, then the feed variant, then imageSrc", () => {
+    const origin = "https://looktag.example";
+    const withDetail = lookShareMeta(
+      {
+        id: "look-1",
+        userId: "u",
+        title: "Coat",
+        caption: "Wool",
+        creator: "Ada",
+        imageSrc: "/looks/sunday-coat.jpg",
+        images: {
+          thumb: "https://cdn.example/thumb.webp",
+          feed: "https://cdn.example/feed.webp",
+          card: "https://cdn.example/card.webp",
+          detail: "https://cdn.example/detail.webp",
+          jpeg: {
+            thumb: "https://cdn.example/thumb.jpg",
+            feed: "https://cdn.example/feed.jpg",
+            card: "https://cdn.example/card.jpg",
+            detail: "https://cdn.example/detail.jpg",
+          },
+          width: 10,
+          height: 10,
+          srcWidth: { thumb: 1, feed: 2, card: 3, detail: 4 },
+        },
+        createdAt: 1,
+        updatedAt: 1,
+        tags: [],
+      },
+      origin,
+    );
+    assert.equal(withDetail.image, "https://cdn.example/detail.webp");
+    const feedOnly = lookShareMeta(
+      {
+        id: "look-1",
+        userId: "u",
+        title: "Coat",
+        caption: "Wool",
+        creator: "Ada",
+        imageSrc: "/looks/sunday-coat.jpg",
+        images: {
+          thumb: "",
+          feed: "https://cdn.example/feed.webp",
+          card: "",
+          detail: "",
+          jpeg: { thumb: "", feed: "", card: "", detail: "" },
+          width: 10,
+          height: 10,
+          srcWidth: { thumb: 1, feed: 2, card: 3, detail: 4 },
+        },
+        createdAt: 1,
+        updatedAt: 1,
+        tags: [],
+      },
+      origin,
+    );
+    assert.equal(feedOnly.image, "https://cdn.example/feed.webp");
   });
 });
 
@@ -221,6 +288,67 @@ describe("collectionShareMeta", () => {
     const head = shareHead(meta);
     const ogType = head.meta.find((row) => "property" in row && row.property === "og:type");
     assert.equal(ogType?.content, "website");
+    const crumbs = JSON.parse(String(head.scripts[1]?.children));
+    assert.equal(crumbs["@type"], "BreadcrumbList");
+    assert.equal(crumbs.itemListElement.length, 4);
+  });
+});
+
+describe("feed, houses index, and style share meta", () => {
+  it("builds feed ItemList, houses index tags, style tags, and the site graph", () => {
+    const origin = "https://looktag.example";
+    const feed = feedShareMeta(
+      [
+        {
+          id: "seed-sunday-coat",
+          userId: "editorial",
+          title: "Sunday Coat",
+          caption: "Camel wool.",
+          creator: "Maya Chen",
+          imageSrc: "/looks/sunday-coat.jpg",
+          createdAt: 1,
+          updatedAt: 1,
+          tags: [],
+        },
+      ],
+      origin,
+    );
+    const feedHead = shareHead(feed);
+    assert.equal(feed.title, "Looks — Looktag");
+    assert.equal(feed.canonical, "https://looktag.example/");
+    assert.equal(feed.jsonLd["@type"], "ItemList");
+    assert.equal(feed.jsonLd.numberOfItems, 1);
+    assert.equal(feedHead.meta.find((row) => "property" in row && row.property === "og:title")?.content, feed.title);
+    assert.equal(feedHead.meta.find((row) => "name" in row && row.name === "twitter:card")?.content, "summary_large_image");
+    assert.equal(feedHead.links[0]?.href, feed.canonical);
+
+    const houses = housesIndexShareMeta(origin);
+    const housesHead = shareHead(houses);
+    assert.equal(houses.canonical, "https://looktag.example/houses");
+    assert.equal(housesHead.meta.find((row) => "property" in row && row.property === "og:url")?.content, houses.canonical);
+    assert.equal(housesHead.meta.find((row) => "name" in row && row.name === "twitter:title")?.content, houses.title);
+
+    const style = styleShareMeta(
+      {
+        style: { id: "style-coat", name: "Wool Coat", imageSrc: "/looks/sunday-coat.jpg", description: "Heavy wool." },
+        houseName: "Atelier Noir",
+        lineName: "Kinkistyles",
+        lineSlug: "kinkistyles",
+        labelId: "label-atelier-noir",
+      },
+      origin,
+    );
+    const styleHead = shareHead(style);
+    assert.equal(style.canonical, "https://looktag.example/houses/label-atelier-noir/kinkistyles/style-coat");
+    assert.equal(style.jsonLd["@type"], "CreativeWork");
+    assert.equal(styleHead.meta.find((row) => "property" in row && row.property === "og:image")?.content, style.image);
+    const styleCrumbs = JSON.parse(String(styleHead.scripts[1]?.children));
+    assert.equal(styleCrumbs["@type"], "BreadcrumbList");
+    assert.equal(styleCrumbs.itemListElement.length, 5);
+
+    const site = siteJsonLd(origin);
+    const types = (site["@graph"] as Array<{ "@type": string }>).map((node) => node["@type"]);
+    assert.deepEqual(types, ["Organization", "WebSite"]);
   });
 });
 

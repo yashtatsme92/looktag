@@ -12,6 +12,7 @@ import { getHousesAvailability, listFashionCollections, listFashionLabels, listF
 import { consumerHouseIndex, houseCoverSrc, publicLines, type FashionLabel } from "@/lib/labels/model";
 import { clientDeferred, useRouteLoad } from "@/lib/loading/route-load";
 import { useSettingsStore } from "@/lib/settings/store";
+import { housesIndexShareMeta, shareHead } from "@/lib/share-meta";
 
 type HousesIndex = {
   open: boolean;
@@ -50,15 +51,7 @@ export const Route = createFileRoute("/houses")({
   pendingMs: 300,
   pendingMinMs: 420,
   pendingComponent: HousesIndexPending,
-  head: () => ({
-    meta: [
-      { title: "Houses — Looktag" },
-      {
-        name: "description",
-        content: "Scouted fashion houses, then the rest. Picked by Looktag.",
-      },
-    ],
-  }),
+  head: () => shareHead(housesIndexShareMeta()),
   component: HousesPage,
 });
 

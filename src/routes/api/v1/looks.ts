@@ -46,6 +46,10 @@ export const Route = createFileRoute("/api/v1/looks")({
           return json(looksApiErrorSchema.parse({ error: "Internal server error" }), 500);
         }
       },
+      POST: async ({ request }) => {
+        const { handleCreateLook } = await import("@/server/http/looks-write");
+        return handleCreateLook(request);
+      },
     },
   },
 });
