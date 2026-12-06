@@ -77,6 +77,7 @@ function PublicCreator() {
       {looks.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {looks.map((look) => <Link key={look.id} to="/looks/$lookId" params={{ lookId: look.id }} aria-label={look.title || "Untitled look"}>
           {look.imageSrc ? <img src={look.images?.card || look.imageSrc} alt={look.title} className="aspect-[3/4] w-full rounded-lg object-cover" /> : <span className="block aspect-[3/4] rounded-lg bg-muted" />}
+          <span className="mt-1 block text-sm">{look.title || "Untitled look"}</span>
         </Link>)}
       </div> : <p className="text-muted-foreground">No looks yet</p>}
       {usernamePicker}
