@@ -13,7 +13,7 @@ const rowInsert = `insert into looks (
   collection_id, crop_json
 ) values ($1, $2, $3, $4, $5, $6, $7, $8, 0, 0, 0, $9, $10, $10, null, null)`;
 
-async function insertLook(id, { published, tags = [] }) {
+async function insertLook(id, { published, tags = [], createdAt = Date.now() }) {
   await sql.query(rowInsert, [
     id,
     `api-test-${id}`,
@@ -24,7 +24,7 @@ async function insertLook(id, { published, tags = [] }) {
     "[]",
     JSON.stringify(tags),
     published,
-    Date.now(),
+    createdAt,
   ]);
 }
 
@@ -85,5 +85,61 @@ describe("public looks HTTP API", () => {
     assert.equal(detail.headers.get("content-type"), "application/json");
     assert.equal(detail.headers.get("cache-control"), "no-store");
     assert.deepEqual(await detail.json(), { error: "Unable to serialize look" });
+  });
+
+  it("keeps the legacy array and pages with a cursor", async () => {
+    const aheadId = `api-page-ok-${randomBytes(4).toString("hex")}`;
+    const malformedId = `api-page-bad-${randomBytes(4).toString("hex")}`;
+    await insertLook(aheadId, { published: true, createdAt: 9_000_000_000_003 });
+    await insertLook(malformedId, {
+      published: true,
+      tags: [{ id: "incomplete-pin" }],
+      createdAt: 9_000_000_000_002,
+    });
+
+    const legacyResponse = await fetch(`${base}/api/v1/looks`);
+    assert.equal(legacyResponse.status, 200);
+    const legacy = await legacyResponse.json();
+    assert.ok(Array.isArray(legacy));
+    assert.ok(legacy.length > 2);
+    assert.equal(legacy.some((look) => look.id === malformedId), false);
+    assert.equal(legacy.some((look) => look.id === aheadId), true);
+
+    const firstResponse = await fetch(`${base}/api/v1/looks?limit=2`);
+    assert.equal(firstResponse.status, 200);
+    assert.equal(firstResponse.headers.get("cache-control"), "no-store");
+    const first = await firstResponse.json();
+    assert.equal(first.items.length, 2);
+    assert.equal(typeof first.nextCursor, "string");
+    assert.equal(first.items.some((look) => look.id === malformedId), false);
+
+    const seen = [];
+    let cursor = null;
+    for (let guard = 0; guard < 100; guard += 1) {
+      const url = cursor
+        ? `${base}/api/v1/looks?limit=2&cursor=${encodeURIComponent(cursor)}`
+        : `${base}/api/v1/looks?limit=2`;
+      const pageResponse = await fetch(url);
+      assert.equal(pageResponse.status, 200);
+      const page = await pageResponse.json();
+      assert.ok(page.items.length <= 2);
+      for (const look of page.items) {
+        assert.equal(seen.includes(look.id), false);
+        assert.notEqual(look.id, malformedId);
+        seen.push(look.id);
+      }
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    assert.deepEqual(seen.sort(), legacy.map((look) => look.id).sort());
+
+    const bad = await fetch(`${base}/api/v1/looks?cursor=${encodeURIComponent("@@@")}`);
+    assert.equal(bad.status, 400);
+    assert.deepEqual(await bad.json(), { error: "Bad request" });
+
+    const wrongType = Buffer.from(JSON.stringify({ createdAt: "10", id: "look-1" }), "utf8").toString("base64url");
+    const typed = await fetch(`${base}/api/v1/looks?limit=2&cursor=${encodeURIComponent(wrongType)}`);
+    assert.equal(typed.status, 400);
+    assert.deepEqual(await typed.json(), { error: "Bad request" });
   });
 });
