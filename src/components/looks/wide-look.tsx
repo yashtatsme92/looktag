@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { describeLook } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -237,6 +238,15 @@ export function WideLook({
                 ) : null}
               </span>
               <h1>{look.title || "Untitled look"}</h1>
+              <p className="geo-summary">
+                {describeLook({
+                  title: look.title,
+                  caption: look.caption,
+                  creator: look.creator,
+                  pieces: look.tags,
+                  categories: look.moods,
+                })}
+              </p>
               <div className="wide-acts">
                 <button
                   type="button"

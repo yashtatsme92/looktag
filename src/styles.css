@@ -3964,6 +3964,17 @@ html[data-chrome="phone"] .look-plate-canvas {
   color: #111111;
 }
 
+.geo-summary {
+  margin: 0 0 0.55rem;
+  max-width: 36rem;
+  color: #6b6b6b;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .look-plate-rule {
   display: block;
   width: 100%;
