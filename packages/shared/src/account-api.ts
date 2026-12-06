@@ -97,3 +97,14 @@ export const setHouseFollowInputSchema = z.object({
   labelId: accountIdSchema,
   following: z.boolean(),
 });
+
+/** GET /api/v1/me. Same fields the route returns today. */
+export const meUserSchema = z.object({
+  id: z.string(),
+  email: z.string().nullable(),
+  emailVerified: z.boolean(),
+});
+
+export const meResponseSchema = z.object({
+  user: meUserSchema,
+});
