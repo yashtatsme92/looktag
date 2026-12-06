@@ -1,4 +1,5 @@
 import { FEED_FEATURES, type FeedFeatureKey } from "../home/engagement.ts";
+import { AI_REFERRAL_HOSTS } from "./ai-referrer.ts";
 
 const ENUMS = {
   source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin", "footer"]),
@@ -12,6 +13,7 @@ const ENUMS = {
 } as const;
 
 const FEED_KEYS = new Set<string>(FEED_FEATURES.map((feature) => feature.key));
+const AI_SOURCES = new Set<string>(AI_REFERRAL_HOSTS);
 
 export type AllowedProps = Record<string, string | boolean>;
 
@@ -56,6 +58,14 @@ export function allowProps(input: Record<string, unknown> | undefined): AllowedP
     }
     if (key === "feed_features") {
       out.feed_features = feedFeaturesValue(raw);
+      continue;
+    }
+    if (key === "source" && AI_SOURCES.has(raw)) {
+      out.source = raw;
+      continue;
+    }
+    if (key === "landing_path") {
+      if (/^\/[A-Za-z0-9._~/-]{0,180}$/.test(raw) && !raw.includes("..")) out.landing_path = raw;
       continue;
     }
     const allowed = ENUMS[key as keyof typeof ENUMS];

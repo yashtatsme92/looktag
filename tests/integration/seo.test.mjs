@@ -178,7 +178,7 @@ describe("public SEO and GEO HTML", { timeout: 180_000 }, () => {
     const html = await res.text();
     const share = assertShare(html, { title: /SEO Coat — Looktag/, canonical: `${ORIGIN}/looks/${lookId}` });
     assert.match(metaContent(html, "og:image"), /\/storage\/photos\/seo\/detail\.webp$/);
-    assert.ok(share.types.includes("ItemPage"));
+    assert.ok(share.types.includes("CreativeWork"));
     assert.ok(share.types.includes("BreadcrumbList"));
   });
 

@@ -26,6 +26,7 @@ export const ANALYTICS_EVENTS = [
   "feed_view_switched",
   "feedback_opened",
   "feedback_sent",
+  "ai_referral",
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

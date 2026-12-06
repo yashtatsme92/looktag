@@ -62,6 +62,9 @@ export function bootAnalyticsFromEnv(): Promise<boolean> {
         optIn() {
           posthog.opt_in_capturing();
         },
+        register(props) {
+          posthog.register(props);
+        },
       };
     },
   });
