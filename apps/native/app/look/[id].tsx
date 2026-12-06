@@ -72,6 +72,7 @@ export default function LookDetailScreen() {
   if (!look) return null;
 
   const pieces = look.tags.map((tag) => ({ tag, pin: pinFramePercent(tag, look), row: pieceDisplay(tag) }));
+  const primaryShop = pieces.find((piece) => piece.row.url && piece.row.shopLabel)?.row;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -91,6 +92,16 @@ export default function LookDetailScreen() {
           ) : null,
         )}
       </View>
+      {primaryShop?.url && primaryShop.shopLabel ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={primaryShop.shopLabel}
+          onPress={() => void Linking.openURL(primaryShop.url!)}
+          style={styles.primaryShop}
+        >
+          <Text style={styles.shopText}>{primaryShop.shopLabel}</Text>
+        </Pressable>
+      ) : null}
       <Text style={styles.title}>{look.title}</Text>
       {look.creator ? <Text style={styles.creator}>{look.creator}</Text> : null}
       {look.caption ? <Text style={styles.caption}>{look.caption}</Text> : null}
@@ -105,10 +116,8 @@ export default function LookDetailScreen() {
       {pieces.map(({ row }) => (
         <View key={row.id} style={[styles.piece, selected === row.id && styles.pieceOn]}>
           <Text style={styles.pieceName}>{row.name}</Text>
-          <Text style={styles.pieceMeta}>
-            {[row.priceLabel, row.retailer].filter(Boolean).join(" · ")}
-          </Text>
-          {row.url && row.shopLabel ? (
+          {row.retailer ? <Text style={styles.pieceMeta}>{row.retailer}</Text> : null}
+          {row.url && row.shopLabel && row.id !== primaryShop?.id ? (
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={row.shopLabel}
@@ -198,6 +207,16 @@ const styles = StyleSheet.create({
   pieceOn: { borderColor: theme.foreground, borderWidth: 1 },
   pieceName: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 16 },
   pieceMeta: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 14, marginTop: 4 },
+  primaryShop: {
+    alignItems: "center",
+    backgroundColor: theme.foreground,
+    borderRadius: theme.radiusMd,
+    marginHorizontal: 16,
+    marginTop: 12,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+  },
   shop: {
     alignItems: "center",
     backgroundColor: theme.foreground,
