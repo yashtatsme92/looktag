@@ -6,7 +6,16 @@ export const lookIdSchema = z
   .max(128)
   .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/);
 
-export const listLooksRequestSchema = z.object({});
+export const listLooksRequestSchema = z.object({
+  /**
+   * Page size when the caller opts into pagination. Integer 1..50.
+   * Omitted together with `cursor`, the route ignores this and returns the
+   * legacy array. Omitted while `cursor` is set, the page size is 24.
+   */
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  /** Opaque keyset cursor from a previous paged response. */
+  cursor: z.string().min(1).max(2048).optional(),
+});
 export const getLookRequestSchema = z.object({ id: lookIdSchema });
 
 const productOfferSchema = z.object({
@@ -84,6 +93,29 @@ export const lookResponseSchema = z.object({
 export const listLooksResponseSchema = z.array(lookResponseSchema);
 export const getLookResponseSchema = lookResponseSchema;
 export const looksApiErrorSchema = z.object({ error: z.string() });
+
+/**
+ * GET /api/v1/looks.
+ *
+ * No `limit` and no `cursor`: the body is `listLooksResponseSchema`, a plain
+ * array of every public look, the same response as before pagination existed.
+ * `limit` or `cursor` present: the body is `listLooksPageResponseSchema`
+ * (`items` plus `nextCursor`). `limit` defaults to 24 only in that paged mode.
+ */
+export const LOOKS_PAGE_LIMIT_DEFAULT = 24;
+
+export const listLooksPageResponseSchema = z.object({
+  items: z.array(lookResponseSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export function looksListIsPaged(query: { limit?: number; cursor?: string }): boolean {
+  return query.limit !== undefined || query.cursor !== undefined;
+}
+
+export function looksPageLimit(query: { limit?: number }): number {
+  return query.limit ?? LOOKS_PAGE_LIMIT_DEFAULT;
+}
 
 const lookCropSchema = z.object({
   x: z.number(),

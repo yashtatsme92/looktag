@@ -5,7 +5,12 @@ import { withSpan } from "../../lib/observability/instrument.ts";
 import { EDITORIAL_USER_ID } from "../../lib/looks/types.ts";
 import { rankScore, type CreatorRank } from "../../lib/looks/rank.ts";
 import { readPublicSettings } from "../../lib/looks/public-read.ts";
+import { lookResponseSchema } from "../../lib/looks/api-contract.ts";
+import { encodeLookCursor, type LookCursor } from "../../lib/looks/look-cursor.ts";
 import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
+
+const LOOK_PAGE_COLUMNS =
+  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json";
 
 /** Published feed. Reads only. Never seeds. */
 export async function readPublicLookList(sql: Sql) {
@@ -13,6 +18,82 @@ export async function readPublicLookList(sql: Sql) {
     const page = await loadHomeLooks(sql);
     span.setAttribute("looktag.looks.count", page.looks.length);
     return page.looks;
+  });
+}
+
+async function queryLookPage(
+  sql: Sql,
+  input: { labelsEnabled: boolean; limit: number; cursor: LookCursor | null },
+): Promise<LookRow[]> {
+  const params: unknown[] = [];
+  const clauses = ["l.published = true"];
+  if (!input.labelsEnabled) clauses.push("l.user_id not in (select id from fashion_labels)");
+  if (input.cursor) {
+    params.push(input.cursor.createdAt, input.cursor.id);
+    clauses.push("(l.created_at < $1 or (l.created_at = $1 and l.id < $2))");
+  }
+  params.push(input.limit);
+  const text = `select ${LOOK_PAGE_COLUMNS}
+    from looks l left join profiles p on p.user_id = l.user_id
+    where ${clauses.join(" and ")}
+    order by l.created_at desc, l.id desc
+    limit $${params.length}`;
+  return sql.query<LookRow>(text, params);
+}
+
+/**
+ * One keyset page of the public feed.
+ * Order matches the feed (`created_at` desc) with `id` desc as the tiebreaker.
+ * Rows that fail the response contract are omitted and the cursor moves past them.
+ */
+export async function readPublicLookPage(
+  sql: Sql,
+  input: { limit: number; cursor: LookCursor | null },
+) {
+  return withSpan("looktag.looks.page", async (span) => {
+    const settings = await readPublicSettings(sql);
+    const items: Array<ReturnType<typeof lookResponseSchema.parse>> = [];
+    let after = input.cursor;
+    let nextCursor: string | null = null;
+    let guard = 0;
+    while (items.length < input.limit) {
+      guard += 1;
+      if (guard > 1000) break;
+      const need = input.limit - items.length;
+      const batch = await queryLookPage(sql, {
+        labelsEnabled: settings.labelsEnabled,
+        limit: need + 1,
+        cursor: after,
+      });
+      if (batch.length === 0) {
+        nextCursor = null;
+        break;
+      }
+      const hasMore = batch.length > need;
+      const window = hasMore ? batch.slice(0, need) : batch;
+      for (const row of window) {
+        const parsed = lookResponseSchema.safeParse(parseLook(row));
+        if (parsed.success) items.push(parsed.data);
+        else {
+          console.warn(
+            "[api/v1/looks] skipping look that does not match response contract",
+            parsed.error.issues.map(({ path, code }) => ({ path, code })),
+          );
+        }
+      }
+      const last = window[window.length - 1];
+      if (!last || !hasMore) {
+        nextCursor = null;
+        break;
+      }
+      const position = { createdAt: Number(last.created_at), id: last.id };
+      nextCursor = encodeLookCursor(position);
+      if (items.length >= input.limit) break;
+      after = position;
+    }
+    span.setAttribute("looktag.looks.count", items.length);
+    span.setAttribute("looktag.looks.limit", input.limit);
+    return { items, nextCursor };
   });
 }
 

@@ -39,7 +39,7 @@ export async function loadPublicLooks(sql: Sql) {
                l.created_at, l.updated_at, l.collection_id, l.crop_json
         from looks l left join profiles p on p.user_id = l.user_id
         where l.published = true
-        order by l.created_at desc
+        order by l.created_at desc, l.id desc
       `
     : await sql<LookRow>`
         select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
@@ -47,7 +47,7 @@ export async function loadPublicLooks(sql: Sql) {
         from looks l left join profiles p on p.user_id = l.user_id
         where l.published = true
           and l.user_id not in (select id from fashion_labels)
-        order by l.created_at desc
+        order by l.created_at desc, l.id desc
       `;
   return rows.map(parseLook);
 }
