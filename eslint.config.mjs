@@ -15,6 +15,7 @@ export default tseslint.config(
       ".netlify/**",
       ".nitro/**",
       "node_modules/**",
+      "apps/native/**",
       "src/routeTree.gen.ts",
     ],
   },

@@ -99,6 +99,60 @@ jobs:
           for attempt in $(seq 1 60); do curl --fail --silent http://127.0.0.1:8080/ >/dev/null && break; sleep 2; done
           GOOGLE_EXPECT=on BASE_URL=http://127.0.0.1:8080 npm run test:e2e:google
 
+  # Expo slice only. Skips the install when neither the app nor shared contracts changed.
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect native or shared changes
+        id: changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git cat-file -e "$base^{commit}" 2>/dev/null && git diff --name-only "$base" HEAD | grep -Eq '^(apps/native/|packages/shared/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/native/package-lock.json
+      - name: Install
+        if: steps.changes.outputs.run == 'true'
+        working-directory: apps/native
+        run: npm ci
+      - name: Typecheck
+        if: steps.changes.outputs.run == 'true'
+        working-directory: apps/native
+        run: npx tsc --noEmit
+      - name: Lint
+        if: steps.changes.outputs.run == 'true'
+        working-directory: apps/native
+        run: npm run lint
+      - name: Test
+        if: steps.changes.outputs.run == 'true'
+        working-directory: apps/native
+        run: npm test
+      - name: Expo doctor
+        if: steps.changes.outputs.run == 'true'
+        working-directory: apps/native
+        run: npx expo-doctor
+
   prod-server:
     runs-on: ubuntu-latest
     timeout-minutes: 20

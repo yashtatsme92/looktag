@@ -16,6 +16,8 @@ const SKIP_DIRS = new Set([
   ".nitro",
   ".git",
   "coverage",
+  // The Expo app calls Better Auth itself. This gate is for the web server.
+  "apps",
 ]);
 
 const IMPORT_PATTERNS = [
