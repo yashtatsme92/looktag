@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { describeLook } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -316,6 +317,15 @@ export function WideLook({
                 />
                 ))
               )}
+              <p className="geo-summary">
+                {describeLook({
+                  title: look.title,
+                  caption: look.caption,
+                  creator: look.creator,
+                  pieces: look.tags,
+                  categories: look.moods,
+                })}
+              </p>
             </div>
             <div className="wide-panel-ft">
               <button type="button" className="wide-btn wide-btn-ghost wide-btn-block" onClick={() => (look.tags.length ? openShopSheet() : toast.message("No pieces on this look yet"))}>

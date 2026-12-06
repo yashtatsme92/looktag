@@ -1,4 +1,8 @@
 import { allowProps } from "./allowlist.ts";
+import {
+  AI_REFERRAL_STORAGE_KEY,
+  readAiReferral,
+} from "./ai-referrer.ts";
 import type { AnalyticsSurface } from "./context.ts";
 import { isAnalyticsEvent, type AnalyticsEvent } from "./events.ts";
 
@@ -7,6 +11,7 @@ export type AnalyticsClient = {
   capture: (event: string, props?: Record<string, unknown>) => void;
   identify: (id: string) => void;
   reset: () => void;
+  register?: (props: Record<string, string>) => void;
   optOut?: () => void;
   optIn?: () => void;
 };
@@ -70,6 +75,16 @@ export function withdrawAnalytics(): void {
   client?.optOut?.();
   client?.reset();
   bindAnalytics(null);
+}
+
+/** Send the stored AI referral once, after PostHog is bound. Registers ai_source for the session. */
+export function captureAiReferral(storage: Pick<Storage, "getItem" | "setItem">): boolean {
+  const row = readAiReferral(storage);
+  if (!row || row.sent || !client) return false;
+  client.register?.({ ai_source: row.source });
+  track("ai_referral", { source: row.source, landing_path: row.landing_path });
+  storage.setItem(AI_REFERRAL_STORAGE_KEY, JSON.stringify({ ...row, sent: true }));
+  return true;
 }
 
 export function resetAnalyticsForTests(): void {

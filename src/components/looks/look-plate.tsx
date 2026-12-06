@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { describeLook } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
 import { useNavigate, useRouter, Link } from "@tanstack/react-router";
@@ -589,6 +590,15 @@ export function LookPlate({
             </button>
           ) : null}
         </div>
+        <p className="geo-summary">
+          {describeLook({
+            title: look.title,
+            caption: look.caption,
+            creator: look.creator,
+            pieces: look.tags,
+            categories: look.moods,
+          })}
+        </p>
       </div>
 
       <LookShopSheet

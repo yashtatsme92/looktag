@@ -54,7 +54,7 @@ describe("public head snapshots", () => {
     assert.equal(lookHead.meta.find((row) => "property" in row && row.property === "og:image")?.content, "https://looktag.example/looks/sunday-coat.jpg");
     assert.equal(lookHead.meta.find((row) => "name" in row && row.name === "twitter:card")?.content, "summary_large_image");
     const lookLd = JSON.parse(String(lookHead.scripts[0]?.children));
-    assert.equal(lookLd["@type"], "ItemPage");
+    assert.equal(lookLd["@type"], "CreativeWork");
     assert.equal(lookLd.mainEntity.itemListElement[0].item.name, "Camel Coat");
     assert.equal(houseHead.meta.find((row) => "title" in row && row.title)?.title, "Atelier Noir — Scouted on Looktag");
     assert.equal(houseHead.links[0]?.href, "https://looktag.example/houses/label-atelier-noir");

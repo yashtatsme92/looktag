@@ -119,7 +119,7 @@ describe("lookShareMeta", () => {
     assert.match(meta.description, /Camel wool/);
     assert.equal(meta.canonical, "https://looktag.example/looks/seed-sunday-coat");
     assert.equal(meta.image, "https://looktag.example/looks/sunday-coat.jpg");
-    assert.equal(meta.jsonLd["@type"], "ItemPage");
+    assert.equal(meta.jsonLd["@type"], "CreativeWork");
     const head = shareHead(meta);
     const ogImage = head.meta.find((row) => "property" in row && row.property === "og:image");
     assert.equal(ogImage?.content, meta.image);

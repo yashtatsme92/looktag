@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { describeHouse } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Share2 } from "lucide-react";
@@ -73,7 +74,11 @@ export const Route = createFileRoute("/houses_/$labelId")({
     const label = loaderData.house?.label;
     if (!label) return notFoundShareHead("house");
     const imageSrc = label.coverSrc || loaderData.house?.styles[0]?.imageSrc || "";
-    return shareHead(houseShareMeta(label, loaderData.origin, imageSrc));
+    return shareHead(
+      houseShareMeta(label, loaderData.origin, imageSrc, {
+        lines: loaderData.house?.lines.map((line) => line.name),
+      }),
+    );
   },
   component: HouseProfile,
 });
@@ -81,15 +86,16 @@ export const Route = createFileRoute("/houses_/$labelId")({
 function HouseHeader({
   label,
   cover,
+  summary,
   following,
   onFollow,
 }: {
   label: FashionLabel;
   cover: string;
+  summary: string;
   following: boolean;
   onFollow: () => void;
 }) {
-  const line = label.bio?.trim() || label.city?.trim() || "";
   return (
     <div className="house-profile-hero">
       {cover ? <img className="house-hero" src={cover} alt="" /> : null}
@@ -102,7 +108,7 @@ function HouseHeader({
             Scouted
           </p>
         ) : null}
-        {line ? <p className="house-line">{line}</p> : null}
+        {summary ? <p className="house-line">{summary}</p> : null}
         <button
           type="button"
           className={following ? "follow-profile follow-profile-ghost house-follow" : "follow-profile follow-profile-filled house-follow"}
@@ -164,6 +170,16 @@ function HouseProfile() {
       : follows.includes(label.id)
     : false;
   const cover = house ? houseCoverSrc(lines, house.label.coverSrc) : (cached?.cover ?? "");
+  const summary = label
+    ? describeHouse({
+        name: label.name,
+        bio: label.bio,
+        city: label.city,
+        scouted: label.scouted,
+        categories: label.moods,
+        lines: house?.lines.map((line) => line.name),
+      })
+    : "";
   const stateKey = houseLoad.error ? "error" : houseLoad.skeleton ? "skeleton" : pending ? "waiting" : "ready";
 
   async function shareHouse() {
@@ -231,7 +247,7 @@ function HouseProfile() {
           <InlineLoadError />
         ) : houseLoad.skeleton ? (
           <article className="house-profile">
-            {label ? <HouseHeader label={label} cover={cover} following={following} onFollow={follow} /> : null}
+            {label ? <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} /> : null}
             <div className="house-profile-lines">
               <h2 className="ops-section house-looks-title">Lines</h2>
               <SkeletonGrid count={4} captions />
@@ -240,12 +256,12 @@ function HouseProfile() {
         ) : pending ? (
           label ? (
             <article className="house-profile">
-              <HouseHeader label={label} cover={cover} following={following} onFollow={follow} />
+              <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} />
             </article>
           ) : null
         ) : label && house ? (
           <article className="house-profile">
-            <HouseHeader label={label} cover={cover} following={following} onFollow={follow} />
+            <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} />
             <div className="house-profile-lines">
               <h2 className="ops-section house-looks-title">Lines</h2>
               {lines.length === 0 ? (

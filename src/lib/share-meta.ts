@@ -1,5 +1,6 @@
 import type { FashionCollection, FashionLabel } from "./labels/model.ts";
 import type { Look, ProductTag } from "./looks/types.ts";
+import { describeHouse, describeLook } from "./geo/describe.ts";
 import { isSharePath } from "./pwa/boot.ts";
 
 export { isSharePath };
@@ -169,18 +170,21 @@ export function lookShareImage(look: Pick<Look, "imageSrc" | "images">, origin =
 function productJsonLd(tag: ProductTag, position: number) {
   const price = String(tag.price || "").trim();
   const currency = String(tag.currency || "EUR");
+  const name = tag.name?.trim() || `Piece ${position}`;
+  const brand = tag.brand?.trim();
+  const url = tag.url?.trim();
   return {
     "@type": "ListItem",
     position,
     item: {
       "@type": "Product",
-      name: tag.name || `Piece ${position}`,
-      brand: tag.brand ? { "@type": "Brand", name: tag.brand } : undefined,
-      url: tag.url || undefined,
-      offers: tag.url
+      name,
+      brand: brand ? { "@type": "Brand", name: brand } : undefined,
+      url: url || undefined,
+      offers: url
         ? {
             "@type": "Offer",
-            url: tag.url,
+            url,
             price: price || undefined,
             priceCurrency: currency,
             availability: "https://schema.org/InStock",
@@ -193,8 +197,13 @@ function productJsonLd(tag: ProductTag, position: number) {
 export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
   const canonical = absoluteUrl(`/looks/${look.id}`, origin);
   const image = lookShareImage(look, origin);
-  const description =
-    look.caption.trim() || `Shop ${look.title} by ${look.creator} on ${APP_NAME}.`;
+  const description = describeLook({
+    title: look.title,
+    caption: look.caption,
+    creator: look.creator,
+    pieces: look.tags,
+    categories: look.moods,
+  });
   const pieces = look.tags.map((tag, index) => productJsonLd(tag, index + 1));
   return {
     kind: "look",
@@ -204,7 +213,7 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
     image,
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "ItemPage",
+      "@type": "CreativeWork",
       name: look.title,
       description,
       url: canonical,
@@ -234,10 +243,17 @@ export function houseShareMeta(
   label: FashionLabel,
   origin = resolveOrigin(),
   imageSrc = "",
+  extra?: { lines?: readonly (string | null | undefined)[] },
 ): ShareMeta {
   const canonical = absoluteUrl(`/houses/${label.id}`, origin);
-  const description =
-    label.bio.trim() || `${label.name} in ${label.city} — a fashion label on ${APP_NAME}.`;
+  const description = describeHouse({
+    name: label.name,
+    bio: label.bio,
+    city: label.city,
+    scouted: label.scouted,
+    categories: label.moods,
+    lines: extra?.lines,
+  });
   const title = label.scouted
     ? `${label.name} — Scouted on ${APP_NAME}`
     : `${label.name} — ${APP_NAME}`;
