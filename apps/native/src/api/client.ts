@@ -1,0 +1,88 @@
+import {
+  deleteSaveResponseSchema,
+  getLookResponseSchema,
+  listFollowsResponseSchema,
+  listLooksResponseSchema,
+  listSavesResponseSchema,
+  meResponseSchema,
+  putSaveResponseSchema,
+} from "@looktag/shared";
+import type { z } from "zod";
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+export type TokenStore = {
+  get(): Promise<string | null>;
+  set(token: string | null): Promise<void>;
+};
+
+export type ApiClientOptions = {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+  tokenStore: TokenStore;
+};
+
+function errorMessage(body: unknown, fallback: string): string {
+  if (body && typeof body === "object" && "error" in body && typeof body.error === "string") {
+    return body.error;
+  }
+  return fallback;
+}
+
+export function createApiClient(options: ApiClientOptions) {
+  const baseUrl = options.baseUrl.replace(/\/$/, "");
+  const fetchImpl = options.fetchImpl ?? fetch;
+
+  async function request<T>(path: string, schema: z.ZodType<T>, init?: RequestInit): Promise<T> {
+    const headers = new Headers(init?.headers);
+    if (!headers.has("accept")) headers.set("accept", "application/json");
+    const token = await options.tokenStore.get();
+    if (token) headers.set("authorization", `Bearer ${token}`);
+
+    const response = await fetchImpl(`${baseUrl}${path}`, { ...init, headers });
+    if (response.status === 401) {
+      await options.tokenStore.set(null);
+      throw new ApiError(401, "Unauthorized");
+    }
+
+    const text = await response.text();
+    let body: unknown = null;
+    if (text) {
+      try {
+        body = JSON.parse(text) as unknown;
+      } catch {
+        body = null;
+      }
+    }
+
+    if (!response.ok) {
+      throw new ApiError(response.status, errorMessage(body, response.statusText || "Request failed"));
+    }
+
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) throw new ApiError(response.status, "Unexpected response");
+    return parsed.data;
+  }
+
+  return {
+    listLooks: () => request("/api/v1/looks", listLooksResponseSchema),
+    getLook: (id: string) => request(`/api/v1/looks/${encodeURIComponent(id)}`, getLookResponseSchema),
+    me: () => request("/api/v1/me", meResponseSchema),
+    listSaves: () => request("/api/v1/me/saves", listSavesResponseSchema),
+    listFollows: () => request("/api/v1/me/follows", listFollowsResponseSchema),
+    saveLook: (id: string) =>
+      request(`/api/v1/me/saves/${encodeURIComponent(id)}`, putSaveResponseSchema, { method: "PUT" }),
+    unsaveLook: (id: string) =>
+      request(`/api/v1/me/saves/${encodeURIComponent(id)}`, deleteSaveResponseSchema, { method: "DELETE" }),
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;
