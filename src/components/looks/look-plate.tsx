@@ -569,15 +569,6 @@ export function LookPlate({
           </span>
         ) : null}
         <h1 className="look-plate-title">{look.title || "Untitled look"}</h1>
-        <p className="geo-summary">
-          {describeLook({
-            title: look.title,
-            caption: look.caption,
-            creator: look.creator,
-            pieces: look.tags,
-            categories: look.moods,
-          })}
-        </p>
         <span className="look-plate-rule" />
         <div className="look-plate-actions">
           <div>
@@ -599,6 +590,15 @@ export function LookPlate({
             </button>
           ) : null}
         </div>
+        <p className="geo-summary">
+          {describeLook({
+            title: look.title,
+            caption: look.caption,
+            creator: look.creator,
+            pieces: look.tags,
+            categories: look.moods,
+          })}
+        </p>
       </div>
 
       <LookShopSheet
