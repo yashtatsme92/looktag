@@ -238,15 +238,6 @@ export function WideLook({
                 ) : null}
               </span>
               <h1>{look.title || "Untitled look"}</h1>
-              <p className="geo-summary">
-                {describeLook({
-                  title: look.title,
-                  caption: look.caption,
-                  creator: look.creator,
-                  pieces: look.tags,
-                  categories: look.moods,
-                })}
-              </p>
               <div className="wide-acts">
                 <button
                   type="button"
@@ -326,6 +317,15 @@ export function WideLook({
                 />
                 ))
               )}
+              <p className="geo-summary">
+                {describeLook({
+                  title: look.title,
+                  caption: look.caption,
+                  creator: look.creator,
+                  pieces: look.tags,
+                  categories: look.moods,
+                })}
+              </p>
             </div>
             <div className="wide-panel-ft">
               <button type="button" className="wide-btn wide-btn-ghost wide-btn-block" onClick={() => (look.tags.length ? openShopSheet() : toast.message("No pieces on this look yet"))}>
