@@ -28,7 +28,7 @@ async function insertLook(id, { published, tags = [], createdAt = Date.now() }) 
   ]);
 }
 
-describe("public looks HTTP API", () => {
+describe("public looks HTTP API", { concurrency: 1 }, () => {
   before(async () => {
     process.env.DB_PROVIDER = "pglite";
     process.env.LOOKTAG_ALLOW_EPHEMERAL_DB = "1";
@@ -131,7 +131,7 @@ describe("public looks HTTP API", () => {
       if (!page.nextCursor) break;
       cursor = page.nextCursor;
     }
-    assert.deepEqual(seen.sort(), legacy.map((look) => look.id).sort());
+    assert.deepEqual(seen, legacy.map((look) => look.id));
 
     const bad = await fetch(`${base}/api/v1/looks?cursor=${encodeURIComponent("@@@")}`);
     assert.equal(bad.status, 400);
@@ -141,5 +141,45 @@ describe("public looks HTTP API", () => {
     const typed = await fetch(`${base}/api/v1/looks?limit=2&cursor=${encodeURIComponent(wrongType)}`);
     assert.equal(typed.status, 400);
     assert.deepEqual(await typed.json(), { error: "Bad request" });
+  });
+
+  it("keeps tied created_at rows in the same order in the legacy array and the pages", async () => {
+    const stamp = randomBytes(4).toString("hex");
+    const createdAt = 9_500_000_000_000;
+    const tieIds = ["c", "b", "a"].map((suffix) => `api-tie-${stamp}-${suffix}`);
+    for (const id of ["c", "a", "b"].map((suffix) => `api-tie-${stamp}-${suffix}`)) {
+      await insertLook(id, { published: true, createdAt });
+    }
+
+    const legacyResponse = await fetch(`${base}/api/v1/looks`);
+    assert.equal(legacyResponse.status, 200);
+    const legacy = await legacyResponse.json();
+    assert.ok(Array.isArray(legacy));
+    const legacyIds = legacy.map((look) => look.id);
+    assert.deepEqual(legacyIds.slice(0, 3), tieIds);
+
+    const firstResponse = await fetch(`${base}/api/v1/looks?limit=2`);
+    assert.equal(firstResponse.status, 200);
+    const first = await firstResponse.json();
+    assert.deepEqual(
+      first.items.map((look) => look.id),
+      tieIds.slice(0, 2),
+    );
+
+    const seen = [];
+    let cursor = null;
+    for (let guard = 0; guard < 100; guard += 1) {
+      const url = cursor
+        ? `${base}/api/v1/looks?limit=2&cursor=${encodeURIComponent(cursor)}`
+        : `${base}/api/v1/looks?limit=2`;
+      const pageResponse = await fetch(url);
+      assert.equal(pageResponse.status, 200);
+      const page = await pageResponse.json();
+      assert.ok(page.items.length <= 2);
+      for (const look of page.items) seen.push(look.id);
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    assert.deepEqual(seen, legacyIds);
   });
 });
