@@ -8,14 +8,15 @@ export async function prepareUsername<T extends UsernameAccount>(
     prompt: () => Promise<{ needed: boolean; username: string }>;
   },
 ): Promise<{ account: T; needed: boolean; username: string }> {
+  const prompt = await api.prompt();
+  if (prompt.needed) await api.ensure(displayName);
   let account = await api.load();
   if (!account) {
     await api.ensure(displayName);
     account = await api.load();
   }
   if (!account) throw new Error("Could not load your profile.");
-  const prompt = await api.prompt();
-  return { account, ...prompt };
+  return { account, ...prompt, username: prompt.username || account.handle };
 }
 
 export async function confirmUsername<T extends UsernameAccount>(

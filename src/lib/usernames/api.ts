@@ -40,8 +40,8 @@ export const dismissUsernameNotice = createServerFn({ method: 'POST' }).middlewa
 });
 export const getUsernamePrompt = createServerFn({ method: 'GET' }).middleware([authMiddleware]).handler(async ({ context }) => {
   const sql = await getSql();
-  const rows = await sql<{ handle: string; username_prompt_done: boolean }>`select handle, username_prompt_done from profiles where user_id=${context.userId}`;
-  return { needed: rows[0] ? !rows[0].username_prompt_done : false, username: rows[0]?.handle ?? '' };
+  const rows = await sql<{ handle: string }>`select handle from profiles where user_id=${context.userId}`;
+  return { needed: !rows[0]?.handle, username: rows[0]?.handle ?? '' };
 });
 export const dismissUsernamePrompt = createServerFn({ method: 'POST' }).middleware([authMiddleware]).handler(async ({ context }) => {
   const sql = await getSql();

@@ -2,15 +2,26 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { confirmUsername, prepareUsername } from "./username-picker-flow.ts";
 
-test("first action creates a profile before checking the prompt", async () => {
+test("first action checks for a missing username before creating a profile", async () => {
   const calls: string[] = [];
   const result = await prepareUsername("Jane", {
-    load: async () => { calls.push("load"); return calls.length === 1 ? null : { handle: "jane" }; },
+    load: async () => { calls.push("load"); return { handle: "jane" }; },
     ensure: async (name) => { calls.push(`ensure:${name}`); },
-    prompt: async () => { calls.push("prompt"); return { needed: true, username: "jane" }; },
+    prompt: async () => { calls.push("prompt"); return { needed: true, username: "" }; },
   });
-  assert.deepEqual(calls, ["load", "ensure:Jane", "load", "prompt"]);
+  assert.deepEqual(calls, ["prompt", "ensure:Jane", "load"]);
   assert.equal(result.needed, true);
+  assert.equal(result.username, "jane");
+});
+
+test("existing usernames never need a first-action prompt", async () => {
+  const result = await prepareUsername("Jane", {
+    load: async () => ({ handle: "jane" }),
+    ensure: async () => { throw new Error("unexpected profile creation"); },
+    prompt: async () => ({ needed: false, username: "jane" }),
+  });
+  assert.equal(result.needed, false);
+  assert.equal(result.username, "jane");
 });
 
 test("skip retains the default and dismisses the shared prompt", async () => {
