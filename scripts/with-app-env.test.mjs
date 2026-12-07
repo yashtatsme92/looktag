@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -16,7 +16,6 @@ import {
 const execFileAsync = promisify(execFile);
 const WRAPPER = join(projectRoot(), "scripts/with-app-env.mjs");
 const PRINT_FLAG = "process.stdout.write(String(process.env.VITE_AUTH_ENABLED));";
-const shippedAppEnv = existsSync(join(projectRoot(), APP_ENV_REL_PATH));
 
 function makeWorkspace(appEnvJson) {
   const root = mkdtempSync(join(tmpdir(), "app-env-"));
@@ -60,8 +59,8 @@ test("an explicit process-env override wins over the file", () => {
   assert.equal(merged.PATH, "/usr/bin");
 });
 
-test("the template ships auth off", { skip: !shippedAppEnv }, () => {
-  assert.deepEqual(readAppEnv(projectRoot()), { VITE_AUTH_ENABLED: "false" });
+test("the wrapper treats an absent workspace app-env as no overrides", () => {
+  assert.deepEqual(readAppEnv(makeWorkspace()), {});
 });
 
 test("vite loadEnv resolves the wrapped value", () => {
@@ -74,20 +73,30 @@ test("vite loadEnv resolves the wrapped value", () => {
   assert.equal(merged.VITE_AUTH_ENABLED, "false");
 });
 
-test("the wrapped command runs with the app env applied", { skip: !shippedAppEnv }, async () => {
+test("the wrapped command runs with the app env applied", async () => {
+  const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  mkdirSync(join(root, "scripts"));
+  const wrapper = join(root, "scripts/with-app-env.mjs");
+  copyFileSync(WRAPPER, wrapper);
+  const env = { ...process.env };
+  delete env.VITE_AUTH_ENABLED;
   const { stdout } = await execFileAsync(process.execPath, [
-    WRAPPER,
+    wrapper,
     process.execPath,
     "-e",
     PRINT_FLAG,
-  ]);
+  ], { env });
   assert.equal(stdout, "false");
 });
 
 test("the wrapped command sees an explicit override, not the file value", async () => {
+  const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  mkdirSync(join(root, "scripts"));
+  const wrapper = join(root, "scripts/with-app-env.mjs");
+  copyFileSync(WRAPPER, wrapper);
   const { stdout } = await execFileAsync(
     process.execPath,
-    [WRAPPER, process.execPath, "-e", PRINT_FLAG],
+    [wrapper, process.execPath, "-e", PRINT_FLAG],
     { env: { ...process.env, VITE_AUTH_ENABLED: "true" } },
   );
   assert.equal(stdout, "true");
@@ -117,15 +126,18 @@ test("a signal-killed command is never reported as success", async () => {
 test("the CLI still runs when invoked through a symlinked path", async () => {
   // node realpaths import.meta.url but not process.argv[1], so a raw comparison
   // turns the wrapper into a no-op that exits 0 without starting anything.
+  const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  mkdirSync(join(root, "scripts"));
+  copyFileSync(WRAPPER, join(root, "scripts/with-app-env.mjs"));
   const link = join(mkdtempSync(join(tmpdir(), "app-env-link-")), "scripts");
-  symlinkSync(join(projectRoot(), "scripts"), link);
+  symlinkSync(join(root, "scripts"), link);
+  const env = { ...process.env };
+  delete env.VITE_AUTH_ENABLED;
   const { stdout } = await execFileAsync(process.execPath, [
     join(link, "with-app-env.mjs"),
     process.execPath,
     "-e",
     PRINT_FLAG,
-  ]);
-  // The symlink must actually start the wrapper. The flag value only exists
-  // when the gitignored template file is present.
-  assert.equal(stdout, shippedAppEnv ? "false" : "undefined");
+  ], { env });
+  assert.equal(stdout, "false");
 });

@@ -107,4 +107,12 @@ export const meUserSchema = z.object({
 
 export const meResponseSchema = z.object({
   user: meUserSchema,
+  /** Public username, or null while the account has none. Absent on older servers. */
+  username: z.string().nullable().optional(),
+  /** True for a brand-new Google / Apple / X / native account that must pick a username first. */
+  needsUsername: z.boolean().optional(),
 });
+
+/** POST /api/v1/me/username: the one-time pick-a-username step (native). */
+export const setUsernameRequestSchema = z.object({ username: z.string().min(1).max(40) });
+export const setUsernameResponseSchema = z.object({ username: z.string() });

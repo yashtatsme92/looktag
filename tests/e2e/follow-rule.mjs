@@ -447,7 +447,7 @@ async function main() {
     } finally {
       await guest.context.close();
     }
-    if (!creator.startsWith("/creators/")) {
+    if (!creator.startsWith("/@")) {
       console.log(`FAIL  creator-path — ${creator || "missing"}`);
       failed = true;
     }

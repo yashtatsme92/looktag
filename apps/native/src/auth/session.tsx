@@ -7,38 +7,45 @@ type SessionValue = {
   ready: boolean;
   email: string | null;
   signedIn: boolean;
+  /** Brand-new account that must pick a username before the rest of the app. */
+  needsUsername: boolean;
+  username: string | null;
+  chooseUsername: (username: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
 
-async function loadEmail(): Promise<string | null> {
+type Me = { email: string | null; username: string | null; needsUsername: boolean };
+const SIGNED_OUT: Me = { email: null, username: null, needsUsername: false };
+
+async function loadMe(): Promise<Me> {
   const token = await sessionToken.get();
-  if (!token) return null;
+  if (!token) return SIGNED_OUT;
   try {
     const me = await api.me();
-    return me.user.email;
+    return { email: me.user.email, username: me.username ?? null, needsUsername: me.needsUsername === true };
   } catch {
-    return null;
+    return SIGNED_OUT;
   }
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [email, setEmail] = useState<string | null>(null);
+  const [me, setMe] = useState<Me>(SIGNED_OUT);
+  const email = me.email;
 
   const refresh = useCallback(async () => {
-    const next = await loadEmail();
-    setEmail(next);
+    setMe(await loadMe());
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const next = await loadEmail();
+      const next = await loadMe();
       if (!cancelled) {
-        setEmail(next);
+        setMe(next);
         setReady(true);
       }
     })();
@@ -73,7 +80,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // Still drop the local token.
     }
     await sessionToken.set(null);
-    setEmail(null);
+    setMe(SIGNED_OUT);
+  }, []);
+
+  const chooseUsername = useCallback(async (username: string) => {
+    const saved = await api.setUsername(username.trim().toLowerCase());
+    setMe((current) => ({ ...current, username: saved.username, needsUsername: false }));
   }, []);
 
   const value = useMemo<SessionValue>(
@@ -81,10 +93,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       ready,
       email,
       signedIn: Boolean(email) || Boolean(sessionToken.peek()),
+      needsUsername: me.needsUsername,
+      username: me.username,
+      chooseUsername,
       signIn,
       signOut,
     }),
-    [email, ready, signIn, signOut],
+    [email, me.needsUsername, me.username, ready, signIn, signOut, chooseUsername],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

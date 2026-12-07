@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CreateRouteImport } from './routes/create'
@@ -24,18 +25,21 @@ import { Route as RankRouteImport } from './routes/rank'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminFeedRouteImport } from './routes/admin_.feed'
 import { Route as AdminHousesRouteImport } from './routes/admin_.houses'
 import { Route as AdminLookRouteImport } from './routes/admin_.look'
 import { Route as AdminObservabilityRouteImport } from './routes/admin_.observability'
 import { Route as AdminShopsRouteImport } from './routes/admin_.shops'
 import { Route as AdminStudioRouteImport } from './routes/admin_.studio'
+import { Route as AdminUsernamesRouteImport } from './routes/admin_.usernames'
 import { Route as ApiConsentRouteImport } from './routes/api/consent'
 import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as CreatorsUserIdRouteImport } from './routes/creators.$userId'
 import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
 import { Route as HousesApplyRouteImport } from './routes/houses_.apply'
 import { Route as LooksLookIdRouteImport } from './routes/looks.$lookId'
+import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1FeedbackRouteImport } from './routes/api/v1/feedback'
 import { Route as ApiV1LooksRouteImport } from './routes/api/v1/looks'
@@ -47,6 +51,7 @@ import { Route as ApiV1LooksIdRouteImport } from './routes/api/v1/looks.$id'
 import { Route as ApiV1MeFollowsRouteImport } from './routes/api/v1/me.follows'
 import { Route as ApiV1MeMergeGuestRouteImport } from './routes/api/v1/me.merge-guest'
 import { Route as ApiV1MeSavesRouteImport } from './routes/api/v1/me.saves'
+import { Route as ApiV1MeUsernameRouteImport } from './routes/api/v1/me.username'
 import { Route as HousesLabelIdCollectionIdStyleIdRouteImport } from './routes/houses_.$labelId_.$collectionId_.$styleId'
 import { Route as ApiV1LooksIdImageRouteImport } from './routes/api/v1/looks.$id.image'
 import { Route as ApiV1MeSavesLookIdRouteImport } from './routes/api/v1/me.saves.$lookId'
@@ -58,6 +63,12 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtChar123usernameChar125Route =
+  AtChar123usernameChar125RouteImport.update({
+    id: '/@{$username}',
+    path: '/@{$username}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -128,6 +139,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminFeedRoute = AdminFeedRouteImport.update({
   id: '/admin_/feed',
   path: '/admin/feed',
@@ -158,6 +174,11 @@ const AdminStudioRoute = AdminStudioRouteImport.update({
   path: '/admin/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsernamesRoute = AdminUsernamesRouteImport.update({
+  id: '/admin_/usernames',
+  path: '/admin/usernames',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConsentRoute = ApiConsentRouteImport.update({
   id: '/api/consent',
   path: '/api/consent',
@@ -186,6 +207,11 @@ const HousesApplyRoute = HousesApplyRouteImport.update({
 const LooksLookIdRoute = LooksLookIdRouteImport.update({
   id: '/looks/$lookId',
   path: '/looks/$lookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/settings/profile',
+  path: '/settings/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -244,6 +270,11 @@ const ApiV1MeSavesRoute = ApiV1MeSavesRouteImport.update({
   path: '/saves',
   getParentRoute: () => ApiV1MeRoute,
 } as any)
+const ApiV1MeUsernameRoute = ApiV1MeUsernameRouteImport.update({
+  id: '/username',
+  path: '/username',
+  getParentRoute: () => ApiV1MeRoute,
+} as any)
 const HousesLabelIdCollectionIdStyleIdRoute =
   HousesLabelIdCollectionIdStyleIdRouteImport.update({
     id: '/houses_/$labelId_/$collectionId_/$styleId',
@@ -275,6 +306,7 @@ const ApiV1MeFollowsHousesLabelIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/create': typeof CreateRoute
@@ -289,18 +321,21 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/feed': typeof AdminFeedRoute
   '/admin/houses': typeof AdminHousesRoute
   '/admin/look': typeof AdminLookRoute
   '/admin/observability': typeof AdminObservabilityRoute
   '/admin/shops': typeof AdminShopsRoute
   '/admin/studio': typeof AdminStudioRoute
+  '/admin/usernames': typeof AdminUsernamesRoute
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
@@ -312,6 +347,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
   '/api/v1/me/saves': typeof ApiV1MeSavesRouteWithChildren
+  '/api/v1/me/username': typeof ApiV1MeUsernameRoute
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -320,6 +356,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/create': typeof CreateRoute
@@ -334,18 +371,21 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/feed': typeof AdminFeedRoute
   '/admin/houses': typeof AdminHousesRoute
   '/admin/look': typeof AdminLookRoute
   '/admin/observability': typeof AdminObservabilityRoute
   '/admin/shops': typeof AdminShopsRoute
   '/admin/studio': typeof AdminStudioRoute
+  '/admin/usernames': typeof AdminUsernamesRoute
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
@@ -357,6 +397,7 @@ export interface FileRoutesByTo {
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
   '/api/v1/me/saves': typeof ApiV1MeSavesRouteWithChildren
+  '/api/v1/me/username': typeof ApiV1MeUsernameRoute
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -366,6 +407,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/create': typeof CreateRoute
@@ -380,18 +422,21 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin_/feed': typeof AdminFeedRoute
   '/admin_/houses': typeof AdminHousesRoute
   '/admin_/look': typeof AdminLookRoute
   '/admin_/observability': typeof AdminObservabilityRoute
   '/admin_/shops': typeof AdminShopsRoute
   '/admin_/studio': typeof AdminStudioRoute
+  '/admin_/usernames': typeof AdminUsernamesRoute
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
   '/houses_/$labelId': typeof HousesLabelIdRoute
   '/houses_/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
@@ -403,6 +448,7 @@ export interface FileRoutesById {
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
   '/api/v1/me/saves': typeof ApiV1MeSavesRouteWithChildren
+  '/api/v1/me/username': typeof ApiV1MeUsernameRoute
   '/houses_/$labelId_/$collectionId_/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -413,6 +459,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/@{$username}'
     | '/about'
     | '/admin'
     | '/create'
@@ -427,18 +474,21 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/welcome'
     | '/admin/feed'
     | '/admin/houses'
     | '/admin/look'
     | '/admin/observability'
     | '/admin/shops'
     | '/admin/studio'
+    | '/admin/usernames'
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
+    | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
@@ -450,6 +500,7 @@ export interface FileRouteTypes {
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
     | '/api/v1/me/saves'
+    | '/api/v1/me/username'
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -458,6 +509,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/@{$username}'
     | '/about'
     | '/admin'
     | '/create'
@@ -472,18 +524,21 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/welcome'
     | '/admin/feed'
     | '/admin/houses'
     | '/admin/look'
     | '/admin/observability'
     | '/admin/shops'
     | '/admin/studio'
+    | '/admin/usernames'
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
+    | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
@@ -495,6 +550,7 @@ export interface FileRouteTypes {
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
     | '/api/v1/me/saves'
+    | '/api/v1/me/username'
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -503,6 +559,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/@{$username}'
     | '/about'
     | '/admin'
     | '/create'
@@ -517,18 +574,21 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/welcome'
     | '/admin_/feed'
     | '/admin_/houses'
     | '/admin_/look'
     | '/admin_/observability'
     | '/admin_/shops'
     | '/admin_/studio'
+    | '/admin_/usernames'
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
     | '/houses_/$labelId'
     | '/houses_/apply'
     | '/looks/$lookId'
+    | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
@@ -540,6 +600,7 @@ export interface FileRouteTypes {
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
     | '/api/v1/me/saves'
+    | '/api/v1/me/username'
     | '/houses_/$labelId_/$collectionId_/$styleId'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -549,6 +610,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   CreateRoute: typeof CreateRoute
@@ -563,18 +625,21 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  WelcomeRoute: typeof WelcomeRoute
   AdminFeedRoute: typeof AdminFeedRoute
   AdminHousesRoute: typeof AdminHousesRoute
   AdminLookRoute: typeof AdminLookRoute
   AdminObservabilityRoute: typeof AdminObservabilityRoute
   AdminShopsRoute: typeof AdminShopsRoute
   AdminStudioRoute: typeof AdminStudioRoute
+  AdminUsernamesRoute: typeof AdminUsernamesRoute
   ApiConsentRoute: typeof ApiConsentRoute
   ApiVersionRoute: typeof ApiVersionRoute
   CreatorsUserIdRoute: typeof CreatorsUserIdRoute
   HousesLabelIdRoute: typeof HousesLabelIdRoute
   HousesApplyRoute: typeof HousesApplyRoute
   LooksLookIdRoute: typeof LooksLookIdRoute
+  SettingsProfileRoute: typeof SettingsProfileRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1FeedbackRoute: typeof ApiV1FeedbackRouteWithChildren
   ApiV1LooksRoute: typeof ApiV1LooksRouteWithChildren
@@ -591,6 +656,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/@{$username}': {
+      id: '/@{$username}'
+      path: '/@{$username}'
+      fullPath: '/@{$username}'
+      preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -691,6 +763,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/feed': {
       id: '/admin_/feed'
       path: '/admin/feed'
@@ -733,6 +812,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/usernames': {
+      id: '/admin_/usernames'
+      path: '/admin/usernames'
+      fullPath: '/admin/usernames'
+      preLoaderRoute: typeof AdminUsernamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/consent': {
       id: '/api/consent'
       path: '/api/consent'
@@ -773,6 +859,13 @@ declare module '@tanstack/react-router' {
       path: '/looks/$lookId'
       fullPath: '/looks/$lookId'
       preLoaderRoute: typeof LooksLookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/settings/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -850,6 +943,13 @@ declare module '@tanstack/react-router' {
       path: '/saves'
       fullPath: '/api/v1/me/saves'
       preLoaderRoute: typeof ApiV1MeSavesRouteImport
+      parentRoute: typeof ApiV1MeRoute
+    }
+    '/api/v1/me/username': {
+      id: '/api/v1/me/username'
+      path: '/username'
+      fullPath: '/api/v1/me/username'
+      preLoaderRoute: typeof ApiV1MeUsernameRouteImport
       parentRoute: typeof ApiV1MeRoute
     }
     '/houses_/$labelId_/$collectionId_/$styleId': {
@@ -956,12 +1056,14 @@ interface ApiV1MeRouteChildren {
   ApiV1MeFollowsRoute: typeof ApiV1MeFollowsRouteWithChildren
   ApiV1MeMergeGuestRoute: typeof ApiV1MeMergeGuestRoute
   ApiV1MeSavesRoute: typeof ApiV1MeSavesRouteWithChildren
+  ApiV1MeUsernameRoute: typeof ApiV1MeUsernameRoute
 }
 
 const ApiV1MeRouteChildren: ApiV1MeRouteChildren = {
   ApiV1MeFollowsRoute: ApiV1MeFollowsRouteWithChildren,
   ApiV1MeMergeGuestRoute: ApiV1MeMergeGuestRoute,
   ApiV1MeSavesRoute: ApiV1MeSavesRouteWithChildren,
+  ApiV1MeUsernameRoute: ApiV1MeUsernameRoute,
 }
 
 const ApiV1MeRouteWithChildren =
@@ -969,6 +1071,7 @@ const ApiV1MeRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   CreateRoute: CreateRoute,
@@ -983,18 +1086,21 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  WelcomeRoute: WelcomeRoute,
   AdminFeedRoute: AdminFeedRoute,
   AdminHousesRoute: AdminHousesRoute,
   AdminLookRoute: AdminLookRoute,
   AdminObservabilityRoute: AdminObservabilityRoute,
   AdminShopsRoute: AdminShopsRoute,
   AdminStudioRoute: AdminStudioRoute,
+  AdminUsernamesRoute: AdminUsernamesRoute,
   ApiConsentRoute: ApiConsentRoute,
   ApiVersionRoute: ApiVersionRoute,
   CreatorsUserIdRoute: CreatorsUserIdRoute,
   HousesLabelIdRoute: HousesLabelIdRoute,
   HousesApplyRoute: HousesApplyRoute,
   LooksLookIdRoute: LooksLookIdRoute,
+  SettingsProfileRoute: SettingsProfileRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1FeedbackRoute: ApiV1FeedbackRouteWithChildren,
   ApiV1LooksRoute: ApiV1LooksRouteWithChildren,

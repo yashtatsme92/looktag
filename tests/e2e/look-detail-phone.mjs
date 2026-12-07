@@ -137,9 +137,11 @@ export async function assertPhoneLookDetail(page, label, { safeTop = 0 } = {}) {
     m.follow ? `${m.follow.text} bg ${m.follow.bg} fg ${m.follow.color} border ${m.follow.border}` : "missing",
   );
 
-  const creatorHref = await page.locator("a.look-plate-kicker").getAttribute("href");
-  const creatorId = creatorHref?.split("/").filter(Boolean).pop() || "";
-  if (creatorId && m.follow?.text === "Follow") {
+  const lookResponse = await page.request.get(`${origin}/api/v1${LOOK}`);
+  if (!lookResponse.ok()) throw new Error(`look API returned ${lookResponse.status()}`);
+  const { userId: creatorId } = await lookResponse.json();
+  if (!creatorId) throw new Error("look API did not return a creator ID");
+  if (m.follow?.text === "Follow") {
     await page.evaluate((id) => {
       localStorage.setItem("looktag-followed-creators-v1", JSON.stringify([id]));
     }, creatorId);

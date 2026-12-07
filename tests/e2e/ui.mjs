@@ -6,7 +6,7 @@
 import { chromium } from "playwright";
 import { pieceEditorIsFooter, saveDockStaysDown } from "../../src/lib/looks/edit-footer.ts";
 import { CREATE_DRAFT_KEY } from "../../src/lib/looks/create-draft.ts";
-import { SCREENSHOT_DIR, clearUploadedDrafts, deleteSignedUpUser, deleteUploadedLook, fillAdminLogin, resolveAdminCredentials, resolveOrigin, setSwitch, withPage } from "./helpers.mjs";
+import { SCREENSHOT_DIR, clearUploadedDrafts, deleteSignedUpUser, deleteUploadedLook, fillAdminLogin, finishPublish, resolveAdminCredentials, resolveOrigin, setSwitch, withPage } from "./helpers.mjs";
 
 const origin = resolveOrigin();
 const results = [];
@@ -1090,7 +1090,7 @@ async function flowSignedInEdit(page) {
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.locator("#creator-name").fill("UI Tester");
-  await page.locator("#creator-handle").fill(`ui${stamp.slice(-6)}`);
+  await page.locator("#creator-handle").fill(`ui${stamp}`);
   await page.locator("#creator-city").fill("Berlin");
   await page.locator("#creator-email").fill(`ui-${stamp}@looktag.test`);
   await page.locator("#creator-password").fill("looktag-e2e-pass-1");
@@ -1114,7 +1114,7 @@ async function flowSignedInEdit(page) {
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await page.getByRole("button", { name: "Publish" }).click();
-  await page.waitForURL(/\/looks\//, { timeout: 15_000 });
+  await finishPublish(page);
   publishedId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1) ?? "";
   record("flow.edit.published", /\/looks\//.test(page.url()));
 
@@ -1193,7 +1193,7 @@ async function flowPinCardClear(page) {
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.locator("#creator-name").fill("Pin Tester");
-  await page.locator("#creator-handle").fill(`pc${stamp.slice(-6)}`);
+  await page.locator("#creator-handle").fill(`pin${stamp}`);
   await page.locator("#creator-city").fill("Berlin");
   await page.locator("#creator-email").fill(`${stamp}@looktag.test`);
   await page.locator("#creator-password").fill("looktag-e2e-pass-1");
@@ -1216,7 +1216,7 @@ async function flowPinCardClear(page) {
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await page.getByRole("button", { name: "Publish" }).click();
-  await page.waitForURL(/\/looks\//, { timeout: 15_000 }).catch(async (error) => {
+  await finishPublish(page).catch(async (error) => {
     console.log("PUBLISH-STUCK", page.url(), await page.locator("[data-sonner-toast], [role=status], [role=alert]").allInnerTexts());
     throw error;
   });

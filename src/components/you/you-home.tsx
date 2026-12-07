@@ -16,6 +16,7 @@ import { useAccountSavedLoading, useSavedLookIds } from "@/lib/account/library";
 import { useLooksStore } from "@/lib/looks/store";
 import type { Look } from "@/lib/looks/types";
 import { useCachedLoad } from "@/lib/loading/cached-load";
+import { UsernameNotice } from "@/components/looks/username-picker";
 import { useConsent } from "@/components/consent/consent-ui";
 import { useFeedback } from "@/lib/feedback/store";
 
@@ -220,11 +221,13 @@ function ProfilePane({ user, onSignIn }: { user: AppUser | null; onSignIn: () =>
     .join("");
   return (
     <div className="you-profile">
+      <UsernameNotice />
       <span className="you-avatar" aria-hidden>
         {initials || "Y"}
       </span>
       <p className="you-profile-name">{name}</p>
       {user.primaryEmail ? <p className="you-profile-mail">{user.primaryEmail}</p> : null}
+      <Link to="/settings/profile" className="house-ghost">Edit profile</Link>
       {isAdmin ? (
         <Link to="/admin" className="you-admin">
           Admin

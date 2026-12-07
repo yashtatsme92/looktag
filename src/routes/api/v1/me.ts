@@ -17,7 +17,13 @@ export const Route = createFileRoute("/api/v1/me")({
         const { readRequestUser } = await import("@/server/services/profiles");
         const user = await readRequestUser(request);
         if (!user) return json({ error: "Unauthorized" }, 401);
-        return json({ user }, 200);
+        const { getSql } = await import("@/lib/db");
+        const { usernameOnboardingNeeded } = await import("@/lib/usernames/signup.server");
+        const sql = await getSql();
+        const rows = await sql<{ handle: string }>`select handle from profiles where user_id = ${user.id} limit 1`;
+        const username = rows[0]?.handle ?? null;
+        const needsUsername = !username && (await usernameOnboardingNeeded(sql, user.id));
+        return json({ user, username, needsUsername }, 200);
       },
     },
   },

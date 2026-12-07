@@ -61,7 +61,7 @@ const bearerHeader = (token) => ({ authorization: `${BEARER} ${token}` });
 async function signUp(email) {
   const res = await call("/api/auth/sign-up/email", {
     method: "POST",
-    body: { email, password: PASSWORD, name: "API Writer" },
+    body: { email, password: PASSWORD, name: "API Writer", username: `u${Math.random().toString(36).slice(2, 12)}` },
   });
   assert.equal(res.status, 200, await res.clone().text());
   const token = res.headers.get("set-auth-token");

@@ -1,3 +1,4 @@
+import { CreatorLink } from "@/components/looks/creator-link";
 import { useMemo, useRef, useState } from "react";
 import { describeLook } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
@@ -227,9 +228,9 @@ export function WideLook({
             <div className="wide-panel-hd">
               <span className="echo-kicker-row">
                 {look.userId ? (
-                  <Link to="/creators/$userId" params={{ userId: look.userId }} className="wide-kicker wide-kicker-link">
+                  <CreatorLink userId={look.userId} handle={look.creatorHandle} className="wide-kicker wide-kicker-link">
                     {echoKicker(look)}
-                  </Link>
+                  </CreatorLink>
                 ) : (
                   <p className="wide-kicker">{echoKicker(look)}</p>
                 )}

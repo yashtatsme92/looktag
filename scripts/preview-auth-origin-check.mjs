@@ -87,6 +87,7 @@ try {
       email,
       password,
       name: "Preview Tester",
+      username: `u${Math.random().toString(36).slice(2, 12)}`,
     });
     const signUpBody = await signUp.text();
     if (signUp.status !== 200 || signUpBody.includes("INVALID_ORIGIN")) {
