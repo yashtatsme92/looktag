@@ -548,6 +548,25 @@ async function footerAndPrivacy(browser) {
     check("phone You privacy row", row.includes("Privacy choices") && row.includes("Analytics off"));
     const box = await you.locator(".you-privacy-row").boundingBox();
     check("phone You row height 52", box && Math.abs(box.height - 52) < 1.5, JSON.stringify(box));
+    const feedbackGap = await you.locator(".you-feedback").evaluate((el) => Number.parseFloat(getComputedStyle(el).marginTop));
+    check("phone You feedback follows the content", feedbackGap < 80, String(feedbackGap));
+    const mainBg = await you.locator("#native-main").evaluate((el) => getComputedStyle(el).backgroundColor);
+    check("phone You paper is light", mainBg === "rgb(244, 244, 244)", mainBg);
+    const decline = you.locator("[data-consent-banner] button", { hasText: "Decline" });
+    if (await decline.count()) {
+      await decline.first().click();
+      await you.locator("[data-consent-banner]").waitFor({ state: "detached" });
+    }
+    await you.locator(".you-privacy-row").click();
+    const choices = you.getByRole("dialog", { name: "Privacy choices" });
+    await choices.waitFor();
+    const saveBox = await choices.getByRole("button", { name: "Save" }).boundingBox();
+    const tabBox = await you.locator("nav.tab-bar").boundingBox();
+    check(
+      "privacy choices Save sits above the tab bar",
+      Boolean(saveBox && tabBox && saveBox.y + saveBox.height <= tabBox.y + 1),
+      JSON.stringify({ saveBox, tabBox }),
+    );
     await you.close();
   } finally {
     await phone.context.close();

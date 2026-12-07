@@ -231,10 +231,20 @@ html[data-consent-card] [data-testid="site-footer"] {
   left: 0;
   right: 0;
   bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: 60;
   max-height: min(70dvh, 640px);
   overflow: auto;
   border-radius: 24px 24px 0 0;
-  padding: 20px;
+  padding: 20px 20px 12px;
+}
+
+.consent-dialog-sheet .consent-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 12px;
+  padding-top: 12px;
+  background: #fff;
 }
 
 html:not(:has(nav.tab-bar)) .consent-dialog-sheet,

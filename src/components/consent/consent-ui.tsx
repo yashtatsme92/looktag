@@ -576,6 +576,9 @@ function ConsentDialog({
   const ref = useRef<HTMLDivElement>(null);
   useOverlay(open, ref, onClose);
   if (!open || typeof document === "undefined") return null;
+  // Phone screen is a fixed, transformed layer. A body-level fixed sheet
+  // misses that layer and the tab bar paints over Cancel and Save.
+  const host = document.getElementById("native-screen") ?? document.body;
   return createPortal(
     <div data-consent-dialog="">
       <div className="consent-scrim" onClick={onClose} />
@@ -594,6 +597,6 @@ function ConsentDialog({
         {children}
       </div>
     </div>,
-    document.body,
+    host,
   );
 }
