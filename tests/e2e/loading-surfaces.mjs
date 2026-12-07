@@ -80,10 +80,10 @@ async function armDelay(page, ms) {
 }
 
 async function shopSurface(page, width) {
-  const desktop = width >= 1024;
+  const phone = width < 768;
   await page.goto(`${origin}/looks/seed-sofia-sun-bleached-linen`, { waitUntil: "domcontentloaded" });
   await ready(page);
-  if (!desktop) {
+  if (phone) {
     await page.locator(".look-plate-shop").waitFor({ timeout: 8_000 });
     await page.locator(".look-plate-shop").click();
     await page.locator(".look-sheet").waitFor({ timeout: 4_000 });
@@ -101,6 +101,69 @@ async function shopSurface(page, width) {
   check(`shop.panel-not-sheet.${width}`, (await page.locator(".look-sheet").count()) === 0);
   await page.waitForTimeout(450);
   check(`shop.sync-no-skeleton.${width}`, (await page.locator(".wide-panel .skeleton").count()) === 0);
+}
+
+async function shopDelayed(page, width) {
+  const phone = width < 768;
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem("looktag-load-delay", "1600");
+      window.__loadMark = performance.now();
+    } catch {
+      /* private mode */
+    }
+  });
+  await page.goto(`${origin}/looks/seed-sofia-sun-bleached-linen`, { waitUntil: "domcontentloaded" });
+  await ready(page);
+  if (phone) {
+    const at = await now(page);
+    await page.locator(".look-plate-shop").click();
+    await page.locator(".look-sheet .skeleton-offer-row").first().waitFor({ timeout: 4_000 });
+    const log = await readLoadingLog(page);
+    const entered = skeletonEnter(log, at);
+    check(`shop.skeleton-delay.${width}`, Boolean(entered) && entered.at - at >= 250, JSON.stringify({ entered, at }));
+    await assertShopSkeleton(page, width, entered, at, false);
+    return;
+  }
+  await page.locator(".wide-panel .skeleton-offer-row").first().waitFor({ timeout: 4_000 });
+  const mark = await page.evaluate(() => window.__loadMark ?? 0);
+  const log = await readLoadingLog(page);
+  const entered = skeletonEnter(log, mark);
+  check(`shop.skeleton-delay.${width}`, Boolean(entered) && entered.at - mark >= 250, JSON.stringify({ entered, mark }));
+  await assertShopSkeleton(page, width, entered, mark, true);
+}
+
+async function assertShopSkeleton(page, width, entered, at, desktop) {
+  const text = desktop ? await page.locator(".wide-panel").innerText() : await page.locator(".look-sheet").innerText();
+  check(`shop.no-price.${width}`, !/[€$£]|\b\d+[.,]\d{2}\b/.test(text), text.slice(0, 180));
+  const row = page.locator(".skeleton-offer-row").first();
+  const box = await row.locator(".skeleton-pin-slot").evaluate((el) => {
+    const pin = el.getBoundingClientRect();
+    const thumb = el.parentElement?.querySelector(".skeleton-thumb")?.getBoundingClientRect();
+    const button = el.parentElement?.querySelector(".skeleton-button")?.getBoundingClientRect();
+    return {
+      pin: Math.round(pin.width),
+      thumb: thumb ? Math.round(thumb.width) : 0,
+      button: button ? Math.round(button.width) : 0,
+    };
+  });
+  check(`shop.row-geometry.${width}`, box.pin === 28 && box.thumb === 56 && box.button === 44, JSON.stringify(box));
+  await page.waitForFunction(() => document.querySelectorAll(".skeleton-offer-row").length === 0, null, { timeout: 8_000 });
+  const after = await readLoadingLog(page);
+  const events = after.filter((entry) => String(entry.classes).includes("skeleton") && entry.at >= at - 30);
+  let depth = 0;
+  let start = 0;
+  let held = 0;
+  for (const entry of events) {
+    if (entry.type === "enter") {
+      if (depth === 0) start = entry.at;
+      depth += 1;
+    } else {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) held = Math.max(held, entry.at - start);
+    }
+  }
+  check(`shop.skeleton-hold.${width}`, held >= 380, JSON.stringify({ held, events: events.length }));
 }
 
 async function feedSurface(page, width) {
@@ -491,6 +554,15 @@ try {
       check(`fast.${viewport.width}`, false, error instanceof Error ? error.message : String(error));
     } finally {
       await fast.context.close();
+    }
+
+    const delayedShop = await openContext(browser, viewport, {});
+    try {
+      await shopDelayed(delayedShop.page, viewport.width);
+    } catch (error) {
+      check(`shop.delayed.${viewport.width}`, false, error instanceof Error ? error.message : String(error));
+    } finally {
+      await delayedShop.context.close();
     }
   }
 

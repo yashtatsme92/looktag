@@ -106,6 +106,15 @@ function CreateLook() {
         saveLabel={
           user ? "Publish look" : isPending ? "Checking account…" : "Sign in to publish"
         }
+        beforeSave={async () => {
+          if (isPending && !user) {
+            toast.message("Still checking your account. Try again in a moment.");
+            return false;
+          }
+          if (!user) return true;
+          const username = await requestUsername(user.displayName || "Creator");
+          return Boolean(username);
+        }}
         showCreatorField={!user}
         onReset={() => {
           clearDraft();
@@ -125,8 +134,6 @@ function CreateLook() {
             return;
           }
           try {
-            const username = await requestUsername(user.displayName || "Creator");
-            if (!username) return;
             const saved = await addLook({ ...look, userId: user.id, updatedAt: Date.now() });
             recordLookCreated({
               chrome: chromeLayout(),

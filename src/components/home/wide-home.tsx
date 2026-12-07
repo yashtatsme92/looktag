@@ -348,7 +348,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
         <FadeLayer stateKey={gridKey}>
         <div ref={staggerRef} className={cn("wide-grid", (mode === "lane" || showFollowing) && "echo-lane echo-stagger", followWaiting && "is-loading-old")}>
           {followSkeleton || laneSkeleton ? (
-            <SkeletonGrid count={followSkeleton ? followMix.length : 8} lead={!followSkeleton} captions />
+            <SkeletonGrid count={followSkeleton ? Math.max(followMix.length, 8) : 8} lead={!followSkeleton} captions />
           ) : followError ? (
             <FeedLoadError
               onRetry={() => {
