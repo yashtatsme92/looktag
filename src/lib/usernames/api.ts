@@ -2,18 +2,18 @@ import { createServerFn } from '@tanstack/react-start';
 import { authMiddleware } from '@/lib/auth/middleware';
 import { getSql } from '@/lib/db';
 import { parseHandle, makeHandle } from '../looks/handle';
+import { PublicError } from '../errors/public-error';
+import { USERNAME_INVALID, usernameDbFailure } from './signup';
+import { chooseFirstUsername, usernameOnboardingNeeded } from './signup.server';
 
-export const checkUsername = createServerFn({ method: 'POST' })
-  .middleware([authMiddleware])
-  .validator((input: { username: string }) => input)
-  .handler(async ({ data, context }) => {
-    const raw = typeof data.username === 'string' ? data.username : '';
+async function usernameAvailability(rawInput: unknown, userId: string | null) {
+    const raw = typeof rawInput === 'string' ? rawInput : '';
     const parsed = parseHandle(raw);
     const username = raw.trim().replace(/^@/, '').toLowerCase();
     const sql = await getSql();
     async function available(name: string) {
       if (!parseHandle(name).ok) return false;
-      const rows = await sql<{ taken: boolean }>`select exists(select 1 from username_reserved where key=username_key(${name})) or exists(select 1 from username_namespace where key=username_key(${name}) and not (kind='profile' and owner_id=${context.userId}) and (kind <> 'hold' or expires_at is null or expires_at > now())) as taken`;
+      const rows = await sql<{ taken: boolean }>`select exists(select 1 from username_reserved where key=username_key(${name})) or exists(select 1 from username_namespace where key=username_key(${name}) and not (kind='profile' and owner_id=${userId ?? ''}) and (kind <> 'hold' or expires_at is null or expires_at > now())) as taken`;
       return !rows[0]?.taken;
     }
     const isAvailable = parsed.ok && await available(username);
@@ -26,6 +26,33 @@ export const checkUsername = createServerFn({ method: 'POST' })
       }
     }
     return { available: isAvailable, username, error: isAvailable ? null : parsed.ok ? "That one's taken" : "Can't use that one", suggestions };
+}
+
+export const checkUsername = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: { username: string }) => input)
+  .handler(async ({ data, context }) => usernameAvailability(data.username, context.userId));
+
+/** Availability for the email sign-up form (signed out). Advisory only: sign-up re-checks atomically. */
+export const checkSignupUsername = createServerFn({ method: 'POST' })
+  .validator((input: { username: string }) => ({ username: typeof input?.username === 'string' ? input.username.slice(0, 40) : '' }))
+  .handler(async ({ data }) => usernameAvailability(data.username, null));
+
+/** One-time pick-a-username step for brand-new Google / Apple / X / native accounts. */
+export const completeUsernameOnboarding = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: { username: string }) => ({ username: typeof input?.username === 'string' ? input.username : '' }))
+  .handler(async ({ data, context }) => {
+    const parsed = parseHandle(data.username);
+    if (!parsed.ok) throw new PublicError(USERNAME_INVALID);
+    const sql = await getSql();
+    try {
+      return { username: await chooseFirstUsername(sql, context.userId, parsed.value) };
+    } catch (error) {
+      const failure = usernameDbFailure(error);
+      if (failure) throw new PublicError(failure.message, { status: failure.code === 'USERNAME_TAKEN' ? 409 : 400 });
+      throw error;
+    }
   });
 
 export const getUsernameNotice = createServerFn({ method: 'GET' }).middleware([authMiddleware]).handler(async ({ context }) => {
@@ -41,7 +68,8 @@ export const dismissUsernameNotice = createServerFn({ method: 'POST' }).middlewa
 export const getUsernamePrompt = createServerFn({ method: 'GET' }).middleware([authMiddleware]).handler(async ({ context }) => {
   const sql = await getSql();
   const rows = await sql<{ handle: string }>`select handle from profiles where user_id=${context.userId}`;
-  return { needed: !rows[0]?.handle, username: rows[0]?.handle ?? '' };
+  const onboarding = !rows[0]?.handle && await usernameOnboardingNeeded(sql, context.userId);
+  return { needed: !rows[0]?.handle, onboarding, username: rows[0]?.handle ?? '' };
 });
 export const dismissUsernamePrompt = createServerFn({ method: 'POST' }).middleware([authMiddleware]).handler(async ({ context }) => {
   const sql = await getSql();

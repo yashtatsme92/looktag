@@ -85,7 +85,7 @@ function call(path, { method = "GET", headers = {}, body } = {}) {
 async function signUp(email) {
   const res = await call("/api/auth/sign-up/email", {
     method: "POST",
-    body: { email, password: PASSWORD, name: "Native Tester" },
+    body: { email, password: PASSWORD, name: "Native Tester", username: `u${Math.random().toString(36).slice(2, 12)}` },
   });
   assert.equal(res.status, 200);
   return { token: res.headers.get("set-auth-token") };

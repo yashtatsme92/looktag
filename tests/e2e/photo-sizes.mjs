@@ -41,6 +41,7 @@ try {
       if (await signupTab.count()) await signupTab.click();
       await page.locator("#creator-name").waitFor();
       await page.locator("#creator-name").fill("Photo Sizes");
+      await page.locator("#creator-handle").fill(`photos${stamp}`);
       await page.locator("#creator-city").fill("Berlin");
       await page.locator("#creator-email").fill(`e2e-photos-${stamp}@looktag.test`);
       await page.locator("#creator-password").fill("looktag-e2e-pass-1");

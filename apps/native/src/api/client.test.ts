@@ -97,4 +97,36 @@ describe("api client", () => {
     await client.listLooks();
     expect(authorization).toBeNull();
   });
+
+  it("reads the username gate from /api/v1/me", async () => {
+    const fetchImpl = jest.fn(async () =>
+      jsonResponse({ user: { id: "u1", email: "a@b.co", emailVerified: false }, username: null, needsUsername: true }),
+    );
+    const client = createApiClient({
+      baseUrl: "https://thelooktag.com",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      tokenStore: memoryStore("t"),
+    });
+    const me = await client.me();
+    expect(me.needsUsername).toBe(true);
+    expect(me.username).toBeNull();
+  });
+
+  it("posts the chosen username and surfaces a taken error", async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ username: "nadia" }))
+      .mockResolvedValueOnce(jsonResponse({ error: "That one's taken" }, 409));
+    const client = createApiClient({
+      baseUrl: "https://thelooktag.com",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      tokenStore: memoryStore("t"),
+    });
+    await expect(client.setUsername("nadia")).resolves.toEqual({ username: "nadia" });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://thelooktag.com/api/v1/me/username",
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ username: "nadia" }) }),
+    );
+    await expect(client.setUsername("nadia")).rejects.toThrow("That one's taken");
+  });
 });

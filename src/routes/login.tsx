@@ -18,6 +18,10 @@ import { clearPendingSave } from "@/lib/looks/pending-save";
 import { clearPendingFollow } from "@/lib/home/pending-follow";
 import { captureSessionToken, postAuthPath, resumeCreateInsteadOfReplace, safeNext, withTimeout } from "@/lib/login-next";
 import { ensureMyProfile } from "@/lib/looks/api";
+import { parseHandle } from "@/lib/looks/handle";
+import { UsernameField } from "@/components/looks/username-picker";
+import { checkSignupUsername } from "@/lib/usernames/api";
+import { USERNAME_REQUIRED } from "@/lib/usernames/signup";
 import { signupMethodCount, visibleOauthProviders } from "@/lib/settings/model";
 import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
@@ -92,6 +96,7 @@ function Login() {
   const methodCount = signupMethodCount(settings);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
+  const [handle, setHandle] = useState("");
   const [city, setCity] = useState("");
   const [email, setEmail] = useState(initialEmail ?? "");
   const [password, setPassword] = useState("");
@@ -195,6 +200,12 @@ function Login() {
   }
 
   function showAuthFailure(err: unknown, fallback: string) {
+    const failure = err as { code?: unknown; message?: unknown } | null;
+    if (typeof failure?.code === "string" && failure.code.startsWith("USERNAME_") && typeof failure.message === "string") {
+      setFieldErrors({ handle: failure.message });
+      setError("");
+      return;
+    }
     const message = authErrorMessage(err, fallback);
     const field = messageField(message);
     if (field === "name" || field === "handle" || field === "email" || field === "password" || field === "city") {
@@ -225,6 +236,12 @@ function Login() {
         setBusy(false);
         return;
       }
+      const parsedHandle = parseHandle(handle);
+      if (!parsedHandle.ok) {
+        setFieldErrors({ handle: handle.trim() ? parsedHandle.error : USERNAME_REQUIRED });
+        setBusy(false);
+        return;
+      }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) {
         setFieldErrors({ email: COPY.validEmail });
         setBusy(false);
@@ -243,7 +260,10 @@ function Login() {
             name: displayName,
             email: loginEmail,
             password,
-          }),
+            // Required and claimed server-side at sign-up (not a Better Auth user field).
+            username: parseHandle(handle).ok ? handle.trim().toLowerCase() : handle,
+            city: city.trim() || undefined,
+          } as Parameters<typeof authClient.signUp.email>[0]),
           rejectAfter(15_000, "Creating the account is taking too long. Try again."),
         ]);
         if (result.error) {
@@ -491,6 +511,18 @@ function Login() {
                         placeholder="Your name"
                       />
                     </Field>
+                    <UsernameField
+                      id="creator-handle"
+                      value={handle}
+                      current=""
+                      error={fieldErrors.handle}
+                      check={(username) => checkSignupUsername({ data: { username } })}
+                      required={false}
+                      onChange={(value) => {
+                        setHandle(value.replace(/\s+/g, ""));
+                        setFieldErrors((current) => ({ ...current, handle: undefined }));
+                      }}
+                    />
                     <Field label="City" htmlFor="creator-city" error={fieldErrors.city} live="assertive">
                       <Input
                         id="creator-city"

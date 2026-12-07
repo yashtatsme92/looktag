@@ -1090,6 +1090,7 @@ async function flowSignedInEdit(page) {
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.locator("#creator-name").fill("UI Tester");
+  await page.locator("#creator-handle").fill(`ui${stamp}`);
   await page.locator("#creator-city").fill("Berlin");
   await page.locator("#creator-email").fill(`ui-${stamp}@looktag.test`);
   await page.locator("#creator-password").fill("looktag-e2e-pass-1");
@@ -1192,6 +1193,7 @@ async function flowPinCardClear(page) {
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.locator("#creator-name").fill("Pin Tester");
+  await page.locator("#creator-handle").fill(`pin${stamp}`);
   await page.locator("#creator-city").fill("Berlin");
   await page.locator("#creator-email").fill(`${stamp}@looktag.test`);
   await page.locator("#creator-password").fill("looktag-e2e-pass-1");

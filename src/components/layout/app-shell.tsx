@@ -34,7 +34,7 @@ export type AppShellProps = {
   header?: "bar" | "hidden";
 };
 
-const TAB_ROOTS = new Set(["/", "/create", "/rank", "/login", "/houses"]);
+const TAB_ROOTS = new Set(["/", "/create", "/rank", "/login", "/houses", "/welcome"]);
 
 function isTabRoot(pathname: string) {
   if (TAB_ROOTS.has(pathname)) return true;
@@ -43,7 +43,8 @@ function isTabRoot(pathname: string) {
 
 /** Create and Edit run full-screen: no tab bar, with or without the keyboard. */
 function isFocusedRoute(pathname: string) {
-  return pathname === "/create" || (pathname.startsWith("/looks/") && pathname.endsWith("/edit"));
+  // The one-time pick-a-username step is a gate: no tabs to wander off to.
+  return pathname === "/create" || pathname === "/welcome" || (pathname.startsWith("/looks/") && pathname.endsWith("/edit"));
 }
 
 function inferTitle(pathname: string) {

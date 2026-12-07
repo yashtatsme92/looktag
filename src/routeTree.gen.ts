@@ -25,6 +25,7 @@ import { Route as RankRouteImport } from './routes/rank'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminFeedRouteImport } from './routes/admin_.feed'
 import { Route as AdminHousesRouteImport } from './routes/admin_.houses'
 import { Route as AdminLookRouteImport } from './routes/admin_.look'
@@ -50,6 +51,7 @@ import { Route as ApiV1LooksIdRouteImport } from './routes/api/v1/looks.$id'
 import { Route as ApiV1MeFollowsRouteImport } from './routes/api/v1/me.follows'
 import { Route as ApiV1MeMergeGuestRouteImport } from './routes/api/v1/me.merge-guest'
 import { Route as ApiV1MeSavesRouteImport } from './routes/api/v1/me.saves'
+import { Route as ApiV1MeUsernameRouteImport } from './routes/api/v1/me.username'
 import { Route as HousesLabelIdCollectionIdStyleIdRouteImport } from './routes/houses_.$labelId_.$collectionId_.$styleId'
 import { Route as ApiV1LooksIdImageRouteImport } from './routes/api/v1/looks.$id.image'
 import { Route as ApiV1MeSavesLookIdRouteImport } from './routes/api/v1/me.saves.$lookId'
@@ -135,6 +137,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminFeedRoute = AdminFeedRouteImport.update({
@@ -263,6 +270,11 @@ const ApiV1MeSavesRoute = ApiV1MeSavesRouteImport.update({
   path: '/saves',
   getParentRoute: () => ApiV1MeRoute,
 } as any)
+const ApiV1MeUsernameRoute = ApiV1MeUsernameRouteImport.update({
+  id: '/username',
+  path: '/username',
+  getParentRoute: () => ApiV1MeRoute,
+} as any)
 const HousesLabelIdCollectionIdStyleIdRoute =
   HousesLabelIdCollectionIdStyleIdRouteImport.update({
     id: '/houses_/$labelId_/$collectionId_/$styleId',
@@ -309,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/feed': typeof AdminFeedRoute
   '/admin/houses': typeof AdminHousesRoute
   '/admin/look': typeof AdminLookRoute
@@ -334,6 +347,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
   '/api/v1/me/saves': typeof ApiV1MeSavesRouteWithChildren
+  '/api/v1/me/username': typeof ApiV1MeUsernameRoute
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -357,6 +371,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/feed': typeof AdminFeedRoute
   '/admin/houses': typeof AdminHousesRoute
   '/admin/look': typeof AdminLookRoute
@@ -382,6 +397,7 @@ export interface FileRoutesByTo {
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
   '/api/v1/me/saves': typeof ApiV1MeSavesRouteWithChildren
+  '/api/v1/me/username': typeof ApiV1MeUsernameRoute
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -406,6 +422,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin_/feed': typeof AdminFeedRoute
   '/admin_/houses': typeof AdminHousesRoute
   '/admin_/look': typeof AdminLookRoute
@@ -431,6 +448,7 @@ export interface FileRoutesById {
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
   '/api/v1/me/saves': typeof ApiV1MeSavesRouteWithChildren
+  '/api/v1/me/username': typeof ApiV1MeUsernameRoute
   '/houses_/$labelId_/$collectionId_/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -456,6 +474,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/welcome'
     | '/admin/feed'
     | '/admin/houses'
     | '/admin/look'
@@ -481,6 +500,7 @@ export interface FileRouteTypes {
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
     | '/api/v1/me/saves'
+    | '/api/v1/me/username'
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -504,6 +524,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/welcome'
     | '/admin/feed'
     | '/admin/houses'
     | '/admin/look'
@@ -529,6 +550,7 @@ export interface FileRouteTypes {
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
     | '/api/v1/me/saves'
+    | '/api/v1/me/username'
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -552,6 +574,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/welcome'
     | '/admin_/feed'
     | '/admin_/houses'
     | '/admin_/look'
@@ -577,6 +600,7 @@ export interface FileRouteTypes {
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
     | '/api/v1/me/saves'
+    | '/api/v1/me/username'
     | '/houses_/$labelId_/$collectionId_/$styleId'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -601,6 +625,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  WelcomeRoute: typeof WelcomeRoute
   AdminFeedRoute: typeof AdminFeedRoute
   AdminHousesRoute: typeof AdminHousesRoute
   AdminLookRoute: typeof AdminLookRoute
@@ -736,6 +761,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/feed': {
@@ -913,6 +945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1MeSavesRouteImport
       parentRoute: typeof ApiV1MeRoute
     }
+    '/api/v1/me/username': {
+      id: '/api/v1/me/username'
+      path: '/username'
+      fullPath: '/api/v1/me/username'
+      preLoaderRoute: typeof ApiV1MeUsernameRouteImport
+      parentRoute: typeof ApiV1MeRoute
+    }
     '/houses_/$labelId_/$collectionId_/$styleId': {
       id: '/houses_/$labelId_/$collectionId_/$styleId'
       path: '/houses/$labelId/$collectionId/$styleId'
@@ -1017,12 +1056,14 @@ interface ApiV1MeRouteChildren {
   ApiV1MeFollowsRoute: typeof ApiV1MeFollowsRouteWithChildren
   ApiV1MeMergeGuestRoute: typeof ApiV1MeMergeGuestRoute
   ApiV1MeSavesRoute: typeof ApiV1MeSavesRouteWithChildren
+  ApiV1MeUsernameRoute: typeof ApiV1MeUsernameRoute
 }
 
 const ApiV1MeRouteChildren: ApiV1MeRouteChildren = {
   ApiV1MeFollowsRoute: ApiV1MeFollowsRouteWithChildren,
   ApiV1MeMergeGuestRoute: ApiV1MeMergeGuestRoute,
   ApiV1MeSavesRoute: ApiV1MeSavesRouteWithChildren,
+  ApiV1MeUsernameRoute: ApiV1MeUsernameRoute,
 }
 
 const ApiV1MeRouteWithChildren =
@@ -1045,6 +1086,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  WelcomeRoute: WelcomeRoute,
   AdminFeedRoute: AdminFeedRoute,
   AdminHousesRoute: AdminHousesRoute,
   AdminLookRoute: AdminLookRoute,

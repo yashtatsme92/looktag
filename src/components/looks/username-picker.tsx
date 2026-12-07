@@ -23,12 +23,18 @@ export function UsernameField({
   onChange,
   current,
   error,
+  check = (username) => checkUsername({ data: { username } }),
+  required = true,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   current: string;
   error?: string;
+  /** Availability lookup; the signed-out sign-up form passes the public variant. */
+  check?: (username: string) => Promise<Availability>;
+  /** Native browser validation; the sign-up form shows its own message instead. */
+  required?: boolean;
 }) {
   const [result, setResult] = useState<Availability | null>(null);
   const [checking, setChecking] = useState(false);
@@ -41,7 +47,7 @@ export function UsernameField({
     }
     setChecking(true);
     const timer = window.setTimeout(() => {
-      void checkUsername({ data: { username: value } })
+      void check(value)
         .then((response) => {
           if (active) setResult(response);
         })
@@ -56,13 +62,14 @@ export function UsernameField({
       active = false;
       window.clearTimeout(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `check` is a stable lookup
   }, [value, current]);
 
   return (
     <Field label="Username" htmlFor={id} hint="3–24 characters. Use letters, numbers, and single . _ or - between them." error={error || result?.error || undefined}>
       <div className="flex items-center gap-1">
         <span aria-hidden="true">@</span>
-        <Input id={id} value={value} required minLength={3} maxLength={24} autoComplete="username" spellCheck={false} onChange={(event) => onChange(event.target.value.toLowerCase())} />
+        <Input id={id} value={value} required={required} minLength={required ? 3 : undefined} maxLength={24} autoComplete="username" spellCheck={false} onChange={(event) => onChange(event.target.value.toLowerCase())} />
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {checking ? "Checking availability…" : result?.available ? "Available" : ""}

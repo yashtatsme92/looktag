@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { UsernameGate } from "@/components/auth/username-gate";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth/provider";
 import { AnalyticsBridge } from "@/lib/analytics/bridge";
@@ -300,6 +301,7 @@ function RootDocument() {
           <TelemetryProvider>
             <ConsentProvider boot={ctx.consentBoot ?? CONSENT_BOOT_FALLBACK}>
               <AnalyticsBridge />
+              <UsernameGate />
               <ThemeSync />
               <ViewportLock />
               <ScrollRestore />

@@ -71,7 +71,7 @@ describe("domain auth (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not set" 
   ]) {
     it(`sign-up and sign-in succeed from the ${label} origin`, async () => {
       const address = email(label.toLowerCase().replace(/\W/g, ""));
-      const up = await post("/api/auth/sign-up/email", origin, { email: address, password: PASSWORD, name: "E2E" });
+      const up = await post("/api/auth/sign-up/email", origin, { email: address, password: PASSWORD, name: "E2E", username: `u${Math.random().toString(36).slice(2, 12)}` });
       assert.equal(up.status, 200, `sign-up from ${label}`);
       const inRes = await post("/api/auth/sign-in/email", origin, { email: address, password: PASSWORD });
       assert.equal(inRes.status, 200, `sign-in from ${label}`);
@@ -83,6 +83,7 @@ describe("domain auth (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not set" 
       email: `e2e-${Date.now()}-x@example.com`,
       password: PASSWORD,
       name: "E2E",
+      username: `u${Math.random().toString(36).slice(2, 12)}`,
     });
     assert.equal(res.status, 403);
     const body = await res.json().catch(() => ({}));
@@ -91,7 +92,7 @@ describe("domain auth (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not set" 
 
   it("signing out one session leaves the other signed in", async () => {
     const address = email("two");
-    const up = await post("/api/auth/sign-up/email", CANONICAL, { email: address, password: PASSWORD, name: "E2E" });
+    const up = await post("/api/auth/sign-up/email", CANONICAL, { email: address, password: PASSWORD, name: "E2E", username: `u${Math.random().toString(36).slice(2, 12)}` });
     assert.equal(up.status, 200);
     const a = cookieJar(await post("/api/auth/sign-in/email", CANONICAL, { email: address, password: PASSWORD }));
     const b = cookieJar(await post("/api/auth/sign-in/email", CANONICAL, { email: address, password: PASSWORD }));

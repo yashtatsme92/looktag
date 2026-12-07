@@ -23,13 +23,20 @@ const json = (body: unknown, status: number) =>
 
 const errorBody = (error: string) => accountApiErrorSchema.parse({ error });
 
-async function accountUser(request: Request): Promise<{ userId: string } | Response> {
+async function accountUser(request: Request, options: { write?: boolean } = {}): Promise<{ userId: string } | Response> {
   if (!isSameSiteAllowed(request.headers, request.method)) {
     return json(errorBody("Forbidden"), 403);
   }
   const { userFromRequest } = await import("@/lib/auth/request-user.server");
   const user = await userFromRequest(request);
   if (!user) return json(errorBody("Unauthorized"), 401);
+  if (options.write) {
+    // New Google / Apple / X / native accounts pick a username before saving or following.
+    const { usernameOnboardingNeeded } = await import("@/lib/usernames/signup.server");
+    if (await usernameOnboardingNeeded(await sqlClient(), user.id)) {
+      return json(errorBody("Pick a username first."), 403);
+    }
+  }
   return { userId: user.id };
 }
 
@@ -56,7 +63,7 @@ export async function handleListSaves(request: Request) {
 }
 
 export async function handlePutSave(request: Request, lookId: string) {
-  const user = await accountUser(request);
+  const user = await accountUser(request, { write: true });
   if (!isUser(user)) return user;
   const parsed = lookIdSchema.safeParse(lookId);
   if (!parsed.success) return json(errorBody("Bad request"), 400);
@@ -100,7 +107,7 @@ export async function handleListFollows(request: Request) {
 }
 
 export async function handlePutCreatorFollow(request: Request, creatorUserId: string) {
-  const user = await accountUser(request);
+  const user = await accountUser(request, { write: true });
   if (!isUser(user)) return user;
   const parsed = accountIdSchema.safeParse(creatorUserId);
   if (!parsed.success) return json(errorBody("Bad request"), 400);
@@ -135,7 +142,7 @@ export async function handleDeleteCreatorFollow(request: Request, creatorUserId:
 }
 
 export async function handlePutHouseFollow(request: Request, labelId: string) {
-  const user = await accountUser(request);
+  const user = await accountUser(request, { write: true });
   if (!isUser(user)) return user;
   const parsed = accountIdSchema.safeParse(labelId);
   if (!parsed.success) return json(errorBody("Bad request"), 400);

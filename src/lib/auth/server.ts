@@ -31,7 +31,7 @@
  */
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
-import { createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { bearer, genericOAuth } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -44,6 +44,8 @@ import { nativeTrustedOrigins } from "./native";
 import { deployedTrustedOrigins, parseTrustedOrigins } from "./trusted-origins";
 import { appleOriginNeeded, socialProvidersForDeploy } from "@/lib/providers/auth/social";
 import { GROK_PROVIDERS } from "./providers";
+import { isEmailSignupPath, signupUsernameFromBody, usernameDbFailure } from "../usernames/signup";
+import { claimSignupUsername, markUsernameOnboarding, reserveSignupUsername } from "../usernames/signup.server";
 import { readSettings } from "../settings/store.server";
 import {
   GROK_ISSUER_DEFAULT,
@@ -218,14 +220,51 @@ export const auth = betterAuth({
 
   socialProviders,
 
+  // Username is required at sign-up (owner decision 2026-12-07).
+  // - Email: the sign-up body must carry a valid, free `username`. It is
+  //   reserved atomically before the user row is written (one winner under
+  //   concurrency) and becomes the profile once the account commits.
+  // - Every other new account (Google, Apple, X, native, gate): no handle is
+  //   auto-assigned. It is marked for the one-time pick-a-username step.
+  // No profile is created on session start, so existing accounts are untouched.
   databaseHooks: {
-    session: {
+    user: {
       create: {
-        after: async (session) => {
+        before: async (user, ctx) => {
+          if (!isEmailSignupPath(ctx?.path)) return;
+          const username = signupUsernameFromBody(ctx?.body);
+          if (!username.ok) throw new APIError("BAD_REQUEST", { message: username.message, code: username.code });
+          try {
+            await reserveSignupUsername(await getSql(), username.value, user.email);
+          } catch (error) {
+            const failure = usernameDbFailure(error);
+            if (failure) throw new APIError(failure.code === "USERNAME_TAKEN" ? "CONFLICT" : "BAD_REQUEST", failure);
+            throw error;
+          }
+        },
+        after: async (user, ctx) => {
           const sql = await getSql();
-          const users = await sql<{ name: string }>`select name from "user" where id=${session.userId}`;
-          if (users[0]) {
-            await sql`select username_save_profile(${session.userId}, ${users[0].name || "Creator"}, null, null, null)`;
+          if (!isEmailSignupPath(ctx?.path)) {
+            await markUsernameOnboarding(sql, user.id);
+            return;
+          }
+          const username = signupUsernameFromBody(ctx?.body);
+          const body = (ctx?.body ?? {}) as Record<string, unknown>;
+          try {
+            if (!username.ok) throw new Error("username_required");
+            await claimSignupUsername(sql, {
+              userId: user.id,
+              displayName: user.name,
+              username: username.value,
+              email: user.email,
+              city: typeof body.city === "string" ? body.city.trim().slice(0, 80) : null,
+            });
+          } catch (error) {
+            // Never leave an account without its chosen username: undo it.
+            await sql`delete from "user" where id = ${user.id}`.catch(() => {});
+            const failure = usernameDbFailure(error);
+            if (failure) throw new APIError(failure.code === "USERNAME_TAKEN" ? "CONFLICT" : "BAD_REQUEST", failure);
+            throw error;
           }
         },
       },
@@ -243,6 +282,11 @@ export const auth = betterAuth({
           params: requestContext.params,
           requestUrl: requestContext.request?.url,
         });
+      }
+      // Cheap early reject before any password hashing; the atomic claim is in databaseHooks.
+      if (isEmailSignupPath(ctx.path)) {
+        const username = signupUsernameFromBody(ctx.body);
+        if (!username.ok) throw new APIError("BAD_REQUEST", { message: username.message, code: username.code });
       }
     }),
   },
