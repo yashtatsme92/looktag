@@ -373,6 +373,8 @@ async function createSurface(page, width) {
 async function reducedMotion(page) {
   await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
   await ready(page);
+  const indicator = await page.locator(".tab-indicator").first().evaluate((el) => getComputedStyle(el).transitionDuration);
+  check("reduce.indicator", indicator.split(",").every((part) => ms(part) === 0), indicator);
   await page.locator('a[href="/houses"]:visible').first().click();
   await page.locator(".skeleton").first().waitFor({ state: "attached", timeout: 8_000 });
   const motion = await page.evaluate(() => ({
@@ -387,6 +389,18 @@ async function reducedMotion(page) {
   check("reduce.sheet", sheet === "none", sheet);
   const tile = await page.evaluate(() => getComputedStyle(document.body.appendChild(Object.assign(document.createElement("div"), { className: "echo-tile" }))).transitionDelay);
   check("reduce.tile-delay", ms(tile) === 0, tile);
+  const jpeg = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+    "base64",
+  );
+  writeFileSync("/tmp/looktag-loading-photo.jpg", jpeg);
+  await page.goto(`${origin}/create`, { waitUntil: "domcontentloaded" });
+  await ready(page);
+  await page.locator('input[type="file"][accept*="jpeg"]').first().setInputFiles("/tmp/looktag-loading-photo.jpg");
+  const bar = page.locator("[role=progressbar] span");
+  await bar.waitFor({ timeout: 2_000 });
+  const barMotion = await bar.evaluate((el) => getComputedStyle(el).transitionDuration);
+  check("reduce.bar", ms(barMotion) === 0, barMotion);
 }
 
 async function fastHouses(page) {
@@ -521,6 +535,41 @@ async function adminSurface(page, width) {
   check(`admin.revert.${width}`, (await again.getAttribute("aria-checked")) === current && errorText.length > 0, `${current} now ${await again.getAttribute("aria-checked")} ${errorText}`);
   check(`admin.no-spin.${width}`, (await page.locator(".animate-spin").count()) === 0);
   await page.unroute("**/*");
+  if (width !== 390) return;
+  const stopYou = await armDelay(page, 1600);
+  await page.addInitScript(() => {
+    window.__navAt = performance.now();
+  });
+  await page.goto(`${origin}/login`, { waitUntil: "domcontentloaded" });
+  await ready(page);
+  await page.locator(".you-home .skeleton-grid").first().waitFor({ timeout: 8_000 });
+  const youLog = await readLoadingLog(page);
+  const navAt = await page.evaluate(() => window.__navAt ?? 0);
+  const youEntered = skeletonEnter(youLog, navAt);
+  check(
+    "you.saved-skeleton",
+    Boolean(youEntered) && youEntered.at - navAt >= 250,
+    JSON.stringify({ youEntered, navAt }),
+  );
+  check("you.saved-grid", (await page.locator(".you-home .skeleton-grid").count()) > 0);
+  await stopYou();
+  await page.evaluate(() => sessionStorage.setItem("looktag-load-delay", "1600"));
+  const draftAt = await now(page);
+  await page.getByRole("tab", { name: "Drafts" }).click();
+  await page.locator(".skeleton-draft-row").first().waitFor({ timeout: 4_000 });
+  const draftLog = await readLoadingLog(page);
+  const draftEntered = draftLog.find(
+    (entry) =>
+      entry.type === "enter" &&
+      String(entry.classes).includes("skeleton-draft-row") &&
+      entry.at >= draftAt - 30,
+  );
+  check("you.drafts-no-grid", (await page.locator(".you-home .skeleton-grid").count()) === 0);
+  check(
+    "you.drafts-rows",
+    Boolean(draftEntered) && draftEntered.at - draftAt >= 250 && (await page.locator(".skeleton-draft-row").count()) >= 1,
+    JSON.stringify({ draftEntered, draftAt }),
+  );
 }
 
 const browser = await chromium.launch({ headless: true });

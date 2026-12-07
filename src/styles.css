@@ -7555,6 +7555,18 @@ html:not([data-chrome="phone"]) .house-profile-info {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .upload-progress > span {
+    transition: none;
+  }
+
+  .save-status,
+  .save-status.is-saved {
+    animation: none;
+    transition: none;
+  }
+}
+
 .echo-skeleton-pad {
   position: relative;
   z-index: 5;
