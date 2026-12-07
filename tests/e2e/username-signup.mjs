@@ -184,6 +184,9 @@ try {
         const me = await fresh.evaluate(async () => (await fetch("/api/v1/me", { credentials: "same-origin" })).json());
         assert.equal(me.needsUsername, true);
         assert.equal(me.username, null, "no auto-assigned handle");
+        // No app navigation on the gate step (desktop nav and phone tab bar are hidden).
+        assert.equal(await fresh.locator(".web-nav").count(), 0, "no desktop nav on /welcome");
+        assert.equal(await fresh.locator(".web-header a").count(), 0, "no header links on /welcome");
         // Leaving the step is not possible until a username is picked.
         await fresh.goto(`${BASE}/houses`, { waitUntil: "domcontentloaded" });
         await fresh.waitForURL(/\/welcome/, { timeout: 15_000 });

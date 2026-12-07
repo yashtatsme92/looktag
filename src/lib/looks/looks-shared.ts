@@ -264,7 +264,7 @@ export async function upsertProfile(sql: Sql, userId: string, displayName: strin
     await sql`select username_save_profile(${userId}, ${name}, ${handle}, ${extras?.city?.trim() ?? null}, ${extras?.bio?.trim() ?? null})`;
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message.includes("username_required")) throw new PublicError("Pick a username first.", { status: 409 });
+    if (message.includes("username_required")) throw new PublicError("Pick a username first.", { status: 403 });
     if (message.includes("username_taken") || message.includes("duplicate key")) throw new PublicError("That one's taken");
     if (message.includes("username_invalid")) throw new PublicError("Can't use that one");
     if (message.includes("username_cooldown")) throw new PublicError("You can change your username once per cooldown period.");

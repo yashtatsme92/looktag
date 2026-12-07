@@ -16,6 +16,7 @@ import { spawn } from "node:child_process";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { randomBytes } from "node:crypto";
+import { toJSON } from "seroval";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
 const PASSWORD = "correct-horse-battery-1";
@@ -53,12 +54,12 @@ async function waitForServer(url, child) {
 
 const unique = (prefix) => `${prefix}${randomBytes(3).toString("hex")}`;
 
-function call(path, { method = "GET", headers = {}, body } = {}) {
+function call(path, { method = "GET", headers = {}, body, rawBody } = {}) {
   return fetch(`${base}${path}`, {
     method,
     redirect: "manual",
-    headers: { origin: base, ...(body ? { "content-type": "application/json" } : {}), ...headers },
-    body: body ? JSON.stringify(body) : undefined,
+    headers: { origin: base, ...(body || rawBody ? { "content-type": "application/json" } : {}), ...headers },
+    body: rawBody ?? (body ? JSON.stringify(body) : undefined),
   });
 }
 
@@ -106,6 +107,20 @@ async function newOAuthSession() {
     .join("; ");
   assert.ok(cookie, "gate sign-in sets a session cookie");
   return { cookie: { cookie } };
+}
+
+const serverFn = (file, name) =>
+  `/_serverFn/${Buffer.from(JSON.stringify({ file: `${file}?tss-serverfn-split`, export: `${name}_createServerFn_handler` })).toString("base64url")}`;
+
+/** Calls a web server function the way the browser does. */
+function callServerFn(file, name, data, headers) {
+  return call(serverFn(file, name), {
+    method: "POST",
+    headers: { ...headers, "x-tsr-serverfn": "true" },
+    body: undefined,
+    // seroval payload, sent as the raw body
+    ...{ rawBody: JSON.stringify(toJSON({ data, context: {} })) },
+  });
 }
 
 describe("username required at sign-up", () => {
@@ -221,6 +236,63 @@ describe("username required at sign-up", () => {
     // One-time: a second pick does not rename.
     const second = await pick(unique("other"));
     assert.equal((await second.json()).username, chosen);
+  });
+
+  it("every save, follow, merge and publish path refuses a needs-username account, then works after the pick", async () => {
+    const { cookie } = await newOAuthSession();
+    const sessionValue = cookie.cookie.split("session_token=")[1].split(";")[0];
+    const asBearer = bearer(decodeURIComponent(sessionValue));
+    const looks = await (await call("/api/v1/looks")).json();
+    const lookId = (looks.looks ?? looks)[0].id;
+    const creatorId = "seed-elena-vogt";
+    const houseId = "label-atelier-noir";
+    const merge = { saves: [lookId], creators: [creatorId], houses: [houseId] };
+    const photo = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
+    const lookBody = { id: `look-gate-${unique("")}`, title: "Gate test", creator: "Jonas", imageSrc: photo };
+
+    const paths = {
+      "merge-guest (cookie)": () => call("/api/v1/me/merge-guest", { method: "POST", headers: cookie, body: merge }),
+      "merge-guest (bearer)": () => call("/api/v1/me/merge-guest", { method: "POST", headers: asBearer, body: merge }),
+      "PUT save (bearer)": () => call(`/api/v1/me/saves/${encodeURIComponent(lookId)}`, { method: "PUT", headers: asBearer }),
+      "PUT creator follow": () => call(`/api/v1/me/follows/creators/${creatorId}`, { method: "PUT", headers: cookie }),
+      "PUT house follow": () => call(`/api/v1/me/follows/houses/${houseId}`, { method: "PUT", headers: cookie }),
+      "POST publish (API)": () => call("/api/v1/looks", { method: "POST", headers: cookie, body: lookBody }),
+      "fn setAccountSave": () => callServerFn("/src/lib/account/api.ts", "setAccountSave", { lookId, saved: true }, cookie),
+      "fn setAccountCreatorFollow": () => callServerFn("/src/lib/account/api.ts", "setAccountCreatorFollow", { userId: creatorId, following: true }, cookie),
+      "fn setAccountHouseFollow": () => callServerFn("/src/lib/account/api.ts", "setAccountHouseFollow", { labelId: houseId, following: true }, cookie),
+      "fn mergeGuestLibrary": () => callServerFn("/src/lib/account/api.ts", "mergeGuestLibrary", merge, cookie),
+      "fn saveLook (publish)": () => callServerFn("/src/lib/looks/looks-write.ts", "saveLook", { ...lookBody, userId: "x", createdAt: 1, updatedAt: 1, tags: [] }, cookie),
+    };
+    for (const [label, run] of Object.entries(paths)) {
+      const res = await run();
+      const text = await res.text();
+      // Server functions report errors inside a 200 payload; the HTTP API uses 403.
+      if (label.startsWith("fn ")) assert.match(text, /Pick a username first/, `${label} must be refused: ${text.slice(0, 200)}`);
+      else assert.equal(res.status, 403, `${label}: ${res.status} ${text.slice(0, 200)}`);
+    }
+    // Nothing was written while gated.
+    const library = await (await call("/api/v1/me/saves", { headers: cookie })).json();
+    assert.deepEqual(library.saves ?? library, []);
+    const follows = await (await call("/api/v1/me/follows", { headers: cookie })).json();
+    assert.deepEqual([follows.creators, follows.houses], [[], []]);
+
+    // An empty guest library is not a write, so sign-in with nothing to merge stays quiet.
+    const empty = await call("/api/v1/me/merge-guest", { method: "POST", headers: cookie, body: { saves: [], creators: [], houses: [] } });
+    assert.equal(empty.status, 200);
+
+    const pick = await call("/api/v1/me/username", { method: "POST", headers: cookie, body: { username: unique("gate") } });
+    assert.equal(pick.status, 200);
+    const afterBearer = await call("/api/v1/me/merge-guest", { method: "POST", headers: asBearer, body: merge });
+    assert.equal(afterBearer.status, 200, await afterBearer.clone().text());
+    assert.equal((await afterBearer.json()).saves.length, 1);
+    for (const label of ["fn setAccountSave", "fn setAccountCreatorFollow", "fn setAccountHouseFollow", "fn mergeGuestLibrary", "PUT creator follow", "PUT house follow"]) {
+      const res = await paths[label]();
+      const text = await res.text();
+      assert.equal(res.status, 200, `${label} after the pick: ${text.slice(0, 200)}`);
+      assert.doesNotMatch(text, /\$TSR\/Error/, `${label} after the pick: ${text.slice(0, 200)}`);
+    }
+    const published = await paths["POST publish (API)"]();
+    assert.notEqual(published.status, 403, "publish is open after the pick");
   });
 
   it("never prompts an existing account that has a username", async () => {

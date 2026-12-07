@@ -117,7 +117,8 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
       useAccountLibrary.getState().clear();
       return;
     }
-    void mergeDeviceIntoAccount(user.id);
+    // A new account is gated until it picks a username; the merge retries on the next screen.
+    void mergeDeviceIntoAccount(user.id).catch(() => {});
   }, [user?.id]);
 
   useEffect(() => {

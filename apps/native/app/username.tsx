@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useSession } from "@/src/auth/session";
 import { theme } from "@/src/theme";
 
@@ -25,6 +25,10 @@ export default function UsernameScreen() {
     }
   }
 
+  // Signed-out visitors have nothing to pick: send them to sign-in.
+  if (session.ready && !session.signedIn) return <Redirect href="/sign-in" />;
+  if (!session.ready) return null;
+
   return (
     <View style={styles.screen}>
       <Text style={styles.lead}>Your username is your public Looktag link. You can change it later.</Text>
@@ -48,7 +52,7 @@ export default function UsernameScreen() {
         onPress={() => void submit()}
         style={[styles.button, (busy || username.trim().length < 3) && styles.buttonBusy]}
       >
-        <Text style={styles.buttonText}>{busy ? "Saving" : "Continue"}</Text>
+        <Text style={styles.buttonText}>{busy ? "Saving…" : "Continue"}</Text>
       </Pressable>
     </View>
   );

@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { authMiddleware } from '@/lib/auth/middleware';
 import { getSql } from '@/lib/db';
 import { parseHandle, makeHandle } from '../looks/handle';
+import { publicCheckLimiter } from './check-limit';
 import { PublicError } from '../errors/public-error';
 import { USERNAME_INVALID, usernameDbFailure } from './signup';
 import { chooseFirstUsername, usernameOnboardingNeeded } from './signup.server';
@@ -36,7 +37,13 @@ export const checkUsername = createServerFn({ method: 'POST' })
 /** Availability for the email sign-up form (signed out). Advisory only: sign-up re-checks atomically. */
 export const checkSignupUsername = createServerFn({ method: 'POST' })
   .validator((input: { username: string }) => ({ username: typeof input?.username === 'string' ? input.username.slice(0, 40) : '' }))
-  .handler(async ({ data }) => usernameAvailability(data.username, null));
+  .handler(async ({ data }) => {
+    const { requestClientIp } = await import('@/lib/auth/request-client-ip.server');
+    if (!publicCheckLimiter.allow(requestClientIp() ?? 'unknown')) {
+      throw new PublicError('Too many checks. Try again in a minute.', { status: 429 });
+    }
+    return usernameAvailability(data.username, null);
+  });
 
 /** One-time pick-a-username step for brand-new Google / Apple / X / native accounts. */
 export const completeUsernameOnboarding = createServerFn({ method: 'POST' })
