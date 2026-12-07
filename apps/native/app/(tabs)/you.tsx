@@ -1,14 +1,18 @@
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
+import { API_URL } from "@/src/config";
 import { ErrorState, LoadingState } from "@/src/components/states";
+import { savedLookEntries } from "@/src/lib/saved-look";
 import { theme } from "@/src/theme";
 
+type Look = Awaited<ReturnType<typeof api.listLooks>>[number];
+
 type Library = {
-  saves: { lookId: string }[];
+  saves: { lookId: string; title: string; imageUrl: string | null }[];
   creators: { userId: string }[];
   houses: { labelId: string }[];
 };
@@ -26,9 +30,13 @@ export default function YouScreen() {
       return;
     }
     try {
-      const [saves, follows] = await Promise.all([api.listSaves(), api.listFollows()]);
+      const [saves, follows, looks] = await Promise.all([
+        api.listSaves(),
+        api.listFollows(),
+        api.listLooks().catch(() => [] as Look[]),
+      ]);
       setLibrary({
-        saves: saves.saves,
+        saves: savedLookEntries(saves.saves, looks, API_URL),
         creators: follows.creators,
         houses: follows.houses,
       });
@@ -71,10 +79,12 @@ export default function YouScreen() {
                 <Pressable
                   key={save.lookId}
                   accessibilityRole="button"
+                  accessibilityLabel={save.title}
                   onPress={() => router.push({ pathname: "/look/[id]", params: { id: save.lookId } })}
                   style={styles.row}
                 >
-                  <Text style={styles.rowText}>{save.lookId}</Text>
+                  {save.imageUrl ? <Image source={{ uri: save.imageUrl }} style={styles.cover} /> : null}
+                  <Text style={styles.rowText}>{save.title}</Text>
                 </Pressable>
               ))}
               <Text style={styles.section}>Following</Text>
@@ -136,14 +146,24 @@ const styles = StyleSheet.create({
   },
   muted: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 14 },
   row: {
+    alignItems: "center",
     backgroundColor: theme.card,
     borderRadius: theme.radiusLg,
+    flexDirection: "row",
+    gap: 12,
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 14,
+    paddingVertical: 8,
     marginTop: 8,
   },
-  rowText: { color: theme.foreground, fontFamily: theme.fontSans, fontSize: 15 },
+  cover: {
+    backgroundColor: theme.muted,
+    borderRadius: theme.radiusSm,
+    height: 64,
+    width: 48,
+  },
+  rowText: { color: theme.foreground, flex: 1, fontFamily: theme.fontSans, fontSize: 15 },
   primary: {
     alignItems: "center",
     backgroundColor: theme.foreground,
