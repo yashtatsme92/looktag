@@ -11,6 +11,14 @@ export const Route = createFileRoute("/llms.txt")({
 
 Looktag publishes shoppable looks. A look is a photo with pins that open product pages.
 
+## Looks and Houses
+A look is one outfit photo. Pins on the photo name the pieces and open their product pages.
+A House is a fashion label. Its page lists the lines, and each line links to its style pages.
+
+- ${page("/")}: the look feed
+- ${page("/houses")}: the Houses index
+- Style pages are linked from each House and listed in ${page("/sitemap.xml")}
+
 ## Public pages
 - ${page("/")}: the look feed
 - ${page("/houses")}: fashion houses
