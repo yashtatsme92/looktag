@@ -30,6 +30,7 @@ import {
 } from "@/lib/pwa/splash";
 import { appBuiltAt, appVersion, currentAppCommit } from "@/lib/build-info";
 import { canonicalOrigin, siteJsonLd } from "@/lib/share-meta";
+import { serializeJsonLd } from "@/lib/serialize-json-ld";
 import appCss from "../styles.css?url";
 import phase1aCss from "../styles.phase1-a.css?url";
 
@@ -248,7 +249,7 @@ export const Route = createRootRoute({
       ],
       scripts: [
         { children: EARLY_CHROME_SCRIPT },
-        { type: "application/ld+json", children: JSON.stringify(siteJsonLd(canonicalOrigin())) },
+        { type: "application/ld+json", children: serializeJsonLd(siteJsonLd(canonicalOrigin())) },
       ],
     };
   },
