@@ -479,11 +479,16 @@ async function screenLook(page) {
   record("flow.look.spotlight-esc", stillOpen && (await card.count()) === 0, `stillOpen=${stillOpen}`);
   record("flow.look.spotlight-focus-return", pinFocused);
   await page.locator(".look-plate-echo").click();
+  const lane = page.locator("[data-echo-lane]");
+  await lane.waitFor({ timeout: 8_000 });
   const echoGate = page.getByRole("heading", { name: /^Sign in to (save|follow)/ });
-  await echoGate.waitFor({ timeout: 5_000 });
-  await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
-  await echoGate.waitFor({ state: "hidden", timeout: 4_000 });
-  record("flow.look.echo", new URL(page.url()).pathname === "/looks/seed-sunday-coat");
+  const gated = await echoGate.isVisible().catch(() => false);
+  record(
+    "flow.look.echo",
+    !gated &&
+      new URL(page.url()).pathname === "/looks/seed-sunday-coat" &&
+      (await lane.getByText("More like this", { exact: true }).count()) === 1,
+  );
   await page.evaluate(() => {
     try {
       sessionStorage.setItem("looktag-echo-from", "seed-sunday-coat");
@@ -492,7 +497,7 @@ async function screenLook(page) {
     }
   });
   await goto(page, "/");
-  const laneLabel = page.locator(".echo-lane-label");
+  const laneLabel = page.locator(".echo-lane-kicker");
   await laneLabel.waitFor({ timeout: 4_000 });
   const laneLabelStyle = await laneLabel.evaluate((el) => {
     const style = getComputedStyle(el);
@@ -501,6 +506,7 @@ async function screenLook(page) {
       borderRadius: style.borderRadius,
       padding: style.padding,
       shadow: style.boxShadow,
+      text: (el.textContent || "").trim(),
     };
   });
   record(
@@ -508,7 +514,8 @@ async function screenLook(page) {
     laneLabelStyle.background === "rgba(0, 0, 0, 0)" &&
       laneLabelStyle.borderRadius === "0px" &&
       laneLabelStyle.padding === "0px" &&
-      laneLabelStyle.shadow === "none",
+      laneLabelStyle.shadow === "none" &&
+      laneLabelStyle.text === "More like this",
     JSON.stringify(laneLabelStyle),
   );
 }
