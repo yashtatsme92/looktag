@@ -12,6 +12,7 @@ import { backfillLookCrops } from "../../../scripts/backfill-look-crops.mjs";
 const SEED_LEDGER_MIGRATIONS = new Set([
   "0011_seeded_items.sql",
   "0012_backfill_creator_seeded_items.sql",
+  "0022_seed_webp_images.sql",
 ]);
 
 function toSql(pg: EmbeddedDb): Sql {
