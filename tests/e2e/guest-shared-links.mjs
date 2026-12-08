@@ -265,6 +265,22 @@ async function retailerHref(root) {
   });
 }
 
+async function guestEcho(page, viewport) {
+  const name = `${viewport}.echo.lane`;
+  const beforePath = new URL(page.url()).pathname;
+  await domClick(page.getByRole("button", { name: "Echo", exact: true }).first());
+  const gate = page.getByRole("heading", { name: /^Sign in to (save|follow)/ });
+  const gated = await gate.first().isVisible().catch(() => false);
+  const lane = await page.getByRole("region", { name: "More like this" }).waitFor({ state: "visible", timeout: 6_000 }).then(() => true).catch(() => false);
+  const path = new URL(page.url()).pathname;
+  const oldCopy = await page.getByText("More like this look", { exact: true }).count();
+  if (!gated && lane && path === beforePath && oldCopy === 0) pass(name, "guest Echo stays on the look and opens the lane");
+  else {
+    fail(name, `gate=${gated} lane=${lane} path=${path} oldCopy=${oldCopy}`);
+    await shot(page, name);
+  }
+}
+
 async function guestGate(page, viewport, action, click) {
   const name = `${viewport}.${action}.gate`;
   const beforePath = new URL(page.url()).pathname;
@@ -423,9 +439,7 @@ async function sharedLook(page, viewport, bodies) {
   await guestGate(page, viewport, "follow", () =>
     domClick(page.getByRole("button", { name: "Follow", exact: true }).first()),
   );
-  await guestGate(page, viewport, "echo", () =>
-    domClick(page.getByRole("button", { name: "Echo", exact: true }).first()),
-  );
+  await guestEcho(page, viewport);
 }
 
 async function directPage(page, viewport, path, label, ready) {

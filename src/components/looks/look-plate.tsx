@@ -1,5 +1,5 @@
 import { CreatorLink } from "@/components/looks/creator-link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { describeLook } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
@@ -11,9 +11,16 @@ import { FollowButton } from "@/components/home/follow-button";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { LookCanvas } from "@/components/looks/look-canvas";
+import { EchoLaneSection } from "@/components/looks/echo-lane-section";
+import { useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
-import { ECHO_FROM_KEY, echoKicker, pieceLine, recordEchoActivation } from "@/lib/home/echo";
+import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
+import { FEED_LESS_KEY, readStoredIds } from "@/lib/home/follows";
+import { useEchoLane } from "@/lib/home/use-echo-lane";
+import { refineLane } from "@/lib/home/engagement";
+import { useDelayedLoad } from "@/lib/loading/delayed-load";
+import { settleLoad } from "@/lib/loading/test-delay";
 import { shouldUseHistoryBack, markEditOpenedFromLook } from "@/lib/nav/back";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
@@ -30,6 +37,7 @@ import { useConsentLookDock } from "@/components/consent/consent-ui";
 import { bindLookShop } from "@/lib/consent/look-shop";
 import { firstShopTag, plateShowsBarShop, shopWholeOpensSheet } from "@/lib/looks/shop-whole";
 import { shareOrCopy } from "@/lib/looks/share";
+import { useLooksStore } from "@/lib/looks/store";
 import type { Look, ProductTag } from "@/lib/looks/types";
 import { chromeLayout } from "@/lib/pwa/use-wide-layout";
 import { useSettingsStore } from "@/lib/settings/store";
@@ -63,7 +71,26 @@ export function LookPlate({
   const { user } = useCurrentUserState();
   const runSettled = useSettledSessionAction();
   useResumePendingSave(Boolean(user));
-  const saved = useSavedLookIds().includes(look.id);
+  const savedIds = useSavedLookIds();
+  const saved = savedIds.includes(look.id);
+  const echo = useLookEcho(look.id);
+  const deckLooks = useLooksStore((s) => s.looks);
+  const feedSavesOn = useSettingsStore((s) => s.feedSaves);
+  const feedFreshOn = useSettingsStore((s) => s.feedFresh);
+  const freshWindow = useSettingsStore((s) => s.feedFreshWindow);
+  const feedTrailOn = useSettingsStore((s) => s.feedEchoTrail);
+  const [rankedAt] = useState(() => Date.now());
+  const deck = useMemo(() => deckLooks.filter((item) => item.imageSrc), [deckLooks]);
+  const forYou = useMemo(
+    () => forYouOrder(deck, { lessIds: readStoredIds(FEED_LESS_KEY), savedIds, savesOn: feedSavesOn, freshOn: feedFreshOn, now: rankedAt, freshWindow }),
+    [deck, feedFreshOn, feedSavesOn, freshWindow, rankedAt, savedIds],
+  );
+  const ranked = useEchoLane(look, deck, forYou, { enabled: echo.open, limit: 8 });
+  const refined = useMemo(() => echo.trail.reduce((list, chip) => refineLane(list, chip), ranked), [echo.trail, ranked]);
+  const echoLoad = useDelayedLoad(() => (echo.open ? settleLoad(refined) : Promise.resolve(refined)), {
+    cacheKey: `echo-look:${look.id}:${echo.open ? echo.trail.join("|") : "closed"}`,
+    trackScroll: false,
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [shopSheetOpen, setShopSheetOpen] = useState(false);
@@ -273,20 +300,23 @@ export function LookPlate({
   }
 
   function startEcho() {
-    runSettled((sessionUser) => {
-      if (authEnabled && !sessionUser) {
-        setSheetOpen(true);
-        return;
-      }
-      recordEchoActivation(look);
-      try {
-        sessionStorage.setItem(ECHO_FROM_KEY, look.id);
-      } catch {
-        // private mode
-      }
-      void navigate({ to: "/" });
-    });
+    recordEchoActivation(look);
+    track("echo_used");
+    echo.openLane();
   }
+
+  const closeEchoRef = useRef(echo.closeLane);
+  closeEchoRef.current = echo.closeLane;
+  useEffect(() => {
+    if (!echo.open) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeEchoRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [echo.open]);
 
   function save() {
     runSettled((sessionUser) => {
@@ -512,6 +542,10 @@ export function LookPlate({
           className="look-plate-glass"
           aria-label="Back"
           onClick={() => {
+            if (echo.open) {
+              echo.closeLane();
+              return;
+            }
             if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
               router.history.back();
               return;
@@ -576,7 +610,7 @@ export function LookPlate({
             {pieceLine(look) ? (
               <p className="look-plate-pieces">{pieceLine(look)}</p>
             ) : null}
-            <button type="button" className="look-plate-echo" onClick={startEcho}>
+            <button type="button" className="look-plate-echo" ref={echo.echoRef} aria-expanded={echo.open} onClick={startEcho}>
               <Radio className="size-4" />
               Echo
             </button>
@@ -601,6 +635,19 @@ export function LookPlate({
           })}
         </p>
       </div>
+      {echo.open ? (
+        <EchoLaneSection
+          anchor={look}
+          looks={refined}
+          trail={echo.trail}
+          onTrail={echo.setTrail}
+          trailOn={feedTrailOn}
+          phase={echoLoad.phase === "skeleton" ? "skeleton" : "ready"}
+          panelRef={echo.panelRef}
+          headingRef={echo.headingRef}
+          onOpenLook={echo.rememberLaneScroll}
+        />
+      ) : null}
 
       <LookShopSheet
         tags={look.tags}

@@ -82,6 +82,7 @@ jobs:
           # Username required at sign-up: email form + new-account onboarding gate (local gate JWKS on :6014).
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:username
           npm run test:e2e:detail
+          npm run test:e2e:echo
           npm run test:e2e:auth-methods
           npm run test:ui
           npm run test:e2e:account

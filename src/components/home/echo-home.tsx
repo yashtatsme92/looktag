@@ -1,7 +1,7 @@
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type UIEvent } from "react";
 import { publicUrl } from "@/lib/site/public-url";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, Layers, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -9,6 +9,7 @@ import { BecausePlate, RunPlate, ShowLess } from "@/components/home/feed-modules
 import { FollowButton } from "@/components/home/follow-button";
 import { FollowingHousePlate } from "@/components/home/following-card";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
+import { EchoRefine } from "@/components/home/echo-refine";
 import { FeedLoadError } from "@/components/ds/feed-error";
 import { FeedTabs } from "@/components/ds/feed-tabs";
 import { useCrossfade, useStaggerIn } from "@/components/ds/fade-layer";
@@ -19,12 +20,11 @@ import { StyleFrame } from "@/components/labels/style-frame";
 import { listFashionCollections, listFashionLabels, listFashionStyles } from "@/lib/labels/api";
 import { pickFeedStyle, type FashionCollection, type FashionLabel, type FashionStyle } from "@/lib/labels/model";
 import { SEED_STYLES } from "@/lib/labels/seed";
-import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, forYouOrder, recordEchoActivation, echoSnapIndex, echoSwipe, pieceLine } from "@/lib/home/echo";
+import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, echoLaneAnnouncement, forYouOrder, formatHomeEchoHash, parseHomeEchoHash, recordEchoActivation, echoSnapIndex, echoSwipe, pieceLine } from "@/lib/home/echo";
 import { shareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
 import { useEchoLane } from "@/lib/home/use-echo-lane";
 import {
-  ECHO_TRAIL_CHIPS,
   becauseYouSaved,
   freshDivider,
   freshDividerAt,
@@ -33,7 +33,6 @@ import {
   mixFollowing,
   parseMoodRun,
   pickWeeklyDrop,
-  pushTrail,
   refineLane,
   styleCardAfterDrop,
 } from "@/lib/home/engagement";
@@ -62,6 +61,8 @@ import { cn } from "@/lib/utils";
 type EchoMode = "feed" | "lane" | "creator" | "following";
 
 export function EchoHome({ looks }: { looks: Look[] }) {
+  const navigate = useNavigate();
+  const hash = useRouterState({ select: (state) => state.location.hash });
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
   const [mode, setMode] = useState<EchoMode>("feed");
   const [followRetry, setFollowRetry] = useState(0);
@@ -87,6 +88,17 @@ export function EchoHome({ looks }: { looks: Look[] }) {
   const [houseFollows, setHouseFollows] = useState<string[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
   const [trail, setTrail] = useState<string[]>([]);
+  useEffect(() => {
+    const parsed = parseHomeEchoHash(hash);
+    if (parsed) {
+      setMode("lane");
+      if (parsed.lookId) setAnchorId(parsed.lookId);
+      setTrail(parsed.trail);
+      return;
+    }
+    setMode((current) => (current === "lane" ? "feed" : current));
+    setTrail([]);
+  }, [hash]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -328,6 +340,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
     setTrail([]);
     setAnchorId(look.id);
     setMode("lane");
+    void navigate({ to: "/", hash: formatHomeEchoHash(look.id), resetScroll: false });
   }
 
   function backToFeed() {
@@ -335,6 +348,18 @@ export function EchoHome({ looks }: { looks: Look[] }) {
     setTrail([]);
     setMode("feed");
     setAnchorId(null);
+    if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", resetScroll: false });
+  }
+
+  function onTrail(next: string[]) {
+    setTrail(next);
+    if (!anchor) return;
+    void navigate({
+      to: "/",
+      hash: formatHomeEchoHash(anchor.id, next),
+      replace: true,
+      resetScroll: false,
+    });
   }
 
   function openFollowing() {
@@ -345,6 +370,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
     setSeen(next);
     setMode("following");
     setAnchorId(null);
+    if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", replace: true, resetScroll: false });
   }
 
   function onScroll(event: UIEvent<HTMLDivElement>) {
@@ -448,33 +474,44 @@ export function EchoHome({ looks }: { looks: Look[] }) {
             unseen={unseen}
             onFeed={() => {
               if (mode !== "feed") track("feed_view_switched", { to: "for_you" });
+              setTrail([]);
               setMode("feed");
+              setAnchorId(null);
+              if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", resetScroll: false });
             }}
             onFollowing={openFollowing}
           />
         ) : null}
       </header>
 
-      {mode === "lane" ? <p className="echo-lane-label">More like this</p> : null}
-      {mode === "lane" && feedTrailOn ? (
-        <div className="echo-chips echo-lane">
-          {trail.length > 0 ? (
-            <>
-              <ol className="echo-crumbs">
-                {trail.map((step, index) => (
-                  <li key={`${step}-${index}`}>{step}</li>
-                ))}
-              </ol>
-              <button type="button" className="echo-chip-back" aria-label="Back one step" onClick={() => setTrail((current) => current.slice(0, -1))}>
-                <ChevronLeft className="size-5" />
-              </button>
-            </>
-          ) : null}
-          {ECHO_TRAIL_CHIPS.map((chip) => (
-            <button type="button" key={chip} className="echo-chip" onClick={() => setTrail((current) => pushTrail(current, chip))}>
-              {chip}
-            </button>
-          ))}
+      {mode === "lane" ? (
+        <div className="echo-lane-flow">
+          <p className="echo-lane-kicker">More like this</p>
+          {feedTrailOn ? (
+            <EchoRefine title={anchor.title || "this look"} trail={trail} onTrail={onTrail} />
+          ) : (
+            <p className="echo-live" aria-live="polite">
+              {echoLaneAnnouncement(anchor.title || "")}
+            </p>
+          )}
+          {laneSkeleton ? (
+            <SkeletonGrid count={4} captions />
+          ) : (
+            <div className="echo-lane-grid">
+              {plates.map((item) => (
+                <article key={item.id} className="wide-tile echo-tile" data-look-id={item.id} data-moods={(item.moods ?? []).join(" ")}>
+                  <Link to="/looks/$lookId" params={{ lookId: item.id }} className="wide-tile-hit" aria-label={item.title || "Look"}>
+                    <ImgSlot {...lookPhotoProps(item, { sizes: FEED_PLATE_SIZES })} alt="" slotClassName="img-slot-fill" />
+                  </Link>
+                  <div className="wide-tile-cap">
+                    <p className="wide-kicker">{echoKicker(item)}</p>
+                    <h3>{item.title || "Untitled look"}</h3>
+                    {pieceLine(item) ? <p className="echo-pieces">{pieceLine(item)}</p> : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       ) : null}
       {mode === "creator" ? <p className="echo-pill echo-pill-ink">From {anchor.creator || "this creator"}</p> : null}
@@ -482,6 +519,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
       <div
         ref={setScrollerNode}
         data-scroll-restoration-id="feed"
+        hidden={mode === "lane"}
         className={cn(
           "echo-snap",
           mode === "lane" && "echo-lane",
