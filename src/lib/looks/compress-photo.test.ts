@@ -121,6 +121,7 @@ describe("compressLookPhoto", () => {
     assert.equal(url.startsWith(PREFIX), true);
     assert.equal(seen[0], 0);
     assert.equal(seen.at(-1), 100);
+    assert.equal(seen.some((value) => value > 0 && value < 100), true);
     for (let index = 1; index < seen.length; index += 1) {
       assert.ok(seen[index]! >= seen[index - 1]!);
     }

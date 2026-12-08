@@ -9,16 +9,21 @@ const JPEG_DATA_URL_PREFIX = "data:image/jpeg;base64,";
  * Decode a client photo with its embedded orientation and return a JPEG data URL
  * strictly smaller than 3 MiB. Falls back to an HTML image if bitmap decoding
  * is unavailable (for example, HEIC in Safari). Rejects on processing failure.
- * Progress never jumps ahead of the stage that just finished.
+ * Progress never jumps ahead of the stage that just finished, and each report
+ * yields a frame so the bar can paint before the next stage.
  */
 export async function compressLookPhoto(
   photo: Blob,
   onProgress?: (percent: number) => void,
 ): Promise<string> {
   const report = createProgressReporter(onProgress);
-  report(0);
+  const step = async (value: number) => {
+    report(value);
+    await yieldFrame();
+  };
+  await step(0);
   const image = await decodePhoto(photo);
-  report(45);
+  await step(45);
   try {
     if (
       !Number.isFinite(image.width) ||
@@ -41,12 +46,12 @@ export async function compressLookPhoto(
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Could not process that photo: canvas is unavailable.");
       context.drawImage(image.source, 0, 0, width, height);
-      report(Math.min(70, 50 + encodeStep));
+      await step(Math.min(70, 50 + encodeStep));
 
       for (const quality of JPEG_QUALITIES) {
         const dataUrl = canvas.toDataURL("image/jpeg", quality);
         encodeStep += 1;
-        report(Math.min(95, 55 + encodeStep * 8));
+        await step(Math.min(95, 55 + encodeStep * 8));
         if (
           !dataUrl.startsWith(JPEG_DATA_URL_PREFIX) ||
           dataUrl.length === JPEG_DATA_URL_PREFIX.length
@@ -55,7 +60,7 @@ export async function compressLookPhoto(
         }
         // JPEG data URLs are ASCII, so their string length is their byte length.
         if (dataUrl.length < MAX_DATA_URL_BYTES) {
-          report(100);
+          await step(100);
           return dataUrl;
         }
       }
@@ -69,6 +74,14 @@ export async function compressLookPhoto(
   } finally {
     image.close();
   }
+}
+
+/** One frame so React can commit the percent that just finished. */
+function yieldFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 0);
+  });
 }
 
 async function decodePhoto(photo: Blob): Promise<{
