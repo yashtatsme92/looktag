@@ -509,6 +509,12 @@ html.overlay-lock {
   .echo-tile,
   .echo-tile:nth-child(n),
   .echo-lane,
+  .echo-lane-panel,
+  .echo-lane-flow,
+  .echo-refine .echo-chip,
+  .echo-chip-back,
+  .wide-btn,
+  .look-plate-echo,
   .echo-snap,
   .upload-progress > span,
   .save-status {
@@ -3636,6 +3642,127 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
   transform: translateX(-50%);
 }
 
+.echo-lane-flow {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: calc(72px + env(safe-area-inset-top));
+  padding: 1rem 1rem calc(6rem + env(safe-area-inset-bottom));
+  background: #f4f4f4;
+  color: #111111;
+}
+
+.echo-lane-panel {
+  margin: 0;
+  padding: 1.25rem 1.25rem 2rem;
+  background: #f4f4f4;
+  color: #111111;
+}
+
+.echo-lane-kicker {
+  margin: 0;
+  color: #6b6b6b;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.echo-lane-from {
+  margin: 0.35rem 0 1rem;
+  color: #111111;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.echo-lane-from:focus { outline: none; }
+.echo-lane-from:focus-visible { outline: 2px solid #111111; outline-offset: 4px; }
+
+@media (min-width: 768px) {
+  html:not(.native-app) .echo-lane-panel,
+  html:not(.native-app) .echo-lane-from {
+    scroll-margin-top: var(--web-header-height);
+  }
+}
+
+.echo-refine-block { margin: 0 0 1rem; }
+
+.echo-refine {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.echo-refine .echo-chip,
+.echo-refine-block .echo-chip-back {
+  display: inline-flex;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(17 17 17 / 16%);
+  border-radius: 12px;
+  background: transparent;
+  color: #111111;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.echo-refine .echo-chip { padding: 0 0.75rem; }
+.echo-refine .echo-chip[aria-pressed="true"] { border-color: #111111; }
+.echo-refine-block .echo-chip-back { width: 44px; margin-top: 0.75rem; padding: 0; }
+.echo-trail { margin: 0.75rem 0 0; color: #6b6b6b; font-size: 0.8125rem; }
+
+.echo-lane-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.echo-lane-grid .echo-tile,
+.echo-lane-flow .echo-tile {
+  opacity: 1;
+  transition: none;
+  transform: none;
+}
+.echo-lane-grid .wide-kicker,
+.echo-lane-flow .wide-kicker,
+.echo-lane-flow .echo-pieces { color: #6b6b6b; }
+
+.echo-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.look-plate-echo:focus-visible,
+.wide-btn:focus-visible,
+.echo-refine .echo-chip:focus-visible,
+.echo-chip-back:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .echo-refine { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .echo-lane-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .echo-lane-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+
 .echo-snap {
   position: absolute;
   inset: 0;
@@ -4944,6 +5071,7 @@ html[data-chrome="phone"] [data-pin-nudge],
 
   html:not(.native-app) {
     --toast-offset: 4.75rem;
+    --web-header-height: 60px;
   }
 
   html:not(.native-app) .look-feed-refresh {
@@ -4962,8 +5090,8 @@ html[data-chrome="phone"] [data-pin-nudge],
     z-index: 50;
     display: flex;
     align-items: center;
-    height: 60px;
-    min-height: 60px;
+    height: var(--web-header-height);
+    min-height: var(--web-header-height);
     padding: 0;
     border-bottom: 1px solid #e0e0e0;
     background: #f4f4f4;
@@ -7552,6 +7680,18 @@ html:not([data-chrome="phone"]) .house-profile-info {
 @keyframes save-status-out {
   to {
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-progress > span {
+    transition: none;
+  }
+
+  .save-status,
+  .save-status.is-saved {
+    animation: none;
+    transition: none;
   }
 }
 

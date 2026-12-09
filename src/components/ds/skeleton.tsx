@@ -40,7 +40,7 @@ export function SkeletonGrid({
 }) {
   return (
     <div
-      aria-hidden="true"
+      aria-busy="true"
       className={cn("skeleton-grid", className)}
       data-has-lead={lead ? "true" : "false"}
     >
@@ -67,7 +67,7 @@ export function SkeletonOfferRow({ className }: { className?: string }) {
 
 export function SkeletonAdminRow({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("skeleton-admin-row", className)}>
+    <div aria-busy="true" className={cn("skeleton-admin-row", className)}>
       <Skeleton className="skeleton-admin-mark" />
       <div className="skeleton-lines">
         <span />

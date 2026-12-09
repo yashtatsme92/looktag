@@ -114,6 +114,19 @@ describe("compressLookPhoto", () => {
     assert.equal(calls.closed, 1);
   });
 
+  it("reports monotonic progress from 0 through 100", async (t) => {
+    mockBrowser(t);
+    const seen: number[] = [];
+    const url = await compressLookPhoto(photo, (value) => seen.push(value));
+    assert.equal(url.startsWith(PREFIX), true);
+    assert.equal(seen[0], 0);
+    assert.equal(seen.at(-1), 100);
+    assert.equal(seen.some((value) => value > 0 && value < 100), true);
+    for (let index = 1; index < seen.length; index += 1) {
+      assert.ok(seen[index]! >= seen[index - 1]!);
+    }
+  });
+
   it("does not upscale small images and keeps both dimensions nonzero", async (t) => {
     const { calls, bitmap } = mockBrowser(t, { width: 1, height: 100 });
     await compressLookPhoto(photo);

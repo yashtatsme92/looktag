@@ -64,10 +64,37 @@ async function assertFooterReachable(page, vp) {
   assert.deepEqual(result.misses, [], `footer occluded or off-screen at ${vp.width}px`);
 }
 
-/** Real wheel input: some element's scrollTop must grow and reach near its max. */
+/** Real wheel input: the largest on-screen scrollport must move and reach near its max. */
 const WHEEL_WIDTHS = new Set([834, 1280]);
 const WHEEL_PAGES = new Set(["/", "/houses", "/looks/seed-sofia-sun-bleached-linen"]);
 async function assertWheelScrolls(page, vp) {
+  const aim = await page.evaluate(() => {
+    let best = null;
+    const nodes = [document.scrollingElement, ...document.querySelectorAll("*")];
+    for (const el of nodes) {
+      if (!(el instanceof HTMLElement)) continue;
+      const max = el.scrollHeight - el.clientHeight;
+      if (max < 40) continue;
+      const oy = getComputedStyle(el).overflowY;
+      const can = el === document.scrollingElement || oy === "auto" || oy === "scroll" || oy === "overlay";
+      if (!can) continue;
+      const r = el.getBoundingClientRect();
+      const visTop = Math.max(r.top, 0);
+      const visBottom = Math.min(r.bottom, window.innerHeight);
+      const visLeft = Math.max(r.left, 0);
+      const visRight = Math.min(r.right, window.innerWidth);
+      if (visBottom - visTop < 24 || visRight - visLeft < 24) continue;
+      if (!best || max > best.max) {
+        best = {
+          max,
+          x: (visLeft + visRight) / 2,
+          y: (visTop + visBottom) / 2,
+        };
+      }
+    }
+    return best;
+  });
+  assert.ok(aim, "a scrollport is on screen");
   const maxScroll = () => page.evaluate(() => {
     let best = { top: 0, max: 0 };
     for (const el of [document.scrollingElement, ...document.querySelectorAll("*")]) {
@@ -79,7 +106,7 @@ async function assertWheelScrolls(page, vp) {
   });
   await page.waitForTimeout(500);
   const before = await maxScroll();
-  await page.mouse.move(vp.width / 2, vp.height / 2);
+  await page.mouse.move(Math.min(vp.width - 8, Math.max(8, aim.x)), Math.min(vp.height - 8, Math.max(8, aim.y)));
   for (let i = 0; i < 60; i += 1) {
     await page.mouse.wheel(0, 1500);
     await page.waitForTimeout(60);
