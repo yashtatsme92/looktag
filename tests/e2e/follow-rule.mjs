@@ -233,10 +233,36 @@ export async function assertGuestSurface(page, label, kind) {
           return style.display !== "none" && style.visibility !== "hidden" && rect.width > 20 && rect.height > 20;
         });
         if (!lead) return { found: false, count: 0 };
-        const nodes = [...lead.querySelectorAll(".echo-act-echo, .wide-btn-primary, .wide-btn-onphoto")].filter(visible);
-        return { found: true, count: nodes.length, text: nodes.map((node) => node.textContent.replace(/\s+/g, " ").trim()).join("|") };
+        const echo = [...lead.querySelectorAll("button")].filter((node) => {
+          if (!visible(node)) return false;
+          const name = node.getAttribute("aria-label") || node.textContent || "";
+          return name.replace(/\s+/g, " ").trim() === "Echo";
+        });
+        const filled = [...lead.querySelectorAll(".echo-act-echo, .wide-btn-primary, .wide-btn-onphoto")].filter(visible);
+        const sample = echo[0];
+        const style = sample ? getComputedStyle(sample) : null;
+        const parts = style ? style.backgroundColor.match(/[\d.]+/g)?.map(Number) || [] : [];
+        const alpha = parts.length > 3 ? parts[3] : 1;
+        const solidInk = alpha > 0.9 && parts[0] < 30 && parts[1] < 30 && parts[2] < 30;
+        return {
+          found: true,
+          count: echo.length,
+          filled: filled.length,
+          solidInk,
+          position: style ? style.position : "",
+          text: echo.map((node) => (node.getAttribute("aria-label") || node.textContent || "").replace(/\s+/g, " ").trim()).join("|"),
+        };
       });
-      check("one-filled-primary", primary.found && primary.count === 1, JSON.stringify(primary));
+      check(
+        "one-filled-primary",
+        primary.found && primary.filled <= 1,
+        JSON.stringify(primary),
+      );
+      check(
+        "echo-ghost-not-primary",
+        primary.found && primary.count === 1 && !primary.solidInk && primary.position !== "fixed" && primary.position !== "sticky",
+        JSON.stringify(primary),
+      );
     }
     if (kind === "look" && label.endsWith(".390")) {
       const shop = await page.evaluate(() => {
@@ -447,7 +473,7 @@ async function main() {
     } finally {
       await guest.context.close();
     }
-    if (!creator.startsWith("/creators/")) {
+    if (!creator.startsWith("/@")) {
       console.log(`FAIL  creator-path — ${creator || "missing"}`);
       failed = true;
     }

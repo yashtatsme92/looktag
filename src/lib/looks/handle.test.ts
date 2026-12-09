@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { emptySelfProfile, makeHandle, parseHandle, suggestHandle } from "./handle.ts";
 
 describe("makeHandle", () => {
-  it("builds a stable @handle from a name and user id", () => {
-    assert.equal(makeHandle("Test Creator", "userXX99ab"), "test-creator-XX99ab");
+  it("builds a readable handle without embedding an id", () => {
+    assert.equal(makeHandle("Test Creator", "userXX99ab"), "testcreator");
   });
 
   it("falls back when the name is empty", () => {
     const handle = makeHandle("   ", "abc123");
-    assert.equal(handle.startsWith("creator-"), true);
+    assert.equal(handle, "creator");
+    assert.equal(makeHandle("person@example.com", "abc123"), "creator");
   });
 });
 
@@ -29,6 +30,15 @@ describe("parseHandle", () => {
   it("rejects reserved names", () => {
     assert.equal(parseHandle("login").ok, false);
     assert.equal(parseHandle("you").ok, false);
+  });
+
+  it("enforces symbols, length and impersonation rules", () => {
+    for (const handle of ["ab", "1abc", "abc-", "ab..cd", "support", "s.u.p.p.o.r.t", "f_u_c_k"]) {
+      assert.equal(parseHandle(handle).ok, false, handle);
+    }
+    for (const handle of ["ada.looks", "ada_looks", "ada-looks"]) {
+      assert.equal(parseHandle(handle).ok, true, handle);
+    }
   });
 });
 

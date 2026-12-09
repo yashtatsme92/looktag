@@ -41,13 +41,14 @@ export function AdminHubBody({ linked }: { linked: boolean }) {
   async function apply() {
     if (pending === null) return;
     const next = pending;
+    // Close the confirm dialog before Saving… so the live label is not behind it.
+    setPending(null);
     setOptimisticEnabled(next);
     setHousesPhase("saving");
     setHousesError(null);
     setBusy(true);
     try {
       await save({ labelsEnabled: next });
-      setPending(null);
       setHousesPhase("saved");
       window.setTimeout(() => setHousesPhase("idle"), 1650);
     } catch (error) {

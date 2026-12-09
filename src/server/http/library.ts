@@ -1,3 +1,4 @@
+import { isPublicError } from "@/lib/errors/public-error";
 import { isSameSiteAllowed } from "@/lib/auth/same-site";
 import {
   accountApiErrorSchema,
@@ -33,6 +34,12 @@ async function accountUser(request: Request): Promise<{ userId: string } | Respo
   return { userId: user.id };
 }
 
+/** The shared username gate (and other public errors) keep their own status instead of a 500. */
+function publicFailure(error: Error): Response {
+  const status = (error as { status?: unknown }).status;
+  return json(errorBody(error.message), status === 403 || status === 404 ? status : 400);
+}
+
 function isUser(value: { userId: string } | Response): value is { userId: string } {
   return !(value instanceof Response);
 }
@@ -50,6 +57,7 @@ export async function handleListSaves(request: Request) {
     const saves = await listSaves(await sqlClient(), user.userId);
     return json(listSavesResponseSchema.parse({ saves }), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/saves] list failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -66,6 +74,7 @@ export async function handlePutSave(request: Request, lookId: string) {
     if (result.status === "missing") return json(errorBody("Not found"), 404);
     return json(putSaveResponseSchema.parse({ lookId: parsed.data, saved: true, createdAt: result.createdAt }), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/saves] put failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -81,6 +90,7 @@ export async function handleDeleteSave(request: Request, lookId: string) {
     await removeSave(await sqlClient(), user.userId, parsed.data);
     return json(deleteSaveResponseSchema.parse({ lookId: parsed.data, saved: false }), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/saves] delete failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -94,6 +104,7 @@ export async function handleListFollows(request: Request) {
     const follows = await listFollows(await sqlClient(), user.userId);
     return json(listFollowsResponseSchema.parse(follows), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/follows] list failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -114,6 +125,7 @@ export async function handlePutCreatorFollow(request: Request, creatorUserId: st
       200,
     );
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/follows] creator put failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -129,6 +141,7 @@ export async function handleDeleteCreatorFollow(request: Request, creatorUserId:
     await removeCreatorFollow(await sqlClient(), user.userId, parsed.data);
     return json(deleteCreatorFollowResponseSchema.parse({ userId: parsed.data, following: false }), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/follows] creator delete failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -148,6 +161,7 @@ export async function handlePutHouseFollow(request: Request, labelId: string) {
       200,
     );
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/follows] house put failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -163,6 +177,7 @@ export async function handleDeleteHouseFollow(request: Request, labelId: string)
     await removeHouseFollow(await sqlClient(), user.userId, parsed.data);
     return json(deleteHouseFollowResponseSchema.parse({ labelId: parsed.data, following: false }), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/follows] house delete failed", error);
     return json(errorBody("Internal server error"), 500);
   }
@@ -190,6 +205,7 @@ export async function handleMergeGuest(request: Request) {
     ]);
     return json(mergeGuestResponseSchema.parse({ saves, creators, houses }), 200);
   } catch (error) {
+    if (isPublicError(error)) return publicFailure(error);
     console.error("[api/v1/me/merge-guest] failed", error);
     return json(errorBody("Internal server error"), 500);
   }

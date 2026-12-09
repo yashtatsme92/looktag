@@ -330,9 +330,10 @@ export async function fillSignup(page, origin, { name, email, password, handle, 
   }
   await nameField.scrollIntoViewIfNeeded();
   await nameField.fill(name);
+  // Username is required at sign-up; derive a unique one when the caller has none.
   const handleField = page.locator("#creator-handle");
-  if ((await handleField.count()) > 0 && handle) {
-    await handleField.fill(handle);
+  if ((await handleField.count()) > 0) {
+    await handleField.fill(handle || `u${Math.random().toString(36).slice(2, 12)}`);
   }
   const cityField = page.locator("#creator-city");
   if ((await cityField.count()) > 0 && city) {
@@ -341,6 +342,18 @@ export async function fillSignup(page, origin, { name, email, password, handle, 
   await page.locator("#creator-email").fill(email);
   await page.locator("#creator-password").fill(password);
   await page.locator("form").getByRole("button", { name: "Create account" }).click();
+}
+
+export async function finishPublish(page, timeout = 15_000) {
+  await page.waitForFunction(
+    () => /^\/looks\/(?!seed-)/.test(location.pathname) || Boolean(document.querySelector("#username-picker")),
+    null,
+    { timeout },
+  );
+  if (await page.locator("#username-picker").isVisible()) {
+    await page.getByRole("button", { name: "Confirm username" }).click();
+  }
+  await page.waitForURL(/\/looks\/(?!seed-)/, { timeout });
 }
 
 export async function fillAdminLogin(page, origin) {

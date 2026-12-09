@@ -6,6 +6,7 @@ import {
   listSavesResponseSchema,
   meResponseSchema,
   putSaveResponseSchema,
+  setUsernameResponseSchema,
 } from "@looktag/shared";
 import type { z } from "zod";
 
@@ -82,6 +83,13 @@ export function createApiClient(options: ApiClientOptions) {
       request(`/api/v1/me/saves/${encodeURIComponent(id)}`, putSaveResponseSchema, { method: "PUT" }),
     unsaveLook: (id: string) =>
       request(`/api/v1/me/saves/${encodeURIComponent(id)}`, deleteSaveResponseSchema, { method: "DELETE" }),
+    /** One-time pick-a-username step for a brand-new account. */
+    setUsername: (username: string) =>
+      request("/api/v1/me/username", setUsernameResponseSchema, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username }),
+      }),
   };
 }
 

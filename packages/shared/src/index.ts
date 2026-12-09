@@ -7,3 +7,4 @@ export * from "./offers.ts";
 export * from "./price.ts";
 export * from "./region.ts";
 export * from "./retailers.ts";
+export * from "./username-gate.ts";

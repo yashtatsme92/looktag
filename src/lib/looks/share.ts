@@ -1,6 +1,6 @@
 import { recordMetric } from "@/lib/observability/runtime";
 
-export type ShareKind = "look" | "house" | "collection";
+export type ShareKind = "look" | "house" | "collection" | "creator";
 
 export async function shareOrCopy(input: {
   title: string;

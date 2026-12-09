@@ -7,6 +7,7 @@ export const ITEMS = [
   { to: "/admin/studio", label: "Studio", id: "studio", note: "Splash screen, settings" },
   { to: "/admin/houses", label: "Houses", id: "houses", note: "Approve · Scouted" },
   { to: "/admin/look", label: "Look", id: "look", note: "Looks · Moods" },
+  { to: "/admin/usernames", label: "Usernames", id: "usernames", note: "Handles · Moderation" },
   { to: "/admin/observability", label: "Signals", id: "signals", note: "Observability · Health" },
 ] as const;
 

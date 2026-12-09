@@ -45,6 +45,8 @@ export const applyHouse = createServerFn({ method: "POST" })
       const name = data.name.trim();
       if (name.length < 2) throw new PublicError("Give the house a name.");
       const sql = await getSql();
+      const { assertUsernameReady } = await import("@/server/services/username-gate");
+      await assertUsernameReady(sql, context.userId);
         const existing = await sql<LabelRow>`
         select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
         from fashion_labels

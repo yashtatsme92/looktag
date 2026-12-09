@@ -6,6 +6,7 @@ import { lookStats } from "../../lib/looks/rank.ts";
 import { normalizeLookTags } from "../../lib/looks/offers.ts";
 import { assertLookImageSrc } from "../../lib/looks/image-src.ts";
 import { parseStoredLookImages, toPublicImages } from "../../lib/looks/image-variants.ts";
+import { assertUsernameReady } from "./username-gate.ts";
 import { parseLook, upsertProfile, type LookRow } from "../../lib/looks/looks-shared.ts";
 
 /**
@@ -14,6 +15,8 @@ import { parseLook, upsertProfile, type LookRow } from "../../lib/looks/looks-sh
  */
 export async function persistLook(sql: Sql, userId: string, incoming: Look): Promise<Look> {
   return withSpan("looktag.looks.save", async (span) => {
+    // Before any photo is stored: a refused publish leaves nothing behind.
+    await assertUsernameReady(sql, userId);
     const title = incoming.title.trim();
     if (!title) throw new PublicError("Give the look a name.");
     assertLookImageSrc(incoming.imageSrc);

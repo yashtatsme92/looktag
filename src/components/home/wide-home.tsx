@@ -1,24 +1,26 @@
+import { CreatorLink } from "@/components/looks/creator-link";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ChevronLeft, Radio } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Radio } from "lucide-react";
 import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { BecauseRow, RunRow, ShowLess } from "@/components/home/feed-modules";
 import { FollowButton } from "@/components/home/follow-button";
 import { FollowingHouseTile } from "@/components/home/following-card";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
+import { EchoRefine } from "@/components/home/echo-refine";
 import { FeedLoadError } from "@/components/ds/feed-error";
 import { FeedTabs } from "@/components/ds/feed-tabs";
 import { FadeLayer, useStaggerIn } from "@/components/ds/fade-layer";
 import { ImgSlot, lookPhotoProps } from "@/components/ds/img-slot";
 import { FEED_GRID_SIZES, FEED_LEAD_SIZES } from "@/lib/media/feed-image";
 import { SkeletonGrid } from "@/components/ds/skeleton";
+import { followingSkeletonCount } from "@/lib/loading/grid";
 import { StyleFrame } from "@/components/labels/style-frame";
-import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, forYouOrder, recordEchoActivation, pieceLine } from "@/lib/home/echo";
+import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, echoLaneAnnouncement, forYouOrder, formatHomeEchoHash, parseHomeEchoHash, recordEchoActivation, pieceLine } from "@/lib/home/echo";
 import { track } from "@/lib/analytics/runtime";
 import { useEchoLane } from "@/lib/home/use-echo-lane";
 import {
-  ECHO_TRAIL_CHIPS,
   becauseYouSaved,
   freshDivider,
   freshDividerAt,
@@ -27,7 +29,6 @@ import {
   mixFollowing,
   parseMoodRun,
   pickWeeklyDrop,
-  pushTrail,
   refineLane,
   styleCardAfterDrop,
 } from "@/lib/home/engagement";
@@ -58,6 +59,8 @@ import { cn } from "@/lib/utils";
 type WideMode = "feed" | "lane" | "creator" | "following";
 
 export function WideHome({ looks }: { looks: Look[] }) {
+  const navigate = useNavigate();
+  const hash = useRouterState({ select: (state) => state.location.hash });
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
   const [mode, setMode] = useState<WideMode>("feed");
   const [followRetry, setFollowRetry] = useState(0);
@@ -71,6 +74,17 @@ export function WideHome({ looks }: { looks: Look[] }) {
   const [houseFollows, setHouseFollows] = useState<string[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
   const [trail, setTrail] = useState<string[]>([]);
+  useEffect(() => {
+    const parsed = parseHomeEchoHash(hash);
+    if (parsed) {
+      setMode("lane");
+      if (parsed.lookId) setAnchorId(parsed.lookId);
+      setTrail(parsed.trail);
+      return;
+    }
+    setMode((current) => (current === "lane" ? "feed" : current));
+    setTrail([]);
+  }, [hash]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -200,10 +214,12 @@ export function WideHome({ looks }: { looks: Look[] }) {
     [houseCards, mode, plates],
   );
 
-  const followSkeleton = mode === "following" && followingLoad.phase === "skeleton";
+  const followPlaceholder = followingSkeletonCount(followMix.length);
+  const followSkeleton =
+    mode === "following" && followingLoad.phase === "skeleton" && followPlaceholder > 0;
   const followError = mode === "following" && followingLoad.phase === "error";
   const followWaiting = mode === "following" && followingLoad.phase === "waiting";
-  const showFollowing = mode === "following" && (followingLoad.phase === "ready" || followWaiting);
+  const showFollowing = mode === "following" && !followSkeleton && followingLoad.phase !== "error";
   const laneSkeleton = mode === "lane" && laneLoad.phase === "skeleton";
   const staggerRef = useStaggerIn(`${mode}:${followingLoad.phase}:${laneLoad.phase}`);
   const gridKey = `${mode}:${followSkeleton ? "s" : followError ? "e" : "c"}:${laneSkeleton ? "l" : "t"}`;
@@ -249,6 +265,17 @@ export function WideHome({ looks }: { looks: Look[] }) {
     setTrail([]);
     setAnchorId(look.id);
     setMode("lane");
+    void navigate({ to: "/", hash: formatHomeEchoHash(look.id), resetScroll: false });
+  }
+
+  function onTrail(next: string[]) {
+    setTrail(next);
+    if (!anchor) return;
+    void navigate({ to: "/", hash: formatHomeEchoHash(anchor.id, next), replace: true, resetScroll: false });
+  }
+
+  function clearEchoHash() {
+    if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", resetScroll: false });
   }
 
   function openFollowing() {
@@ -259,6 +286,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
     setSeen(next);
     setMode("following");
     setAnchorId(null);
+    clearEchoHash();
   }
 
   const heading =
@@ -280,6 +308,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
                   setTrail([]);
                   setMode("feed");
                   setAnchorId(null);
+                  clearEchoHash();
                 }}
                 onFollowing={openFollowing}
               />
@@ -293,6 +322,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
                   setTrail([]);
                   setMode("feed");
                   setAnchorId(null);
+                  clearEchoHash();
                 }}
               >
                 For you
@@ -302,25 +332,11 @@ export function WideHome({ looks }: { looks: Look[] }) {
         </header>
 
         {mode === "lane" && feedTrailOn ? (
-          <div className="echo-chips echo-chips-ink echo-lane">
-            {trail.length > 0 ? (
-              <>
-                <ol className="echo-crumbs">
-                  {trail.map((step, index) => (
-                    <li key={`${step}-${index}`}>{step}</li>
-                  ))}
-                </ol>
-                <button type="button" className="echo-chip-back" aria-label="Back one step" onClick={() => setTrail((current) => current.slice(0, -1))}>
-                  <ChevronLeft className="size-5" />
-                </button>
-              </>
-            ) : null}
-            {ECHO_TRAIL_CHIPS.map((chip) => (
-              <button type="button" key={chip} className="echo-chip" onClick={() => setTrail((current) => pushTrail(current, chip))}>
-                {chip}
-              </button>
-            ))}
-          </div>
+          <EchoRefine title={anchor.title || "this look"} trail={trail} onTrail={onTrail} />
+        ) : mode === "lane" ? (
+          <p className="echo-live" aria-live="polite">
+            {echoLaneAnnouncement(anchor.title || "")}
+          </p>
         ) : null}
 
         {mode === "following" ? null : (
@@ -331,10 +347,6 @@ export function WideHome({ looks }: { looks: Look[] }) {
           saved={savedIds.includes(anchor.id)}
           onSave={() => save(anchor)}
           onEcho={() => echo(anchor)}
-          onCreator={() => {
-            setAnchorId(anchor.id);
-            setMode("creator");
-          }}
           follow={feedFollowOn && mode === "feed" ? anchor.userId : ""}
         />
         <TabletLead
@@ -343,10 +355,6 @@ export function WideHome({ looks }: { looks: Look[] }) {
           saved={savedIds.includes(anchor.id)}
           onSave={() => save(anchor)}
           onEcho={() => echo(anchor)}
-          onCreator={() => {
-            setAnchorId(anchor.id);
-            setMode("creator");
-          }}
           follow={feedFollowOn && mode === "feed" ? anchor.userId : ""}
         />
           </>
@@ -355,7 +363,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
         <FadeLayer stateKey={gridKey}>
         <div ref={staggerRef} className={cn("wide-grid", (mode === "lane" || showFollowing) && "echo-lane echo-stagger", followWaiting && "is-loading-old")}>
           {followSkeleton || laneSkeleton ? (
-            <SkeletonGrid count={followSkeleton ? followMix.length : 8} lead={!followSkeleton} captions />
+            <SkeletonGrid count={followSkeleton ? followPlaceholder : 8} lead={!followSkeleton} captions />
           ) : followError ? (
             <FeedLoadError
               onRetry={() => {
@@ -475,7 +483,6 @@ function DesktopLead({
   saved,
   onSave,
   onEcho,
-  onCreator,
   follow,
 }: {
   look: Look;
@@ -483,7 +490,6 @@ function DesktopLead({
   saved: boolean;
   onSave: () => void;
   onEcho: () => void;
-  onCreator: () => void;
   follow: string;
 }) {
   return (
@@ -494,12 +500,12 @@ function DesktopLead({
         </Link>
       </div>
       <div className="wide-lead-copy">
-        <Kicker text={kicker} onCreator={onCreator} follow={follow} />
+        <Kicker text={kicker} creatorId={look.userId} creatorHandle={look.creatorHandle} follow={follow} />
         <h2>{look.title || "Untitled look"}</h2>
         <span className="wide-rule" />
         {pieceLine(look) ? <p className="wide-meta">{pieceLine(look)}</p> : null}
         <div className="wide-acts">
-          <button type="button" className="wide-btn wide-btn-primary" onClick={onEcho}>
+          <button type="button" className="wide-btn wide-btn-ghost" aria-label="Echo" onClick={onEcho}>
             <Radio className="size-4" />
             Echo
           </button>
@@ -517,7 +523,6 @@ function TabletLead({
   saved,
   onSave,
   onEcho,
-  onCreator,
   follow,
 }: {
   look: Look;
@@ -525,7 +530,6 @@ function TabletLead({
   saved: boolean;
   onSave: () => void;
   onEcho: () => void;
-  onCreator: () => void;
   follow: string;
 }) {
   return (
@@ -535,15 +539,14 @@ function TabletLead({
       </Link>
       <span className="wide-peel" aria-hidden />
       <div className="wide-tile-cap wide-leadcard-cap">
-        <Kicker text={kicker} onCreator={onCreator} light follow={follow} />
+        <Kicker text={kicker} creatorId={look.userId} creatorHandle={look.creatorHandle} light follow={follow} />
         <h2>{look.title || "Untitled look"}</h2>
         <span className="wide-rule wide-rule-light" />
         <div className="wide-tile-row">
           <span>{pieceLine(look)}</span>
           <div className="wide-acts">
-            <button type="button" className="wide-btn wide-btn-onphoto" onClick={onEcho}>
+            <button type="button" className="wide-btn wide-btn-sq wide-btn-onphoto-sq" aria-label="Echo" onClick={onEcho}>
               <Radio className="size-4" />
-              Echo
             </button>
             <SaveButton saved={saved} onSave={onSave} onPhoto />
           </div>
@@ -603,7 +606,7 @@ function Tile({
   );
 }
 
-function Kicker({ text, onCreator, light = false, follow = "" }: { text: string; onCreator: () => void; light?: boolean; follow?: string }) {
+function Kicker({ text, creatorId, creatorHandle, light = false, follow = "" }: { text: string; creatorId: string; creatorHandle?: string; light?: boolean; follow?: string }) {
   const parts = text.split(" · ");
   const followBtn = follow ? (
     <FollowButton creatorId={follow} name={text || "this creator"} variant={light ? "text-light" : "text-ink"} />
@@ -612,9 +615,9 @@ function Kicker({ text, onCreator, light = false, follow = "" }: { text: string;
     return (
       <span className="echo-kicker-row">
         <p className={cn("wide-kicker", light && "wide-kicker-light")}>
-          <button type="button" className="wide-kicker-link" onClick={onCreator}>
+          <CreatorLink userId={creatorId} handle={creatorHandle} className="wide-kicker-link">
             {text}
-          </button>
+          </CreatorLink>
         </p>
         {followBtn}
       </span>
@@ -625,9 +628,9 @@ function Kicker({ text, onCreator, light = false, follow = "" }: { text: string;
       <p className={cn("wide-kicker", light && "wide-kicker-light")}>
         {parts[0]}
         {" · "}
-        <button type="button" className="wide-kicker-link" onClick={onCreator}>
+        <CreatorLink userId={creatorId} handle={creatorHandle} className="wide-kicker-link">
           {parts.slice(1).join(" · ")}
-        </button>
+        </CreatorLink>
       </p>
       {followBtn}
     </span>

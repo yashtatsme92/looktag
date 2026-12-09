@@ -63,7 +63,7 @@ const bearerHeader = (token) => ({ authorization: `${BEARER} ${token}` });
 async function signUp(email) {
   const res = await call("/api/auth/sign-up/email", {
     method: "POST",
-    body: { email, password: PASSWORD, name: "Library Tester" },
+    body: { email, password: PASSWORD, name: "Library Tester", username: `u${Math.random().toString(36).slice(2, 12)}` },
   });
   assert.equal(res.status, 200, await res.clone().text());
   const token = res.headers.get("set-auth-token");
@@ -161,7 +161,10 @@ describe("account library HTTP API", { timeout: 180_000 }, () => {
     assert.equal(me.status, 200);
     assert.equal(me.headers.get("cache-control"), "no-store");
     const body = await me.json();
-    assert.deepEqual(Object.keys(body).sort(), ["user"]);
+    // Additive (username-at-sign-up): the chosen username and the onboarding flag.
+    assert.deepEqual(Object.keys(body).sort(), ["needsUsername", "user", "username"]);
+    assert.equal(typeof body.username, "string");
+    assert.equal(body.needsUsername, false);
     assert.deepEqual(Object.keys(body.user).sort(), ["email", "emailVerified", "id"]);
     assert.equal(body.user.email, email);
     assert.equal(body.user.emailVerified, false);

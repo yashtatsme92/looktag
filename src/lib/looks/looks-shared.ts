@@ -2,6 +2,7 @@ import { PublicError } from "../errors/public-error.ts";
 import { ADMIN_USER_ID, isAdminEmail } from "@/lib/admin/access";
 import { type Sql } from "@/lib/db";
 import { makeHandle, parseHandle } from "./handle";
+import { isLabelUserId } from "../labels/model.ts";
 import { EDITORIAL_USER_ID, type Look, type ProductTag } from "./types";
 import { ensureSeededCreators } from "./seed-creators.ts";
 import { lookStats, rankScore, type RankWeights } from "./rank";
@@ -43,6 +44,7 @@ export type LookRow = {
   title: string;
   caption: string;
   creator_name: string;
+  creator_handle?: string | null;
   image_src: string;
   image_variants_json?: string | null;
   moods_json: string;
@@ -100,6 +102,8 @@ export function parseLook(row: LookRow): Look {
     title: row.title,
     caption: row.caption,
     creator: row.creator_name,
+    // House looks link to the House page, not /@<handle> (Houses have no creator profile).
+    creatorHandle: row.creator_handle && !isLabelUserId(row.user_id) ? row.creator_handle : undefined,
     imageSrc: row.image_src,
     images: storedImages ? toPublicImages(storedImages) : undefined,
     crop,
@@ -229,8 +233,8 @@ export async function ensureEditorialLooks(sql: Sql) {
 
 export async function seedCatalog(sql: Sql) {
   await ensureEditorialLooks(sql);
-  await ensureSeededCreators(sql, SEED_LOOKS);
   await ensureFashionLabels(sql);
+  await ensureSeededCreators(sql, SEED_LOOKS);
   await recordRepoSeedLedger(sql);
 }
 
@@ -243,34 +247,29 @@ export type ProfileExtras = {
 export async function claimHandle(sql: Sql, userId: string, preferred: string): Promise<string> {
   const parsed = parseHandle(preferred);
   if (!parsed.ok) throw new PublicError(parsed.error);
-  const taken = await sql<{ user_id: string }>`
-    select user_id from profiles where handle = ${parsed.value} and user_id <> ${userId} limit 1
+  const taken = await sql<{ key: string }>`
+    select key from username_namespace where key = username_key(${parsed.value})
+      and not (kind = 'profile' and owner_id = ${userId})
+      and (kind <> 'hold' or expires_at is null or expires_at > now())
+    union all select key from username_reserved where key = username_key(${parsed.value}) limit 1
   `;
-  if (taken[0]) throw new PublicError("That handle is already taken.");
+  if (taken[0]) throw new PublicError("That one's taken");
   return parsed.value;
 }
 
 export async function upsertProfile(sql: Sql, userId: string, displayName: string, extras?: ProfileExtras) {
   const name = displayName.trim() || "Creator";
-  const existing = await sql<{ handle: string; city: string; bio: string }>`
-    select handle, city, bio from profiles where user_id = ${userId} limit 1
-  `;
-  const row = existing[0];
-  let handle = row?.handle || makeHandle(name, userId);
-  if (extras?.handle?.trim()) {
-    handle = await claimHandle(sql, userId, extras.handle);
+  const handle = extras?.handle?.trim() ? await claimHandle(sql, userId, extras.handle) : null;
+  try {
+    await sql`select username_save_profile(${userId}, ${name}, ${handle}, ${extras?.city?.trim() ?? null}, ${extras?.bio?.trim() ?? null})`;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("username_required")) throw new PublicError("Pick a username first.", { status: 403 });
+    if (message.includes("username_taken") || message.includes("duplicate key")) throw new PublicError("That one's taken");
+    if (message.includes("username_invalid")) throw new PublicError("Can't use that one");
+    if (message.includes("username_cooldown")) throw new PublicError("You can change your username once per cooldown period.");
+    throw error;
   }
-  const city = extras?.city !== undefined ? extras.city.trim() : (row?.city ?? "");
-  const bio = extras?.bio !== undefined ? extras.bio.trim() : (row?.bio ?? "");
-  await sql`
-    insert into profiles (user_id, display_name, handle, city, bio)
-    values (${userId}, ${name}, ${handle}, ${city}, ${bio})
-    on conflict (user_id) do update set
-      display_name = excluded.display_name,
-      handle = excluded.handle,
-      city = excluded.city,
-      bio = excluded.bio
-  `;
 }
 
 /** Read the signed-in account. Does not create a profile row. */

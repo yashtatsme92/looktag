@@ -1,7 +1,7 @@
 import { slugHandle } from "./handle.ts";
 import { EDITORIAL_USER_ID } from "./types.ts";
 import type { Sql } from "../providers/db/types.ts";
-import { insertValues, updatePairs } from "../db/batch.ts";
+import { updatePairs } from "../db/batch.ts";
 
 /** Stable id for a seeded creator. The same name always maps to the same record. */
 export function seededCreatorId(name: string): string {
@@ -33,18 +33,25 @@ export async function ensureSeededCreators(sql: Sql, looks: readonly SeededLookL
     andParams: [EDITORIAL_USER_ID],
   });
   creators.set(EDITORIAL_USER_ID, "Editorial");
-  const profiles = [...creators].map(([userId, name]) => [
-    userId,
-    name,
-    userId === EDITORIAL_USER_ID ? "editorial" : seededCreatorHandle(name),
-  ]);
-  await insertValues(
-    sql,
-    "profiles",
-    ["user_id", "display_name", "handle"],
-    profiles,
-    "on conflict (user_id) do nothing",
-    ["text", "text", "text"],
-  );
+  for (const [userId, name] of creators) {
+    const existing = await sql<{ user_id: string }>`
+      select user_id from profiles where user_id = ${userId} limit 1
+    `;
+    if (existing[0]) continue;
+    const handle = seededCreatorHandle(name);
+    await sql`
+      select username_save_seed_profile(${userId}, ${name}, ${handle})
+    `;
+    // "editorial" is a reserved word, so a fresh seed lands on a default handle.
+    // Keep /@editorial working the same way the 0019 migration path does.
+    if (userId === EDITORIAL_USER_ID) {
+      await sql`
+        insert into username_redirects (old_handle, user_id, expires_at)
+        select 'editorial', ${userId}, null
+        where not exists (select 1 from profiles where user_id = ${userId} and handle = 'editorial')
+        on conflict (old_handle) do nothing
+      `;
+    }
+  }
   seededCreatorsDone.add(sql);
 }

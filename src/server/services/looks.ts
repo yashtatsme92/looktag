@@ -10,7 +10,7 @@ import { encodeLookCursor, type LookCursor } from "../../lib/looks/look-cursor.t
 import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
 
 const LOOK_PAGE_COLUMNS =
-  "id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json, created_at, updated_at, collection_id, crop_json";
+  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json";
 
 /** Published feed. Reads only. Never seeds. */
 export async function readPublicLookList(sql: Sql) {
@@ -26,17 +26,17 @@ async function queryLookPage(
   input: { labelsEnabled: boolean; limit: number; cursor: LookCursor | null },
 ): Promise<LookRow[]> {
   const params: unknown[] = [];
-  const clauses = ["published = true"];
-  if (!input.labelsEnabled) clauses.push("user_id not in (select id from fashion_labels)");
+  const clauses = ["l.published = true"];
+  if (!input.labelsEnabled) clauses.push("l.user_id not in (select id from fashion_labels)");
   if (input.cursor) {
     params.push(input.cursor.createdAt, input.cursor.id);
-    clauses.push("(created_at < $1 or (created_at = $1 and id < $2))");
+    clauses.push("(l.created_at < $1 or (l.created_at = $1 and l.id < $2))");
   }
   params.push(input.limit);
   const text = `select ${LOOK_PAGE_COLUMNS}
-    from looks
+    from looks l left join profiles p on p.user_id = l.user_id
     where ${clauses.join(" and ")}
-    order by created_at desc, id desc
+    order by l.created_at desc, l.id desc
     limit $${params.length}`;
   return sql.query<LookRow>(text, params);
 }
@@ -104,10 +104,10 @@ export async function readLookById(sql: Sql, id: string) {
     async (span) => {
       span.setAttribute("looktag.look.id", id);
       const rows = await sql<LookRow>`
-        select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-               created_at, updated_at, collection_id, crop_json
-        from looks
-        where id = ${id} and published = true
+        select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
+               l.created_at, l.updated_at, l.collection_id, l.crop_json
+        from looks l left join profiles p on p.user_id = l.user_id
+        where l.id = ${id} and l.published = true
         limit 1
       `;
       const look = rows[0] ? parseLook(rows[0]) : null;
