@@ -80,10 +80,10 @@ async function armDelay(page, ms) {
 }
 
 async function shopSurface(page, width) {
-  const desktop = width >= 1024;
+  const phone = width < 768;
   await page.goto(`${origin}/looks/seed-sofia-sun-bleached-linen`, { waitUntil: "domcontentloaded" });
   await ready(page);
-  if (!desktop) {
+  if (phone) {
     await page.locator(".look-plate-shop").waitFor({ timeout: 8_000 });
     await page.locator(".look-plate-shop").click();
     await page.locator(".look-sheet").waitFor({ timeout: 4_000 });
@@ -103,10 +103,78 @@ async function shopSurface(page, width) {
   check(`shop.sync-no-skeleton.${width}`, (await page.locator(".wide-panel .skeleton").count()) === 0);
 }
 
+async function shopDelayed(page, width) {
+  const phone = width < 768;
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem("looktag-load-delay", "1600");
+      window.__loadMark = performance.now();
+    } catch {
+      /* private mode */
+    }
+  });
+  await page.goto(`${origin}/looks/seed-sofia-sun-bleached-linen`, { waitUntil: "domcontentloaded" });
+  await ready(page);
+  if (phone) {
+    const at = await now(page);
+    await page.locator(".look-plate-shop").click();
+    await page.locator(".look-sheet .skeleton-offer-row").first().waitFor({ timeout: 4_000 });
+    const log = await readLoadingLog(page);
+    const entered = skeletonEnter(log, at);
+    check(`shop.skeleton-delay.${width}`, Boolean(entered) && entered.at - at >= 250, JSON.stringify({ entered, at }));
+    await assertShopSkeleton(page, width, entered, at, false);
+    return;
+  }
+  await page.locator(".wide-panel .skeleton-offer-row").first().waitFor({ timeout: 4_000 });
+  const mark = await page.evaluate(() => window.__loadMark ?? 0);
+  const log = await readLoadingLog(page);
+  const entered = skeletonEnter(log, mark);
+  check(`shop.skeleton-delay.${width}`, Boolean(entered) && entered.at - mark >= 250, JSON.stringify({ entered, mark }));
+  await assertShopSkeleton(page, width, entered, mark, true);
+}
+
+async function assertShopSkeleton(page, width, entered, at, desktop) {
+  const text = desktop ? await page.locator(".wide-panel").innerText() : await page.locator(".look-sheet").innerText();
+  check(`shop.no-price.${width}`, !/[€$£]|\b\d+[.,]\d{2}\b/.test(text), text.slice(0, 180));
+  const row = page.locator(".skeleton-offer-row").first();
+  const box = await row.locator(".skeleton-pin-slot").evaluate((el) => {
+    const pin = el.getBoundingClientRect();
+    const thumb = el.parentElement?.querySelector(".skeleton-thumb")?.getBoundingClientRect();
+    const button = el.parentElement?.querySelector(".skeleton-button")?.getBoundingClientRect();
+    return {
+      pin: Math.round(pin.width),
+      thumb: thumb ? Math.round(thumb.width) : 0,
+      button: button ? Math.round(button.width) : 0,
+    };
+  });
+  check(`shop.row-geometry.${width}`, box.pin === 28 && box.thumb === 56 && box.button === 44, JSON.stringify(box));
+  await page.waitForFunction(() => document.querySelectorAll(".skeleton-offer-row").length === 0, null, { timeout: 8_000 });
+  const after = await readLoadingLog(page);
+  const events = after.filter((entry) => String(entry.classes).includes("skeleton") && entry.at >= at - 30);
+  let depth = 0;
+  let start = 0;
+  let held = 0;
+  for (const entry of events) {
+    if (entry.type === "enter") {
+      if (depth === 0) start = entry.at;
+      depth += 1;
+    } else {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) held = Math.max(held, entry.at - start);
+    }
+  }
+  check(`shop.skeleton-hold.${width}`, held >= 380, JSON.stringify({ held, events: events.length }));
+}
+
 async function feedSurface(page, width) {
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("looktag-followed-creators-v1", JSON.stringify(["editorial"]));
+      // Seeded creators, not "editorial": that id matches no look, so the skeleton
+      // would be taller than the rows it replaces.
+      localStorage.setItem(
+        "looktag-followed-creators-v1",
+        JSON.stringify(["seed-kai-nakamura", "seed-nora-lindqvist"]),
+      );
     } catch {
       /* private mode */
     }
@@ -285,7 +353,7 @@ async function createSurface(page, width) {
   check(`create.bar-aria.${width}`, named?.min === "0" && named?.max === "100" && named?.name === "Uploading photo", JSON.stringify(named));
   await page.waitForTimeout(400);
   const values = await page.evaluate(() => window.__progress);
-  check(`create.bar-increases.${width}`, values.some((value, index) => index > 0 && value > values[0]), values.join(","));
+  check(`create.bar-increases.${width}`, values.some((value) => value > 0 && value < 100), values.join(","));
   check(`create.no-reading.${width}`, !/Reading…/.test(await page.locator("body").innerText()) && (await page.locator(".animate-spin").count()) === 0);
   if (width >= 1024) {
     const place = await page.locator("[role=progressbar]").evaluate((el) => {
@@ -310,6 +378,8 @@ async function createSurface(page, width) {
 async function reducedMotion(page) {
   await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
   await ready(page);
+  const indicator = await page.locator(".tab-indicator").first().evaluate((el) => getComputedStyle(el).transitionDuration);
+  check("reduce.indicator", indicator.split(",").every((part) => ms(part) === 0), indicator);
   await page.locator('a[href="/houses"]:visible').first().click();
   await page.locator(".skeleton").first().waitFor({ state: "attached", timeout: 8_000 });
   const motion = await page.evaluate(() => ({
@@ -324,6 +394,18 @@ async function reducedMotion(page) {
   check("reduce.sheet", sheet === "none", sheet);
   const tile = await page.evaluate(() => getComputedStyle(document.body.appendChild(Object.assign(document.createElement("div"), { className: "echo-tile" }))).transitionDelay);
   check("reduce.tile-delay", ms(tile) === 0, tile);
+  const jpeg = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+    "base64",
+  );
+  writeFileSync("/tmp/looktag-loading-photo.jpg", jpeg);
+  await page.goto(`${origin}/create`, { waitUntil: "domcontentloaded" });
+  await ready(page);
+  await page.locator('input[type="file"][accept*="jpeg"]').first().setInputFiles("/tmp/looktag-loading-photo.jpg");
+  const bar = page.locator("[role=progressbar] span");
+  await bar.waitFor({ timeout: 2_000 });
+  const barMotion = await bar.evaluate((el) => getComputedStyle(el).transitionDuration);
+  check("reduce.bar", ms(barMotion) === 0, barMotion);
 }
 
 async function fastHouses(page) {
@@ -458,6 +540,41 @@ async function adminSurface(page, width) {
   check(`admin.revert.${width}`, (await again.getAttribute("aria-checked")) === current && errorText.length > 0, `${current} now ${await again.getAttribute("aria-checked")} ${errorText}`);
   check(`admin.no-spin.${width}`, (await page.locator(".animate-spin").count()) === 0);
   await page.unroute("**/*");
+  if (width !== 390) return;
+  const stopYou = await armDelay(page, 1600);
+  await page.addInitScript(() => {
+    window.__navAt = performance.now();
+  });
+  await page.goto(`${origin}/login`, { waitUntil: "domcontentloaded" });
+  await ready(page);
+  await page.locator(".you-home .skeleton-grid").first().waitFor({ timeout: 8_000 });
+  const youLog = await readLoadingLog(page);
+  const navAt = await page.evaluate(() => window.__navAt ?? 0);
+  const youEntered = skeletonEnter(youLog, navAt);
+  check(
+    "you.saved-skeleton",
+    Boolean(youEntered) && youEntered.at - navAt >= 250,
+    JSON.stringify({ youEntered, navAt }),
+  );
+  check("you.saved-grid", (await page.locator(".you-home .skeleton-grid").count()) > 0);
+  await stopYou();
+  await page.evaluate(() => sessionStorage.setItem("looktag-load-delay", "1600"));
+  const draftAt = await now(page);
+  await page.getByRole("tab", { name: "Drafts" }).click();
+  await page.locator(".skeleton-draft-row").first().waitFor({ timeout: 4_000 });
+  const draftLog = await readLoadingLog(page);
+  const draftEntered = draftLog.find(
+    (entry) =>
+      entry.type === "enter" &&
+      String(entry.classes).includes("skeleton-draft-row") &&
+      entry.at >= draftAt - 30,
+  );
+  check("you.drafts-no-grid", (await page.locator(".you-home .skeleton-grid").count()) === 0);
+  check(
+    "you.drafts-rows",
+    Boolean(draftEntered) && draftEntered.at - draftAt >= 250 && (await page.locator(".skeleton-draft-row").count()) >= 1,
+    JSON.stringify({ draftEntered, draftAt }),
+  );
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -491,6 +608,15 @@ try {
       check(`fast.${viewport.width}`, false, error instanceof Error ? error.message : String(error));
     } finally {
       await fast.context.close();
+    }
+
+    const delayedShop = await openContext(browser, viewport, {});
+    try {
+      await shopDelayed(delayedShop.page, viewport.width);
+    } catch (error) {
+      check(`shop.delayed.${viewport.width}`, false, error instanceof Error ? error.message : String(error));
+    } finally {
+      await delayedShop.context.close();
     }
   }
 

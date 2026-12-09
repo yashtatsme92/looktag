@@ -81,7 +81,7 @@ export function LookShopSheet({
           No account needed. One Shop per piece, straight to the live page.
         </p>
         <FadeLayer stateKey={offers.phase === "skeleton" ? "skeleton" : "rows"}>
-        <ul className="look-sheet-list">
+        <ul className="look-sheet-list" aria-busy={offers.phase === "skeleton" || offers.phase === "waiting"}>
           {offers.phase === "error" ? (
             <li className="look-sheet-row">
               <span className="look-sheet-meta">No close match yet</span>

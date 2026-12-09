@@ -296,7 +296,10 @@ export function WideLook({
                   )
                 : null}
             </div>
-            <div className="wide-panel-bd">
+            <div
+              className="wide-panel-bd"
+              aria-busy={shopLoad.phase === "skeleton" || shopLoad.phase === "waiting" ? true : undefined}
+            >
               <div className="wide-sech">
                 <h2>Shop this look</h2>
                 <span>{pieceLine(look) || "No pieces"}</span>

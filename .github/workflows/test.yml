@@ -24,7 +24,7 @@ jobs:
 
   e2e-guest:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,6 +67,7 @@ jobs:
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:splash
           # Guest shared links (#123): signed out, phone / tablet / desktop.
           npm run test:e2e:guest
+          BASE_URL=http://127.0.0.1:8080 npm run test:e2e:loading
           node tests/e2e/feed-bandwidth.mjs
           npm run test:e2e:aspect
           npm run test:e2e:feed-snap

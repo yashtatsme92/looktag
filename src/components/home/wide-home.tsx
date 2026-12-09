@@ -14,6 +14,7 @@ import { FadeLayer, useStaggerIn } from "@/components/ds/fade-layer";
 import { ImgSlot, lookPhotoProps } from "@/components/ds/img-slot";
 import { FEED_GRID_SIZES, FEED_LEAD_SIZES } from "@/lib/media/feed-image";
 import { SkeletonGrid } from "@/components/ds/skeleton";
+import { followingSkeletonCount } from "@/lib/loading/grid";
 import { StyleFrame } from "@/components/labels/style-frame";
 import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, forYouOrder, recordEchoActivation, pieceLine } from "@/lib/home/echo";
 import { track } from "@/lib/analytics/runtime";
@@ -201,10 +202,12 @@ export function WideHome({ looks }: { looks: Look[] }) {
     [houseCards, mode, plates],
   );
 
-  const followSkeleton = mode === "following" && followingLoad.phase === "skeleton";
+  const followPlaceholder = followingSkeletonCount(followMix.length);
+  const followSkeleton =
+    mode === "following" && followingLoad.phase === "skeleton" && followPlaceholder > 0;
   const followError = mode === "following" && followingLoad.phase === "error";
   const followWaiting = mode === "following" && followingLoad.phase === "waiting";
-  const showFollowing = mode === "following" && (followingLoad.phase === "ready" || followWaiting);
+  const showFollowing = mode === "following" && !followSkeleton && followingLoad.phase !== "error";
   const laneSkeleton = mode === "lane" && laneLoad.phase === "skeleton";
   const staggerRef = useStaggerIn(`${mode}:${followingLoad.phase}:${laneLoad.phase}`);
   const gridKey = `${mode}:${followSkeleton ? "s" : followError ? "e" : "c"}:${laneSkeleton ? "l" : "t"}`;
@@ -348,7 +351,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
         <FadeLayer stateKey={gridKey}>
         <div ref={staggerRef} className={cn("wide-grid", (mode === "lane" || showFollowing) && "echo-lane echo-stagger", followWaiting && "is-loading-old")}>
           {followSkeleton || laneSkeleton ? (
-            <SkeletonGrid count={followSkeleton ? followMix.length : 8} lead={!followSkeleton} captions />
+            <SkeletonGrid count={followSkeleton ? followPlaceholder : 8} lead={!followSkeleton} captions />
           ) : followError ? (
             <FeedLoadError
               onRetry={() => {
