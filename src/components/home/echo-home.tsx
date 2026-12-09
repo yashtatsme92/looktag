@@ -16,6 +16,7 @@ import { useCrossfade, useStaggerIn } from "@/components/ds/fade-layer";
 import { ImgSlot, lookPhotoProps } from "@/components/ds/img-slot";
 import { FEED_PLATE_SIZES } from "@/lib/media/feed-image";
 import { SkeletonGrid } from "@/components/ds/skeleton";
+import { followingSkeletonCount } from "@/lib/loading/grid";
 import { StyleFrame } from "@/components/labels/style-frame";
 import { listFashionCollections, listFashionLabels, listFashionStyles } from "@/lib/labels/api";
 import { pickFeedStyle, type FashionCollection, type FashionLabel, type FashionStyle } from "@/lib/labels/model";
@@ -448,10 +449,12 @@ export function EchoHome({ looks }: { looks: Look[] }) {
   const runLooks = run ? run.lookIds.map((id) => deck.find((look) => look.id === id)).filter((look): look is Look => Boolean(look)) : [];
   const becauseAt = becauseEvery - 1;
   const runAt = runEvery - 1;
-  const followSkeleton = mode === "following" && followingLoad.phase === "skeleton";
+  const followPlaceholder = followingSkeletonCount(followMix.length);
+  const followSkeleton =
+    mode === "following" && followingLoad.phase === "skeleton" && followPlaceholder > 0;
   const followError = mode === "following" && followingLoad.phase === "error";
   const followWaiting = mode === "following" && followingLoad.phase === "waiting";
-  const showFollowing = mode === "following" && (followingLoad.phase === "ready" || followWaiting);
+  const showFollowing = mode === "following" && !followSkeleton && followingLoad.phase !== "error";
   const laneSkeleton = mode === "lane" && laneLoad.phase === "skeleton";
 
   return (
@@ -534,7 +537,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
       >
         {followSkeleton ? (
           <div className="echo-skeleton-pad">
-            <SkeletonGrid count={8} captions />
+            <SkeletonGrid count={followPlaceholder} lead={false} captions />
           </div>
         ) : followError ? (
           <FeedLoadError
@@ -672,7 +675,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
               ),
             )
           : null}
-        {showFollowing && followingLoad.phase === "ready" ? (
+        {showFollowing && (followingLoad.phase === "ready" || followPlaceholder === 0) ? (
           <div className="echo-end">
             <p>That's everything from who you follow.</p>
             <button type="button" className="house-ghost" onClick={() => {
