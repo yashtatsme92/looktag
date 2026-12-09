@@ -2,7 +2,7 @@
 /**
  * Echo lane (#91, #92, #93, #125).
  * Look detail opens More like this in place. Back and deep links follow #94.
- * Screenshots: docs/echo-shots/lane-390.png, lane-834.png, lane-1280.png.
+ * Screenshots: docs/echo-shots/lane-390.png, lane-834.png, lane-1280.png, lane-390-reduce.png.
  */
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
@@ -87,6 +87,12 @@ function shotFile(name) {
   return new URL(`lane-${name}.png`, SHOTS);
 }
 
+async function hideDevOverlay(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll("vite-error-overlay").forEach((node) => node.remove());
+  });
+}
+
 async function assertLane(page, viewport) {
   const before = await openLane(page);
   const url = new URL(page.url());
@@ -157,6 +163,7 @@ async function assertLane(page, viewport) {
   record(`${viewport.name}.sr`, live === "Showing looks like Sunday Coat", live);
 
   if (viewport.name === "390" || viewport.name === "834" || viewport.name === "1280") {
+    await hideDevOverlay(page);
     await page.screenshot({ path: shotFile(viewport.name).pathname, fullPage: true });
   }
 }
@@ -288,6 +295,8 @@ async function assertReducedMotion(page) {
     instant(motion.duration) && still(motion.transform) && instant(motion.tileDuration) && still(motion.tileTransform),
     JSON.stringify(motion),
   );
+  await hideDevOverlay(page);
+  await page.screenshot({ path: shotFile("390-reduce").pathname, fullPage: true });
 }
 
 async function assertHomeGhost(page, name, width) {
