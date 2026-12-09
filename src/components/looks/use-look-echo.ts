@@ -1,7 +1,6 @@
-import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
 import { parseLookEchoTrail } from "@/lib/home/echo";
-import { inAppHistoryIndex } from "@/lib/nav/back";
 
 const SCROLL_KEY = "looktag-look-scroll:";
 const LANE_KEY = "looktag-lane-scroll:";
@@ -15,7 +14,13 @@ function storage() {
   }
 }
 
-/** Phone look detail scrolls inside the plate. Wider layouts scroll the document. */
+/** Escape closes the lane only. A sheet or dialog already on top keeps the key. */
+export function escapeClosesLane(event: KeyboardEvent): boolean {
+  if (event.key !== "Escape" || event.defaultPrevented) return false;
+  if (document.querySelector("[role='dialog'], [role='alertdialog']")) return false;
+  return true;
+}
+
 export function readLookScroll(): number {
   if (typeof document === "undefined") return 0;
   const plate = document.querySelector<HTMLElement>(".look-plate");
@@ -41,7 +46,6 @@ export function writeLookScroll(value: number) {
 export function useLookEcho(lookId: string) {
   const search = useSearch({ from: "/looks/$lookId" });
   const navigate = useNavigate();
-  const router = useRouter();
   const open = search.echo === 1;
   const trail = parseLookEchoTrail(search.trail);
   const echoRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +63,7 @@ export function useLookEcho(lookId: string) {
         if (Number.isFinite(y)) writeLookScroll(y);
       } else {
         panelRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
-        headingRef.current?.focus();
+        headingRef.current?.focus({ preventScroll: true });
       }
     }
     if (!open && wasOpen.current) {
@@ -94,13 +98,13 @@ export function useLookEcho(lookId: string) {
   }
 
   function closeLane() {
-    const index = inAppHistoryIndex(typeof window === "undefined" ? null : window.history.state);
-    if (index !== null && index > 0) {
-      router.history.back();
-      return;
-    }
-    // A reload or deep link has no in-app history. Back goes Home, For you, at the top (#94).
-    void navigate({ to: "/", resetScroll: true });
+    void navigate({
+      to: "/looks/$lookId",
+      params: { lookId },
+      search: {},
+      replace: true,
+      resetScroll: false,
+    });
   }
 
   function rememberLaneScroll() {

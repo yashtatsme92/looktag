@@ -11,7 +11,7 @@ import { AccountSheet } from "@/components/home/account-sheet";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { LookCanvas } from "@/components/looks/look-canvas";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
-import { useLookEcho } from "@/components/looks/use-look-echo";
+import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
@@ -121,7 +121,7 @@ export function WideLook({
   useEffect(() => {
     if (!echoUi.open) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (!escapeClosesLane(event)) return;
       event.preventDefault();
       closeEchoRef.current();
     };
@@ -204,7 +204,11 @@ export function WideLook({
             aria-label="Back"
             onClick={() => {
               if (echoUi.open) {
-                echoUi.closeLane();
+                if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
+                  router.history.back();
+                  return;
+                }
+                void navigate({ to: "/", resetScroll: true });
                 return;
               }
               if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {

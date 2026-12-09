@@ -12,7 +12,7 @@ import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { LookCanvas } from "@/components/looks/look-canvas";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
-import { useLookEcho } from "@/components/looks/use-look-echo";
+import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
@@ -310,7 +310,7 @@ export function LookPlate({
   useEffect(() => {
     if (!echo.open) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (!escapeClosesLane(event)) return;
       event.preventDefault();
       closeEchoRef.current();
     };
@@ -543,7 +543,11 @@ export function LookPlate({
           aria-label="Back"
           onClick={() => {
             if (echo.open) {
-              echo.closeLane();
+              if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
+                router.history.back();
+                return;
+              }
+              void navigate({ to: "/", resetScroll: true });
               return;
             }
             if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {

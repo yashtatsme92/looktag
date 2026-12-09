@@ -3682,6 +3682,13 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
 .echo-lane-from:focus { outline: none; }
 .echo-lane-from:focus-visible { outline: 2px solid #111111; outline-offset: 4px; }
 
+@media (min-width: 768px) {
+  html:not(.native-app) .echo-lane-panel,
+  html:not(.native-app) .echo-lane-from {
+    scroll-margin-top: var(--web-header-height);
+  }
+}
+
 .echo-refine-block { margin: 0 0 1rem; }
 
 .echo-refine {
@@ -5064,6 +5071,7 @@ html[data-chrome="phone"] [data-pin-nudge],
 
   html:not(.native-app) {
     --toast-offset: 4.75rem;
+    --web-header-height: 60px;
   }
 
   html:not(.native-app) .look-feed-refresh {
@@ -5082,8 +5090,8 @@ html[data-chrome="phone"] [data-pin-nudge],
     z-index: 50;
     display: flex;
     align-items: center;
-    height: 60px;
-    min-height: 60px;
+    height: var(--web-header-height);
+    min-height: var(--web-header-height);
     padding: 0;
     border-bottom: 1px solid #e0e0e0;
     background: #f4f4f4;

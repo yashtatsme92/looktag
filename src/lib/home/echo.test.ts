@@ -148,12 +148,16 @@ describe("rankEcho", () => {
   });
 
   it("leaves Style-card limits where the feed put them", () => {
-    assert.equal(styleCardAfterDrop(12, null), 4);
-    assert.equal(styleCardAfterDrop(20, 3), 11);
-    assert.equal(styleCardAfterDrop(3, null), null);
-    const lane = rankEcho(anchor, [anchor, look({ id: "b", moods: ["knit"], userId: "o1" })]);
-    assert.deepEqual(ids(lane), ["b"]);
-    assert.equal(styleCardAfterDrop(20, 3), 11);
+    const dissimilar = Array.from({ length: 18 }, (_, index) =>
+      look({ id: `x${index}`, moods: ["street"], userId: `u${index}` }),
+    );
+    const deck = [anchor, look({ id: "keep", moods: ["knit"], userId: "o1" }), ...dissimilar];
+    const lane = rankEcho(anchor, deck);
+    assert.deepEqual(ids(lane), ["keep"]);
+    const feedSlot = styleCardAfterDrop(deck.length, 3);
+    assert.equal(feedSlot, 11);
+    assert.equal(styleCardAfterDrop(deck.length, null), 4);
+    assert.notEqual(styleCardAfterDrop(lane.length, 3), feedSlot);
   });
 });
 

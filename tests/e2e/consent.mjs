@@ -208,7 +208,6 @@ async function phoneLookSaveScroll(browser, engine) {
     });
     const gate = page.getByRole("heading", { name: "Sign in to save" });
     await gate.waitFor({ state: "visible", timeout: 8_000 });
-    await page.locator("[data-consent-banner]").waitFor({ state: "hidden", timeout: 4_000 }).catch(() => {});
     check(
       `${engine} dock hidden while save sheet is open`,
       (await page.locator("[data-consent-banner]").count()) === 0,

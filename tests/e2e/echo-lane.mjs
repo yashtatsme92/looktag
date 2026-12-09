@@ -299,6 +299,92 @@ async function assertReducedMotion(page) {
   await page.screenshot({ path: shotFile("390-reduce").pathname, fullPage: true });
 }
 
+async function assertHeadingClearsHeader(page, name) {
+  await openLane(page);
+  const box = await page.evaluate(() => {
+    const header = document.querySelector(".web-header");
+    const heading = document.querySelector(".echo-lane-from");
+    const kicker = document.querySelector(".echo-lane-kicker");
+    const headerBox = header?.getBoundingClientRect();
+    const headingBox = heading?.getBoundingClientRect();
+    const kickerBox = kicker?.getBoundingClientRect();
+    return {
+      focused: document.activeElement?.classList.contains("echo-lane-from") === true,
+      headerBottom: headerBox ? headerBox.bottom : 0,
+      headingTop: headingBox ? headingBox.top : -1,
+      kickerTop: kickerBox ? kickerBox.top : -1,
+    };
+  });
+  record(
+    `${name}.heading-below-header`,
+    box.focused && box.headingTop >= box.headerBottom - 0.5 && box.kickerTop >= box.headerBottom - 0.5,
+    JSON.stringify(box),
+  );
+}
+
+async function assertEscapeDeepLink(page, name) {
+  await page.goto(`${origin}${LOOK}?echo=1`, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  await page.locator("[data-echo-lane]").waitFor({ timeout: 15_000 });
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll("button")].some((button) =>
+        Object.keys(button).some((key) => key.startsWith("__reactProps")),
+      ),
+    null,
+    { timeout: 20_000 },
+  );
+  await page.keyboard.press("Escape");
+  await page.locator("[data-echo-lane]").waitFor({ state: "hidden", timeout: 8_000 });
+  const stayed = new URL(page.url());
+  record(
+    `${name}.escape-stays-on-look`,
+    stayed.pathname === LOOK && !stayed.searchParams.has("echo"),
+    stayed.pathname + stayed.search,
+  );
+  await page.goto(`${origin}${LOOK}?echo=1`, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  await page.locator("[data-echo-lane]").waitFor({ timeout: 15_000 });
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll("button")].some((button) =>
+        Object.keys(button).some((key) => key.startsWith("__reactProps")),
+      ),
+    null,
+    { timeout: 20_000 },
+  );
+  await page.getByRole("button", { name: "Back", exact: true }).first().click();
+  await page.waitForURL((url) => url.pathname === "/", { timeout: 15_000 });
+  record(`${name}.deep-back-home`, new URL(page.url()).pathname === "/");
+}
+
+async function assertShopEscape(page) {
+  const decline = page.locator("[data-consent-banner] button").filter({ hasText: /^(Decline|Opt out)$/ });
+  if (await decline.count()) {
+    await decline.first().click();
+    await page.locator("[data-consent-banner]").first().waitFor({ state: "detached", timeout: 8_000 });
+  }
+  await openLane(page);
+  await page.locator(".look-plate-shop, .look-plate-shop-whole").first().click();
+  const sheet = page.getByRole("dialog", { name: "Shop this look" });
+  await sheet.waitFor({ state: "visible", timeout: 8_000 });
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden", timeout: 8_000 });
+  const mid = new URL(page.url());
+  const laneOpen = (await page.locator("[data-echo-lane]").count()) === 1;
+  record(
+    "390.escape-shop-keeps-lane",
+    laneOpen && mid.pathname === LOOK && mid.searchParams.get("echo") === "1",
+    mid.pathname + mid.search,
+  );
+  await page.keyboard.press("Escape");
+  await page.locator("[data-echo-lane]").waitFor({ state: "hidden", timeout: 8_000 });
+  const end = new URL(page.url());
+  record(
+    "390.escape-then-closes-lane",
+    end.pathname === LOOK && !end.searchParams.has("echo"),
+    end.pathname + end.search,
+  );
+}
+
 async function assertHomeGhost(page, name, width) {
   await page.goto(`${origin}/`, { waitUntil: "domcontentloaded", timeout: 45_000 });
   const chrome = width >= 1024 ? "desktop" : "tablet";
@@ -374,6 +460,37 @@ try {
     const page = await context.newPage();
     await assertDeepLink(page);
     await context.close();
+  }
+
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-GB" });
+    await prime(context);
+    const page = await context.newPage();
+    await openLook(page);
+    await assertShopEscape(page);
+    await context.close();
+  }
+
+  for (const name of ["834", "1280"]) {
+    const viewport = viewports.find((item) => item.name === name);
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      locale: "en-GB",
+    });
+    await prime(context);
+    const page = await context.newPage();
+    await openLook(page);
+    await assertHeadingClearsHeader(page, name);
+    await context.close();
+
+    const fresh = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      locale: "en-GB",
+    });
+    await prime(fresh);
+    const deep = await fresh.newPage();
+    await assertEscapeDeepLink(deep, name);
+    await fresh.close();
   }
 
   {

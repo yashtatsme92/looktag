@@ -238,6 +238,7 @@ export async function assertGuestSurface(page, label, kind) {
           const name = node.getAttribute("aria-label") || node.textContent || "";
           return name.replace(/\s+/g, " ").trim() === "Echo";
         });
+        const filled = [...lead.querySelectorAll(".echo-act-echo, .wide-btn-primary, .wide-btn-onphoto")].filter(visible);
         const sample = echo[0];
         const style = sample ? getComputedStyle(sample) : null;
         const parts = style ? style.backgroundColor.match(/[\d.]+/g)?.map(Number) || [] : [];
@@ -246,11 +247,17 @@ export async function assertGuestSurface(page, label, kind) {
         return {
           found: true,
           count: echo.length,
+          filled: filled.length,
           solidInk,
           position: style ? style.position : "",
           text: echo.map((node) => (node.getAttribute("aria-label") || node.textContent || "").replace(/\s+/g, " ").trim()).join("|"),
         };
       });
+      check(
+        "one-filled-primary",
+        primary.found && primary.filled <= 1,
+        JSON.stringify(primary),
+      );
       check(
         "echo-ghost-not-primary",
         primary.found && primary.count === 1 && !primary.solidInk && primary.position !== "fixed" && primary.position !== "sticky",
