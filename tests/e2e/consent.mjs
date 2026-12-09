@@ -250,6 +250,7 @@ async function main() {
     await gpcPath(browser);
     await indiaLook(browser);
     await footerAndPrivacy(browser);
+    await wideHeaderCovered(browser);
     await phoneLookSaveScroll(browser, "chromium");
   } finally {
     await browser.close();
@@ -516,6 +517,83 @@ async function indiaLook(browser) {
   }
 }
 
+async function wideHeaderCovered(browser) {
+  for (const vp of [
+    { name: "desktop", width: 1280, height: 800 },
+    { name: "tablet", width: 834, height: 1112 },
+  ]) {
+    const { context } = await session(browser, { width: vp.width, height: vp.height, country: "DE" });
+    try {
+      const page = await open(context, "/");
+      const decline = page.locator("[data-consent-banner] button", { hasText: "Decline" });
+      if (await decline.count()) {
+        await decline.first().evaluate((el) => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await page.locator("[data-consent-banner]").first().waitFor({ state: "detached", timeout: 8_000 });
+      }
+      // The overlay lock freezes window scroll, so the page has to already be
+      // at the top. A Playwright click would scroll the footer into view first.
+      await page.evaluate(() => {
+        const root = document.scrollingElement;
+        if (root) root.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo(0, 0);
+      });
+      const houses = page.locator(".web-header a", { hasText: "Houses" }).first();
+      await houses.waitFor({ state: "visible" });
+      await page.locator("[data-footer-link='privacy-choices']").evaluate((el) => {
+        if (el instanceof HTMLElement) el.click();
+      });
+      const dialog = page.getByRole("dialog", { name: "Privacy choices" });
+      await dialog.waitFor();
+      const hit = await page.evaluate(() => {
+        // A decline toast sits on top of the header and would hide the scrim from the hit test.
+        document.querySelectorAll("[data-sonner-toaster], [data-sonner-toast]").forEach((el) => {
+          if (el instanceof HTMLElement) el.style.visibility = "hidden";
+        });
+        const link = [...document.querySelectorAll(".web-header a")].find((el) => (el.textContent || "").trim() === "Houses");
+        if (!(link instanceof HTMLElement)) return { missing: true };
+        const rect = link.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const inView = y >= 0 && y < window.innerHeight && x >= 0 && x < window.innerWidth;
+        const top = inView ? document.elementFromPoint(x, y) : null;
+        const covered = Boolean(
+          inView &&
+            top &&
+            top !== link &&
+            !link.contains(top) &&
+            (top.classList.contains("consent-scrim") || top.closest("[data-consent-dialog]")),
+        );
+        return {
+          missing: false,
+          covered,
+          inView,
+          cls: top ? String(top.className).slice(0, 80) : "",
+          x,
+          y,
+          scrollY: window.scrollY,
+        };
+      });
+      check(`${vp.name} privacy scrim covers header`, hit.covered === true, JSON.stringify(hit));
+      const before = new URL(page.url()).pathname;
+      if (hit.inView && Number.isFinite(hit.x) && Number.isFinite(hit.y)) await page.mouse.click(hit.x, hit.y);
+      await page.waitForTimeout(400);
+      const after = new URL(page.url()).pathname;
+      check(
+        `${vp.name} header click does not navigate`,
+        hit.inView === true && after === before && after !== "/houses",
+        `${before} -> ${after}`,
+      );
+      await page.close();
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function footerAndPrivacy(browser) {
   for (const vp of [
     { name: "phone", width: 390, height: 844 },
@@ -548,6 +626,25 @@ async function footerAndPrivacy(browser) {
     check("phone You privacy row", row.includes("Privacy choices") && row.includes("Analytics off"));
     const box = await you.locator(".you-privacy-row").boundingBox();
     check("phone You row height 52", box && Math.abs(box.height - 52) < 1.5, JSON.stringify(box));
+    const feedbackGap = await you.locator(".you-feedback").evaluate((el) => Number.parseFloat(getComputedStyle(el).marginTop));
+    check("phone You feedback follows the content", feedbackGap < 80, String(feedbackGap));
+    const mainBg = await you.locator("#native-main").evaluate((el) => getComputedStyle(el).backgroundColor);
+    check("phone You paper is light", mainBg === "rgb(244, 244, 244)", mainBg);
+    const decline = you.locator("[data-consent-banner] button", { hasText: "Decline" });
+    if (await decline.count()) {
+      await decline.first().click();
+      await you.locator("[data-consent-banner]").waitFor({ state: "detached" });
+    }
+    await you.locator(".you-privacy-row").click();
+    const choices = you.getByRole("dialog", { name: "Privacy choices" });
+    await choices.waitFor();
+    const saveBox = await choices.getByRole("button", { name: "Save" }).boundingBox();
+    const tabBox = await you.locator("nav.tab-bar").boundingBox();
+    check(
+      "privacy choices Save sits above the tab bar",
+      Boolean(saveBox && tabBox && saveBox.y + saveBox.height <= tabBox.y + 1),
+      JSON.stringify({ saveBox, tabBox }),
+    );
     await you.close();
   } finally {
     await phone.context.close();
