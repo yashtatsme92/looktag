@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { lookViewFrom } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
+import { parseLookEchoSearch } from "@/lib/home/echo";
 import { funnelUserState } from "@/lib/looks/funnel";
 import { getLookById } from "@/lib/looks/api";
 import { useLook } from "@/lib/looks/store";
@@ -22,6 +23,7 @@ import {
 
 export const Route = createFileRoute("/looks/$lookId")({
   ssr: true,
+  validateSearch: (search: Record<string, unknown>) => parseLookEchoSearch(search),
   loader: async ({ params }) => {
     try {
       const look = await getLookById({ data: params.lookId });

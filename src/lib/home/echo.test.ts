@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { styleCardAfterDrop } from "./engagement.ts";
 import type { Look } from "../looks/types.ts";
-import { beatLabel, creatorRun, echoKicker, ECHO_IDLE_MS, forYouOrder, ECHO_SESSION_KEY, rankEcho, readEchoSession, recordEcho, echoSnapIndex, echoSwipe, pieceLine } from "./echo.ts";
+import { beatLabel, creatorRun, echoKicker, echoLaneAnnouncement, ECHO_IDLE_MS, forYouOrder, ECHO_SESSION_KEY, formatHomeEchoHash, parseHomeEchoHash, parseLookEchoSearch, parseLookEchoTrail, rankEcho, readEchoSession, recordEcho, reweightLooks, echoSnapIndex, echoSwipe, pieceLine } from "./echo.ts";
 
 function look(partial: Partial<Look> & Pick<Look, "id">): Look {
   return {
@@ -76,7 +77,16 @@ describe("rankEcho", () => {
       look({ id: "d", moods: ["coastal"], userId: "maya" }),
       look({ id: "e", moods: ["coastal"], userId: "o3" }),
     ]);
-    assert.deepEqual(ids(lane), ["c", "b", "d", "e"]);
+    assert.deepEqual(ids(lane), ["c", "b", "d"]);
+  });
+
+  it("drops a look that shares neither a mood nor the creator when a similar look exists", () => {
+    const lane = reweightLooks(anchor, [
+      look({ id: "keep", moods: ["knit"], userId: "o1" }),
+      look({ id: "drop", moods: ["street"], userId: "o9", title: "Aaa" }),
+    ]);
+    assert.deepEqual(ids(lane), ["keep"]);
+    assert.deepEqual(ids(rankEcho(anchor, [look({ id: "keep", moods: ["knit"], userId: "o1" }), look({ id: "drop", moods: ["street"], userId: "o9" })])), ["keep"]);
   });
 
   it("excludes the anchor and looks without an image", () => {
@@ -121,6 +131,34 @@ describe("rankEcho", () => {
     const fresh = look({ id: "fresh", moods: ["knit"], userId: "o2", createdAt: 9 });
     assert.deepEqual(ids(rankEcho(anchor, [old, fresh], { forYouOrder: [fresh, old] })), ["fresh", "old"]);
   });
+
+  it("does not let Fresh first outrank a shared mood", () => {
+    const similar = look({ id: "sim", moods: ["knit"], userId: "o1", createdAt: 1 });
+    const fresh = look({ id: "new", moods: ["street"], userId: "o2", createdAt: 9_000_000_000 });
+    const order = forYouOrder([fresh, similar], {
+      lessIds: [],
+      savedIds: [],
+      savesOn: false,
+      freshOn: true,
+      now: 9_000_000_000,
+      freshWindow: "24h",
+    });
+    assert.equal(order[0]?.id, "new");
+    assert.deepEqual(ids(rankEcho(anchor, [fresh, similar], { forYouOrder: order })), ["sim"]);
+  });
+
+  it("leaves Style-card limits where the feed put them", () => {
+    const dissimilar = Array.from({ length: 18 }, (_, index) =>
+      look({ id: `x${index}`, moods: ["street"], userId: `u${index}` }),
+    );
+    const deck = [anchor, look({ id: "keep", moods: ["knit"], userId: "o1" }), ...dissimilar];
+    const lane = rankEcho(anchor, deck);
+    assert.deepEqual(ids(lane), ["keep"]);
+    const feedSlot = styleCardAfterDrop(deck.length, 3);
+    assert.equal(feedSlot, 11);
+    assert.equal(styleCardAfterDrop(deck.length, null), 4);
+    assert.notEqual(styleCardAfterDrop(lane.length, 3), feedSlot);
+  });
 });
 
 describe("one engine for every surface", () => {
@@ -164,6 +202,35 @@ describe("echo session", () => {
   it("tolerates missing or broken storage", () => {
     assert.equal(readEchoSession(null, 0).activations, 0);
     assert.equal(readEchoSession({ getItem: () => "{", setItem() {} }, 0).activations, 0);
+  });
+});
+
+describe("echo copy", () => {
+  it("uses one screen reader line and appends the trail", () => {
+    assert.equal(echoLaneAnnouncement("Sunday Coat", []), "Showing looks like Sunday Coat");
+    assert.equal(echoLaneAnnouncement("  ", []), "Showing looks like this look");
+    assert.equal(
+      echoLaneAnnouncement("Sunday Coat", ["Darker", "More relaxed"]),
+      "Showing looks like Sunday Coat, Darker, More relaxed",
+    );
+    assert.equal(echoLaneAnnouncement("Sunday Coat", ["Not a chip"]), "Showing looks like Sunday Coat");
+  });
+
+  it("round-trips the home hash and the look search trail", () => {
+    assert.equal(parseHomeEchoHash(""), null);
+    assert.deepEqual(parseHomeEchoHash("#echo"), { lookId: "", trail: [] });
+    assert.equal(formatHomeEchoHash("seed-sunday-coat", ["Darker", "nope"]), "echo:seed-sunday-coat:Darker");
+    assert.deepEqual(parseHomeEchoHash(`#${formatHomeEchoHash("seed-sunday-coat", ["Darker", "More relaxed"])}`), {
+      lookId: "seed-sunday-coat",
+      trail: ["Darker", "More relaxed"],
+    });
+    assert.deepEqual(parseLookEchoSearch({}), {});
+    assert.deepEqual(parseLookEchoSearch({ echo: "1", trail: "Darker|nope|More tailored" }), {
+      echo: 1,
+      trail: "Darker|More tailored",
+    });
+    assert.deepEqual(parseLookEchoTrail("Lighter|More relaxed"), ["Lighter", "More relaxed"]);
+    assert.deepEqual(parseLookEchoSearch({ trail: "Darker" }), {});
   });
 });
 

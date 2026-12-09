@@ -1,6 +1,6 @@
 {
   "name": "app-builder-workspace",
-  "version": "2.5.83",
+  "version": "2.5.84",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -62,6 +62,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test:e2e:detail": "node --experimental-strip-types tests/e2e/look-detail-fixes.mjs",
+    "test:e2e:echo": "node tests/e2e/echo-lane.mjs",
     "test:e2e:account": "node tests/e2e/account-library.mjs",
     "test:e2e:feedback": "node tests/e2e/feedback.mjs",
     "test:e2e:create-iphone": "node --experimental-strip-types tests/e2e/create-phone-iphone.mjs"
