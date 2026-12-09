@@ -1,4 +1,4 @@
-import { preferredHost, shopServesRegion } from "./region.ts";
+import { matchesHost, preferredHost, shopServesRegion } from "./region.ts";
 
 export type Retailer = {
   id: string;
@@ -183,16 +183,16 @@ export function isProductUrl(value: string): boolean {
       return /-[a-z0-9]{5,}-[a-z0-9]{3}\.html$/i.test(path);
     }
     if (host.includes("aboutyou.")) return /\/p\//i.test(path);
-    if (host.includes("zara.com")) return /p\d+\.html/i.test(path);
-    if (host.includes("hm.com")) return /productpage/i.test(path);
-    if (host.includes("mango.com")) return /\/p\//i.test(path);
-    if (host.includes("uniqlo.com")) return /\/products\//i.test(path);
+    if (matchesHost(host, "zara.com")) return /p\d+\.html/i.test(path);
+    if (matchesHost(host, "hm.com")) return /productpage/i.test(path);
+    if (matchesHost(host, "mango.com")) return /\/p\//i.test(path);
+    if (matchesHost(host, "uniqlo.com")) return /\/products\//i.test(path);
     if (host.includes("amazon.")) return /\/(dp|gp\/product)\//i.test(path);
-    if (host.includes("cos.com") || host.includes("arket.com") || host.includes("stories.com")) {
+    if (matchesHost(host, "cos.com") || matchesHost(host, "arket.com") || matchesHost(host, "stories.com")) {
       return /\/product\//i.test(path);
     }
-    if (host.includes("sezane.com")) return /\/product\//i.test(path);
-    if (host.includes("hugoboss.com")) return /hbeu\d+/i.test(path);
+    if (matchesHost(host, "sezane.com")) return /\/product\//i.test(path);
+    if (matchesHost(host, "hugoboss.com")) return /hbeu\d+/i.test(path);
 
     return true;
   } catch {

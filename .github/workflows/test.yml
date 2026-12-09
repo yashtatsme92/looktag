@@ -19,12 +19,12 @@ jobs:
       - run: npx tsc --noEmit
       - run: node scripts/check-provider-imports.mjs
       - run: node --test scripts/check-server-output.test.mjs
-      - run: node --experimental-strip-types --test 'src/lib/**/*.test.ts' 'src/config/**/*.test.ts' 'src/server/**/*.test.ts' 'packages/shared/**/*.test.ts'
+      - run: node --experimental-strip-types --test 'src/lib/**/*.test.ts' 'src/config/**/*.test.ts' 'src/server/**/*.test.ts' 'packages/shared/**/*.test.ts' 'src/components/looks/username-picker-flow.test.ts' 'src/components/looks/username-login-resume.test.ts'
       - run: npm run test:integration
 
   e2e-guest:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,6 +67,7 @@ jobs:
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:splash
           # Guest shared links (#123): signed out, phone / tablet / desktop.
           npm run test:e2e:guest
+          BASE_URL=http://127.0.0.1:8080 npm run test:e2e:loading
           node tests/e2e/feed-bandwidth.mjs
           npm run test:e2e:aspect
           npm run test:e2e:feed-snap
@@ -78,7 +79,10 @@ jobs:
           npm run test:e2e:ios-standalone
           npm run test:e2e:create-desktop
           npm run test:e2e:photo-sizes
+          # Username required at sign-up: email form + new-account onboarding gate (local gate JWKS on :6014).
+          BASE_URL=http://127.0.0.1:8080 npm run test:e2e:username
           npm run test:e2e:detail
+          npm run test:e2e:echo
           npm run test:e2e:auth-methods
           npm run test:ui
           npm run test:e2e:account

@@ -1,3 +1,4 @@
+import { assertUsernameReady } from "./username-gate.ts";
 import type { Sql } from "../../lib/providers/db/types.ts";
 import { capIds, isoTimestamp } from "./library-ids.ts";
 
@@ -23,6 +24,7 @@ export async function listSaves(sql: Sql, userId: string): Promise<SaveRow[]> {
  * Missing or unpublished looks are not inserted.
  */
 export async function addSave(sql: Sql, userId: string, lookId: string): Promise<SaveAdd> {
+  await assertUsernameReady(sql, userId);
   const inserted = await sql<{ look_id: string; created_at: unknown }>`
     insert into look_saves (user_id, look_id)
     select ${userId}, id from looks where id = ${lookId} and published = true
@@ -53,6 +55,7 @@ export async function removeSave(sql: Sql, userId: string, lookId: string): Prom
  */
 export async function mergeGuestSaves(sql: Sql, userId: string, lookIds: unknown): Promise<string[]> {
   const ids = capIds(lookIds);
+  if (ids.length > 0) await assertUsernameReady(sql, userId);
   for (const lookId of [...ids].reverse()) {
     await sql`
       insert into look_saves (user_id, look_id)

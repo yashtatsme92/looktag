@@ -43,6 +43,9 @@ describe("looks API contracts", () => {
   it("validates the feed and detail response shapes", () => {
     assert.deepEqual(listLooksResponseSchema.parse([look]), [look]);
     assert.deepEqual(getLookResponseSchema.parse(look), look);
+    const withHandle = { ...look, creatorHandle: "maya-chen" };
+    assert.deepEqual(listLooksResponseSchema.parse([withHandle]), [withHandle]);
+    assert.deepEqual(getLookResponseSchema.parse(withHandle), withHandle);
     assert.equal(listLooksResponseSchema.safeParse([{ ...look, title: 1 }]).success, false);
   });
 

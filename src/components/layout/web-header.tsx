@@ -20,6 +20,17 @@ export function WebHeader() {
   const mark = signedIn ? initials(user?.displayName || "") : "";
   const items = APP_NAV.filter((item) => item.id !== "houses" || housesOn);
 
+  // The one-time pick-a-username step is a gate: nothing to navigate to yet.
+  if (pathname === "/welcome") {
+    return (
+      <header className="web-header">
+        <div className="web-header-inner">
+          <span className="web-wordmark">Looktag</span>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="web-header">
       <div className="web-header-inner">

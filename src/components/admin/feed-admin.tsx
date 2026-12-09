@@ -229,27 +229,32 @@ export function FeedAdmin() {
 
   async function applySettings() {
     if (!draft || !canApply) return;
+    const nextDraft = draft;
+    const feature = editing || "feed";
+    // Confirm closes first. Saving… sits beside Save changes, not under the dialog.
+    setApplyOpen(false);
     setBusy(true);
     setStatusKey("settings");
     setStatusPhase("saving");
     setStatusError(null);
     try {
       await save(
-        remember(editing || "feed", {
-          feedDropSlot: draft.dropSlot,
-          feedStyleEvery: draft.styleEvery,
-          feedBecauseEvery: draft.becauseEvery,
-          feedRunEvery: draft.runEvery,
-          feedFreshWindow: draft.freshWindow,
-          feedRunTitle: draft.runTitle,
-          feedRunIds: draft.runIds.join(","),
+        remember(feature, {
+          feedDropSlot: nextDraft.dropSlot,
+          feedStyleEvery: nextDraft.styleEvery,
+          feedBecauseEvery: nextDraft.becauseEvery,
+          feedRunEvery: nextDraft.runEvery,
+          feedFreshWindow: nextDraft.freshWindow,
+          feedRunTitle: nextDraft.runTitle,
+          feedRunIds: nextDraft.runIds.join(","),
         }),
       );
       setStatusPhase("saved");
-      window.setTimeout(() => setStatusPhase("idle"), 1650);
-      setApplyOpen(false);
-      setEditing(null);
-      setDraft(null);
+      window.setTimeout(() => {
+        setStatusPhase("idle");
+        setEditing(null);
+        setDraft(null);
+      }, 1650);
     } catch (error) {
       setStatusPhase("error");
       setStatusError(userMessage(error, "Could not save."));

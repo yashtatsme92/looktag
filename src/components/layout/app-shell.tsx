@@ -34,7 +34,7 @@ export type AppShellProps = {
   header?: "bar" | "hidden";
 };
 
-const TAB_ROOTS = new Set(["/", "/create", "/rank", "/login", "/houses"]);
+const TAB_ROOTS = new Set(["/", "/create", "/rank", "/login", "/houses", "/welcome"]);
 
 function isTabRoot(pathname: string) {
   if (TAB_ROOTS.has(pathname)) return true;
@@ -43,7 +43,8 @@ function isTabRoot(pathname: string) {
 
 /** Create and Edit run full-screen: no tab bar, with or without the keyboard. */
 function isFocusedRoute(pathname: string) {
-  return pathname === "/create" || (pathname.startsWith("/looks/") && pathname.endsWith("/edit"));
+  // The one-time pick-a-username step is a gate: no tabs to wander off to.
+  return pathname === "/create" || pathname === "/welcome" || (pathname.startsWith("/looks/") && pathname.endsWith("/edit"));
 }
 
 function inferTitle(pathname: string) {
@@ -64,6 +65,7 @@ function inferTitle(pathname: string) {
   if (/^\/houses\/[^/]+\/[^/]+/.test(pathname)) return "Line";
   if (pathname.startsWith("/houses/")) return "House";
   if (pathname.startsWith("/creators/")) return "You";
+  if (pathname.startsWith("/@")) return "Creator";
   return "Looktag";
 }
 
@@ -115,7 +117,8 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
       useAccountLibrary.getState().clear();
       return;
     }
-    void mergeDeviceIntoAccount(user.id);
+    // A new account is gated until it picks a username; the merge retries on the next screen.
+    void mergeDeviceIntoAccount(user.id).catch(() => {});
   }, [user?.id]);
 
   useEffect(() => {

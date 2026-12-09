@@ -6,7 +6,7 @@
 import { chromium } from "playwright";
 import { pieceEditorIsFooter, saveDockStaysDown } from "../../src/lib/looks/edit-footer.ts";
 import { CREATE_DRAFT_KEY } from "../../src/lib/looks/create-draft.ts";
-import { SCREENSHOT_DIR, clearUploadedDrafts, deleteSignedUpUser, deleteUploadedLook, fillAdminLogin, resolveAdminCredentials, resolveOrigin, setSwitch, withPage } from "./helpers.mjs";
+import { SCREENSHOT_DIR, clearUploadedDrafts, deleteSignedUpUser, deleteUploadedLook, fillAdminLogin, finishPublish, resolveAdminCredentials, resolveOrigin, setSwitch, withPage } from "./helpers.mjs";
 
 const origin = resolveOrigin();
 const results = [];
@@ -479,11 +479,16 @@ async function screenLook(page) {
   record("flow.look.spotlight-esc", stillOpen && (await card.count()) === 0, `stillOpen=${stillOpen}`);
   record("flow.look.spotlight-focus-return", pinFocused);
   await page.locator(".look-plate-echo").click();
+  const lane = page.locator("[data-echo-lane]");
+  await lane.waitFor({ timeout: 8_000 });
   const echoGate = page.getByRole("heading", { name: /^Sign in to (save|follow)/ });
-  await echoGate.waitFor({ timeout: 5_000 });
-  await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
-  await echoGate.waitFor({ state: "hidden", timeout: 4_000 });
-  record("flow.look.echo", new URL(page.url()).pathname === "/looks/seed-sunday-coat");
+  const gated = await echoGate.isVisible().catch(() => false);
+  record(
+    "flow.look.echo",
+    !gated &&
+      new URL(page.url()).pathname === "/looks/seed-sunday-coat" &&
+      (await lane.getByText("More like this", { exact: true }).count()) === 1,
+  );
   await page.evaluate(() => {
     try {
       sessionStorage.setItem("looktag-echo-from", "seed-sunday-coat");
@@ -492,7 +497,7 @@ async function screenLook(page) {
     }
   });
   await goto(page, "/");
-  const laneLabel = page.locator(".echo-lane-label");
+  const laneLabel = page.locator(".echo-lane-kicker");
   await laneLabel.waitFor({ timeout: 4_000 });
   const laneLabelStyle = await laneLabel.evaluate((el) => {
     const style = getComputedStyle(el);
@@ -501,6 +506,7 @@ async function screenLook(page) {
       borderRadius: style.borderRadius,
       padding: style.padding,
       shadow: style.boxShadow,
+      text: (el.textContent || "").trim(),
     };
   });
   record(
@@ -508,7 +514,8 @@ async function screenLook(page) {
     laneLabelStyle.background === "rgba(0, 0, 0, 0)" &&
       laneLabelStyle.borderRadius === "0px" &&
       laneLabelStyle.padding === "0px" &&
-      laneLabelStyle.shadow === "none",
+      laneLabelStyle.shadow === "none" &&
+      laneLabelStyle.text === "More like this",
     JSON.stringify(laneLabelStyle),
   );
 }
@@ -1090,7 +1097,7 @@ async function flowSignedInEdit(page) {
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.locator("#creator-name").fill("UI Tester");
-  await page.locator("#creator-handle").fill(`ui${stamp.slice(-6)}`);
+  await page.locator("#creator-handle").fill(`ui${stamp}`);
   await page.locator("#creator-city").fill("Berlin");
   await page.locator("#creator-email").fill(`ui-${stamp}@looktag.test`);
   await page.locator("#creator-password").fill("looktag-e2e-pass-1");
@@ -1114,7 +1121,7 @@ async function flowSignedInEdit(page) {
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await page.getByRole("button", { name: "Publish" }).click();
-  await page.waitForURL(/\/looks\//, { timeout: 15_000 });
+  await finishPublish(page);
   publishedId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1) ?? "";
   record("flow.edit.published", /\/looks\//.test(page.url()));
 
@@ -1193,7 +1200,7 @@ async function flowPinCardClear(page) {
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.locator("#creator-name").fill("Pin Tester");
-  await page.locator("#creator-handle").fill(`pc${stamp.slice(-6)}`);
+  await page.locator("#creator-handle").fill(`pin${stamp}`);
   await page.locator("#creator-city").fill("Berlin");
   await page.locator("#creator-email").fill(`${stamp}@looktag.test`);
   await page.locator("#creator-password").fill("looktag-e2e-pass-1");
@@ -1216,7 +1223,7 @@ async function flowPinCardClear(page) {
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await page.getByRole("button", { name: "Publish" }).click();
-  await page.waitForURL(/\/looks\//, { timeout: 15_000 }).catch(async (error) => {
+  await finishPublish(page).catch(async (error) => {
     console.log("PUBLISH-STUCK", page.url(), await page.locator("[data-sonner-toast], [role=status], [role=alert]").allInnerTexts());
     throw error;
   });

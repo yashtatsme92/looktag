@@ -47,7 +47,7 @@ if (asset.status !== 200 || asset.headers.get("x-app-version") !== expectedHeade
 const signUp = await fetch(`${base}/api/auth/sign-up/email`, {
   method: "POST",
   headers: { "content-type": "application/json", origin: base },
-  body: JSON.stringify({ email, password, name: "Prod Check" }),
+  body: JSON.stringify({ email, password, name: "Prod Check", username: `u${Math.random().toString(36).slice(2, 12)}` }),
 });
 if (signUp.status !== 200) {
   console.error("sign-up failed", signUp.status, await signUp.text());

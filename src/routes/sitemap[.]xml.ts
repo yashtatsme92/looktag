@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { listFashionCollections, listFashionLabels, listFashionStyles } from "@/lib/labels/api";
 import { collectionPath } from "@/lib/labels/model";
 import { listPublicLooks } from "@/lib/looks/api";
+import { listPublicCreatorHandles } from "@/lib/looks/looks-read";
 import { withSpan } from "@/lib/observability/instrument";
 import { absoluteUrl, canonicalOrigin } from "@/lib/share-meta";
 
@@ -15,11 +16,12 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async ({ request }) => {
         const xml = await withSpan("looktag.sitemap", async (span) => {
           const origin = canonicalOrigin(request);
-          const [looks, labels, collections, styles] = await Promise.all([
+          const [looks, labels, collections, styles, creators] = await Promise.all([
             listPublicLooks(),
             listFashionLabels(),
             listFashionCollections(),
             listFashionStyles(),
+            listPublicCreatorHandles(),
           ]);
           span.setAttribute("looktag.sitemap.looks", looks.length);
           span.setAttribute("looktag.sitemap.houses", labels.length);
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             urlEntry(absoluteUrl("/rank", origin), "daily"),
             ...legal.map((path) => urlEntry(absoluteUrl(path, origin), "monthly")),
             ...looks.map((look) => urlEntry(absoluteUrl(`/looks/${look.id}`, origin), "weekly")),
+            ...creators.map((handle) => urlEntry(absoluteUrl(`/@${encodeURIComponent(handle)}`, origin), "weekly")),
             ...labels.map((label) => urlEntry(absoluteUrl(`/houses/${label.id}`, origin), "weekly")),
             ...collections.map((collection) =>
               urlEntry(absoluteUrl(collectionPath(collection.labelId, collection), origin), "weekly"),

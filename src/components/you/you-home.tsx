@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -16,6 +16,9 @@ import { useAccountSavedLoading, useSavedLookIds } from "@/lib/account/library";
 import { useLooksStore } from "@/lib/looks/store";
 import type { Look } from "@/lib/looks/types";
 import { useCachedLoad } from "@/lib/loading/cached-load";
+import { useDelayedLoad } from "@/lib/loading/delayed-load";
+import { readTestLoadDelay, settleLoad } from "@/lib/loading/test-delay";
+import { UsernameNotice } from "@/components/looks/username-picker";
 import { useConsent } from "@/components/consent/consent-ui";
 import { useFeedback } from "@/lib/feedback/store";
 
@@ -66,7 +69,13 @@ export function YouHome({ user }: { user: AppUser | null }) {
       </div>
 
       {pane === "saved" ? (
-        <SavedPane saved={saved.looks} loading={saved.loading} guest={guest} onSignIn={() => setSheetOpen(true)} />
+        <SavedPane
+          saved={saved.looks}
+          loading={saved.loading}
+          guest={guest}
+          userId={user?.id ?? null}
+          onSignIn={() => setSheetOpen(true)}
+        />
       ) : null}
       {pane === "drafts" ? <DraftsPane draft={draft} /> : null}
       {pane === "profile" ? <ProfilePane user={user} onSignIn={() => setSheetOpen(true)} /> : null}
@@ -98,16 +107,47 @@ function SavedPane({
   saved,
   loading,
   guest,
+  userId,
   onSignIn,
 }: {
   saved: Look[];
   loading: boolean;
   guest: boolean;
+  userId: string | null;
   onSignIn: () => void;
 }) {
-  const savedLoad = useCachedLoad(saved, `you:saved:${saved.map((look) => look.id).join(",") || "empty"}`);
-  if (loading || savedLoad.skeleton) return <SkeletonGrid count={4} captions />;
-  if (savedLoad.error) {
+  const loadingRef = useRef(loading);
+  const savedRef = useRef(saved);
+  loadingRef.current = loading;
+  savedRef.current = saved;
+  const cacheKey = userId
+    ? `you:saved:account:${userId}`
+    : `you:saved:guest:${saved.map((look) => look.id).join(",") || "empty"}`;
+  const savedLoad = useDelayedLoad(
+    () =>
+      settleLoad(
+        (async () => {
+          const started = Date.now();
+          while (loadingRef.current && Date.now() - started < 10_000) {
+            await new Promise((resolve) => setTimeout(resolve, 40));
+          }
+          if (loadingRef.current) throw new Error("Loading timed out");
+          return savedRef.current;
+        })(),
+      ),
+    { cacheKey },
+  );
+  const artificialDelay = typeof window !== "undefined" && readTestLoadDelay() > 0;
+  const waiting = savedLoad.phase === "waiting" && (loading || artificialDelay);
+
+  if (savedLoad.phase === "skeleton") {
+    return (
+      <div aria-busy="true">
+        <SkeletonGrid count={4} captions />
+      </div>
+    );
+  }
+  if (savedLoad.phase === "error") {
     return (
       <div className="you-empty-body" role="alert" aria-live="polite">
         <p>{COPY.loadSaved}</p>
@@ -117,7 +157,9 @@ function SavedPane({
       </div>
     );
   }
-  if (saved.length === 0) {
+  if (waiting) return <div className="you-saved-pending" aria-busy="true" />;
+  const looks = loading && savedLoad.data ? savedLoad.data : saved;
+  if (looks.length === 0) {
     return (
       <div className="you-empty you-empty-card">
         <span className="you-empty-chip" aria-hidden>
@@ -140,7 +182,7 @@ function SavedPane({
 
   return (
     <ul className="you-grid">
-      {saved.map((look) => (
+      {looks.map((look) => (
         <li key={look.id}>
           <Link to="/looks/$lookId" params={{ lookId: look.id }} className="you-card">
             {look.imageSrc ? (
@@ -163,7 +205,7 @@ function DraftsPane({ draft }: { draft: DraftCard | null }) {
   const draftLoad = useCachedLoad(draft, draft ? `you:draft:${draft.updatedAt}` : "you:draft:empty");
   if (draftLoad.skeleton) {
     return (
-      <div className="you-drafts">
+      <div className="you-drafts" aria-busy="true">
         <Skeleton className="skeleton-draft-row" />
         <Skeleton className="skeleton-draft-row" />
       </div>
@@ -220,11 +262,13 @@ function ProfilePane({ user, onSignIn }: { user: AppUser | null; onSignIn: () =>
     .join("");
   return (
     <div className="you-profile">
+      <UsernameNotice />
       <span className="you-avatar" aria-hidden>
         {initials || "Y"}
       </span>
       <p className="you-profile-name">{name}</p>
       {user.primaryEmail ? <p className="you-profile-mail">{user.primaryEmail}</p> : null}
+      <Link to="/settings/profile" className="house-ghost">Edit profile</Link>
       {isAdmin ? (
         <Link to="/admin" className="you-admin">
           Admin

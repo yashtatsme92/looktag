@@ -1,7 +1,9 @@
-/** 3px ink bar. Progress, not a skeleton — it shows immediately. */
+import { progressNow } from "@/lib/loading/progress";
+
+/** 3px ink bar. Progress, not a skeleton. It shows as soon as a value exists. */
 export function UploadProgress({ value }: { value: number | null }) {
   if (value == null) return null;
-  const now = Math.max(0, Math.min(100, Math.round(value)));
+  const now = progressNow(value);
   return (
     <div
       className="upload-progress"

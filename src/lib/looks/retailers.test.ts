@@ -42,5 +42,8 @@ describe("isProductUrl", () => {
     assert.equal(isProductUrl("https://www.zara.com/de/de/damen-maentel-camel-l1839.html"), false);
     assert.equal(isProductUrl("https://www.cos.com/en-ww/women/coats-and-jackets/wool-coats"), false);
     assert.equal(isProductUrl("https://www.zalando.de/"), false);
+    assert.equal(isProductUrl("https://shop.zara.com/de/de/category"), false);
+    assert.equal(isProductUrl("https://zara.com.attacker.test/de/de/category"), true);
+    assert.equal(isProductUrl("https://notzara.com/de/de/category"), true);
   });
 });

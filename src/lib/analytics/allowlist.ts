@@ -4,7 +4,7 @@ import { AI_REFERRAL_HOSTS } from "./ai-referrer.ts";
 const ENUMS = {
   source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin", "footer"]),
   method: new Set(["google", "email"]),
-  from: new Set(["feed", "house", "share", "deeplink"]),
+  from: new Set(["feed", "house", "share", "deeplink", "profile"]),
   result: new Set(["ok", "gated", "unavailable", "quota"]),
   channel: new Set(["copy", "native", "sheet"]),
   to: new Set(["for_you", "following"]),

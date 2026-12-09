@@ -59,6 +59,12 @@ type LookEditorProps = {
   look: Look;
   onChange: (look: Look) => void;
   onSave: () => void | Promise<void>;
+  /**
+   * Runs before the button reads Saving. Use it for a confirm step such as
+   * the username dialog so that label is not painted behind the dialog.
+   * Return false to leave the button unchanged.
+   */
+  beforeSave?: () => boolean | Promise<boolean>;
   onCancel: () => void;
   onReset?: () => void;
   saveLabel: string;
@@ -70,6 +76,7 @@ export function LookEditor({
   look,
   onChange,
   onSave,
+  beforeSave,
   onCancel,
   onReset,
   saveLabel,
@@ -258,10 +265,19 @@ export function LookEditor({
     setPhotoError(null);
     setReadingPhoto(true);
     setUploadProgress(0);
+    const timeout = window.setTimeout(() => {
+      if (uploadTokenRef.current !== token) return;
+      uploadTokenRef.current += 1;
+      setPhotoError(formatCreateUploadError("That photo took too long. Choose another photo and try again."));
+      setUploadProgress(null);
+      pendingUploadsRef.current = Math.max(0, pendingUploadsRef.current - 1);
+      setReadingPhoto(pendingUploadsRef.current > 0);
+    }, 10_000);
     try {
       validateLookImage(file);
-      setUploadProgress(10);
-      const imageSrc = await compressLookPhoto(file);
+      const imageSrc = await compressLookPhoto(file, (percent) => {
+        if (uploadTokenRef.current === token) setUploadProgress(percent);
+      });
       if (uploadTokenRef.current !== token) return;
       setUploadProgress(100);
       patch({ imageSrc, crop: undefined });
@@ -280,8 +296,11 @@ export function LookEditor({
       setUploadProgress(null);
       toast.error(message);
     } finally {
-      pendingUploadsRef.current = Math.max(0, pendingUploadsRef.current - 1);
-      setReadingPhoto(pendingUploadsRef.current > 0);
+      window.clearTimeout(timeout);
+      if (uploadTokenRef.current === token) {
+        pendingUploadsRef.current = Math.max(0, pendingUploadsRef.current - 1);
+        setReadingPhoto(pendingUploadsRef.current > 0);
+      }
     }
   }
 
@@ -538,6 +557,10 @@ export function LookEditor({
     if (offlineNow()) {
       toast.error(COPY.offline);
       return;
+    }
+    if (beforeSave) {
+      const ready = await beforeSave();
+      if (!ready) return;
     }
     setSaving(true);
     try {

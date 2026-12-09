@@ -93,6 +93,8 @@ describe("read services", () => {
       assert.ok(list.length > 0);
       const one = await looks.readLookById(counted.sql, list[0].id);
       assert.equal(one?.id, list[0].id);
+      assert.equal(one?.creatorHandle, list[0].creatorHandle);
+      assert.ok(list.some((look) => look.creatorHandle));
       await looks.readRankedCreators(counted.sql);
       const labels = await houses.readFashionLabels(counted.sql);
       if (labels[0]) await houses.readFashionLabel(counted.sql, labels[0].id);

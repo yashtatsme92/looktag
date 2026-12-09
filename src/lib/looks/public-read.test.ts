@@ -93,7 +93,9 @@ describe("public look reads", () => {
       const looks = await loadPublicLooks(counted.sql);
       const home = await loadHomeLooks(counted.sql);
       assert.ok(looks.length > 0);
+      assert.ok(looks.some((look) => look.creatorHandle));
       assert.equal(home.looks.length, looks.length);
+      assert.deepEqual(home.looks, looks);
       const writes = counted.queries.filter(isWrite);
       assert.deepEqual(writes, []);
     } finally {

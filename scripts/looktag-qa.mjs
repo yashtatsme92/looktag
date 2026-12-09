@@ -89,6 +89,9 @@ async function fillSignup(page, { name, email, password }) {
   }
   await nameField.scrollIntoViewIfNeeded();
   await nameField.fill(name);
+  if ((await page.locator("#creator-handle").count()) > 0) {
+    await page.locator("#creator-handle").fill(`u${Math.random().toString(36).slice(2, 12)}`);
+  }
   await page.locator("#creator-email").fill(email);
   await page.locator("#creator-password").fill(password);
   await page.locator("form").getByRole("button", { name: "Create account" }).click();

@@ -5,7 +5,7 @@
  */
 import { chromium } from "playwright";
 import { CREATE_DRAFT_KEY } from "../../src/lib/looks/create-draft.ts";
-import { clearUploadedDrafts, deleteUploadedLook, fillAdminLogin, resolveOrigin, withPage } from "./helpers.mjs";
+import { clearUploadedDrafts, deleteUploadedLook, fillAdminLogin, finishPublish, resolveOrigin, withPage } from "./helpers.mjs";
 
 const origin = resolveOrigin();
 const viewport = { width: 390, height: 844 };
@@ -143,7 +143,7 @@ try {
           await page.getByRole("button", { name: "Continue" }).click();
         }
         await page.getByRole("button", { name: /^Publish/ }).click();
-        await page.waitForURL(/\/looks\/(?!seed-)/, { timeout: 15_000 });
+        await finishPublish(page);
         publishedId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1) ?? "";
         await failImages(page);
         await page.goto(`${origin}/looks/${publishedId}/edit`, { waitUntil: "domcontentloaded" });

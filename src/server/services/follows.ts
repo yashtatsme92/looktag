@@ -1,3 +1,4 @@
+import { assertUsernameReady } from "./username-gate.ts";
 import type { Sql } from "../../lib/providers/db/types.ts";
 import { capIds, isoTimestamp } from "./library-ids.ts";
 
@@ -41,6 +42,7 @@ export async function listFollows(sql: Sql, userId: string) {
 
 /** A profile must exist. Following yourself is rejected. A second add is a no-op. */
 export async function addCreatorFollow(sql: Sql, userId: string, creatorUserId: string): Promise<FollowAdd> {
+  await assertUsernameReady(sql, userId);
   if (!creatorUserId || userId === creatorUserId) return { status: "self" };
   const inserted = await sql<{ created_at: unknown }>`
     insert into creator_follows (user_id, creator_user_id)
@@ -69,6 +71,7 @@ export async function addHouseFollow(
   userId: string,
   labelId: string,
 ): Promise<Exclude<FollowAdd, { status: "self" }>> {
+  await assertUsernameReady(sql, userId);
   const inserted = await sql<{ created_at: unknown }>`
     insert into house_follows (user_id, label_id)
     select ${userId}, id from fashion_labels where id = ${labelId}
@@ -94,6 +97,7 @@ export async function mergeGuestCreators(
   creatorIds: unknown,
 ): Promise<string[]> {
   const ids = capIds(creatorIds).filter((id) => id !== userId);
+  if (ids.length > 0) await assertUsernameReady(sql, userId);
   for (const creatorUserId of [...ids].reverse()) {
     await sql`
       insert into creator_follows (user_id, creator_user_id)
@@ -110,6 +114,7 @@ export async function mergeGuestCreators(
 /** Dedupe and skip unknown houses. */
 export async function mergeGuestHouses(sql: Sql, userId: string, labelIds: unknown): Promise<string[]> {
   const ids = capIds(labelIds);
+  if (ids.length > 0) await assertUsernameReady(sql, userId);
   for (const labelId of [...ids].reverse()) {
     await sql`
       insert into house_follows (user_id, label_id)

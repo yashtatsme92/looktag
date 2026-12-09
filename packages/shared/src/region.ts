@@ -105,9 +105,15 @@ export function resolveRegion(code: string | undefined): SearchRegion {
   return SEARCH_REGIONS.find((row) => row.id === id) ?? SEARCH_REGIONS[0];
 }
 
+export function matchesHost(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
 export function shopIdFromHost(host: string): string | undefined {
   const name = host.replace(/^www\d?\./, "").toLowerCase();
-  return HOST_HINTS.find(([hint]) => name.includes(hint))?.[1];
+  return HOST_HINTS.find(([hint]) =>
+    hint.endsWith(".") ? name.startsWith(hint) : matchesHost(name, hint),
+  )?.[1];
 }
 
 export function shopServesRegion(shopId: string, country: string): boolean {
@@ -178,19 +184,19 @@ export function urlMatchesRegion(raw: string, country: string): boolean {
     const preferred = HOST_BY_COUNTRY.amazon[region.id];
     return !preferred || host === preferred;
   }
-  if (host.includes("zara.com") || host.includes("massimodutti.com")) {
+  if (shopId === "zara" || shopId === "massimodutti") {
     return url.pathname.toLowerCase().startsWith(`/${cc}/`);
   }
-  if (host.includes("hm.com")) {
+  if (shopId === "hm") {
     return new RegExp(`/${lang}_${cc}/`, "i").test(url.pathname);
   }
-  if (host.includes("uniqlo.com")) {
+  if (shopId === "uniqlo") {
     return url.pathname.toLowerCase().startsWith(`/${cc}/`);
   }
-  if (host.includes("cos.com") || host.includes("arket.com") || host.includes("stories.com")) {
+  if (shopId === "cos" || shopId === "arket" || shopId === "stories") {
     return new RegExp(`/(en|${lang})-${cc}/`, "i").test(url.pathname);
   }
-  if (host.includes("asos.com") || host.includes("sezane.com") || host.includes("mango.com")) {
+  if (shopId === "asos" || shopId === "sezane" || shopId === "mango") {
     if (/^\/[a-z]{2}(\/[a-z]{2})?\//i.test(url.pathname)) {
       return url.pathname.toLowerCase().startsWith(`/${cc}/`);
     }
