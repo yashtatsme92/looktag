@@ -182,6 +182,33 @@ describe("public SEO and GEO HTML", { timeout: 180_000 }, () => {
     assert.ok(share.types.includes("BreadcrumbList"));
   });
 
+  it("keeps authored markup inside the look page JSON-LD scripts", async () => {
+    const lookId = `seo-markup-${randomBytes(4).toString("hex")}`;
+    const title = 'Coat </script><script id="injected">alert(1)</script>';
+    const caption = "Wool <silk> & linen.";
+    await sql.query(
+      `insert into looks (
+        id, user_id, title, caption, creator_name, image_src, moods_json, tags_json,
+        pin_count, compared_count, retailer_count, published, created_at, updated_at
+      ) values ($1,$2,$3,$4,$5,$6,'[]','[]',0,0,0,true,$7,$7)`,
+      [lookId, "seo-user", title, caption, "Ada <Creator>", "/looks/sunday-coat.jpg", Date.now()],
+    );
+
+    const res = await fetch(`${base}/looks/${lookId}`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.equal(elements(html, "script").filter((script) => script.id === "injected").length, 0);
+    const scripts = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    assert.equal(scripts.length, 3);
+    for (const script of scripts) assert.equal(script[1].includes("<"), false);
+    const blocks = scripts.map((script) => JSON.parse(script[1]));
+    assert.deepEqual(blocks.map((block) => block["@type"] ?? "@graph"), ["@graph", "CreativeWork", "BreadcrumbList"]);
+    assert.equal(blocks[1].name, title);
+    assert.ok(blocks[1].description.includes(caption));
+    assert.equal(blocks[1].author.name, "Ada <Creator>");
+    assert.equal(blocks[2].itemListElement.at(-1).name, title);
+  });
+
   it("lists styles and legal pages in the sitemap and keeps creators out", async () => {
     const { labelId, styleId, lookId } = globalThis.__seo;
     const res = await fetch(`${base}/sitemap.xml`);

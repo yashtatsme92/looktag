@@ -3,6 +3,7 @@ import type { Look, ProductTag } from "./looks/types.ts";
 import type { CreatorProfile } from "./looks/looks-shared";
 import { describeHouse, describeLook } from "./geo/describe.ts";
 import { isSharePath } from "./pwa/boot.ts";
+import { serializeJsonLd } from "./serialize-json-ld.ts";
 
 export { isSharePath };
 
@@ -509,11 +510,11 @@ export function shareHead(meta: ShareMeta) {
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(meta.jsonLd).replace(/</g, "\\u003c"),
+        children: serializeJsonLd(meta.jsonLd),
       },
       ...(meta.extraJsonLd ?? []).map((block) => ({
         type: "application/ld+json",
-        children: JSON.stringify(block).replace(/</g, "\\u003c"),
+        children: serializeJsonLd(block),
       })),
     ],
   };

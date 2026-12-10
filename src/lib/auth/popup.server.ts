@@ -17,6 +17,7 @@
  * `client.ts` (`signIn` → `openSignInPopup`).
  */
 import { auth, SESSION_TOKEN_COOKIE } from "./server";
+import { serializeJsonLd } from "../serialize-json-ld.ts";
 
 /** Message shape the popup posts to the opener (must match `client.ts`). */
 type PopupMessage = {
@@ -126,7 +127,7 @@ function completionResponse(message: PopupMessage): Response {
 function completionHtml(message: PopupMessage): string {
   // JSON is safe inside a <script type="application/json"> block; the inline
   // script only reads it. Avoids escaping pitfalls of embedding in JS source.
-  const payload = JSON.stringify(message).replace(/</g, "\\u003c");
+  const payload = serializeJsonLd(message);
   return `<!doctype html>
 <html lang="en">
 <head>
