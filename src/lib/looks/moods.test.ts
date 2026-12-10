@@ -10,7 +10,7 @@ function look(id: string, moods: string[]): Look {
     title: id,
     caption: "",
     creator: "You",
-    imageSrc: "/looks/sunday-coat.jpg",
+    imageSrc: "/looks/sunday-coat.webp",
     createdAt: 1,
     updatedAt: 1,
     tags: [],

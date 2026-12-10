@@ -4,7 +4,7 @@ import { HASHED_ASSET_CACHE, STATIC_ASSET_CACHE, staticCacheControl } from "./st
 
 describe("static cache control", () => {
   for (const path of [
-    "/looks/sunday-coat.jpg",
+    "/looks/sunday-coat.webp",
     "/looks/feed/sunday-coat-480.webp",
     "/looks/houses/maison-calve_satin-column.jpg",
     "/looks/feed/houses/maison-calve_satin-column-1200.avif",

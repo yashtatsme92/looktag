@@ -104,7 +104,7 @@ describe("look write HTTP API", { timeout: 180_000 }, () => {
   });
 
   it("returns 401 when signed out", async () => {
-    const create = await call("/api/v1/looks", { method: "POST", body: { title: "Nope", imageSrc: "/looks/sunday-coat.jpg" } });
+    const create = await call("/api/v1/looks", { method: "POST", body: { title: "Nope", imageSrc: "/looks/sunday-coat.webp" } });
     assert.equal(create.status, 401);
     assert.equal(create.headers.get("cache-control"), "no-store");
     assert.deepEqual(await create.json(), { error: "Unauthorized" });
@@ -131,14 +131,14 @@ describe("look write HTTP API", { timeout: 180_000 }, () => {
     const blank = await call("/api/v1/looks", {
       method: "POST",
       headers: bearerHeader(token),
-      body: { title: "   ", imageSrc: "/looks/sunday-coat.jpg" },
+      body: { title: "   ", imageSrc: "/looks/sunday-coat.webp" },
     });
     assert.equal(blank.status, 400);
 
     const created = await call("/api/v1/looks", {
       method: "POST",
       headers: bearerHeader(token),
-      body: { title: "Good Coat", imageSrc: "/looks/sunday-coat.jpg" },
+      body: { title: "Good Coat", imageSrc: "/looks/sunday-coat.webp" },
     });
     assert.equal(created.status, 200, await created.clone().text());
     const look = await created.json();
@@ -164,7 +164,7 @@ describe("look write HTTP API", { timeout: 180_000 }, () => {
     const created = await call("/api/v1/looks", {
       method: "POST",
       headers: bearerHeader(owner),
-      body: { title: "Owner Coat", caption: "Wool", imageSrc: "/looks/sunday-coat.jpg" },
+      body: { title: "Owner Coat", caption: "Wool", imageSrc: "/looks/sunday-coat.webp" },
     });
     assert.equal(created.status, 200);
     assert.equal(created.headers.get("cache-control"), "no-store");

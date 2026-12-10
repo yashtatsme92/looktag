@@ -136,7 +136,7 @@ describe("lookShareMeta", () => {
         title: "Sunday Coat",
         caption: "Camel wool, cream knit.",
         creator: "Maya Chen",
-        imageSrc: "/looks/sunday-coat.jpg",
+        imageSrc: "/looks/sunday-coat.webp",
         createdAt: 1,
         updatedAt: 1,
         tags: [
@@ -158,7 +158,7 @@ describe("lookShareMeta", () => {
     assert.equal(meta.title, "Sunday Coat — Looktag");
     assert.match(meta.description, /Camel wool/);
     assert.equal(meta.canonical, "https://looktag.example/looks/seed-sunday-coat");
-    assert.equal(meta.image, "https://looktag.example/looks/sunday-coat.jpg");
+    assert.equal(meta.image, "https://looktag.example/looks/sunday-coat.webp");
     assert.equal(meta.jsonLd["@type"], "CreativeWork");
     const head = shareHead(meta);
     const ogImage = head.meta.find((row) => "property" in row && row.property === "og:image");
@@ -178,7 +178,7 @@ describe("lookShareMeta", () => {
         title: "Coat",
         caption: "Wool",
         creator: "Ada",
-        imageSrc: "/looks/sunday-coat.jpg",
+        imageSrc: "/looks/sunday-coat.webp",
         images: {
           thumb: "https://cdn.example/thumb.webp",
           feed: "https://cdn.example/feed.webp",
@@ -208,7 +208,7 @@ describe("lookShareMeta", () => {
         title: "Coat",
         caption: "Wool",
         creator: "Ada",
-        imageSrc: "/looks/sunday-coat.jpg",
+        imageSrc: "/looks/sunday-coat.webp",
         images: {
           thumb: "",
           feed: "https://cdn.example/feed.webp",
@@ -244,11 +244,11 @@ describe("houseShareMeta", () => {
         createdAt: 1,
       },
       "https://looktag.example",
-      "/looks/gallery-hour.jpg",
+      "/looks/gallery-hour.webp",
     );
     assert.equal(meta.title, "Atelier Noir — Scouted on Looktag");
     assert.equal(meta.canonical, "https://looktag.example/houses/label-atelier-noir");
-    assert.equal(meta.image, "https://looktag.example/looks/gallery-hour.jpg");
+    assert.equal(meta.image, "https://looktag.example/looks/gallery-hour.webp");
     assert.equal(meta.jsonLd["@type"], "Brand");
   });
 });
@@ -279,7 +279,7 @@ describe("collectionShareMeta", () => {
         createdAt: 1,
       },
       "https://looktag.example",
-      "/looks/gallery-hour.jpg",
+      "/looks/gallery-hour.webp",
     );
     assert.equal(meta.title, "Kinkistyles — Atelier Noir");
     assert.equal(meta.canonical, "https://looktag.example/houses/label-atelier-noir/kinkistyles");
@@ -305,7 +305,7 @@ describe("feed, houses index, and style share meta", () => {
           title: "Sunday Coat",
           caption: "Camel wool.",
           creator: "Maya Chen",
-          imageSrc: "/looks/sunday-coat.jpg",
+          imageSrc: "/looks/sunday-coat.webp",
           createdAt: 1,
           updatedAt: 1,
           tags: [],
@@ -330,7 +330,7 @@ describe("feed, houses index, and style share meta", () => {
 
     const style = styleShareMeta(
       {
-        style: { id: "style-coat", name: "Wool Coat", imageSrc: "/looks/sunday-coat.jpg", description: "Heavy wool." },
+        style: { id: "style-coat", name: "Wool Coat", imageSrc: "/looks/sunday-coat.webp", description: "Heavy wool." },
         houseName: "Atelier Noir",
         lineName: "Kinkistyles",
         lineSlug: "kinkistyles",

@@ -24,7 +24,7 @@ const DRAFT = {
   title: "Numbered cut",
   caption: "",
   creator: "You",
-  imageSrc: "/looks/sunday-coat.jpg",
+  imageSrc: "/looks/sunday-coat.webp",
   createdAt: 1,
   updatedAt: 1,
   tags: [

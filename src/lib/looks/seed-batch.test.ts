@@ -65,6 +65,45 @@ async function counts(sql: Sql) {
 }
 
 describe("batched catalog seed", () => {
+  it("migrates existing seed image paths without changing edits and remains idempotent", async () => {
+    const { pg, sql } = await openDb();
+    const vite = await createServer({
+      configFile: false,
+      root: process.cwd(),
+      resolve: { alias: { "@": path.join(process.cwd(), "src") } },
+      server: { middlewareMode: true },
+      appType: "custom",
+      logLevel: "silent",
+    });
+    try {
+      const { seedCatalog } = (await vite.ssrLoadModule("/src/lib/looks/looks-shared.ts")) as typeof import("./looks-shared.ts");
+      await seedCatalog(sql);
+      await pg.exec(`update looks set image_src = '/looks/custom.jpg' where id = (select id from looks where image_src like '%.webp' limit 1)`);
+      const snapshot = async () => ({
+        looks: (await pg.query("select id, image_src, tags_json from looks order by id")).rows,
+        styles: (await pg.query("select id, image_src, images_json from fashion_styles order by id")).rows,
+        ledger: (await pg.query("select kind, id from seeded_items order by kind, id")).rows,
+      });
+      const expected = await snapshot();
+      await pg.exec(`
+        update looks set image_src = replace(image_src, '.webp', '.jpg') where image_src like '/looks/%.webp';
+        update fashion_styles set image_src = replace(image_src, '.webp', '.jpg'), images_json = replace(images_json, '.webp', '.jpg');
+        update seeded_items set id = replace(id, '.webp', '.jpg') where kind = 'image' and id like '/looks/%.webp';
+      `);
+      await pg.exec(`insert into seeded_items (kind, id) values ('image', '/looks/amara-oatmeal-utility-knit.webp') on conflict do nothing`);
+      for (const name of ["0022_seed_webp_images.sql", "0023_older_seed_webp_images.sql"]) {
+        const migration = await readFile(path.join(process.cwd(), "migrations", name), "utf8");
+        await pg.exec(migration);
+        await pg.exec(migration);
+      }
+      await seedCatalog(toSql(pg));
+      assert.deepEqual(await snapshot(), expected);
+    } finally {
+      await vite.close();
+      await pg.close();
+    }
+  });
+
   it("is idempotent and does not insert one row per query", async () => {
     const first = await openDb();
     const vite = await createServer({

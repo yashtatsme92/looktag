@@ -26,7 +26,7 @@ describe("parseLookImageSrc", () => {
   });
 
   it("accepts short seed paths and https object-storage style refs", () => {
-    const path = parseLookImageSrc("/looks/sunday-coat.jpg");
+    const path = parseLookImageSrc("/looks/sunday-coat.webp");
     assert.equal(path.ok, true);
     if (path.ok) assert.equal(path.kind, "ref");
 

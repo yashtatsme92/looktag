@@ -61,7 +61,7 @@ const GUEST_TO_SHOP_FLOW = `async function guestToShopFlow(browser) {
       title: "E2E Funnel Look",
       caption: "",
       creator: "You",
-      imageSrc: "/looks/sunday-coat.jpg",
+      imageSrc: "/looks/sunday-coat.webp",
       createdAt: stamp,
       updatedAt: stamp,
       tags: [

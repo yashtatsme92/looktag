@@ -108,7 +108,7 @@ describe("public SEO and GEO HTML", { timeout: 180_000 }, () => {
         "SEO Coat",
         "Heavy wool.",
         "Ada",
-        "/looks/sunday-coat.jpg",
+        "/looks/sunday-coat.webp",
         JSON.stringify(variants),
         Date.now(),
       ],
@@ -129,7 +129,7 @@ describe("public SEO and GEO HTML", { timeout: 180_000 }, () => {
       `insert into fashion_styles (
         id, label_id, collection_id, name, description, image_src, images_json, sort_order, created_at
       ) values ($1,$2,$3,$4,$5,$6,'[]',0,$7)`,
-      [styleId, labelId, collectionId, "Wool Coat", "Heavy wool.", "/looks/sunday-coat.jpg", Date.now()],
+      [styleId, labelId, collectionId, "Wool Coat", "Heavy wool.", "/looks/sunday-coat.webp", Date.now()],
     );
     await vite.listen();
     const address = vite.httpServer.address();
