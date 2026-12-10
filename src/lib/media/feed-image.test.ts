@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import sharp from "sharp";
 import { FEED_MANIFEST } from "./feed-manifest.ts";
 import { feedEntryFor, feedSrcSet, largestSource } from "./feed-image.ts";
 
@@ -20,7 +21,7 @@ function walk(dir: string): string[] {
 
 describe("feed images", () => {
   it("maps a seed photo to avif, webp and jpeg srcsets", () => {
-    const entry = feedEntryFor("/looks/sunday-coat.jpg");
+    const entry = feedEntryFor("/looks/sunday-coat.webp");
     assert.ok(entry);
     assert.match(feedSrcSet(entry.avif), /480w/);
     assert.match(feedSrcSet(entry.webp), /w$/);
@@ -30,9 +31,9 @@ describe("feed images", () => {
     assert.equal(feedEntryFor("/looks/../etc/passwd"), null);
   });
 
-  it("keeps every card derivative at or under 120KB and covers every seed jpeg", () => {
+  it("keeps every card derivative at or under 120KB and covers every seed image", () => {
     const originals = walk(join(ROOT, "public/looks")).filter(
-      (path) => path.endsWith(".jpg") && !path.includes(`${join("looks", "feed")}`),
+      (path) => /\.(jpg|webp)$/.test(path) && !path.includes(`${join("looks", "feed")}`),
     );
     assert.ok(originals.length > 30);
     for (const path of originals) {
@@ -44,6 +45,24 @@ describe("feed images", () => {
         const size = statSync(file).size;
         assert.ok(size > 0 && size <= LIMIT, `${source.url} is ${size} bytes`);
         assert.equal(readFileSync(file).length, size);
+      }
+    }
+  });
+
+  it("keeps optimized seed photos small and preserves their original aspect ratios", async () => {
+    const originals = walk(join(ROOT, "public/looks")).filter(
+      (path) => path.endsWith(".webp") && !path.includes(`${join("looks", "feed")}`),
+    );
+    assert.equal(originals.length, 108);
+    for (const path of originals) {
+      const { format, width, height } = await sharp(path).metadata();
+      assert.equal(format, "webp");
+      assert.ok(statSync(path).size <= 200_000, `${path} exceeds 200KB`);
+      assert.ok(width === 900 || width === 864, `${path} has unexpected width ${width}`);
+      if (path.includes(`${join("looks", "houses")}`)) {
+        assert.equal(width! * 4, height! * 3, path);
+      } else {
+        assert.equal(width! * 3, height! * 2, path);
       }
     }
   });

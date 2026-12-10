@@ -20,7 +20,7 @@ async function insertLook(id, { published, tags = [], createdAt = Date.now() }) 
     `API test ${id}`,
     "test caption",
     "API test",
-    "/looks/sunday-coat.jpg",
+    "/looks/sunday-coat.webp",
     "[]",
     JSON.stringify(tags),
     published,

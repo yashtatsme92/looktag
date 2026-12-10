@@ -14,7 +14,7 @@ const widths = [
   { width: 1280, height: 800 },
   { width: 1440, height: 900 },
 ];
-const PHOTO = new URL("../../public/looks/sunday-coat.jpg", import.meta.url);
+const PHOTO = new URL("../../public/looks/sunday-coat.webp", import.meta.url);
 let failed = false;
 
 function record(name, ok, detail = "") {
@@ -56,7 +56,7 @@ async function reachCrop(page, mode) {
       page.waitForEvent("filechooser"),
       page.getByRole("button", { name: "Upload photo" }).click(),
     ]);
-    await chooser.setFiles(new URL("../../public/looks/sunday-coat.jpg", import.meta.url).pathname);
+    await chooser.setFiles(new URL("../../public/looks/sunday-coat.webp", import.meta.url).pathname);
   } else {
     const data = readFileSync(PHOTO).toString("base64");
     const transfer = await page.evaluateHandle(async (b64) => {

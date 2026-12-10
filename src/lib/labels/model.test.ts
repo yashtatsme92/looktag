@@ -43,7 +43,7 @@ function look(partial: Partial<Look> & Pick<Look, "id" | "userId" | "title">): L
   return {
     caption: "",
     creator: "Creator",
-    imageSrc: "/looks/sunday-coat.jpg",
+    imageSrc: "/looks/sunday-coat.webp",
     createdAt: 1,
     updatedAt: 1,
     tags: [],
@@ -488,7 +488,7 @@ describe("lines and styles", () => {
     const noir = lines.filter((row) => row.collection.labelId === "label-atelier-noir");
     assert.equal(noir[0]?.collection.id, "col-noir-kinkistyles");
     assert.equal(noir[0]?.styles[0]?.name, "Column Dress");
-    assert.equal(houseCoverSrc(noir), "/looks/gallery-hour.jpg");
+    assert.equal(houseCoverSrc(noir), "/looks/gallery-hour.webp");
     assert.equal(houseCoverSrc(noir, "  /covers/noir.jpg  "), "/covers/noir.jpg");
     assert.equal(houseCoverSrc([]), "");
   });
@@ -499,12 +499,12 @@ describe("lines and styles", () => {
     const draft = styleDraft({
       name: "  Column Dress  ",
       description: "Black wool",
-      imageSrc: "/looks/gallery-hour.jpg",
-      images: ["/looks/gallery-hour.jpg", "/looks/sunday-coat.jpg"],
+      imageSrc: "/looks/gallery-hour.webp",
+      images: ["/looks/gallery-hour.webp", "/looks/sunday-coat.webp"],
     });
     assert.equal(draft.name, "Column Dress");
-    assert.deepEqual(draft.images, ["/looks/gallery-hour.jpg", "/looks/sunday-coat.jpg"]);
-    assert.equal(draft.imageSrc, "/looks/gallery-hour.jpg");
+    assert.deepEqual(draft.images, ["/looks/gallery-hour.webp", "/looks/sunday-coat.webp"]);
+    assert.equal(draft.imageSrc, "/looks/gallery-hour.webp");
     assert.equal(houseCoverDraft(""), "");
     assert.throws(() => houseCoverDraft("not-a-photo"), /photo/);
     assert.equal(normalizeHouseWebsite(""), "");

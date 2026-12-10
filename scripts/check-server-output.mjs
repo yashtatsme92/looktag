@@ -265,7 +265,7 @@ async function main() {
               STORAGE_PUBLIC_BASE_URL: "https://img.example.test",
             }),
       };
-      const photo = join(ROOT, "public", "looks", "sunday-coat.jpg");
+      const photo = join(ROOT, "public", "looks", "sunday-coat.webp");
       const result = await run(process.execPath, ["--input-type=module", "-e", PROBE, chunk, photo], {
         cwd: isolated,
         env,

@@ -39,7 +39,7 @@ const DRAFT = {
   title: "Numbered cut",
   caption: "",
   creator: "You",
-  imageSrc: "/looks/sunday-coat.jpg",
+  imageSrc: "/looks/sunday-coat.webp",
   createdAt: 1,
   updatedAt: 1,
   tags: [
@@ -674,7 +674,7 @@ async function flowCreateBranches(page) {
   const imageGate = new Promise((resolve) => {
     releaseImage = resolve;
   });
-  await page.route("**/looks/sunday-coat.jpg", async (route) => {
+  await page.route("**/looks/sunday-coat.webp", async (route) => {
     await imageGate;
     await route.continue();
   });

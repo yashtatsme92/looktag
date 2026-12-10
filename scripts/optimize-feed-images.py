@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build feed derivatives for public/looks/**/*.jpg.
+"""Build feed derivatives for public/looks/**/*.jpg and **/*.webp.
 
 Card images stay at or under 120 KB. Originals are left in place for detail
 views. Outputs public/looks/feed/ and src/lib/media/feed-manifest.ts.
@@ -95,8 +95,9 @@ def main() -> None:
                 path.unlink()
     photos = sorted(
         path
-        for path in LOOKS.rglob("*.jpg")
-        if "feed" not in path.relative_to(LOOKS).parts
+        for path in LOOKS.rglob("*")
+        if path.suffix.lower() in {".jpg", ".webp"}
+        and "feed" not in path.relative_to(LOOKS).parts
     )
     entries: list[str] = []
     worst = 0

@@ -604,13 +604,13 @@ test("look and house paths are share documents", () => {
 });
 
 test("keeps look-specific Open Graph tags on anonymous share documents", () => {
-  const html = `<html><head><title>Sunday Coat — Looktag</title><meta name="looktag:share" content="look"><meta property="og:title" content="Sunday Coat — Looktag"><meta property="og:url" content="https://looktag.example/looks/seed-sunday-coat"><meta property="og:image" content="https://looktag.example/looks/sunday-coat.jpg"></head><body></body></html>`;
+  const html = `<html><head><title>Sunday Coat — Looktag</title><meta name="looktag:share" content="look"><meta property="og:title" content="Sunday Coat — Looktag"><meta property="og:url" content="https://looktag.example/looks/seed-sunday-coat"><meta property="og:image" content="https://looktag.example/looks/sunday-coat.webp"></head><body></body></html>`;
   const out = injectGrokPwaHead(html, {
     pathname: "/looks/seed-sunday-coat",
     host: "looktag.example",
     site: { title: "Looktag", card: "custom" },
   });
-  assert.match(out, /property="og:image" content="https:\/\/looktag\.example\/looks\/sunday-coat\.jpg"/);
+  assert.match(out, /property="og:image" content="https:\/\/looktag\.example\/looks\/sunday-coat\.webp"/);
   assert.match(out, /property="og:title" content="Sunday Coat — Looktag"/);
   assert.doesNotMatch(out, /property="og:title" content="Looktag"/);
   assert.match(out, /grok-app-builder\/extensions\.js/);

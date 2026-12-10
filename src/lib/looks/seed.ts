@@ -68,7 +68,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Camel wool, cream knit, one bag that does the whole day.",
     creator: "Maya Chen",
     moods: ["tailored"],
-    imageSrc: "/looks/sunday-coat.jpg",
+    imageSrc: "/looks/sunday-coat.webp",
     createdAt: Date.parse("2026-08-12T10:00:00Z"),
     updatedAt: Date.parse("2026-08-12T10:00:00Z"),
     tags: [
@@ -154,7 +154,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Bias satin and a quiet clutch — dressed, not decorated.",
     creator: "Elise Moreau",
     moods: ["evening"],
-    imageSrc: "/looks/gallery-hour.jpg",
+    imageSrc: "/looks/gallery-hour.webp",
     createdAt: Date.parse("2026-08-18T18:30:00Z"),
     updatedAt: Date.parse("2026-08-18T18:30:00Z"),
     tags: [
@@ -206,7 +206,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A blazer that behaves like a coat, jeans that stay sharp.",
     creator: "Noor Alavi",
     moods: ["tailored"],
-    imageSrc: "/looks/city-cut.jpg",
+    imageSrc: "/looks/city-cut.webp",
     createdAt: Date.parse("2026-08-22T14:00:00Z"),
     updatedAt: Date.parse("2026-08-22T14:00:00Z"),
     tags: [
@@ -258,7 +258,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Oatmeal rib, chocolate leather, boots that mean it.",
     creator: "Sienna Park",
     moods: ["knit"],
-    imageSrc: "/looks/studio-knit.jpg",
+    imageSrc: "/looks/studio-knit.webp",
     createdAt: Date.parse("2026-08-26T11:00:00Z"),
     updatedAt: Date.parse("2026-08-26T11:00:00Z"),
     tags: [
@@ -310,7 +310,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Knit polo, pleats, a coat carried rather than worn.",
     creator: "Jonah Hale",
     moods: ["tailored"],
-    imageSrc: "/looks/quiet-tailor.jpg",
+    imageSrc: "/looks/quiet-tailor.webp",
     createdAt: Date.parse("2026-08-29T09:30:00Z"),
     updatedAt: Date.parse("2026-08-29T09:30:00Z"),
     tags: [
@@ -372,7 +372,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A white shirt, khaki shorts, and a bag that holds the afternoon.",
     creator: "Lila Voss",
     moods: ["coastal"],
-    imageSrc: "/looks/coastal-linen.jpg",
+    imageSrc: "/looks/coastal-linen.webp",
     createdAt: Date.parse("2026-09-01T16:00:00Z"),
     updatedAt: Date.parse("2026-09-01T16:00:00Z"),
     tags: [
@@ -446,7 +446,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Sand knit, soft grey trousers, and nowhere to be before noon.",
     creator: "Kai Nakamura",
     moods: ["knit"],
-    imageSrc: "/looks/kai-slow-knit.jpg",
+    imageSrc: "/looks/kai-slow-knit.webp",
     createdAt: Date.parse("2026-09-05T09:00:00Z"),
     updatedAt: Date.parse("2026-09-05T09:00:00Z"),
     tags: [
@@ -498,7 +498,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Moss, oat and stone — layers that stay quiet in the leaves.",
     creator: "Kai Nakamura",
     moods: ["knit"],
-    imageSrc: "/looks/kai-earth-layers.jpg",
+    imageSrc: "/looks/kai-earth-layers.webp",
     createdAt: Date.parse("2026-09-09T09:00:00Z"),
     updatedAt: Date.parse("2026-09-09T09:00:00Z"),
     tags: [
@@ -560,7 +560,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A ribbed cardigan, a chunky scarf, a slow walk by the canal.",
     creator: "Kai Nakamura",
     moods: ["knit"],
-    imageSrc: "/looks/kai-soft-cardigan.jpg",
+    imageSrc: "/looks/kai-soft-cardigan.webp",
     createdAt: Date.parse("2026-09-13T09:00:00Z"),
     updatedAt: Date.parse("2026-09-13T09:00:00Z"),
     tags: [
@@ -622,7 +622,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Chocolate knit, a worn-in chore coat, leaning on the afternoon.",
     creator: "Kai Nakamura",
     moods: ["knit"],
-    imageSrc: "/looks/kai-brown-study.jpg",
+    imageSrc: "/looks/kai-brown-study.webp",
     createdAt: Date.parse("2026-09-17T09:00:00Z"),
     updatedAt: Date.parse("2026-09-17T09:00:00Z"),
     tags: [
@@ -684,7 +684,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Camel coat, grey merino, black wide-leg. A quiet city outfit in three colours.",
     creator: "Nora Lindqvist",
     moods: ["tailored"],
-    imageSrc: "/looks/nora-camel-grey.jpg",
+    imageSrc: "/looks/nora-camel-grey.webp",
     createdAt: Date.parse("2026-09-19T09:00:00Z"),
     updatedAt: Date.parse("2026-09-19T09:00:00Z"),
     tags: [
@@ -736,7 +736,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Soft taupe, sand trousers, one small black bag.",
     creator: "Nora Lindqvist",
     moods: ["tailored"],
-    imageSrc: "/looks/nora-quiet-office.jpg",
+    imageSrc: "/looks/nora-quiet-office.webp",
     createdAt: Date.parse("2026-09-20T09:00:00Z"),
     updatedAt: Date.parse("2026-09-20T09:00:00Z"),
     tags: [
@@ -788,7 +788,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Satin underneath, stone on top, home by midnight.",
     creator: "Nora Lindqvist",
     moods: ["evening"],
-    imageSrc: "/looks/nora-black-satin.jpg",
+    imageSrc: "/looks/nora-black-satin.webp",
     createdAt: Date.parse("2026-09-21T09:00:00Z"),
     updatedAt: Date.parse("2026-09-21T09:00:00Z"),
     tags: [
@@ -840,7 +840,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Ivory knit, straight jeans, a market-day bag.",
     creator: "Nora Lindqvist",
     moods: ["knit"],
-    imageSrc: "/looks/nora-tofu-denim.jpg",
+    imageSrc: "/looks/nora-tofu-denim.webp",
     createdAt: Date.parse("2026-09-22T09:00:00Z"),
     updatedAt: Date.parse("2026-09-22T09:00:00Z"),
     tags: [
@@ -892,7 +892,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Ruby satin, black blazer, one flash of gold.",
     creator: "Ines Calder",
     moods: ["evening"],
-    imageSrc: "/looks/ines-ruby-hour.jpg",
+    imageSrc: "/looks/ines-ruby-hour.webp",
     createdAt: Date.parse("2026-09-23T09:00:00Z"),
     updatedAt: Date.parse("2026-09-23T09:00:00Z"),
     tags: [
@@ -954,7 +954,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Emerald satin, a cropped black bolero, and one small sparkle.",
     creator: "Ines Calder",
     moods: ["evening"],
-    imageSrc: "/looks/ines-emerald-cocktail.jpg",
+    imageSrc: "/looks/ines-emerald-cocktail.webp",
     createdAt: Date.parse("2026-09-24T09:00:00Z"),
     updatedAt: Date.parse("2026-09-24T09:00:00Z"),
     tags: [
@@ -1006,7 +1006,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Navy satin trousers, champagne blouse, gold at the ears and feet.",
     creator: "Ines Calder",
     moods: ["evening"],
-    imageSrc: "/looks/ines-midnight-champagne.jpg",
+    imageSrc: "/looks/ines-midnight-champagne.webp",
     createdAt: Date.parse("2026-09-24T13:00:00Z"),
     updatedAt: Date.parse("2026-09-24T13:00:00Z"),
     tags: [
@@ -1058,7 +1058,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Navy velvet, a sequin mini, boots to the knee.",
     creator: "Ines Calder",
     moods: ["evening"],
-    imageSrc: "/looks/ines-velvet-soiree.jpg",
+    imageSrc: "/looks/ines-velvet-soiree.webp",
     createdAt: Date.parse("2026-09-25T09:00:00Z"),
     updatedAt: Date.parse("2026-09-25T09:00:00Z"),
     tags: [
@@ -1110,7 +1110,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Green cord over cream, navy chinos, brown boots. Sunday in the park.",
     creator: "Tobias Wren",
     moods: ["tailored"],
-    imageSrc: "/looks/tobias-park-walk.jpg",
+    imageSrc: "/looks/tobias-park-walk.webp",
     createdAt: Date.parse("2026-09-26T09:00:00Z"),
     updatedAt: Date.parse("2026-09-26T09:00:00Z"),
     tags: [
@@ -1162,7 +1162,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Chestnut cord, beige knit, loafers with no socks.",
     creator: "Tobias Wren",
     moods: ["tailored"],
-    imageSrc: "/looks/tobias-quiet-office-cord.jpg",
+    imageSrc: "/looks/tobias-quiet-office-cord.webp",
     createdAt: Date.parse("2026-09-27T09:00:00Z"),
     updatedAt: Date.parse("2026-09-27T09:00:00Z"),
     tags: [
@@ -1214,7 +1214,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Off-white sweatshirt, raw denim, a coffee and a flea market.",
     creator: "Tobias Wren",
     moods: ["knit"],
-    imageSrc: "/looks/tobias-raw-denim-sunday.jpg",
+    imageSrc: "/looks/tobias-raw-denim-sunday.webp",
     createdAt: Date.parse("2026-09-28T09:00:00Z"),
     updatedAt: Date.parse("2026-09-28T09:00:00Z"),
     tags: [
@@ -1266,7 +1266,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Waxed jacket, merino roll neck, and a long walk through wet leaves.",
     creator: "Tobias Wren",
     moods: ["tailored"],
-    imageSrc: "/looks/tobias-wax-merino.jpg",
+    imageSrc: "/looks/tobias-wax-merino.webp",
     createdAt: Date.parse("2026-09-29T09:00:00Z"),
     updatedAt: Date.parse("2026-09-29T09:00:00Z"),
     tags: [
@@ -1328,7 +1328,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Cable knit, olive cargos, lug boots and a beanie.",
     creator: "Amara Osei",
     moods: ["knit"],
-    imageSrc: "/looks/amara-oatmeal-utility-knit.jpg",
+    imageSrc: "/looks/amara-oatmeal-utility-knit.webp",
     createdAt: Date.parse("2026-09-30T09:00:00Z"),
     updatedAt: Date.parse("2026-09-30T09:00:00Z"),
     tags: [
@@ -1380,7 +1380,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A boxy fleece over a caramel pleated skirt, with platform trainers.",
     creator: "Amara Osei",
     moods: ["knit"],
-    imageSrc: "/looks/amara-charcoal-fleece-pleats.jpg",
+    imageSrc: "/looks/amara-charcoal-fleece-pleats.webp",
     createdAt: Date.parse("2026-10-01T09:00:00Z"),
     updatedAt: Date.parse("2026-10-01T09:00:00Z"),
     tags: [
@@ -1432,7 +1432,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "An oat cardigan worn like a coat, with wide jeans and a camel beanie.",
     creator: "Amara Osei",
     moods: ["knit"],
-    imageSrc: "/looks/amara-oat-cardigan-wide-denim.jpg",
+    imageSrc: "/looks/amara-oat-cardigan-wide-denim.webp",
     createdAt: Date.parse("2026-10-02T09:00:00Z"),
     updatedAt: Date.parse("2026-10-02T09:00:00Z"),
     tags: [
@@ -1494,7 +1494,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A quilted jacket, a roll neck and cords in oat and caramel, on the morning tram.",
     creator: "Amara Osei",
     moods: ["tailored"],
-    imageSrc: "/looks/amara-quilted-cord-commute.jpg",
+    imageSrc: "/looks/amara-quilted-cord-commute.webp",
     createdAt: Date.parse("2026-10-03T09:00:00Z"),
     updatedAt: Date.parse("2026-10-03T09:00:00Z"),
     tags: [
@@ -1556,7 +1556,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A tuxedo jacket, a bow tie and patent shoes for opening night.",
     creator: "Leo Marchetti",
     moods: ["evening"],
-    imageSrc: "/looks/leo-black-tie-minimal.jpg",
+    imageSrc: "/looks/leo-black-tie-minimal.webp",
     createdAt: Date.parse("2026-10-04T09:00:00Z"),
     updatedAt: Date.parse("2026-10-04T09:00:00Z"),
     tags: [
@@ -1608,7 +1608,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A navy blazer, open-collar white shirt and grey wool, straight from work to dinner.",
     creator: "Leo Marchetti",
     moods: ["tailored"],
-    imageSrc: "/looks/leo-midnight-navy.jpg",
+    imageSrc: "/looks/leo-midnight-navy.webp",
     createdAt: Date.parse("2026-10-05T09:00:00Z"),
     updatedAt: Date.parse("2026-10-05T09:00:00Z"),
     tags: [
@@ -1660,7 +1660,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A bordeaux cable knit, grey wool and a candlelit table.",
     creator: "Leo Marchetti",
     moods: ["knit"],
-    imageSrc: "/looks/leo-bordeaux-supper-club.jpg",
+    imageSrc: "/looks/leo-bordeaux-supper-club.webp",
     createdAt: Date.parse("2026-10-05T13:00:00Z"),
     updatedAt: Date.parse("2026-10-05T13:00:00Z"),
     tags: [
@@ -1712,7 +1712,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A black overcoat, a merino turtleneck and a quiet street after midnight.",
     creator: "Leo Marchetti",
     moods: ["evening"],
-    imageSrc: "/looks/leo-black-on-black.jpg",
+    imageSrc: "/looks/leo-black-on-black.webp",
     createdAt: Date.parse("2026-10-06T09:00:00Z"),
     updatedAt: Date.parse("2026-10-06T09:00:00Z"),
     tags: [
@@ -1764,7 +1764,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A striped knit, white jeans and a sand trench for a harbour-town walk.",
     creator: "Sofia Brandt",
     moods: ["coastal"],
-    imageSrc: "/looks/sofia-breton-weekend.jpg",
+    imageSrc: "/looks/sofia-breton-weekend.webp",
     createdAt: Date.parse("2026-10-07T09:00:00Z"),
     updatedAt: Date.parse("2026-10-07T09:00:00Z"),
     tags: [
@@ -1816,7 +1816,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A pale shirt dress under a slouchy cardigan, with a wide hat for the dunes.",
     creator: "Sofia Brandt",
     moods: ["coastal", "knit"],
-    imageSrc: "/looks/sofia-dune-path-midi.jpg",
+    imageSrc: "/looks/sofia-dune-path-midi.webp",
     createdAt: Date.parse("2026-10-08T09:00:00Z"),
     updatedAt: Date.parse("2026-10-08T09:00:00Z"),
     tags: [
@@ -1868,7 +1868,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A sea-blue linen blazer, linen shorts and a canvas tote for a seaside lunch.",
     creator: "Sofia Brandt",
     moods: ["coastal", "tailored"],
-    imageSrc: "/looks/sofia-sardine-blue-set.jpg",
+    imageSrc: "/looks/sofia-sardine-blue-set.webp",
     createdAt: Date.parse("2026-10-09T09:00:00Z"),
     updatedAt: Date.parse("2026-10-09T09:00:00Z"),
     tags: [
@@ -1930,7 +1930,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A tied linen shirt, wide off-white trousers and sandals on the harbour wall.",
     creator: "Sofia Brandt",
     moods: ["coastal"],
-    imageSrc: "/looks/sofia-sun-bleached-linen.jpg",
+    imageSrc: "/looks/sofia-sun-bleached-linen.webp",
     createdAt: Date.parse("2026-10-10T09:00:00Z"),
     updatedAt: Date.parse("2026-10-10T09:00:00Z"),
     tags: [
@@ -1982,7 +1982,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Charcoal wool, a suede shopper, one quiet commute.",
     creator: "Elena Vogt",
     moods: ["tailored"],
-    imageSrc: "/looks/elena-carbon-suit.jpg",
+    imageSrc: "/looks/elena-carbon-suit.webp",
     createdAt: Date.parse("2026-11-18T09:30:00Z"),
     updatedAt: Date.parse("2026-11-18T09:30:00Z"),
     tags: [
@@ -2034,7 +2034,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Dark grey wool, a white linen shirt, brown loafers for the desk.",
     creator: "Jonas Keller",
     moods: ["tailored"],
-    imageSrc: "/looks/jonas-grey-briefing.jpg",
+    imageSrc: "/looks/jonas-grey-briefing.webp",
     createdAt: Date.parse("2026-11-19T08:45:00Z"),
     updatedAt: Date.parse("2026-11-19T08:45:00Z"),
     tags: [
@@ -2086,7 +2086,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A brown wool coat, navy merino, barrel trousers on cobbles.",
     creator: "Elena Vogt",
     moods: ["knit"],
-    imageSrc: "/looks/elena-kreuzberg-saturday.jpg",
+    imageSrc: "/looks/elena-kreuzberg-saturday.webp",
     createdAt: Date.parse("2026-11-21T11:00:00Z"),
     updatedAt: Date.parse("2026-11-21T11:00:00Z"),
     tags: [
@@ -2148,7 +2148,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "A black car coat, coated jeans, and a walk under the plane trees.",
     creator: "Elena Vogt",
     moods: ["tailored"],
-    imageSrc: "/looks/elena-tiergarten-coat.jpg",
+    imageSrc: "/looks/elena-tiergarten-coat.webp",
     createdAt: Date.parse("2026-11-22T14:15:00Z"),
     updatedAt: Date.parse("2026-11-22T14:15:00Z"),
     tags: [
@@ -2200,7 +2200,7 @@ const RAW_SEED: Array<Omit<Look, "userId">> = [
     caption: "Black satin, gold hoops, block heels for a late table.",
     creator: "Elena Vogt",
     moods: ["evening"],
-    imageSrc: "/looks/elena-late-reservation.jpg",
+    imageSrc: "/looks/elena-late-reservation.webp",
     createdAt: Date.parse("2026-11-23T19:40:00Z"),
     updatedAt: Date.parse("2026-11-23T19:40:00Z"),
     tags: [
