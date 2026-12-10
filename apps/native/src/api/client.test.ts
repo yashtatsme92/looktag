@@ -6,7 +6,7 @@ const look = {
   title: "Sunday Coat",
   caption: "Camel wool.",
   creator: "Maya Chen",
-  imageSrc: "/looks/sunday-coat.jpg",
+  imageSrc: "/looks/sunday-coat.webp",
   createdAt: 1,
   updatedAt: 1,
   tags: [],

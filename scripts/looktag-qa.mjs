@@ -220,7 +220,7 @@ async function main() {
         title: "Sunday Coat",
         caption: "",
         creator: "You",
-        imageSrc: "/looks/sunday-coat.jpg",
+        imageSrc: "/looks/sunday-coat.webp",
         createdAt: Date.now(),
         updatedAt: Date.now(),
         tags: [

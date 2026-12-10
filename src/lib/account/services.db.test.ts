@@ -54,7 +54,7 @@ async function insertLook(sql: Sql, id: string, published: boolean) {
       id, user_id, title, caption, creator_name, image_src, moods_json, tags_json,
       pin_count, compared_count, retailer_count, published, created_at, updated_at
     ) values (
-      ${id}, 'creator-1', ${id}, '', 'Creator', '/looks/sunday-coat.jpg', '[]', '[]',
+      ${id}, 'creator-1', ${id}, '', 'Creator', '/looks/sunday-coat.webp', '[]', '[]',
       0, 0, 0, ${published}, 1, 1
     )
   `;

@@ -14,7 +14,7 @@ describe("saved look title", () => {
     const rows = savedLookEntries(
       [{ lookId: "coat" }, { lookId: "blank" }, { lookId: "missing" }],
       [
-        { id: "coat", title: "Sunday Coat", imageSrc: "/looks/sunday-coat.jpg" },
+        { id: "coat", title: "Sunday Coat", imageSrc: "/looks/sunday-coat.webp" },
         { id: "blank", title: "  ", imageSrc: "  " },
       ],
       "https://thelooktag.com",
@@ -23,7 +23,7 @@ describe("saved look title", () => {
       {
         lookId: "coat",
         title: "Sunday Coat",
-        imageUrl: "https://thelooktag.com/looks/sunday-coat.jpg",
+        imageUrl: "https://thelooktag.com/looks/sunday-coat.webp",
       },
       { lookId: "blank", title: "Untitled look", imageUrl: null },
       { lookId: "missing", title: "Untitled look", imageUrl: null },

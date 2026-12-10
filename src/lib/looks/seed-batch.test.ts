@@ -91,9 +91,11 @@ describe("batched catalog seed", () => {
         update seeded_items set id = replace(id, '.webp', '.jpg') where kind = 'image' and id like '/looks/%.webp';
       `);
       await pg.exec(`insert into seeded_items (kind, id) values ('image', '/looks/amara-oatmeal-utility-knit.webp') on conflict do nothing`);
-      const migration = await readFile(path.join(process.cwd(), "migrations/0022_seed_webp_images.sql"), "utf8");
-      await pg.exec(migration);
-      await pg.exec(migration);
+      for (const name of ["0022_seed_webp_images.sql", "0023_older_seed_webp_images.sql"]) {
+        const migration = await readFile(path.join(process.cwd(), "migrations", name), "utf8");
+        await pg.exec(migration);
+        await pg.exec(migration);
+      }
       await seedCatalog(toSql(pg));
       assert.deepEqual(await snapshot(), expected);
     } finally {

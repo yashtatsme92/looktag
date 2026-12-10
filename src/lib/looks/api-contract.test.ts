@@ -18,7 +18,7 @@ const look = {
   title: "Sunday Coat",
   caption: "",
   creator: "Maya Chen",
-  imageSrc: "/looks/sunday-coat.jpg",
+  imageSrc: "/looks/sunday-coat.webp",
   createdAt: 1,
   updatedAt: 1,
   tags: [],

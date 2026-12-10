@@ -8,7 +8,7 @@ const look = {
   title: "Sunday Coat",
   caption: "Camel wool, cream knit.",
   creator: "Maya Chen",
-  imageSrc: "/looks/sunday-coat.jpg",
+  imageSrc: "/looks/sunday-coat.webp",
   createdAt: 1,
   updatedAt: 1,
   tags: [
@@ -42,7 +42,7 @@ describe("public head snapshots", () => {
   it("pins look, house, and feed head tags plus JSON-LD", () => {
     const origin = "https://looktag.example";
     const lookHead = shareHead(lookShareMeta(look, origin));
-    const houseHead = shareHead(houseShareMeta(house, origin, "/looks/gallery-hour.jpg"));
+    const houseHead = shareHead(houseShareMeta(house, origin, "/looks/gallery-hour.webp"));
     const feed = {
       title: "Looktag",
       description:
@@ -51,7 +51,7 @@ describe("public head snapshots", () => {
     };
     assert.equal(lookHead.meta.find((row) => "title" in row && row.title)?.title, "Sunday Coat — Looktag");
     assert.equal(lookHead.links[0]?.href, "https://looktag.example/looks/seed-sunday-coat");
-    assert.equal(lookHead.meta.find((row) => "property" in row && row.property === "og:image")?.content, "https://looktag.example/looks/sunday-coat.jpg");
+    assert.equal(lookHead.meta.find((row) => "property" in row && row.property === "og:image")?.content, "https://looktag.example/looks/sunday-coat.webp");
     assert.equal(lookHead.meta.find((row) => "name" in row && row.name === "twitter:card")?.content, "summary_large_image");
     const lookLd = JSON.parse(String(lookHead.scripts[0]?.children));
     assert.equal(lookLd["@type"], "CreativeWork");

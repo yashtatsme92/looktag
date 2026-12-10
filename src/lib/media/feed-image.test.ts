@@ -21,7 +21,7 @@ function walk(dir: string): string[] {
 
 describe("feed images", () => {
   it("maps a seed photo to avif, webp and jpeg srcsets", () => {
-    const entry = feedEntryFor("/looks/sunday-coat.jpg");
+    const entry = feedEntryFor("/looks/sunday-coat.webp");
     assert.ok(entry);
     assert.match(feedSrcSet(entry.avif), /480w/);
     assert.match(feedSrcSet(entry.webp), /w$/);
@@ -53,7 +53,7 @@ describe("feed images", () => {
     const originals = walk(join(ROOT, "public/looks")).filter(
       (path) => path.endsWith(".webp") && !path.includes(`${join("looks", "feed")}`),
     );
-    assert.equal(originals.length, 72);
+    assert.equal(originals.length, 108);
     for (const path of originals) {
       const { format, width, height } = await sharp(path).metadata();
       assert.equal(format, "webp");

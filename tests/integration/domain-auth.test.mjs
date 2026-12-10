@@ -126,7 +126,7 @@ describe("canonical edge (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not se
 
   it("caches seed photos, fonts, splash and og.jpg, and leaves HTML and /api fresh", async () => {
     for (const path of [
-      "/looks/sunday-coat.jpg",
+      "/looks/sunday-coat.webp",
       "/fonts/figtree-latin-500-normal.woff2",
       "/splash/wordmark-750x1334.png",
       "/og.jpg",

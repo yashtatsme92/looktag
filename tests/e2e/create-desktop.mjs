@@ -25,7 +25,7 @@ const DRAFT = {
   title: "",
   caption: "",
   creator: "You",
-  imageSrc: "/looks/sunday-coat.jpg",
+  imageSrc: "/looks/sunday-coat.webp",
   crop: { x: 0, y: 0, w: 1, h: 1 },
   createdAt: 1,
   updatedAt: 1,
