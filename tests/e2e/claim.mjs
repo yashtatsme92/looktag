@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 
 process.env.DB_PROVIDER = "pglite";
 process.env.LOOKTAG_ALLOW_EPHEMERAL_DB = "1";
+process.env.MIGRATE_LOOK_PHOTOS = "0";
 process.env.VITE_AUTH_ENABLED = "true";
 process.env.EMAIL_PROVIDER = "console";
 process.env.BETTER_AUTH_SECRET ||= randomBytes(32).toString("hex");
