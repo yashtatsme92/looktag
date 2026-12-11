@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Download } from "lucide-react";
+import { toast } from "sonner";
 import { ScoutedMark } from "@/components/labels/scouted-mark";
 import { Skeleton } from "@/components/ds";
 import { FollowButton } from "@/components/home/follow-button";
@@ -23,6 +24,9 @@ import { isEditorialLook, type Look } from "@/lib/looks/types";
 import { requestInstallSheet } from "@/lib/pwa/display";
 import { useStandaloneDisplay } from "@/lib/pwa/use-display";
 import { useSettingsStore } from "@/lib/settings/store";
+import { getMyUnpublishedLooks, publishMyLook } from "@/lib/claims/owner-api";
+import { getMyPieceStats } from "@/lib/claims/stats-api";
+import { userMessage } from "@/lib/errors/user-message";
 export const Route = createFileRoute("/settings/profile")({
   component: CreatorPage,
 });
@@ -41,6 +45,18 @@ function CreatorPage() {
   const [house, setHouse] = useState<FashionLabel | null>(null);
   const [sessionAction, setSessionAction] = useState<"signout" | "switch" | null>(null);
   const [signOutError, setSignOutError] = useState("");
+  const [unpublished, setUnpublished] = useState<Look[]>([]);
+  const [pieceStats, setPieceStats] = useState<Array<{
+    look_id: string;
+    title: string;
+    piece_id: string;
+    piece_name: string;
+    day: string;
+    views: number;
+    saves: number;
+    clicks: number;
+  }>>([]);
+  const [publishingId, setPublishingId] = useState("");
   const mine = youSessionSignedIn(sessionState) && Boolean(user && user.id === userId);
   const allLooks = useLooksStore((s) => s.looks);
   const storeLooks = useMemo(
@@ -48,6 +64,42 @@ function CreatorPage() {
       mine ? allLooks.filter((look) => look.userId === userId && !isEditorialLook(look)) : [],
     [allLooks, mine, userId],
   );
+
+  useEffect(() => {
+    if (!mine) {
+      setUnpublished([]);
+      return;
+    }
+    let active = true;
+    void getMyUnpublishedLooks()
+      .then((result) => {
+        if (active) setUnpublished(result);
+      })
+      .catch(() => {
+        if (active) setUnpublished([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mine, userId]);
+
+  useEffect(() => {
+    if (!mine) {
+      setPieceStats([]);
+      return;
+    }
+    let active = true;
+    void getMyPieceStats()
+      .then((result) => {
+        if (active) setPieceStats(result);
+      })
+      .catch(() => {
+        if (active) setPieceStats([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mine, userId]);
 
   useEffect(() => {
     let alive = true;
@@ -306,6 +358,66 @@ function CreatorPage() {
           {mine ? "No published looks yet. Create a look to appear on Rank." : "No published looks yet."}
         </p>
       )}
+
+      {mine && unpublished.length > 0 ? (
+        <section className="mt-8" aria-labelledby="unpublished-heading">
+          <h2 id="unpublished-heading" className="mb-3 font-display text-2xl">Not published</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {unpublished.map((look) => (
+              <article key={look.id} className="rounded-xl bg-card p-3 shadow-[var(--shadow-border)]">
+                <img className="aspect-[2/3] w-full rounded-lg object-cover" src={look.imageSrc} alt={look.title} />
+                <h3 className="mt-3 font-medium">{look.title}</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/looks/$lookId/edit" params={{ lookId: look.id }}>Review</Link>
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={publishingId === look.id}
+                    onClick={() => {
+                      setPublishingId(look.id);
+                      void publishMyLook({ data: look.id })
+                        .then((published) => {
+                          setUnpublished((current) => current.filter((item) => item.id !== look.id));
+                          setData((current) => current ? {
+                            ...current,
+                            looks: [published, ...current.looks.filter((item) => item.id !== published.id)],
+                            creator: {
+                              ...current.creator,
+                              looks: current.creator.looks + 1,
+                              pins: current.creator.pins + published.tags.length,
+                            },
+                          } : current);
+                          toast.success("Look published");
+                        })
+                        .catch((failure) => toast.error(userMessage(failure, "Could not publish this look.")))
+                        .finally(() => setPublishingId(""));
+                    }}
+                  >
+                    {publishingId === look.id ? "Publishing…" : "Publish"}
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {mine && pieceStats.length > 0 ? (
+        <section className="mt-8" aria-labelledby="piece-stats-heading">
+          <h2 id="piece-stats-heading" className="mb-3 font-display text-2xl">Piece activity</h2>
+          <ul className="divide-y divide-border rounded-xl bg-card px-4 shadow-[var(--shadow-border)]">
+            {pieceStats.map((row) => (
+              <li key={`${row.look_id}:${row.piece_id}:${row.day}`} className="py-3">
+                <p className="text-sm font-medium">{row.piece_name} · {row.title}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {row.day} · {row.views} views · {row.saves} saves · {row.clicks} clicks
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {mine ? <SavedLooks variant="grid" /> : null}
     </AppShell>

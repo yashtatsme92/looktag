@@ -54,6 +54,8 @@ The route error screen and the server catch sites call this reporter.
 
 ## telemetry
 
+Set `PIECE_VISITOR_SECRET` to a dedicated, stable, high-entropy secret shared by all production instances to sign the per-piece view-deduplication cookie. Do not reuse `BETTER_AUTH_SECRET`. When it is missing or blank in production, piece-event tracking is disabled and no visitor cookie is issued. Development and tests use a process-local random secret if it is unset. View-deduplication rows older than 30 days are deleted on subsequent piece-event writes.
+
 `@opentelemetry/*` is imported only from `providers/telemetry/otlp.ts`. Callers outside that folder import `@/lib/providers/telemetry` (the index), not the `otlp` adapter. The import scan rejects a direct `providers/telemetry/otlp` import. The OTLP HTTP POST lives in `postOtlp`. `src/lib/observability/store.server.ts` calls `postOtlp`; it does not call `fetch` itself.
 
 Env: `TELEMETRY_PROVIDER=otlp|none` (default `otlp`). Deployment environment is `APP_ENV`, then `VERCEL_ENV`, then `NODE_ENV`.

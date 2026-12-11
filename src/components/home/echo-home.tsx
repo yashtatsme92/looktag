@@ -24,6 +24,7 @@ import { SEED_STYLES } from "@/lib/labels/seed";
 import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, echoLaneAnnouncement, forYouOrder, formatHomeEchoHash, parseHomeEchoHash, recordEchoActivation, echoSnapIndex, echoSwipe, pieceLine } from "@/lib/home/echo";
 import { shareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
+import { recordPieceSaves } from "@/lib/looks/piece-tracking";
 import { useEchoLane } from "@/lib/home/use-echo-lane";
 import {
   becauseYouSaved,
@@ -321,6 +322,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
         .then((saved) => {
           if (saved === "guest") return;
           track(saved ? "look_saved" : "look_unsaved");
+          if (saved) recordPieceSaves(look);
           toast.success(saved ? "Saved" : "Removed from wardrobe");
         })
         .catch(() => undefined);

@@ -49,6 +49,7 @@ export type Look = {
   tags: ProductTag[];
   moods?: string[];
   collectionId?: string;
+  creditText?: string;
 };
 
 export function emptyLook(partial?: Partial<Look>): Look {

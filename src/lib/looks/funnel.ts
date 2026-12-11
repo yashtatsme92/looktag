@@ -1,6 +1,7 @@
 import type { Attributes } from "../observability/model";
 import { recordMetric, startSpan } from "../observability/runtime.ts";
 import { track } from "../analytics/runtime.ts";
+import { recordPieceClick } from "./piece-tracking.ts";
 import {
   lookCreatedAttributes,
   outboundShopClickAttributes,
@@ -60,5 +61,10 @@ export function recordOutboundShopClick(
   context: Parameters<typeof outboundShopClickAttributes>[0],
 ) {
   emitFunnel("looktag.funnel.shop_outbound_click", outboundShopClickAttributes(context));
-  track("shop_outbound_click", { look_id: context.lookId ?? "" });
+  track("shop_outbound_click", {
+    look_id: context.lookId ?? "",
+    piece_id: context.tagId ?? "",
+    retailer_domain: context.urlHost ?? "",
+  });
+  if (context.lookId && context.tagId) recordPieceClick(context.lookId, context.tagId);
 }
