@@ -64,10 +64,9 @@ export function trackPieceClick(look: Look, piece: ProductTag): void {
   recordPieceClick(look.id, piece.id);
 }
 
-export function trackPieceTap(look: Look, piece: ProductTag): void {
+export function trackPieceTap(look: Look, piece?: ProductTag): void {
   track("pin_tapped", {
     look_id: look.id,
-    piece_id: piece.id,
-    retailer_domain: retailerDomain(piece.url),
+    ...(piece ? { piece_id: piece.id, retailer_domain: retailerDomain(piece.url) } : {}),
   });
 }

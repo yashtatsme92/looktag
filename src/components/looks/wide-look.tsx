@@ -109,7 +109,7 @@ export function WideLook({
       userState,
     });
     const piece = look.tags.find((tag) => tag.id === id);
-    if (piece) trackPieceTap(look, piece);
+    trackPieceTap(look, piece);
   }
 
   function startEcho() {

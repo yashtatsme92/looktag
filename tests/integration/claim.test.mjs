@@ -109,6 +109,12 @@ describe("creator look claim", { timeout: 180_000 }, () => {
     assert.equal(after[0]?.published, true);
 
     const pieceId = published.tags[0].id;
+    await sql`
+      insert into look_piece_view_dedup (look_id, piece_id, day, visitor_hash)
+      values (${look.lookId}, ${pieceId}, current_date - 31, 'old'),
+             (${look.lookId}, ${pieceId}, current_date - 30, 'boundary'),
+             (${look.lookId}, ${pieceId}, current_date - 1, 'recent')
+    `;
     const visitorId = randomUUID();
     assert.equal(await tracking.recordPieceEvents(sql, {
       lookId: look.lookId,
@@ -116,6 +122,10 @@ describe("creator look claim", { timeout: 180_000 }, () => {
       event: "view",
       visitorId,
     }), 1);
+    const retained = await sql`select visitor_hash from look_piece_view_dedup where look_id = ${look.lookId}`;
+    assert.equal(retained.some((row) => row.visitor_hash === "old"), false);
+    assert.equal(retained.some((row) => row.visitor_hash === "boundary"), true);
+    assert.equal(retained.some((row) => row.visitor_hash === "recent"), true);
     assert.equal(await tracking.recordPieceEvents(sql, {
       lookId: look.lookId,
       pieceIds: [pieceId],
@@ -156,6 +166,27 @@ describe("creator look claim", { timeout: 180_000 }, () => {
     }
 
     const consentCookie = "lt_consent=granted; lt_consent_basis=explicit; lt_consent_v=1";
+    const originalNodeEnv = process.env.NODE_ENV;
+    const originalPieceSecret = process.env.PIECE_VISITOR_SECRET;
+    try {
+      process.env.NODE_ENV = "production";
+      delete process.env.PIECE_VISITOR_SECRET;
+      for (const event of ["view", "save", "click"]) {
+        const response = await fetch(`${base}/api/v1/piece-events`, {
+          method: "POST",
+          headers: { origin: base, "content-type": "application/json", cookie: consentCookie },
+          body: JSON.stringify({ lookId: look.lookId, pieceIds: [pieceId], event }),
+        });
+        assert.equal(response.status, 202);
+        assert.equal((await response.json()).count, undefined);
+        assert.equal(response.headers.get("set-cookie"), null);
+      }
+    } finally {
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+      if (originalPieceSecret === undefined) delete process.env.PIECE_VISITOR_SECRET;
+      else process.env.PIECE_VISITOR_SECRET = originalPieceSecret;
+    }
     let visitorCookie = "";
     for (const [expectedCount, sendVisitorCookie] of [[1, false], [0, true], [1, false]]) {
       const response = await fetch(`${base}/api/v1/piece-events`, {
@@ -187,6 +218,32 @@ describe("creator look claim", { timeout: 180_000 }, () => {
       { views: stats[0].views, saves: stats[0].saves, clicks: stats[0].clicks },
       { views: 3, saves: 1, clicks: 1 },
     );
+  });
+
+  it("keeps pin tap analytics when the piece is missing", async () => {
+    const runtime = await vite.ssrLoadModule("/src/lib/analytics/runtime.ts");
+    const { trackPieceTap } = await vite.ssrLoadModule("/src/lib/looks/piece-tracking.ts");
+    const captured = [];
+    runtime.bindAnalytics({
+      init() {},
+      capture(event, props) { captured.push({ event, props }); },
+      identify() {},
+      reset() {},
+    });
+    try {
+      trackPieceTap({ id: "look-123" }, undefined);
+      trackPieceTap({ id: "look-123" }, { id: "piece-123", url: "https://www.zalando.de/coat" });
+      assert.equal(captured.length, 2);
+      assert.equal(captured[0].event, "pin_tapped");
+      assert.equal(captured[0].props.look_id, "look-123");
+      assert.equal("piece_id" in captured[0].props, false);
+      assert.equal("retailer_domain" in captured[0].props, false);
+      assert.equal(captured[1].event, "pin_tapped");
+      assert.equal(captured[1].props.piece_id, "piece-123");
+      assert.equal(captured[1].props.retailer_domain, "zalando.de");
+    } finally {
+      runtime.resetAnalyticsForTests();
+    }
   });
 
   it("cleans placeholder looks only 30 days after their link expires", async () => {

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isSameSiteAllowed } from "@/lib/auth/same-site";
 import { requestClientIp } from "@/lib/auth/request-client-ip.server";
-import { allowNativeNonceIssue } from "@/lib/auth/native-nonce";
 import { getSql } from "@/lib/db";
 import { consentView } from "@/lib/consent/policy";
 import { storedFromCookieHeader } from "@/lib/consent/cookies";
@@ -10,9 +9,11 @@ import {
   validPieceEventInput,
   newPieceVisitorIdentity,
   pieceVisitorCookie,
+  pieceTrackingEnabled,
   readPieceVisitorIdentity,
   recordPieceEvents,
 } from "@/server/services/piece-tracking";
+import { pieceEventLimiter } from "@/server/services/piece-event-rate-limit";
 import { isCrawler } from "@/lib/share-meta";
 
 const json = (body: unknown, status: number, extraHeaders: Record<string, string> = {}) => new Response(JSON.stringify(body), {
@@ -30,10 +31,10 @@ export const Route = createFileRoute("/api/v1/piece-events")({
           stored: storedFromCookieHeader(request.headers.get("cookie")),
           gpc: gpcFromHeaders(request.headers),
         });
-        if (!consent.load) return json({ ok: true }, 202);
+        if (!consent.load || !pieceTrackingEnabled()) return json({ ok: true }, 202);
         const ua = request.headers.get("user-agent") ?? "";
         const clientIp = requestClientIp();
-        if (isCrawler(ua) || !allowNativeNonceIssue(`piece-event:${clientIp ?? "unknown"}`)) {
+        if (isCrawler(ua) || !pieceEventLimiter.allow(clientIp ?? "unknown")) {
           return json({ ok: true }, 202);
         }
         let body: unknown;
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/api/v1/piece-events")({
             let visitorId = readPieceVisitorIdentity(request.headers.get("cookie"));
             if (!visitorId) {
               const identity = newPieceVisitorIdentity();
+              if (!identity) return json({ ok: true }, 202);
               visitorId = identity.id;
               issuedToken = identity.token;
             }

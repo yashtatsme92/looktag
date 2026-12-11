@@ -6,27 +6,36 @@ export type PieceEvent = "view" | "save" | "click";
 const VISITOR_COOKIE = "lt_piece_visitor";
 const visitorSecretState = globalThis as typeof globalThis & { __looktagPieceVisitorSecret__?: string };
 
-function visitorSecret(): string {
-  const configured = process.env.BETTER_AUTH_SECRET?.trim();
+function visitorSecret(): string | null {
+  const configured = process.env.PIECE_VISITOR_SECRET?.trim();
   if (configured) return configured;
+  if (process.env.NODE_ENV === "production") return null;
   visitorSecretState.__looktagPieceVisitorSecret__ ??= randomBytes(32).toString("base64url");
   return visitorSecretState.__looktagPieceVisitorSecret__;
 }
 
-export function newPieceVisitorIdentity(): { id: string; token: string } {
+export function pieceTrackingEnabled(): boolean {
+  return visitorSecret() !== null;
+}
+
+export function newPieceVisitorIdentity(): { id: string; token: string } | null {
+  const secret = visitorSecret();
+  if (!secret) return null;
   const id = randomBytes(32).toString("base64url");
-  const signature = createHmac("sha256", visitorSecret()).update(id).digest("base64url");
+  const signature = createHmac("sha256", secret).update(id).digest("base64url");
   return { id, token: `${id}.${signature}` };
 }
 
 export function readPieceVisitorIdentity(cookieHeader: string | null): string | null {
+  const secret = visitorSecret();
+  if (!secret) return null;
   const cookie = cookieHeader?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${VISITOR_COOKIE}=`));
   const token = cookie?.slice(VISITOR_COOKIE.length + 1) ?? "";
   const [id, signature, extra] = token.split(".");
   if (extra !== undefined || !/^[A-Za-z0-9_-]{43}$/.test(id ?? "") || !/^[A-Za-z0-9_-]{43}$/.test(signature ?? "")) {
     return null;
   }
-  const expected = createHmac("sha256", visitorSecret()).update(id!).digest();
+  const expected = createHmac("sha256", secret).update(id!).digest();
   const supplied = Buffer.from(signature!, "base64url");
   return supplied.length === expected.length && timingSafeEqual(supplied, expected) ? id! : null;
 }
@@ -43,6 +52,7 @@ export async function recordPieceEvents(
   sql: Sql,
   input: { lookId: string; pieceIds: string[]; event: PieceEvent; visitorId?: string },
 ) {
+  await sql`delete from look_piece_view_dedup where day < current_date - 30`;
   const rows = await sql<{ tags_json: string }>`
     select tags_json from looks where id = ${input.lookId} and published = true limit 1
   `;
