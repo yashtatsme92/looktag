@@ -3,7 +3,7 @@ import type { Sql } from "../../lib/providers/db/types.ts";
 
 export type PieceEvent = "view" | "save" | "click";
 
-const VISITOR_COOKIE = "lt_piece_visitor";
+export const VISITOR_COOKIE = "lt_piece_visitor";
 const visitorSecretState = globalThis as typeof globalThis & { __looktagPieceVisitorSecret__?: string };
 
 function visitorSecret(): string | null {
@@ -41,7 +41,7 @@ export function readPieceVisitorIdentity(cookieHeader: string | null): string | 
 }
 
 export function pieceVisitorCookie(token: string, secure: boolean): string {
-  return `${VISITOR_COOKIE}=${token}; Path=/api/v1/piece-events; Max-Age=31536000; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+  return `${VISITOR_COOKIE}=${token}; Path=/api/v1/piece-events; Max-Age=2592000; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
 }
 
 export function hashVisitorId(visitorId: string): string {

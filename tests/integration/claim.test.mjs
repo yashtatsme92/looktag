@@ -206,9 +206,37 @@ describe("creator look claim", { timeout: 180_000 }, () => {
       assert.equal(response.status, 202);
       assert.equal((await response.json()).count, expectedCount);
       if (!sendVisitorCookie && !visitorCookie) {
-        visitorCookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
+        const setCookie = response.headers.get("set-cookie") ?? "";
+        assert.match(setCookie, /(?:^|;)\s*Max-Age=2592000(?:;|$)/i);
+        assert.match(setCookie, /(?:^|;)\s*Path=\/api\/v1\/piece-events(?:;|$)/i);
+        assert.match(setCookie, /(?:^|;)\s*HttpOnly(?:;|$)/i);
+        visitorCookie = setCookie.split(";")[0];
         assert.ok(visitorCookie);
+      } else if (sendVisitorCookie) {
+        assert.equal(response.headers.get("set-cookie"), null);
       }
+    }
+    const signedId = visitorCookie.slice("lt_piece_visitor=".length).split(".")[0];
+    await sql`
+      update look_piece_view_dedup set day = current_date - 1
+      where look_id = ${look.lookId} and visitor_hash = ${tracking.hashVisitorId(signedId)}
+    `;
+    const returning = await fetch(`${base}/api/v1/piece-events`, {
+      method: "POST",
+      headers: { origin: base, "content-type": "application/json", cookie: `${consentCookie}; ${visitorCookie}` },
+      body: JSON.stringify({ lookId: look.lookId, pieceIds: [pieceId], event: "view" }),
+    });
+    assert.equal((await returning.json()).count, 1);
+    assert.equal(returning.headers.get("set-cookie"), null);
+    for (const invalidCookie of ["lt_piece_visitor=invalid", "lt_piece_visitor="]) {
+      const response = await fetch(`${base}/api/v1/piece-events`, {
+        method: "POST",
+        headers: { origin: base, "content-type": "application/json", cookie: `${consentCookie}; ${invalidCookie}` },
+        body: JSON.stringify({ lookId: look.lookId, pieceIds: [pieceId], event: "view" }),
+      });
+      assert.equal(response.status, 202);
+      assert.equal((await response.json()).count, undefined);
+      assert.equal(response.headers.get("set-cookie"), null);
     }
     await tracking.recordPieceEvents(sql, { lookId: look.lookId, pieceIds: [pieceId], event: "save" });
     await tracking.recordPieceEvents(sql, { lookId: look.lookId, pieceIds: [pieceId], event: "click" });
@@ -216,7 +244,7 @@ describe("creator look claim", { timeout: 180_000 }, () => {
     assert.equal(stats.length, 1);
     assert.deepEqual(
       { views: stats[0].views, saves: stats[0].saves, clicks: stats[0].clicks },
-      { views: 3, saves: 1, clicks: 1 },
+      { views: 4, saves: 1, clicks: 1 },
     );
   });
 

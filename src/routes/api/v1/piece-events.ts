@@ -3,10 +3,11 @@ import { isSameSiteAllowed } from "@/lib/auth/same-site";
 import { requestClientIp } from "@/lib/auth/request-client-ip.server";
 import { getSql } from "@/lib/db";
 import { consentView } from "@/lib/consent/policy";
-import { storedFromCookieHeader } from "@/lib/consent/cookies";
+import { readCookieHeader, storedFromCookieHeader } from "@/lib/consent/cookies";
 import { classifyCountry, countryFromHeaders, gpcFromHeaders } from "@/lib/consent/region";
 import {
   validPieceEventInput,
+  VISITOR_COOKIE,
   newPieceVisitorIdentity,
   pieceVisitorCookie,
   pieceTrackingEnabled,
@@ -48,8 +49,10 @@ export const Route = createFileRoute("/api/v1/piece-events")({
           let issuedToken: string | null = null;
           let input = body;
           if (body.event === "view") {
-            let visitorId = readPieceVisitorIdentity(request.headers.get("cookie"));
+            const cookieHeader = request.headers.get("cookie");
+            let visitorId = readPieceVisitorIdentity(cookieHeader);
             if (!visitorId) {
+              if (readCookieHeader(cookieHeader, VISITOR_COOKIE) !== null) return json({ ok: true }, 202);
               const identity = newPieceVisitorIdentity();
               if (!identity) return json({ ok: true }, 202);
               visitorId = identity.id;
