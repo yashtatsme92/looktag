@@ -9,6 +9,7 @@ export function AnalyticsBridge() {
   const { user, isPending } = useCurrentUserState();
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (window.location.pathname.startsWith("/preview/")) return;
     const params = new URLSearchParams(window.location.search);
     rememberAiReferral({
       referrer: document.referrer,
@@ -20,8 +21,9 @@ export function AnalyticsBridge() {
   }, []);
   useEffect(() => {
     if (isPending) return;
+    if (window.location.pathname.startsWith("/preview/")) return;
     installAnalyticsReaders();
-    setAnalyticsSignedIn(Boolean(user));
+    setAnalyticsSignedIn(Boolean(user?.id));
     let alive = true;
     void bootAnalyticsFromEnv().then((loaded) => {
       if (!alive) return;

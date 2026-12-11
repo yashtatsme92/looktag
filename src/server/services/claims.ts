@@ -107,6 +107,9 @@ async function runComplete(sql: Sql, token: string, userId: string, creator: str
 }
 
 async function defaultMailer(): Promise<Mailer> {
+  if ((process.env.NODE_ENV ?? "").trim() === "production" && process.env.EMAIL_PROVIDER?.trim().toLowerCase() !== "resend") {
+    throw new Error("Claim verification requires EMAIL_PROVIDER=resend in production.");
+  }
   const { send } = await import("../../lib/providers/email/index.ts");
   return (message) => send(message);
 }

@@ -182,6 +182,20 @@ describe("public SEO and GEO HTML", { timeout: 180_000 }, () => {
     assert.ok(share.types.includes("BreadcrumbList"));
   });
 
+  it("keeps creator claim previews out of indexing, canonical tags, and JSON-LD", async () => {
+    const token = "A".repeat(43);
+    const res = await fetch(`${base}/preview/${token}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.equal(res.headers.get("referrer-policy"), "no-referrer");
+    assert.match(res.headers.get("x-robots-tag") ?? "", /noindex, nofollow, noarchive/i);
+    const html = await res.text();
+    assert.match(html, /name="robots" content="noindex, nofollow, noarchive"/);
+    assert.equal(elements(html, "link").some((row) => row.rel === "canonical"), false);
+    assert.equal(jsonLd(html).length, 0);
+    assert.match(metaContent(html, "og:image"), /\/og\.jpg$/);
+  });
+
   it("keeps authored markup inside the look page JSON-LD scripts", async () => {
     const lookId = `seo-markup-${randomBytes(4).toString("hex")}`;
     const title = 'Coat </script><script id="injected">alert(1)</script>';

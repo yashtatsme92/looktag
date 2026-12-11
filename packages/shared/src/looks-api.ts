@@ -88,6 +88,7 @@ export const lookResponseSchema = z.object({
   tags: z.array(productTagSchema),
   moods: z.array(z.string()).optional(),
   collectionId: z.string().optional(),
+  creditText: z.string().optional(),
 });
 
 export const listLooksResponseSchema = z.array(lookResponseSchema);

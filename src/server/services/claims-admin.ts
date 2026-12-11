@@ -141,7 +141,7 @@ export async function cleanupClaims(sql: Sql, opts: { apply: boolean; deletePhot
   const rows = await sql<{ id: string; look_id: string; image_variants_json: string | null }>`
     select c.id, c.look_id, l.image_variants_json
     from look_claims c join looks l on l.id = c.look_id and l.user_id = ${CLAIM_PLACEHOLDER_USER_ID}
-    where c.used_at is null and (c.expires_at <= ${cutoff} or c.revoked_at <= ${cutoff})
+    where c.used_at is null and c.expires_at <= ${cutoff}
   `;
   if (opts.apply) {
     for (const row of rows) {
