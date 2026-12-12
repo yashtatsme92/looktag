@@ -122,19 +122,37 @@ export async function sendClaimCode(
   userId: string,
   deps: { mail?: Mailer; code?: string } = {},
 ): Promise<{ maskedEmail: string } | { locked: true }> {
+  let mail: Mailer;
+  try {
+    mail = deps.mail ?? (await defaultMailer());
+  } catch {
+    throw new PublicError("Could not send the verification code. Please try again.", { status: 502 });
+  }
   const code = deps.code ?? newClaimCode();
-  const rows = await sql<{ id: string }>`
-    update look_claims set
-      otp_hash = ${hashClaimCode(claim.id, userId, code)},
+  const codeHash = hashClaimCode(claim.id, userId, code);
+  const rows = await sql<{
+    otp_hash: string | null; otp_user_id: string | null; otp_expires_at: string | null;
+    otp_last_sent_at: string | null; reserved_at: string;
+  }>`
+    with previous as (
+      select id, otp_hash, otp_user_id, otp_expires_at, otp_last_sent_at
+      from look_claims
+      where id = ${claim.id} and token_hash = ${claim.token_hash}
+        and used_at is null and revoked_at is null and expires_at > now()
+        and otp_sent_count < ${CLAIM_CODE_MAX_SENDS}
+        and otp_attempts < ${CLAIM_CODE_MAX_ATTEMPTS}
+        and (otp_last_sent_at is null or otp_last_sent_at <= now() - (${CLAIM_CODE_RESEND_MS}::int * interval '1 millisecond'))
+      for update
+    )
+    update look_claims c set
+      otp_hash = ${codeHash},
       otp_user_id = ${userId},
       otp_expires_at = now() + (${CLAIM_CODE_TTL_MS}::int * interval '1 millisecond'),
-      otp_sent_count = otp_sent_count + 1,
+      otp_sent_count = c.otp_sent_count + 1,
       otp_last_sent_at = now()
-    where id = ${claim.id} and used_at is null and revoked_at is null and expires_at > now()
-      and otp_sent_count < ${CLAIM_CODE_MAX_SENDS}
-      and otp_attempts < ${CLAIM_CODE_MAX_ATTEMPTS}
-      and (otp_last_sent_at is null or otp_last_sent_at <= now() - (${CLAIM_CODE_RESEND_MS}::int * interval '1 millisecond'))
-    returning id
+    from previous p where c.id = p.id
+    returning p.otp_hash, p.otp_user_id, p.otp_expires_at::text, p.otp_last_sent_at::text,
+      c.otp_last_sent_at::text as reserved_at
   `;
   if (!rows[0]) {
     const current = await sql<{ otp_attempts: number }>`select otp_attempts from look_claims where id = ${claim.id}`;
@@ -144,13 +162,27 @@ export async function sendClaimCode(
     }
     throw new PublicError("Wait a minute before asking for a new code.", { status: 429 });
   }
+  try {
+    await mail({
+      to: claim.target_email,
+      subject: "Your Looktag code",
+      text: `Your Looktag code is ${code}. It works for 10 minutes.\n\nYou asked for it to claim a look someone built for you on Looktag. If that wasn't you, ignore this email.`,
+    });
+  } catch {
+    const previous = rows[0];
+    await sql`
+      update look_claims set
+        otp_hash = ${previous.otp_hash}, otp_user_id = ${previous.otp_user_id},
+        otp_expires_at = ${previous.otp_expires_at}::timestamptz,
+        otp_last_sent_at = ${previous.otp_last_sent_at}::timestamptz,
+        otp_sent_count = otp_sent_count - 1
+      where id = ${claim.id} and token_hash = ${claim.token_hash} and used_at is null and revoked_at is null
+        and otp_hash = ${codeHash} and otp_user_id = ${userId}
+        and otp_last_sent_at = ${previous.reserved_at}::timestamptz
+    `;
+    throw new PublicError("Could not send the verification code. Please try again.", { status: 502 });
+  }
   await logEvent(sql, claim.id, "otp_sent", userId);
-  const mail = deps.mail ?? (await defaultMailer());
-  await mail({
-    to: claim.target_email,
-    subject: "Your Looktag code",
-    text: `Your Looktag code is ${code}. It works for 10 minutes.\n\nYou asked for it to claim a look someone built for you on Looktag. If that wasn't you, ignore this email.`,
-  });
   return { maskedEmail: maskEmail(claim.target_email) };
 }
 

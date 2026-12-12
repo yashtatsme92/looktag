@@ -274,6 +274,90 @@ describe("creator look claim", { timeout: 180_000 }, () => {
     }
   });
 
+  it("restores code state when email delivery fails and allows an immediate retry", async () => {
+    const look = await admin.createClaim(sql, {
+      photo: new Uint8Array([1, 2, 3]),
+      title: "Code delivery",
+      pieces: [{ x: 30, y: 50, name: "Coat", url: "https://shop.example/coat" }],
+      handle: `delivery${stamp}`,
+      email: `delivery-${stamp}@example.com`,
+      sourceUrl: "https://social.example/delivery",
+    }, {
+      storePhoto: async () => ({ imageSrc: "/claim/delivery.jpg", variantsJson: "" }),
+    });
+    const user = `claim-user-${stamp}`;
+    const state = () => sql`
+      select otp_hash, otp_user_id, otp_expires_at::text, otp_sent_count, otp_last_sent_at::text
+      from look_claims where id = ${look.claimId}
+    `;
+    const initial = (await state())[0];
+    const nodeEnv = process.env.NODE_ENV;
+    const provider = process.env.EMAIL_PROVIDER;
+    try {
+      process.env.NODE_ENV = "production";
+      process.env.EMAIL_PROVIDER = "console";
+      await assert.rejects(claims.startClaim(sql, look.token, user), /Could not send the verification code/);
+      assert.deepEqual((await state())[0], initial);
+    } finally {
+      if (nodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = nodeEnv;
+      if (provider === undefined) delete process.env.EMAIL_PROVIDER;
+      else process.env.EMAIL_PROVIDER = provider;
+    }
+    await assert.rejects(
+      claims.startClaim(sql, look.token, user, {
+        code: "111111",
+        mail: async () => {
+          await assert.rejects(
+            claims.resendClaimCode(sql, look.token, user, { code: "444444", mail: async () => {} }),
+            /Wait a minute/,
+          );
+          throw new Error("provider failure");
+        },
+      }),
+      /Could not send the verification code/,
+    );
+    assert.deepEqual((await state())[0], initial);
+    assert.equal((await sql`select id from look_claim_events where claim_id = ${look.claimId} and event = 'otp_sent'`).length, 0);
+
+    assert.equal((await claims.startClaim(sql, look.token, user, { code: "222222", mail: async () => {} })).result, "code_sent");
+    await sql`update look_claims set otp_last_sent_at = now() - interval '2 minutes' where id = ${look.claimId}`;
+    const beforeResend = (await state())[0];
+    await assert.rejects(
+      claims.resendClaimCode(sql, look.token, user, { code: "333333", mail: async () => { throw new Error("provider failure"); } }),
+      /Could not send the verification code/,
+    );
+    assert.deepEqual((await state())[0], beforeResend);
+    assert.equal((await sql`select id from look_claim_events where claim_id = ${look.claimId} and event = 'otp_sent'`).length, 1);
+    assert.equal((await claims.confirmClaim(sql, look.token, user, "222222")).result, "claimed");
+  });
+
+  it("does not undo a reissue when an earlier code delivery fails", async () => {
+    const look = await admin.createClaim(sql, {
+      photo: new Uint8Array([1, 2, 3]),
+      title: "Reissued during delivery",
+      pieces: [{ x: 30, y: 50, name: "Coat", url: "https://shop.example/coat" }],
+      handle: `reissue${stamp}`,
+      email: `reissue-${stamp}@example.com`,
+      sourceUrl: "https://social.example/reissue",
+    }, {
+      storePhoto: async () => ({ imageSrc: "/claim/reissue.jpg", variantsJson: "" }),
+    });
+    let reissued;
+    await assert.rejects(claims.startClaim(sql, look.token, `claim-user-${stamp}`, {
+      code: "111111",
+      mail: async () => {
+        reissued = await admin.reissueClaim(sql, look.claimId);
+        throw new Error("provider failure");
+      },
+    }), /Could not send the verification code/);
+    const [row] = await sql`select otp_hash, otp_sent_count, otp_last_sent_at from look_claims where id = ${look.claimId}`;
+    assert.equal(row.otp_hash, null);
+    assert.equal(row.otp_sent_count, 0);
+    assert.equal(row.otp_last_sent_at, null);
+    assert.equal((await claims.readClaimPreview(sql, reissued.token)).status, "valid");
+  });
+
   it("locks a claim after five wrong codes across resends", async () => {
     const look = await admin.createClaim(sql, {
       photo: new Uint8Array([1, 2, 3]),
