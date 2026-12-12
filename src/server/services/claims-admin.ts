@@ -114,7 +114,9 @@ export async function reissueClaim(sql: Sql, claimId: string, now = Date.now()) 
   const rows = await sql<{ id: string }>`
     update look_claims set token_hash = ${hashClaimToken(token)}, expires_at = ${new Date(now + CLAIM_TTL_MS).toISOString()},
       revoked_at = null, otp_hash = null, otp_user_id = null, otp_expires_at = null, otp_attempts = 0, otp_sent_count = 0, otp_last_sent_at = null
-    where id = ${claimId} and used_at is null returning id
+    where id = ${claimId} and used_at is null and cleanup_started_at is null
+      and exists (select 1 from looks where id = look_claims.look_id and user_id = ${CLAIM_PLACEHOLDER_USER_ID})
+    returning id
   `;
   if (!rows[0]) throw new Error("No unclaimed claim with that id.");
   await audit(sql, claimId, "reissue");
@@ -133,8 +135,8 @@ export async function listClaims(sql: Sql, now = Date.now()) {
 }
 
 /**
- * Unclaimed looks whose link expired 30+ days ago (or was revoked that long
- * ago): delete the look and its photos. Dry run unless apply is true.
+ * Unclaimed looks whose link expired 30+ days ago: delete the look and its
+ * photos. Dry run unless apply is true.
  */
 export async function cleanupClaims(sql: Sql, opts: { apply: boolean; deletePhotos: DeletePhotos; now?: number }) {
   const cutoff = new Date((opts.now ?? Date.now()) - CLAIM_CLEANUP_AFTER_MS).toISOString();
@@ -143,14 +145,28 @@ export async function cleanupClaims(sql: Sql, opts: { apply: boolean; deletePhot
     from look_claims c join looks l on l.id = c.look_id and l.user_id = ${CLAIM_PLACEHOLDER_USER_ID}
     where c.used_at is null and c.expires_at <= ${cutoff}
   `;
+  const completed: Array<{ claimId: string; lookId: string }> = [];
   if (opts.apply) {
     for (const row of rows) {
-      await opts.deletePhotos(row.image_variants_json);
-      await sql`delete from looks where id = ${row.look_id} and user_id = ${CLAIM_PLACEHOLDER_USER_ID}`;
-      await audit(sql, row.id, "cleanup");
+      // Recheck under the claim-row update lock. Reissue either wins first and
+      // refreshes the deadline, or sees cleanup_started_at and must fail.
+      const locked = await sql<{ id: string; look_id: string; image_variants_json: string | null }>`
+        update look_claims c set cleanup_started_at = coalesce(c.cleanup_started_at, now())
+        from looks l
+        where c.id = ${row.id} and c.look_id = l.id and l.user_id = ${CLAIM_PLACEHOLDER_USER_ID}
+          and c.used_at is null and c.expires_at <= ${cutoff}
+        returning c.id, c.look_id, l.image_variants_json
+      `;
+      if (!locked[0]) continue;
+      await opts.deletePhotos(locked[0].image_variants_json);
+      const deleted = await sql<{ id: string }>`delete from looks where id = ${row.look_id} and user_id = ${CLAIM_PLACEHOLDER_USER_ID} returning id`;
+      if (deleted[0]) {
+        await audit(sql, row.id, "cleanup");
+        completed.push({ claimId: row.id, lookId: row.look_id });
+      }
     }
   }
-  return { apply: opts.apply, looks: rows.map((row) => ({ claimId: row.id, lookId: row.look_id })) };
+  return { apply: opts.apply, looks: opts.apply ? completed : rows.map((row) => ({ claimId: row.id, lookId: row.look_id })) };
 }
 
 export { parseStoredLookImages };
