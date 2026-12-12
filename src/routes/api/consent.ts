@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { consentCookieLines } from "@/lib/consent/cookies";
 import { CONSENT_POLICY_VERSION, type ConsentBasis, type ConsentValue } from "@/lib/consent/policy";
+import { clearPieceVisitorCookie } from "@/server/services/piece-tracking";
 
 const VALUES = new Set<ConsentValue>(["granted", "denied"]);
 const BASES = new Set<ConsentBasis>(["explicit", "notice", "gpc"]);
@@ -37,7 +38,8 @@ export const Route = createFileRoute("/api/consent")({
           });
         }
         const at = new Date().toISOString();
-        const secure = new URL(request.url).protocol === "https:";
+        const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase();
+        const secure = new URL(request.url).protocol === "https:" || forwardedProtocol === "https";
         const headers = new Headers({
           "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store",
@@ -50,6 +52,7 @@ export const Route = createFileRoute("/api/consent")({
         })) {
           headers.append("set-cookie", line);
         }
+        if (value === "denied") headers.append("set-cookie", clearPieceVisitorCookie(secure));
         return new Response(
           JSON.stringify({
             value,

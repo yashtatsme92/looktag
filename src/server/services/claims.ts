@@ -8,6 +8,7 @@ import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
 import type { Look } from "../../lib/looks/types.ts";
 import {
   CLAIM_CODE_MAX_SENDS,
+  CLAIM_CODE_MAX_ATTEMPTS,
   CLAIM_CODE_RESEND_MS,
   CLAIM_CODE_TTL_MS,
   claimCodeRequired,
@@ -120,22 +121,24 @@ export async function sendClaimCode(
   claim: ClaimRow,
   userId: string,
   deps: { mail?: Mailer; code?: string } = {},
-): Promise<{ maskedEmail: string }> {
+): Promise<{ maskedEmail: string } | { locked: true }> {
   const code = deps.code ?? newClaimCode();
   const rows = await sql<{ id: string }>`
     update look_claims set
       otp_hash = ${hashClaimCode(claim.id, userId, code)},
       otp_user_id = ${userId},
       otp_expires_at = now() + (${CLAIM_CODE_TTL_MS}::int * interval '1 millisecond'),
-      otp_attempts = 0,
       otp_sent_count = otp_sent_count + 1,
       otp_last_sent_at = now()
     where id = ${claim.id} and used_at is null and revoked_at is null and expires_at > now()
       and otp_sent_count < ${CLAIM_CODE_MAX_SENDS}
+      and otp_attempts < ${CLAIM_CODE_MAX_ATTEMPTS}
       and (otp_last_sent_at is null or otp_last_sent_at <= now() - (${CLAIM_CODE_RESEND_MS}::int * interval '1 millisecond'))
     returning id
   `;
   if (!rows[0]) {
+    const current = await sql<{ otp_attempts: number }>`select otp_attempts from look_claims where id = ${claim.id}`;
+    if (Number(current[0]?.otp_attempts) >= CLAIM_CODE_MAX_ATTEMPTS) return { locked: true };
     if (Number(claim.otp_sent_count) >= CLAIM_CODE_MAX_SENDS) {
       throw new PublicError("Too many codes for this link. Ask us for a new link.", { status: 429 });
     }
@@ -165,6 +168,7 @@ export async function startClaim(sql: Sql, token: unknown, userId: string, deps:
     return status === "ok" ? { result: "claimed", lookId: claim.look_id } : { result: "unavailable" };
   }
   const sent = await sendClaimCode(sql, claim, userId, deps);
+  if ("locked" in sent) return { result: "code_locked" };
   return { result: "code_sent", maskedEmail: sent.maskedEmail };
 }
 
@@ -196,5 +200,6 @@ export async function resendClaimCode(sql: Sql, token: unknown, userId: string, 
   const claim = await readClaimByToken(sql, token);
   if (claimStatus(claim) !== "valid" || !claim) return { result: "unavailable" };
   const sent = await sendClaimCode(sql, claim, userId, deps);
+  if ("locked" in sent) return { result: "code_locked" };
   return { result: "code_sent", maskedEmail: sent.maskedEmail };
 }

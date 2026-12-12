@@ -274,6 +274,67 @@ describe("creator look claim", { timeout: 180_000 }, () => {
     }
   });
 
+  it("locks a claim after five wrong codes across resends", async () => {
+    const look = await admin.createClaim(sql, {
+      photo: new Uint8Array([1, 2, 3]),
+      title: "Code attempt limit",
+      pieces: [{ x: 0.3, y: 0.5, name: "Coat", url: "https://shop.example/coat" }],
+      handle: `limit${stamp}`,
+      email: `limit-${stamp}@example.com`,
+      sourceUrl: "https://social.example/limit",
+    }, {
+      now: Date.now(),
+      storePhoto: async () => ({ imageSrc: "/claim/limit.jpg", variantsJson: "" }),
+    });
+    const user = `claim-user-${stamp}`;
+    const mail = async () => {};
+    assert.equal((await claims.startClaim(sql, look.token, user, { code: "111111", mail })).result, "code_sent");
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await claims.confirmClaim(sql, look.token, user, "000000")).result, "code_wrong");
+    }
+    await sql`update look_claims set otp_last_sent_at = now() - interval '2 minutes' where id = ${look.claimId}`;
+    assert.equal((await claims.resendClaimCode(sql, look.token, user, { code: "222222", mail })).result, "code_sent");
+    assert.equal((await claims.confirmClaim(sql, look.token, user, "000000")).result, "code_wrong");
+    assert.equal((await claims.confirmClaim(sql, look.token, user, "000000")).result, "code_locked");
+    assert.equal((await claims.confirmClaim(sql, look.token, user, "222222")).result, "code_locked");
+    await sql`update look_claims set otp_last_sent_at = now() - interval '2 minutes' where id = ${look.claimId}`;
+    assert.equal((await claims.resendClaimCode(sql, look.token, user, { code: "333333", mail })).result, "code_locked");
+    assert.equal((await claims.startClaim(sql, look.token, user, { code: "333333", mail })).result, "code_locked");
+    const rows = await sql`select otp_attempts, otp_sent_count from look_claims where id = ${look.claimId}`;
+    assert.equal(rows[0].otp_attempts, 5);
+    assert.equal(rows[0].otp_sent_count, 2);
+  });
+
+  it("expires the piece visitor cookie on consent withdrawal only", async () => {
+    for (const [value, expected] of [["granted", false], ["denied", true]]) {
+      const response = await fetch(`${base}/api/consent`, {
+        method: "POST",
+        headers: { origin: base, "content-type": "application/json", "x-forwarded-proto": "https" },
+        body: JSON.stringify({ value, basis: "explicit" }),
+      });
+      assert.equal(response.status, 200);
+      const cookie = response.headers.getSetCookie().find((line) => line.startsWith("lt_piece_visitor="));
+      assert.equal(Boolean(cookie), expected);
+      if (cookie) {
+        assert.match(cookie, /^lt_piece_visitor=;/);
+        assert.match(cookie, /;\s*Path=\/api\/v1\/piece-events(?:;|$)/i);
+        assert.match(cookie, /;\s*Max-Age=0(?:;|$)/i);
+        assert.match(cookie, /;\s*HttpOnly(?:;|$)/i);
+        assert.match(cookie, /;\s*Secure(?:;|$)/i);
+      }
+    }
+  });
+
+  it("discloses the piece analytics cookie and retention on the privacy page", async () => {
+    const response = await fetch(`${base}/privacy`);
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, /lt_piece_visitor/);
+    assert.match(html, /Counts unique views of pinned pieces, only after you allow analytics/);
+    assert.match(html, /visitor identifiers used to deduplicate views are deleted after 30 days/);
+    assert.match(html, /aggregate totals are kept until the look is deleted/);
+  });
+
   it("cleans placeholder looks only 30 days after their link expires", async () => {
     const now = Date.now();
     const expired = await admin.createClaim(sql, {

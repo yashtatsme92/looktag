@@ -44,6 +44,10 @@ export function pieceVisitorCookie(token: string, secure: boolean): string {
   return `${VISITOR_COOKIE}=${token}; Path=/api/v1/piece-events; Max-Age=2592000; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
 }
 
+export function clearPieceVisitorCookie(secure: boolean): string {
+  return `${VISITOR_COOKIE}=; Path=/api/v1/piece-events; Max-Age=0; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
 export function hashVisitorId(visitorId: string): string {
   return createHash("sha256").update(visitorId, "utf8").digest("hex");
 }
