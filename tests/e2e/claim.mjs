@@ -28,7 +28,10 @@ try {
     photo: new Uint8Array([1, 2, 3]),
     title: "A coat for you",
     caption: "Ready when you are.",
-    pieces: [{ x: 0.45, y: 0.4, name: "Wool coat", url: "https://www.zalando.de/coat" }],
+    pieces: [
+      { x: 45, y: 40, name: "Wool coat", url: "https://www.zalando.de/coat" },
+      { x: 65, y: 60, name: "Scarf", url: "" },
+    ],
     handle: `claimcreator${stamp}`,
     email,
     sourceUrl: "https://social.example/claim-e2e",
@@ -42,14 +45,44 @@ try {
 
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-GB" });
+  await context.addCookies([
+    { name: "lt_consent", value: "granted", url: base },
+    { name: "lt_consent_basis", value: "explicit", url: base },
+    { name: "lt_consent_v", value: "1", url: base },
+  ]);
   const page = await context.newPage();
-  await page.goto(`${base}/preview/${claim.token}`, { waitUntil: "domcontentloaded" });
+  const requests = [];
+  page.on("request", (request) => requests.push({ url: request.url(), body: request.postData() || "" }));
+  const previewResponse = await page.goto(`${base}/preview/${claim.token}`, { waitUntil: "domcontentloaded" });
+  assert.match(previewResponse.headers()["cache-control"], /no-store/);
+  assert.equal(previewResponse.headers()["referrer-policy"], "no-referrer");
+  assert.match(previewResponse.headers()["x-robots-tag"], /noindex/);
   await page.getByText("Nothing is live yet").waitFor();
-  await page.locator(".consent-btn-ghost").first().click().catch(() => undefined);
-  const consentToast = page.getByText("Got it. Analytics stays off.");
-  await consentToast.waitFor({ state: "visible", timeout: 5000 }).catch(() => undefined);
-  await consentToast.waitFor({ state: "detached" });
   assert.equal(await page.getByRole("heading", { name: "A coat for you" }).count(), 1);
+  const coatPin = page.locator("[data-tag-pin]").filter({ hasText: "1" });
+  const scarfPin = page.locator("[data-tag-pin]").filter({ hasText: "2" });
+  assert.equal(await coatPin.getAttribute("data-image-x"), "45");
+  assert.equal(await coatPin.getAttribute("data-image-y"), "40");
+  await coatPin.click();
+  assert.equal(await coatPin.getAttribute("aria-pressed"), "true");
+  const shop = page.getByRole("link", { name: "Shop Zalando" });
+  await shop.waitFor();
+  assert.equal(await shop.getAttribute("href"), "https://www.zalando.de/coat");
+  assert.match(await shop.getAttribute("rel"), /noreferrer/);
+  await context.route("https://www.zalando.de/**", (route) => route.abort());
+  const popupPromise = page.waitForEvent("popup");
+  await shop.click();
+  await (await popupPromise).close();
+  await scarfPin.click();
+  assert.equal(await scarfPin.getAttribute("aria-pressed"), "true");
+  assert.equal(await shop.count(), 0);
+  await page.getByRole("button", { name: /Wool coat/ }).last().click();
+  assert.equal(await coatPin.getAttribute("aria-pressed"), "true");
+  await page.waitForTimeout(4200);
+  assert.equal(requests.some(({ url }) => url.includes("/api/v1/piece-events")), false);
+  assert.equal(requests.some(({ body }) => /looktag\.funnel\.(pin_tap|shop_outbound_click)/.test(body)), false);
+  const stats = await sql`select * from look_piece_daily_stats where look_id = ${claim.lookId}`;
+  assert.equal(stats.length, 0);
 
   for (const viewport of [
     { name: "desktop", width: 1280, height: 800 },

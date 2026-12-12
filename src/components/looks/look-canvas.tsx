@@ -248,6 +248,7 @@ export function LookCanvas({
             srcSet={jpegSrcSet || undefined}
             sizes={jpegSrcSet ? sizes : undefined}
             alt={title || "Look"}
+            referrerPolicy="no-referrer"
             draggable={false}
             onLoad={(event) => {
               const img = event.currentTarget;

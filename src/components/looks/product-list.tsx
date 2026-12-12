@@ -17,6 +17,8 @@ type ProductListProps = {
   primaryInDock?: boolean;
   lookSrc?: string;
   userState?: FunnelUserState;
+  /** Private previews must not emit shop events or load retailer-hosted images. */
+  privatePreview?: boolean;
 };
 
 export function ProductList({
@@ -28,6 +30,7 @@ export function ProductList({
   primaryInDock,
   lookSrc,
   userState,
+  privatePreview = false,
 }: ProductListProps) {
   if (tags.length === 0) {
     return (
@@ -50,6 +53,7 @@ export function ProductList({
           primaryInDock={primaryInDock}
           lookSrc={lookSrc}
           userState={userState}
+          privatePreview={privatePreview}
         />
       ))}
     </ul>
@@ -65,6 +69,7 @@ function ProductRow({
   primaryInDock,
   lookSrc,
   userState,
+  privatePreview,
 }: { tag: ProductTag } & Omit<ProductListProps, "tags">) {
   const stylePin = useStylePin(tag.styleId);
   const selected = tag.id === selectedId;
@@ -100,7 +105,7 @@ function ProductRow({
             lookSrc={lookSrc}
             x={tag.x}
             y={tag.y}
-            productSrc={cheap?.imageUrl}
+            productSrc={privatePreview ? undefined : cheap?.imageUrl}
             size="sm"
           />
           <span className="min-w-0 flex-1">
@@ -123,6 +128,7 @@ function ProductRow({
             lookId={lookId}
             mode={primaryInDock ? "compare" : "shop"}
             userState={userState}
+            trackClicks={!privatePreview}
           />
         ) : null}
         {selected && stylePin ? (
