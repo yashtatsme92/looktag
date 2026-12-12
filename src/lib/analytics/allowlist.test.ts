@@ -52,6 +52,19 @@ describe("analytics property allowlist", () => {
     assert.deepEqual(allowProps({ look_id: "https://evil.example/x", from: "deeplink" }), { from: "deeplink" });
   });
 
+  it("allows piece IDs and known retailer domains without URLs or personal data", () => {
+    assert.deepEqual(
+      allowProps({
+        look_id: "look-123",
+        piece_id: "piece-123",
+        retailer_domain: "www.zalando.de",
+        email: "ada@example.com",
+      }),
+      { look_id: "look-123", piece_id: "piece-123", retailer_domain: "zalando.de" },
+    );
+    assert.deepEqual(allowProps({ retailer_domain: "ada.example.com" }), {});
+  });
+
   it("identify sends the user id only", () => {
     const ids: string[] = [];
     bindAnalytics({

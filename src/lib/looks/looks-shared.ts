@@ -53,6 +53,7 @@ export type LookRow = {
   updated_at: number;
   collection_id?: string | null;
   crop_json?: string | null;
+  credit_text?: string | null;
 };
 
 const LOOK_INSERT_COLUMNS =
@@ -112,6 +113,7 @@ export function parseLook(row: LookRow): Look {
     tags,
     moods,
     collectionId: row.collection_id ? String(row.collection_id) : undefined,
+    creditText: row.credit_text ?? undefined,
   });
 }
 
@@ -309,7 +311,7 @@ export async function creatorPayload(sql: Sql, userId: string, weights: RankWeig
   if (!profile) return null;
   const lookRows = await sql<LookRow>`
     select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-           created_at, updated_at, collection_id, crop_json
+           created_at, updated_at, collection_id, crop_json, credit_text
     from looks
     where published = true and user_id = ${userId}
     order by created_at desc

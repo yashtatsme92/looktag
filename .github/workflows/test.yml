@@ -19,6 +19,8 @@ jobs:
       - run: npx tsc --noEmit
       - run: node scripts/check-provider-imports.mjs
       - run: node --test scripts/check-server-output.test.mjs
+      - run: npm run test:claims
+      - run: node --test scripts/claim-create.test.mjs
       - run: node --experimental-strip-types --test 'src/lib/**/*.test.ts' 'src/config/**/*.test.ts' 'src/server/**/*.test.ts' 'packages/shared/**/*.test.ts' 'src/components/looks/username-picker-flow.test.ts' 'src/components/looks/username-login-resume.test.ts'
       - run: npm run test:integration
 
@@ -81,6 +83,7 @@ jobs:
           npm run test:e2e:photo-sizes
           # Username required at sign-up: email form + new-account onboarding gate (local gate JWKS on :6014).
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:username
+          npm run test:e2e:claim
           npm run test:e2e:detail
           npm run test:e2e:echo
           npm run test:e2e:auth-methods

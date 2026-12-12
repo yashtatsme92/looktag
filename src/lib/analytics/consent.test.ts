@@ -91,5 +91,17 @@ describe("analytics consent gate", () => {
 
   it("keeps memory persistence for the pre-consent config", () => {
     assert.equal(posthogInitConfig(false).persistence, "memory");
+    assert.equal(posthogInitConfig(true).before_send({ properties: { $current_url: "https://example.com/preview/secret" } }), null);
+    assert.equal(
+      posthogInitConfig(true).before_send({
+        properties: { $current_url: "https://example.com/login?next=%2Fpreview%2Fsecret" },
+      }),
+      null,
+    );
+    assert.equal(
+      posthogInitConfig(true).before_send({ properties: { $referrer: "https://example.com/preview/secret" } }),
+      null,
+    );
+    assert.ok(posthogInitConfig(true).before_send({ properties: { $current_url: "https://example.com/looks/look-1" } }));
   });
 });

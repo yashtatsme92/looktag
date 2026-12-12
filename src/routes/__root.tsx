@@ -184,7 +184,7 @@ export const Route = createRootRoute({
       consentBoot: consentBoot ?? CONSENT_BOOT_FALLBACK,
     };
   },
-  head: ({ match }) => {
+  head: ({ match, matches }) => {
     const splashId = parseSplashId(match.context.splashId);
     return {
       meta: [
@@ -250,7 +250,9 @@ export const Route = createRootRoute({
       ],
       scripts: [
         { children: EARLY_CHROME_SCRIPT },
-        { type: "application/ld+json", children: serializeJsonLd(siteJsonLd(canonicalOrigin())) },
+        ...(!matches.some((routeMatch) => routeMatch.pathname.startsWith("/preview/"))
+          ? [{ type: "application/ld+json", children: serializeJsonLd(siteJsonLd(canonicalOrigin())) }]
+          : []),
       ],
     };
   },

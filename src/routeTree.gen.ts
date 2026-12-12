@@ -39,11 +39,13 @@ import { Route as CreatorsUserIdRouteImport } from './routes/creators.$userId'
 import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
 import { Route as HousesApplyRouteImport } from './routes/houses_.apply'
 import { Route as LooksLookIdRouteImport } from './routes/looks.$lookId'
+import { Route as PreviewTokenRouteImport } from './routes/preview.$token'
 import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1FeedbackRouteImport } from './routes/api/v1/feedback'
 import { Route as ApiV1LooksRouteImport } from './routes/api/v1/looks'
 import { Route as ApiV1MeRouteImport } from './routes/api/v1/me'
+import { Route as ApiV1PieceEventsRouteImport } from './routes/api/v1/piece-events'
 import { Route as HousesLabelIdCollectionIdRouteImport } from './routes/houses_.$labelId_.$collectionId'
 import { Route as LooksLookIdEditRouteImport } from './routes/looks.$lookId_.edit'
 import { Route as ApiV1FeedbackOutboxRouteImport } from './routes/api/v1/feedback.outbox'
@@ -209,6 +211,11 @@ const LooksLookIdRoute = LooksLookIdRouteImport.update({
   path: '/looks/$lookId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreviewTokenRoute = PreviewTokenRouteImport.update({
+  id: '/preview/$token',
+  path: '/preview/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
   id: '/settings/profile',
   path: '/settings/profile',
@@ -232,6 +239,11 @@ const ApiV1LooksRoute = ApiV1LooksRouteImport.update({
 const ApiV1MeRoute = ApiV1MeRouteImport.update({
   id: '/api/v1/me',
   path: '/api/v1/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1PieceEventsRoute = ApiV1PieceEventsRouteImport.update({
+  id: '/api/v1/piece-events',
+  path: '/api/v1/piece-events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HousesLabelIdCollectionIdRoute =
@@ -335,11 +347,13 @@ export interface FileRoutesByFullPath {
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/preview/$token': typeof PreviewTokenRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
+  '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
@@ -385,11 +399,13 @@ export interface FileRoutesByTo {
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/preview/$token': typeof PreviewTokenRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
+  '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
@@ -436,11 +452,13 @@ export interface FileRoutesById {
   '/houses_/$labelId': typeof HousesLabelIdRoute
   '/houses_/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
+  '/preview/$token': typeof PreviewTokenRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
+  '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses_/$labelId_/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId_/edit': typeof LooksLookIdEditRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
@@ -488,11 +506,13 @@ export interface FileRouteTypes {
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
+    | '/preview/$token'
     | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
     | '/api/v1/me'
+    | '/api/v1/piece-events'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/api/v1/feedback/outbox'
@@ -538,11 +558,13 @@ export interface FileRouteTypes {
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
+    | '/preview/$token'
     | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
     | '/api/v1/me'
+    | '/api/v1/piece-events'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/api/v1/feedback/outbox'
@@ -588,11 +610,13 @@ export interface FileRouteTypes {
     | '/houses_/$labelId'
     | '/houses_/apply'
     | '/looks/$lookId'
+    | '/preview/$token'
     | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
     | '/api/v1/looks'
     | '/api/v1/me'
+    | '/api/v1/piece-events'
     | '/houses_/$labelId_/$collectionId'
     | '/looks/$lookId_/edit'
     | '/api/v1/feedback/outbox'
@@ -639,11 +663,13 @@ export interface RootRouteChildren {
   HousesLabelIdRoute: typeof HousesLabelIdRoute
   HousesApplyRoute: typeof HousesApplyRoute
   LooksLookIdRoute: typeof LooksLookIdRoute
+  PreviewTokenRoute: typeof PreviewTokenRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1FeedbackRoute: typeof ApiV1FeedbackRouteWithChildren
   ApiV1LooksRoute: typeof ApiV1LooksRouteWithChildren
   ApiV1MeRoute: typeof ApiV1MeRouteWithChildren
+  ApiV1PieceEventsRoute: typeof ApiV1PieceEventsRoute
   HousesLabelIdCollectionIdRoute: typeof HousesLabelIdCollectionIdRoute
   LooksLookIdEditRoute: typeof LooksLookIdEditRoute
   HousesLabelIdCollectionIdStyleIdRoute: typeof HousesLabelIdCollectionIdStyleIdRoute
@@ -861,6 +887,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LooksLookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preview/$token': {
+      id: '/preview/$token'
+      path: '/preview/$token'
+      fullPath: '/preview/$token'
+      preLoaderRoute: typeof PreviewTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/profile': {
       id: '/settings/profile'
       path: '/settings/profile'
@@ -894,6 +927,13 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/me'
       fullPath: '/api/v1/me'
       preLoaderRoute: typeof ApiV1MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/piece-events': {
+      id: '/api/v1/piece-events'
+      path: '/api/v1/piece-events'
+      fullPath: '/api/v1/piece-events'
+      preLoaderRoute: typeof ApiV1PieceEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/houses_/$labelId_/$collectionId': {
@@ -1100,11 +1140,13 @@ const rootRouteChildren: RootRouteChildren = {
   HousesLabelIdRoute: HousesLabelIdRoute,
   HousesApplyRoute: HousesApplyRoute,
   LooksLookIdRoute: LooksLookIdRoute,
+  PreviewTokenRoute: PreviewTokenRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1FeedbackRoute: ApiV1FeedbackRouteWithChildren,
   ApiV1LooksRoute: ApiV1LooksRouteWithChildren,
   ApiV1MeRoute: ApiV1MeRouteWithChildren,
+  ApiV1PieceEventsRoute: ApiV1PieceEventsRoute,
   HousesLabelIdCollectionIdRoute: HousesLabelIdCollectionIdRoute,
   LooksLookIdEditRoute: LooksLookIdEditRoute,
   HousesLabelIdCollectionIdStyleIdRoute: HousesLabelIdCollectionIdStyleIdRoute,

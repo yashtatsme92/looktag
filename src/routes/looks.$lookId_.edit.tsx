@@ -7,6 +7,7 @@ import { LookEditor } from "@/components/looks/look-editor";
 import { Button } from "@/components/ui/button";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { isUnauthorized } from "@/lib/looks/api";
+import { getMyUnpublishedLook } from "@/lib/claims/owner-api";
 import { leaveEditMode } from "@/lib/nav/back";
 import { ownsLook, type Look } from "@/lib/looks/types";
 import { useLook, useLooksStore } from "@/lib/looks/store";
@@ -23,6 +24,8 @@ function EditLook() {
   const navigate = useNavigate();
   const router = useRouter();
   const [look, setLook] = useState<Look | null>(null);
+  const [ownerLookLoaded, setOwnerLookLoaded] = useState(false);
+  const [unpublishedOwnerUserId, setUnpublishedOwnerUserId] = useState<string | null>(null);
   const lookPath = `/looks/${lookId}`;
 
   function leaveLook() {
@@ -40,7 +43,40 @@ function EditLook() {
     }
   }, [stored, look]);
 
-  if (isPending || !hydrated || (stored && !look)) {
+  useEffect(() => {
+    if (!user || (unpublishedOwnerUserId && unpublishedOwnerUserId !== user.id)) {
+      if (unpublishedOwnerUserId) {
+        setLook(null);
+        setUnpublishedOwnerUserId(null);
+        setOwnerLookLoaded(false);
+      }
+      return;
+    }
+    if (!hydrated || stored || ownerLookLoaded) return;
+    let active = true;
+    void getMyUnpublishedLook({ data: lookId })
+      .then((ownedLook) => {
+        if (active && ownedLook) {
+          setLook(ownedLook);
+          setUnpublishedOwnerUserId(user.id);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setOwnerLookLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hydrated, lookId, ownerLookLoaded, stored, unpublishedOwnerUserId, user]);
+
+  if (
+    isPending ||
+    !hydrated ||
+    (stored && !look) ||
+    (user && !stored && !ownerLookLoaded) ||
+    (unpublishedOwnerUserId && user?.id !== unpublishedOwnerUserId)
+  ) {
     return (
       <AppShell title="Edit" backTo={lookPath} onBack={leaveLook}>
         <Skeleton className="h-80 rounded-xl" />
@@ -62,7 +98,7 @@ function EditLook() {
     );
   }
 
-  if (!stored || !look) {
+  if (!look) {
     return (
       <AppShell title="Edit" backTo="/">
         <h1 className="font-display text-4xl">Look not found</h1>
@@ -105,7 +141,7 @@ function EditLook() {
           try {
             await replaceLook({ ...look, userId: user.id, updatedAt: Date.now() });
             toast.success("Look updated");
-            leaveLook();
+            if (!unpublishedOwnerUserId) leaveLook();
           } catch (error) {
             if (isUnauthorized(error)) {
               toast.error("Sign in to edit this look.");

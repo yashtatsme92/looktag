@@ -1,5 +1,6 @@
 import { FEED_FEATURES, type FeedFeatureKey } from "../home/engagement.ts";
 import { AI_REFERRAL_HOSTS } from "./ai-referrer.ts";
+import { RETAILERS } from "@looktag/shared/retailers";
 
 const ENUMS = {
   source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin", "footer"]),
@@ -47,9 +48,17 @@ export function allowProps(input: Record<string, unknown> | undefined): AllowedP
       continue;
     }
     if (typeof raw !== "string") continue;
-    if (forbiddenValue(raw) && key !== "feed_features") continue;
+    if (forbiddenValue(raw) && key !== "feed_features" && key !== "retailer_domain") continue;
     if (key === "look_id") {
       if (/^[A-Za-z0-9_-]{1,80}$/.test(raw)) out.look_id = raw;
+      continue;
+    }
+    if (key === "piece_id") {
+      if (/^[A-Za-z0-9_-]{1,128}$/.test(raw)) out.piece_id = raw;
+      continue;
+    }
+    if (key === "retailer_domain") {
+      if (isValidRetailerDomain(raw)) out.retailer_domain = raw.toLowerCase().replace(/^www\./, "");
       continue;
     }
     if (key === "app_version") {
@@ -72,6 +81,11 @@ export function allowProps(input: Record<string, unknown> | undefined): AllowedP
     if (allowed?.has(raw as never)) out[key] = raw;
   }
   return out;
+}
+
+export function isValidRetailerDomain(raw: string): boolean {
+  const host = raw.trim().toLowerCase().replace(/^www\./, "");
+  return RETAILERS.some((retailer) => retailer.domains.includes(host));
 }
 
 export function isFeedFeatureKey(value: string): value is FeedFeatureKey {

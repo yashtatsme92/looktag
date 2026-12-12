@@ -1,0 +1,171 @@
+import { useState, type FormEvent } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { AppShell } from "@/components/layout/app-shell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { beginClaim, getClaimPreview, resendClaimVerification, verifyClaimCode } from "@/lib/claims/api";
+import { userMessage } from "@/lib/errors/user-message";
+
+const neutralUnavailable = "This link is no longer available. Ask the person who shared it for a new one.";
+
+export const Route = createFileRoute("/preview/$token")({
+  ssr: true,
+  loader: ({ params }) => getClaimPreview({ data: params.token }),
+  headers: () => ({
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow, noarchive",
+  }),
+  head: () => ({
+    meta: [
+      { title: "A look made for you · Looktag" },
+      { name: "description", content: "A creator has made a look for you on Looktag." },
+      { name: "robots", content: "noindex, nofollow, noarchive" },
+      { property: "og:image", content: "/og.jpg" },
+    ],
+  }),
+  component: ClaimPreview,
+});
+
+function ClaimPreview() {
+  const { token } = Route.useParams();
+  const preview = Route.useLoaderData();
+  const { user, isPending } = useCurrentUserState();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState("");
+
+  if (preview.status !== "valid") {
+    return (
+      <AppShell title="A look for you">
+        <div className="mx-auto max-w-xl px-4 py-10 text-center">
+          <h1 className="font-display text-4xl">This look is unavailable</h1>
+          <p className="mt-3 text-muted-foreground">{neutralUnavailable}</p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  async function claim() {
+    if (!user || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await beginClaim({ data: { token } });
+      if (result.result === "claimed") {
+        await navigate({ to: "/looks/$lookId/edit", params: { lookId: result.lookId }, replace: true });
+      } else if (result.result === "code_sent") {
+        setNeedsCode(true);
+        setMessage(`Enter the 6-digit code sent to ${result.maskedEmail}.`);
+      } else {
+        setError(neutralUnavailable);
+      }
+    } catch (failure) {
+      setError(userMessage(failure, "Could not start the claim. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCode(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await verifyClaimCode({ data: { token, code } });
+      if (result.result === "claimed") {
+        await navigate({ to: "/looks/$lookId/edit", params: { lookId: result.lookId }, replace: true });
+      } else if (result.result === "code_wrong") {
+        setError("That code did not match. Check it and try again.");
+      } else if (result.result === "code_expired") {
+        setError("That code has expired. Request a new one.");
+      } else {
+        setError(neutralUnavailable);
+      }
+    } catch (failure) {
+      setError(userMessage(failure, "Could not verify the code. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resend() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await resendClaimVerification({ data: { token } });
+      if (result.result === "code_sent") setMessage(`A new code was sent to ${result.maskedEmail}.`);
+      else setError(neutralUnavailable);
+    } catch (failure) {
+      setError(userMessage(failure, "Could not send another code yet."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const { look, credit, maskedEmail } = preview;
+  return (
+    <AppShell title="A look for you" header="bar">
+      <main className="mx-auto w-full max-w-3xl px-4 py-8">
+        <h1 className="font-display text-4xl">{look.title}</h1>
+        <p className="mt-2 text-muted-foreground">A look made for you by {look.creator}</p>
+        <img
+          className="mt-6 max-h-[65vh] w-full rounded-2xl bg-muted object-contain"
+          src={look.images?.detail ?? look.imageSrc}
+          alt={look.title}
+          referrerPolicy="no-referrer"
+        />
+        {look.caption ? <p className="mt-4 whitespace-pre-wrap">{look.caption}</p> : null}
+        <div className="mt-5 space-y-3">
+          {look.tags.map((piece) => (
+            <div key={piece.id} className="rounded-xl border border-border p-3">
+              <p className="font-medium">{piece.name}</p>
+              {piece.brand ? <p className="text-sm text-muted-foreground">{piece.brand}</p> : null}
+            </div>
+          ))}
+        </div>
+        {credit ? <p className="mt-5 text-sm text-muted-foreground">{credit}</p> : null}
+        <p className="mt-8 font-display text-2xl">Nothing is live yet</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Claim this look to review it privately. It will stay unpublished until you choose to publish it.
+        </p>
+        {isPending ? null : user ? (
+          needsCode ? (
+            <form className="mt-5 max-w-sm space-y-3" onSubmit={(event) => void submitCode(event)}>
+              <label className="block text-sm" htmlFor="claim-code">
+                {message || `Enter the code sent to ${maskedEmail}.`}
+              </label>
+              <Input
+                id="claim-code"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+              />
+              <div className="flex gap-2">
+                <Button type="submit" disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Verify code"}</Button>
+                <Button type="button" variant="outline" disabled={busy} onClick={() => void resend()}>Resend code</Button>
+              </div>
+            </form>
+          ) : (
+            <Button className="mt-5" disabled={busy} onClick={() => void claim()}>
+              {busy ? "Preparing…" : "Claim this look"}
+            </Button>
+          )
+        ) : (
+          <Button asChild className="mt-5">
+            <Link to="/login" search={{ next: `/preview/${token}` }}>Sign in to claim this look</Link>
+          </Button>
+        )}
+        {error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
+      </main>
+    </AppShell>
+  );
+}

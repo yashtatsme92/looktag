@@ -41,6 +41,7 @@ import { useLooksStore } from "@/lib/looks/store";
 import type { Look, ProductTag } from "@/lib/looks/types";
 import { chromeLayout } from "@/lib/pwa/use-wide-layout";
 import { useSettingsStore } from "@/lib/settings/store";
+import { recordPieceSaves, trackPieceTap } from "@/lib/looks/piece-tracking";
 
 const FLAG_PHONE_QUERY = "(max-width: 767px)";
 
@@ -296,7 +297,8 @@ export function LookPlate({
       tagId: id,
       userState,
     });
-    track("pin_tapped", { look_id: look.id });
+    const piece = look.tags.find((tag) => tag.id === id);
+    trackPieceTap(look, piece);
   }
 
   function startEcho() {
@@ -328,6 +330,7 @@ export function LookPlate({
         .then((next) => {
           if (next === "guest") return;
           track(next ? "look_saved" : "look_unsaved");
+          if (next) recordPieceSaves(look);
           toast.success(next ? "Saved" : "Removed from wardrobe");
         })
         .catch(() => undefined);
@@ -586,6 +589,7 @@ export function LookPlate({
         </div>
       </header>
       <div className="look-plate-meta">
+        {look.creditText ? <p className="text-xs text-muted-foreground">{look.creditText}</p> : null}
         {kicker || (feedFollow && look.userId) ? (
           <span className="echo-kicker-row">
             {kicker ? (

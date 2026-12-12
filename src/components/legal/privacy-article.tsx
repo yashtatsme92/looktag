@@ -71,6 +71,7 @@ export function PrivacyArticle({ email }: { email: string }) {
       <p>Analytics, only with your choice</p>
       <ul>
         <li>If analytics is on, PostHog records the pages and looks you open; taps like Save, Follow, Shop and Share; steps in Create; device type, browser, screen size and page speed; and errors the app runs into. If you're signed in, events carry your Looktag account ID, never your name or email.</li>
+        <li>We also keep daily totals of views, saves and clicks for each pinned piece; visitor identifiers used to deduplicate views are deleted after 30 days when tracking activity occurs, while the aggregate totals are kept until the look is deleted.</li>
         <li>We don't use session recording, ad trackers or advertising profiles.</li>
       </ul>
 
@@ -120,6 +121,7 @@ export function PrivacyArticle({ email }: { email: string }) {
           <tr><td>lt_consent (+ lt_consent_at, lt_consent_basis, lt_consent_v)</td><td>Remembers your analytics choice (essential)</td><td>12 months</td></tr>
           <tr><td>Device storage (looktag-saved-v1, looktag-followed-*, looktag-create-draft-v1 and others)</td><td>Saves, follows, drafts and feed state on this device (essential to the features)</td><td>Until you clear them</td></tr>
           <tr><td>ph_* (PostHog)</td><td>Analytics, only after you allow it</td><td>Up to 1 year (PostHog default)</td></tr>
+          <tr><td>lt_piece_visitor</td><td>Counts unique views of pinned pieces, only after you allow analytics</td><td>30 days</td></tr>
         </tbody>
       </table>
 

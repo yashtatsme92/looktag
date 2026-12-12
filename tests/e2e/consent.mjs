@@ -382,6 +382,14 @@ async function euGate(browser) {
     await bannerText(page);
     await sleep(1500);
     check("EU before choice sends nothing", hits.length === 0, String(hits.length));
+    await context.addCookies([{
+      name: "lt_piece_visitor",
+      value: "test-visitor",
+      domain: new URL(origin).hostname,
+      path: "/api/v1/piece-events",
+      httpOnly: true,
+      sameSite: "Lax",
+    }]);
     await page.locator("[data-consent-banner] button", { hasText: "Decline" }).click();
     await page.locator("[data-consent-banner]").waitFor({ state: "detached" });
     await sleep(500);
@@ -389,6 +397,7 @@ async function euGate(browser) {
     const consent = cookies.find((cookie) => cookie.name === "lt_consent");
     const basis = cookies.find((cookie) => cookie.name === "lt_consent_basis");
     check("decline sets denied explicit", consent?.value === "denied" && basis?.value === "explicit", `lt_consent=${consent?.value} basis=${basis?.value}`);
+    check("decline clears piece visitor cookie", !cookies.some((cookie) => cookie.name === "lt_piece_visitor"));
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector("#native-screen");
     await sleep(800);

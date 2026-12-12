@@ -40,6 +40,7 @@ import { settleLoad } from "@/lib/loading/test-delay";
 import { useOverlay } from "@/lib/overlay/use-overlay";
 import { chromeLayout } from "@/lib/pwa/use-wide-layout";
 import { cn } from "@/lib/utils";
+import { recordPieceSaves, trackPieceTap } from "@/lib/looks/piece-tracking";
 
 export function WideLook({
   look,
@@ -107,7 +108,8 @@ export function WideLook({
       tagId: id,
       userState,
     });
-    track("pin_tapped", { look_id: look.id });
+    const piece = look.tags.find((tag) => tag.id === id);
+    trackPieceTap(look, piece);
   }
 
   function startEcho() {
@@ -167,6 +169,7 @@ export function WideLook({
         .then((next) => {
           if (next === "guest") return;
           track(next ? "look_saved" : "look_unsaved");
+          if (next) recordPieceSaves(look);
           toast.success(next ? "Saved" : "Removed from wardrobe");
         })
         .catch(() => undefined);
@@ -242,6 +245,7 @@ export function WideLook({
           </div>
           <aside className="wide-panel" aria-label="Shop">
             <div className="wide-panel-hd">
+              {look.creditText ? <p className="text-xs text-muted-foreground">{look.creditText}</p> : null}
               <span className="echo-kicker-row">
                 {look.userId ? (
                   <CreatorLink userId={look.userId} handle={look.creatorHandle} className="wide-kicker wide-kicker-link">

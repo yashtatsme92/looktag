@@ -14,6 +14,7 @@ import { getLookById } from "@/lib/looks/api";
 import { useLook } from "@/lib/looks/store";
 import { ownsLook } from "@/lib/looks/types";
 import { recordShareView } from "@/lib/share/api";
+import { recordPieceViews } from "@/lib/looks/piece-tracking";
 import {
   lookShareMeta,
   notFoundShareHead,
@@ -63,6 +64,7 @@ function LookPage() {
     const from =
       typeof document === "undefined" ? "deeplink" : lookViewFrom(document.referrer, window.location.origin);
     track("look_viewed", { look_id: look.id, from });
+    recordPieceViews(look);
   }, [look?.id]);
 
   if (!look) {
