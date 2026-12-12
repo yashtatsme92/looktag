@@ -5,6 +5,7 @@ import { readBootFromDocument, mirrorConsentCache } from "../consent/client";
 import { consentView } from "../consent/policy";
 import { enabledFeedFeatures, surfaceFrom } from "./context";
 import { configureAnalytics } from "./runtime";
+import { isPrivateClaimsPath } from "./config";
 
 function pageConsent(): string | null {
   if (typeof document === "undefined") return null;
@@ -36,6 +37,9 @@ export function installAnalyticsReaders(): void {
  * Called only after the key and lt_consent=granted both pass.
  */
 export function bootAnalyticsFromEnv(): Promise<boolean> {
+  if (typeof window !== "undefined" && isPrivateClaimsPath(window.location.pathname)) {
+    return Promise.resolve(false);
+  }
   const key = String(import.meta.env.VITE_POSTHOG_KEY ?? "").trim();
   return bootAnalytics({
     key,

@@ -96,6 +96,7 @@ function observeVitals() {
   if (typeof PerformanceObserver === "undefined") return;
   try {
     const lcp = new PerformanceObserver((list) => {
+      if (privateClaimsTelemetry(window.location.pathname)) return;
       const entry = list.getEntries().at(-1);
       if (!entry) return;
       recordMetric("browser.largest_contentful_paint", Math.round(entry.startTime), {
@@ -110,6 +111,7 @@ function observeVitals() {
   try {
     let cls = 0;
     const shift = new PerformanceObserver((list) => {
+      if (privateClaimsTelemetry(window.location.pathname)) return;
       for (const entry of list.getEntries() as Array<PerformanceEntry & { value?: number; hadRecentInput?: boolean }>) {
         if (entry.hadRecentInput) continue;
         cls += entry.value ?? 0;
