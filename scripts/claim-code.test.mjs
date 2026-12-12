@@ -55,3 +55,25 @@ it("does not consume a code send when the mailer throws", async () => {
   );
   assert.deepEqual(state, { otp_sent_count: 0, otp_last_sent_at: null, otp_hash: null });
 });
+
+it("reports a delivered code even if recording the audit event fails", async () => {
+  const sql = async (strings) => {
+    if (strings.join("?").includes("with previous as")) {
+      return [{ otp_hash: null, otp_user_id: null, otp_expires_at: null, otp_last_sent_at: null, reserved_at: "2026-01-01 00:00:00+00" }];
+    }
+    throw new Error("audit failed");
+  };
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    const result = await sendClaimCode(
+      sql,
+      { id: "claim", token_hash: "hash", target_email: "creator@example.com" },
+      "user",
+      { code: "123456", mail: async () => {} },
+    );
+    assert.ok(result.maskedEmail);
+  } finally {
+    console.error = originalError;
+  }
+});

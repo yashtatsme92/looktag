@@ -182,7 +182,11 @@ export async function sendClaimCode(
     `;
     throw new PublicError("Could not send the verification code. Please try again.", { status: 502 });
   }
-  await logEvent(sql, claim.id, "otp_sent", userId);
+  try {
+    await logEvent(sql, claim.id, "otp_sent", userId);
+  } catch {
+    console.error("[claim] Could not record code delivery.");
+  }
   return { maskedEmail: maskEmail(claim.target_email) };
 }
 
