@@ -7,6 +7,7 @@ import { shareKindFromPath } from "@/lib/share-meta";
 import { ingestClientSignals } from "./api";
 import { installTraceparentFetch } from "./client-fetch";
 import { emitLog, flushSignals, recordMetric, setTelemetrySink, startSpan } from "./runtime";
+import { privateClaimsTelemetry } from "./claims-privacy";
 
 export function TelemetryProvider({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -36,6 +37,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (privateClaimsTelemetry(pathname)) return;
     const surface = layoutSurface();
     const chrome = chromeLayout();
     const span = startSpan("ui.navigation", {
@@ -66,12 +68,14 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function onError(event: ErrorEvent) {
+      if (privateClaimsTelemetry(window.location.pathname, event.message)) return;
       emitLog("ERROR", event.message || "Unhandled error", {
         attributes: { [ATTR_URL_PATH]: window.location.pathname, "error.type": "ErrorEvent" },
       });
     }
     function onRejection(event: PromiseRejectionEvent) {
       const message = event.reason instanceof Error ? event.reason.message : String(event.reason || "rejection");
+      if (privateClaimsTelemetry(window.location.pathname, message)) return;
       emitLog("ERROR", message.slice(0, 280), {
         attributes: { [ATTR_URL_PATH]: window.location.pathname, "error.type": "unhandledrejection" },
       });
@@ -92,6 +96,7 @@ function observeVitals() {
   if (typeof PerformanceObserver === "undefined") return;
   try {
     const lcp = new PerformanceObserver((list) => {
+      if (privateClaimsTelemetry(window.location.pathname)) return;
       const entry = list.getEntries().at(-1);
       if (!entry) return;
       recordMetric("browser.largest_contentful_paint", Math.round(entry.startTime), {
@@ -106,6 +111,7 @@ function observeVitals() {
   try {
     let cls = 0;
     const shift = new PerformanceObserver((list) => {
+      if (privateClaimsTelemetry(window.location.pathname)) return;
       for (const entry of list.getEntries() as Array<PerformanceEntry & { value?: number; hadRecentInput?: boolean }>) {
         if (entry.hadRecentInput) continue;
         cls += entry.value ?? 0;

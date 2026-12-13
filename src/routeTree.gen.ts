@@ -26,6 +26,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as AdminClaimsRouteImport } from './routes/admin_.claims'
 import { Route as AdminFeedRouteImport } from './routes/admin_.feed'
 import { Route as AdminHousesRouteImport } from './routes/admin_.houses'
 import { Route as AdminLookRouteImport } from './routes/admin_.look'
@@ -144,6 +145,11 @@ const TermsRoute = TermsRouteImport.update({
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminClaimsRoute = AdminClaimsRouteImport.update({
+  id: '/admin_/claims',
+  path: '/admin/claims',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminFeedRoute = AdminFeedRouteImport.update({
@@ -334,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/claims': typeof AdminClaimsRoute
   '/admin/feed': typeof AdminFeedRoute
   '/admin/houses': typeof AdminHousesRoute
   '/admin/look': typeof AdminLookRoute
@@ -386,6 +393,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/claims': typeof AdminClaimsRoute
   '/admin/feed': typeof AdminFeedRoute
   '/admin/houses': typeof AdminHousesRoute
   '/admin/look': typeof AdminLookRoute
@@ -439,6 +447,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin_/claims': typeof AdminClaimsRoute
   '/admin_/feed': typeof AdminFeedRoute
   '/admin_/houses': typeof AdminHousesRoute
   '/admin_/look': typeof AdminLookRoute
@@ -493,6 +502,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/welcome'
+    | '/admin/claims'
     | '/admin/feed'
     | '/admin/houses'
     | '/admin/look'
@@ -545,6 +555,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/welcome'
+    | '/admin/claims'
     | '/admin/feed'
     | '/admin/houses'
     | '/admin/look'
@@ -597,6 +608,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/welcome'
+    | '/admin_/claims'
     | '/admin_/feed'
     | '/admin_/houses'
     | '/admin_/look'
@@ -650,6 +662,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
+  AdminClaimsRoute: typeof AdminClaimsRoute
   AdminFeedRoute: typeof AdminFeedRoute
   AdminHousesRoute: typeof AdminHousesRoute
   AdminLookRoute: typeof AdminLookRoute
@@ -794,6 +807,13 @@ declare module '@tanstack/react-router' {
       path: '/welcome'
       fullPath: '/welcome'
       preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/claims': {
+      id: '/admin_/claims'
+      path: '/admin/claims'
+      fullPath: '/admin/claims'
+      preLoaderRoute: typeof AdminClaimsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/feed': {
@@ -1127,6 +1147,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
+  AdminClaimsRoute: AdminClaimsRoute,
   AdminFeedRoute: AdminFeedRoute,
   AdminHousesRoute: AdminHousesRoute,
   AdminLookRoute: AdminLookRoute,

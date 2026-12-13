@@ -55,6 +55,7 @@ export function PieceThumb({ lookSrc, x = 50, y = 50, productSrc, size = "md", a
         <img
           src={lookSrc}
           alt=""
+          referrerPolicy="no-referrer"
           draggable={false}
           className="pointer-events-none absolute max-w-none object-cover"
           style={

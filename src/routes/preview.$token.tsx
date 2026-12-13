@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
+import { LookCanvas } from "@/components/looks/look-canvas";
+import { ProductList } from "@/components/looks/product-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -38,6 +40,7 @@ function ClaimPreview() {
   const [busy, setBusy] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (preview.status !== "valid") {
     return (
@@ -110,25 +113,31 @@ function ClaimPreview() {
   }
 
   const { look, credit, maskedEmail } = preview;
+  const imageSrc = look.images?.original || look.imageSrc;
   return (
     <AppShell title="A look for you" header="bar">
       <main className="mx-auto w-full max-w-3xl px-4 py-8">
         <h1 className="font-display text-4xl">{look.title}</h1>
         <p className="mt-2 text-muted-foreground">A look made for you by {look.creator}</p>
-        <img
-          className="mt-6 max-h-[65vh] w-full rounded-2xl bg-muted object-contain"
-          src={look.images?.detail ?? look.imageSrc}
-          alt={look.title}
-          referrerPolicy="no-referrer"
+        <LookCanvas
+          className="mt-6 w-full rounded-2xl"
+          imageSrc={imageSrc}
+          title={look.title}
+          tags={look.tags}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onHiddenPieces={() => document.getElementById("preview-pieces")?.scrollIntoView({ behavior: "smooth" })}
         />
         {look.caption ? <p className="mt-4 whitespace-pre-wrap">{look.caption}</p> : null}
-        <div className="mt-5 space-y-3">
-          {look.tags.map((piece) => (
-            <div key={piece.id} className="rounded-xl border border-border p-3">
-              <p className="font-medium">{piece.name}</p>
-              {piece.brand ? <p className="text-sm text-muted-foreground">{piece.brand}</p> : null}
-            </div>
-          ))}
+        <div id="preview-pieces" className="mt-5">
+          <ProductList
+            tags={look.tags}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            shoppable
+            lookSrc={imageSrc}
+            privatePreview
+          />
         </div>
         {credit ? <p className="mt-5 text-sm text-muted-foreground">{credit}</p> : null}
         <p className="mt-8 font-display text-2xl">Nothing is live yet</p>

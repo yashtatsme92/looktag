@@ -13,9 +13,10 @@ type ShopOffersProps = {
   /** `shop` = primary Shop CTA + optional Compare. `compare` = retailer list only (dock owns Shop). */
   mode?: "shop" | "compare";
   userState?: FunnelUserState;
+  trackClicks?: boolean;
 };
 
-export function ShopOffers({ tag, lookId, mode = "shop", userState }: ShopOffersProps) {
+export function ShopOffers({ tag, lookId, mode = "shop", userState, trackClicks = true }: ShopOffersProps) {
   const offers = sortedOffers(tag).filter((offer) => offer.url);
   const cheap = cheapestOffer(tag);
   const target = shopTarget(tag);
@@ -36,7 +37,7 @@ export function ShopOffers({ tag, lookId, mode = "shop", userState }: ShopOffers
           rel="noreferrer"
           className="flex h-11 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           onClick={() =>
-            recordOutboundShopClick({
+            trackClicks && recordOutboundShopClick({
               cheapest: Boolean(target.cheapest),
               chrome: chromeLayout(),
               lookId,
@@ -80,7 +81,7 @@ export function ShopOffers({ tag, lookId, mode = "shop", userState }: ShopOffers
                       rel="noreferrer"
                       className="flex h-11 items-center gap-3 rounded-md border border-border px-3 text-sm transition-colors hover:bg-muted/60"
                       onClick={() =>
-                        recordOutboundShopClick({
+                        trackClicks && recordOutboundShopClick({
                           cheapest,
                           chrome: chromeLayout(),
                           lookId,

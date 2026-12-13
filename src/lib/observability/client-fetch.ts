@@ -1,5 +1,6 @@
 import { formatTraceparent } from "./model.ts";
 import { currentClientSpan, startSpan } from "./runtime.ts";
+import { privateClaimsTelemetry } from "./claims-privacy.ts";
 
 export function installTraceparentFetch(): {
   restore: () => void;
@@ -9,7 +10,9 @@ export function installTraceparentFetch(): {
   let suppressedSpans = 0;
   const tracedFetch: typeof window.fetch = async (input, init) => {
     const parent = currentClientSpan();
-    if (!parent || suppressedSpans > 0) return originalFetch.call(window, input, init);
+    if (!parent || suppressedSpans > 0 || privateClaimsTelemetry(window.location.pathname)) {
+      return originalFetch.call(window, input, init);
+    }
 
     let url: URL;
     try {
@@ -18,7 +21,9 @@ export function installTraceparentFetch(): {
     } catch {
       return originalFetch.call(window, input, init);
     }
-    if (url.origin !== window.location.origin) return originalFetch.call(window, input, init);
+    if (url.origin !== window.location.origin || privateClaimsTelemetry(url.pathname)) {
+      return originalFetch.call(window, input, init);
+    }
 
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
     const span = startSpan("http.client", {

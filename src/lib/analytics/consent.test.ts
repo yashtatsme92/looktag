@@ -102,6 +102,14 @@ describe("analytics consent gate", () => {
       posthogInitConfig(true).before_send({ properties: { $referrer: "https://example.com/preview/secret" } }),
       null,
     );
+    assert.equal(
+      posthogInitConfig(true).before_send({ properties: { $current_url: "https://example.com/admin/claims" } }),
+      null,
+    );
+    assert.equal(
+      posthogInitConfig(true).before_send({ properties: { $referrer: "https://example.com/admin/claims" } }),
+      null,
+    );
     assert.ok(posthogInitConfig(true).before_send({ properties: { $current_url: "https://example.com/looks/look-1" } }));
   });
 });
