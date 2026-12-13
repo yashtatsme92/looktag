@@ -1,0 +1,18 @@
+{
+ "status": "passed",
+ "counts": {
+  "total": 64,
+  "passed": 64,
+  "knownFail": 0,
+  "failed": 0,
+  "unexpectedPass": 0,
+  "skipped": 0,
+  "flaky": 0
+ },
+ "newDrift": [],
+ "fixed": [],
+ "screenshots": [],
+ "errors": [],
+ "known": {},
+ "violations": []
+}

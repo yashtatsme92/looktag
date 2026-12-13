@@ -1,0 +1,7 @@
+--- a/.gitignore
++++ b/.gitignore
+@@
+ screenshots
++test-results
++playwright-report
+ artifacts

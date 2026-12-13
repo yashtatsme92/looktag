@@ -1,0 +1,258 @@
+# Looktag visual suite: FAILED
+
+Tests: 773 | passed 316 | known issues (expected failures) 254 | new failures 203 | fixed known issues (unexpected passes) 0 | flaky 0 | skipped 0
+
+## New drift: these break a design rule and are not in the known-issues map (229)
+- [spacing-scale] Home / Looks @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Home / Looks @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Home / Looks @ tablet-834: content ends 0px from the right edge, expected 24
+- [gutter] Home / Looks @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Home / Looks @ desktop-1194: content ends 0px from the right edge, expected 32
+- [gutter] Home / Looks @ desktop-1440: content starts 20px from the left edge, expected 80
+- [gutter] Home / Looks @ desktop-1440: content ends 0px from the right edge, expected 80
+- [logo-edge] Home / Looks @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Home / Looks @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] Home / Looks @ desktop-1440: content starts at 20px but the header logo starts at 80px
+- [spacing-scale] Echo lane @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [page-top] Home / Looks @ desktop-1194: first line sits 0px below the app bar, expected 32
+- [page-top] Home / Looks @ tablet-834: first line sits 0px below the app bar, expected 32
+- [page-top] Home / Looks @ desktop-1440: first line sits 0px below the app bar, expected 32
+- [spacing-scale] Look detail @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [footer-gap] Home / Looks @ desktop-1194: the footer links start 102px below the last content (article.wide-tile), expected 48
+- [footer-gap] Home / Looks @ tablet-834: the footer links start 94px below the last content (article.wide-tile), expected 48
+- [footer-gap] Home / Looks @ desktop-1440: the footer links start 102px below the last content (article.wide-tile), expected 48
+- [gutter] Creator profile @ phone-390: content starts 20px from the left edge, expected 16
+- [spacing-scale] Home / Looks @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Home / Looks @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Home / Looks @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [footer-gap] Creator profile @ phone-390: the footer links start 30px below the last content (div.grid.grid-cols-2), expected 24
+- [spacing-scale] Creator profile @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Echo lane @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Echo lane @ tablet-834: content ends 0px from the right edge, expected 24
+- [gutter] Echo lane @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Echo lane @ desktop-1194: content ends 0px from the right edge, expected 32
+- [gutter] Echo lane @ desktop-1440: content starts 20px from the left edge, expected 80
+- [gutter] Echo lane @ desktop-1440: content ends 0px from the right edge, expected 80
+- [gutter] Creator not found @ phone-390: content starts 20px from the left edge, expected 16
+- [logo-edge] Echo lane @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Echo lane @ desktop-1440: content starts at 20px but the header logo starts at 80px
+- [logo-edge] Echo lane @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [footer-gap] Creator not found @ phone-390: the footer links start 33px below the last content (a), expected 24
+- [page-top] Echo lane @ desktop-1194: first line sits 0px below the app bar, expected 32
+- [page-top] Echo lane @ desktop-1440: first line sits 0px below the app bar, expected 32
+- [spacing-scale] Creator not found @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [page-top] Echo lane @ tablet-834: first line sits 0px below the app bar, expected 32
+- [gutter] Create (empty) @ phone-390: content starts 20px from the left edge, expected 16
+- [gutter] Create (empty) @ phone-390: content ends 0px from the right edge, expected 16
+- [footer-gap] Echo lane @ desktop-1194: the footer links start 30px below the last content (div.wide-home), expected 48
+- [footer-gap] Echo lane @ desktop-1440: the footer links start 30px below the last content (div.wide-home), expected 48
+- [footer-gap] Echo lane @ tablet-834: the footer links start 94px below the last content (div.fade-layer), expected 48
+- [footer-gap] Create (empty) @ phone-390: the footer links start 30px below the last content (div.look-studio), expected 24
+- [spacing-scale] Create (empty) @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Echo lane @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Echo lane @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Echo lane @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] You (guest) @ phone-390: content starts 20px from the left edge, expected 16
+- [gutter] You (guest) @ phone-390: content ends 0px from the right edge, expected 16
+- [gutter] Look detail @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Look detail @ tablet-834: content ends 0px from the right edge, expected 24
+- [gutter] Look detail @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Look detail @ desktop-1194: content ends 0px from the right edge, expected 32
+- [gutter] Look detail @ desktop-1440: content starts 20px from the left edge, expected 80
+- [gutter] Look detail @ desktop-1440: content ends 0px from the right edge, expected 80
+- [page-top] You (guest) @ phone-390: first line sits -52px below the app bar, expected 12
+- [logo-edge] Look detail @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Look detail @ desktop-1440: content starts at 20px but the header logo starts at 80px
+- [logo-edge] Look detail @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [footer-gap] Look detail @ desktop-1194: the footer links start 30px below the last content (div.wide-look), expected 48
+- [footer-gap] Look detail @ desktop-1440: the footer links start 30px below the last content (div.wide-look), expected 48
+- [footer-gap] Look detail @ tablet-834: the footer links start 30px below the last content (div.wide-look), expected 48
+- [footer-gap] You (guest) @ phone-390: the footer links start 30px below the last content (div.you-home), expected 24
+- [spacing-scale] Look detail @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Look detail @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Look detail @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] You (guest) @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Creator profile @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Creator profile @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Creator profile @ desktop-1440: content starts 100px from the left edge, expected 80
+- [gutter] Privacy @ phone-390: content starts 40px from the left edge, expected 16
+- [gutter] Privacy @ phone-390: an element sits 46px from the left, 6px off the gutter line at 40
+- [gutter] Privacy @ phone-390: an element sits 48px from the left, 8px off the gutter line at 40
+- [logo-edge] Creator profile @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [footer-gap] Privacy @ phone-390: the footer links start 78px below the last content (p), expected 24
+- [logo-edge] Creator profile @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] Creator profile @ desktop-1440: content starts at 100px but the header logo starts at 80px
+- [spacing-scale] Privacy @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [footer-gap] Creator profile @ desktop-1194: the footer links start 30px below the last content (div.grid.grid-cols-2), expected 48
+- [footer-gap] Creator profile @ tablet-834: the footer links start 30px below the last content (div.grid.grid-cols-2), expected 48
+- [footer-gap] Creator profile @ desktop-1440: the footer links start 30px below the last content (div.grid.grid-cols-2), expected 48
+- [gutter] Terms @ phone-390: content starts 20px from the left edge, expected 16
+- [spacing-scale] Creator profile @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Creator profile @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Creator profile @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [footer-gap] Terms @ phone-390: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 24
+- [gutter] Creator not found @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Creator not found @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Creator not found @ desktop-1440: content starts 100px from the left edge, expected 80
+- [spacing-scale] Terms @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [logo-edge] Creator not found @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Creator not found @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] Creator not found @ desktop-1440: content starts at 100px but the header logo starts at 80px
+- [gutter] About @ phone-390: content starts 20px from the left edge, expected 16
+- [footer-gap] Creator not found @ desktop-1194: the footer links start 33px below the last content (a), expected 48
+- [footer-gap] Creator not found @ tablet-834: the footer links start 33px below the last content (a), expected 48
+- [footer-gap] Creator not found @ desktop-1440: the footer links start 33px below the last content (a), expected 48
+- [footer-gap] About @ phone-390: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 24
+- [spacing-scale] Creator not found @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Creator not found @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Creator not found @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] About @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Create (empty) @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Create (empty) @ tablet-834: content starts 267px from the left edge, expected 24
+- [gutter] Create (empty) @ desktop-1440: content starts 68px from the left edge, expected 80
+- [gutter] 404 @ phone-390: content starts 20px from the left edge, expected 16
+- [logo-edge] Create (empty) @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Create (empty) @ tablet-834: content starts at 267px but the header logo starts at 24px
+- [logo-edge] Create (empty) @ desktop-1440: content starts at 68px but the header logo starts at 80px
+- [footer-gap] 404 @ phone-390: the footer links start 30px below the last content (div), expected 24
+- [footer-gap] Create (empty) @ desktop-1194: the footer links start 30px below the last content (div.look-studio), expected 48
+- [footer-gap] Create (empty) @ desktop-1440: the footer links start 30px below the last content (div.look-studio), expected 48
+- [footer-gap] Create (empty) @ tablet-834: the footer links start 30px below the last content (div.look-studio), expected 48
+- [spacing-scale] Create (empty) @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] 404 @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Create (empty) @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Create (empty) @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] You (guest) @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] You (guest) @ desktop-1194: content ends 0px from the right edge, expected 32
+- [gutter] Rank @ phone-390: content starts 20px from the left edge, expected 16
+- [gutter] You (guest) @ desktop-1440: content starts 58px from the left edge, expected 80
+- [gutter] You (guest) @ desktop-1440: content ends 38px from the right edge, expected 80
+- [gutter] You (guest) @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] You (guest) @ tablet-834: content ends 0px from the right edge, expected 24
+- [logo-edge] You (guest) @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [footer-gap] Rank @ phone-390: the footer links start 30px below the last content (div.rank-layout), expected 24
+- [logo-edge] You (guest) @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] You (guest) @ desktop-1440: content starts at 58px but the header logo starts at 80px
+- [footer-gap] You (guest) @ desktop-1194: the footer links start 30px below the last content (div.you-home), expected 48
+- [footer-gap] You (guest) @ tablet-834: the footer links start 30px below the last content (div.you-home), expected 48
+- [footer-gap] You (guest) @ desktop-1440: the footer links start 30px below the last content (div.you-home), expected 48
+- [spacing-scale] Rank @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] You (guest) @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] You (guest) @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] You (guest) @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Houses (flag off) @ phone-390: content starts 20px from the left edge, expected 16
+- [gutter] Privacy @ desktop-1194: content starts 271px from the left edge, expected 257
+- [gutter] Privacy @ desktop-1194: content ends 283px from the right edge, expected 257
+- [gutter] Privacy @ desktop-1194: an element sits 279px from the left, 8px off the gutter line at 271
+- [gutter] Privacy @ desktop-1440: content starts 394px from the left edge, expected 380
+- [gutter] Privacy @ desktop-1440: content ends 406px from the right edge, expected 380
+- [gutter] Privacy @ desktop-1440: an element sits 402px from the left, 8px off the gutter line at 394
+- [gutter] Privacy @ tablet-834: content starts 95px from the left edge, expected 77
+- [gutter] Privacy @ tablet-834: content ends 99px from the right edge, expected 77
+- [gutter] Privacy @ tablet-834: an element sits 103px from the left, 8px off the gutter line at 95
+- [footer-gap] Houses (flag off) @ phone-390: the footer links start 30px below the last content (a.house-exit), expected 24
+- [footer-gap] Privacy @ desktop-1194: the footer links start 78px below the last content (p), expected 48
+- [footer-gap] Privacy @ desktop-1440: the footer links start 78px below the last content (p), expected 48
+- [footer-gap] Privacy @ tablet-834: the footer links start 78px below the last content (p), expected 48
+- [spacing-scale] Houses (flag off) @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Privacy @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Privacy @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Privacy @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Terms @ desktop-1194: content starts 299.3px from the left edge, expected 257
+- [gutter] House apply (flag off) @ phone-390: content starts 20px from the left edge, expected 16
+- [gutter] House apply (flag off) @ phone-390: content ends 0px from the right edge, expected 16
+- [gutter] Terms @ tablet-834: content starts 123.3px from the left edge, expected 77
+- [gutter] Terms @ desktop-1440: content starts 422.3px from the left edge, expected 380
+- [footer-gap] Terms @ desktop-1194: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 48
+- [page-top] House apply (flag off) @ phone-390: first line sits -73px below the app bar, expected 12
+- [footer-gap] Terms @ tablet-834: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 48
+- [footer-gap] Terms @ desktop-1440: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 48
+- [spacing-scale] Terms @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Terms @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [footer-gap] House apply (flag off) @ phone-390: the footer links start 30px below the last content (div.house-session), expected 24
+- [spacing-scale] Terms @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] About @ desktop-1194: content starts 299.3px from the left edge, expected 257
+- [gutter] About @ tablet-834: content starts 123.3px from the left edge, expected 77
+- [spacing-scale] House apply (flag off) @ phone-390: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] About @ desktop-1440: content starts 422.3px from the left edge, expected 380
+- [footer-gap] About @ desktop-1194: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 48
+- [footer-gap] About @ tablet-834: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 48
+- [footer-gap] About @ desktop-1440: the footer links start 30px below the last content (article.mx-auto.max-w-prose), expected 48
+- [spacing-scale] About @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] About @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] About @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] 404 @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] 404 @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] 404 @ desktop-1440: content starts 100px from the left edge, expected 80
+- [logo-edge] 404 @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] 404 @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] 404 @ desktop-1440: content starts at 100px but the header logo starts at 80px
+- [footer-gap] 404 @ desktop-1194: the footer links start 30px below the last content (div), expected 48
+- [footer-gap] 404 @ tablet-834: the footer links start 30px below the last content (div), expected 48
+- [footer-gap] 404 @ desktop-1440: the footer links start 30px below the last content (div), expected 48
+- [spacing-scale] 404 @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] 404 @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] 404 @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Rank @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Rank @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Rank @ desktop-1440: content starts 100px from the left edge, expected 80
+- [logo-edge] Rank @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Rank @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] Rank @ desktop-1440: content starts at 100px but the header logo starts at 80px
+- [footer-gap] Rank @ desktop-1194: the footer links start 30px below the last content (div.rank-layout), expected 48
+- [footer-gap] Rank @ tablet-834: the footer links start 30px below the last content (div.rank-layout), expected 48
+- [footer-gap] Rank @ desktop-1440: the footer links start 30px below the last content (div.rank-layout), expected 48
+- [spacing-scale] Rank @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Rank @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Rank @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] Houses (flag off) @ desktop-1194: content starts 20px from the left edge, expected 32
+- [gutter] Houses (flag off) @ tablet-834: content starts 20px from the left edge, expected 24
+- [gutter] Houses (flag off) @ desktop-1440: content starts 100px from the left edge, expected 80
+- [logo-edge] Houses (flag off) @ desktop-1194: content starts at 20px but the header logo starts at 32px
+- [logo-edge] Houses (flag off) @ tablet-834: content starts at 20px but the header logo starts at 24px
+- [logo-edge] Houses (flag off) @ desktop-1440: content starts at 100px but the header logo starts at 80px
+- [footer-gap] Houses (flag off) @ desktop-1194: the footer links start 30px below the last content (a.house-exit), expected 48
+- [footer-gap] Houses (flag off) @ tablet-834: the footer links start 30px below the last content (a.house-exit), expected 48
+- [footer-gap] Houses (flag off) @ desktop-1440: the footer links start 30px below the last content (a.house-exit), expected 48
+- [spacing-scale] Houses (flag off) @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Houses (flag off) @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] Houses (flag off) @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [gutter] House apply (flag off) @ desktop-1194: content starts 20px from the left edge, expected 317
+- [gutter] House apply (flag off) @ desktop-1194: content ends 0px from the right edge, expected 317
+- [gutter] House apply (flag off) @ tablet-834: content starts 20px from the left edge, expected 137
+- [gutter] House apply (flag off) @ tablet-834: content ends 0px from the right edge, expected 137
+- [gutter] House apply (flag off) @ desktop-1440: content starts 20px from the left edge, expected 440
+- [gutter] House apply (flag off) @ desktop-1440: content ends 0px from the right edge, expected 440
+- [page-top] House apply (flag off) @ desktop-1194: first line sits -60px below the app bar, expected 32
+- [page-top] House apply (flag off) @ tablet-834: first line sits -60px below the app bar, expected 32
+- [page-top] House apply (flag off) @ desktop-1440: first line sits -60px below the app bar, expected 32
+- [footer-gap] House apply (flag off) @ desktop-1194: the footer links start 30px below the last content (div.house-session), expected 48
+- [footer-gap] House apply (flag off) @ tablet-834: the footer links start 30px below the last content (div.house-session), expected 48
+- [footer-gap] House apply (flag off) @ desktop-1440: the footer links start 30px below the last content (div.house-session), expected 48
+- [spacing-scale] House apply (flag off) @ desktop-1194: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] House apply (flag off) @ tablet-834: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+- [spacing-scale] House apply (flag off) @ desktop-1440: off-scale spacing 30px (paddingTop) on 1 element(s), e.g. footer.site-footer
+
+## Known issues still present: 21 IDs across 254 tests (471 individual violations)
+- C01: 90 test(s)
+- K01: 56 test(s)
+- K02: 4 test(s)
+- K03: 4 test(s)
+- K04: 4 test(s)
+- K05: 5 test(s)
+- K06: 4 test(s)
+- R01: 16 test(s)
+- S01: 12 test(s)
+- T01: 6 test(s)
+- V03: 3 test(s)
+- V04: 26 test(s)
+- V05: 1 test(s)
+- V06: 1 test(s)
+- V09: 10 test(s)
+- V10: 12 test(s)
+- V11: 4 test(s)
+- V12: 1 test(s)
+- V13: 2 test(s)
+- V14: 28 test(s)
+- V17: 8 test(s)
+

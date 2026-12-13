@@ -1,0 +1,4 @@
+/* Simulated regressions for the drift check (not a real change). */
+.native-main { padding-left: 20px !important; }   /* gutter drift on every padded page */
+.site-footer { padding-top: 30px !important; }    /* footer gap drift */
+button.you-feedback { height: 38px !important; }  /* control under 44 */

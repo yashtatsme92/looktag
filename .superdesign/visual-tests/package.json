@@ -1,0 +1,1 @@
+{"name":"looktag-visual-tests-draft","private":true,"type":"module","dependencies":{"@playwright/test":"^1.62.1","@types/node":"^22.20.8","typescript":"^5.9.3"}}

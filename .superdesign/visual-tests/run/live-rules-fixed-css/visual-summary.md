@@ -1,0 +1,171 @@
+# Looktag visual suite: FAILED
+
+Tests: 773 | passed 383 | known issues (expected failures) 254 | new failures 9 | fixed known issues (unexpected passes) 127 | flaky 0 | skipped 0
+
+## New drift: these break a design rule and are not in the known-issues map (10)
+- [footer-gap] Home / Looks @ desktop-1194: the footer links start 120px below the last content (article.wide-tile), expected 48
+- [footer-gap] Home / Looks @ tablet-834: the footer links start 112px below the last content (article.wide-tile), expected 48
+- [footer-gap] Home / Looks @ desktop-1440: the footer links start 120px below the last content (article.wide-tile), expected 48
+- [footer-gap] Echo lane @ tablet-834: the footer links start 112px below the last content (div.fade-layer), expected 48
+- [gutter] Privacy @ phone-390: an element sits 22px from the left, 6px off the gutter line at 16
+- [gutter] Privacy @ phone-390: an element sits 24px from the left, 8px off the gutter line at 16
+- [page-top] Privacy @ phone-390: first line sits 16px below the app bar, expected 12
+- [gutter] Privacy @ tablet-834: an element sits 85px from the left, 8px off the gutter line at 77
+- [gutter] Privacy @ desktop-1194: an element sits 265px from the left, 8px off the gutter line at 257
+- [gutter] Privacy @ desktop-1440: an element sits 388px from the left, 8px off the gutter line at 380
+
+## Fixed: retire these known-issue entries (127)
+- V04 no longer reproduces on Echo lane @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Echo lane @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Creator profile @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ phone-390 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Look detail @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Look detail @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Look detail @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Creator not found @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator profile @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ tablet-834 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V15 no longer reproduces on You (guest) @ phone-390 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator profile @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ desktop-1194 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator not found @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ desktop-1440 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ phone-390 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Privacy @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V12 no longer reproduces on Create (empty) @ tablet-834 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Terms @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V13 no longer reproduces on Create (empty) @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator not found @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ tablet-834 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on About @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on You (guest) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on 404 @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ desktop-1194 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V13 no longer reproduces on Create (empty) @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ desktop-1194 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Rank @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on You (guest) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Houses (flag off) @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on You (guest) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Privacy @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Privacy @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Terms @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Terms @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on About @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on 404 @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on About @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on 404 @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Rank @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on House apply (flag off) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Rank @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Houses (flag off) @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Rank @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Rank @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on House apply (flag off) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Houses (flag off) @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on House apply (flag off) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+
+## Known issues still present: 24 IDs across 254 tests (518 individual violations)
+- C01: 90 test(s)
+- K01: 56 test(s)
+- K02: 4 test(s)
+- K03: 4 test(s)
+- K04: 4 test(s)
+- K05: 5 test(s)
+- K06: 4 test(s)
+- R01: 16 test(s)
+- S01: 49 test(s)
+- T01: 6 test(s)
+- V01: 2 test(s)
+- V03: 3 test(s)
+- V04: 7 test(s)
+- V05: 1 test(s)
+- V06: 1 test(s)
+- V07: 6 test(s)
+- V08: 6 test(s)
+- V10: 11 test(s)
+- V12: 2 test(s)
+- V14: 28 test(s)
+- V16: 1 test(s)
+- V17: 8 test(s)
+- V18: 4 test(s)
+- V19: 1 test(s)
+

@@ -1,0 +1,2022 @@
+
+Running 773 tests using 4 workers
+
+(node:847819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:847811) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:847812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:847818) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘    1 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › gutter · home (3ms)
+  ✓    5 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › logo-edge · home (0ms)
+  ✓    6 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › tabbar-clearance · home (0ms)
+  ✓    7 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › grid-gap · home (0ms)
+  ✘    8 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › control-size · home (1ms)
+  ✓    9 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › control-radius · home (0ms)
+  ✓   10 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › title-ellipsis · home (0ms)
+  ✘   11 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › colour · home (1ms)
+  ✘   12 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Home / Looks › spacing-scale · home (1ms)
+  ✓    2 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › gutter · home (3ms)
+  ✓   14 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › logo-edge · home (1ms)
+  ✘   15 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › page-top · home (1ms)
+  ✓    3 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › gutter · home (2ms)
+  ✓   17 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › logo-edge · home (0ms)
+  ✘   18 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › page-top · home (1ms)
+  ✘   16 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › footer-gap · home (1ms)
+  ✘   19 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › footer-gap · home (1ms)
+  ✓    4 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › gutter · home (2ms)
+  ✓   20 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › logo-edge · home (0ms)
+  ✘   21 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › page-top · home (1ms)
+  ✘   22 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › footer-gap · home (1ms)
+(node:848527) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:848534) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:848547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   23 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › below-footer · home (2ms)
+  ✓   26 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › tabbar-clearance · home (1ms)
+  ✓   27 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › grid-gap · home (0ms)
+  ✘   28 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › control-size · home (1ms)
+  ✓   29 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › control-radius · home (0ms)
+  ✓   30 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › title-ellipsis · home (0ms)
+  ✘   31 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › colour · home (1ms)
+  ✘   32 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › spacing-scale · home (1ms)
+  ✓   24 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › below-footer · home (2ms)
+  ✓   34 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › tabbar-clearance · home (0ms)
+  ✓   35 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › grid-gap · home (0ms)
+  ✘   36 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › control-size · home (1ms)
+  ✓   37 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › control-radius · home (0ms)
+  ✓   38 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › title-ellipsis · home (0ms)
+  ✘   39 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › colour · home (1ms)
+  ✘   40 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › spacing-scale · home (1ms)
+  ✓   25 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › below-footer · home (3ms)
+  ✓   42 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › tabbar-clearance · home (1ms)
+  ✓   43 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › grid-gap · home (0ms)
+  ✘   44 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › control-size · home (2ms)
+  ✓   45 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › control-radius · home (1ms)
+  ✓   46 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › title-ellipsis · home (0ms)
+  ✘   47 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › colour · home (1ms)
+  ✘   48 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › spacing-scale · home (1ms)
+  ✓   13 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › gutter · echo (1ms)
+  ✓   50 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › logo-edge · echo (0ms)
+  ✓   51 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › tabbar-clearance · echo (0ms)
+  ✓   52 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › grid-gap · echo (0ms)
+  ✘   53 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › control-size · echo (0ms)
+  ✓   54 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › control-radius · echo (0ms)
+  ✓   55 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › title-ellipsis · echo (0ms)
+  ✘   56 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › colour · echo (0ms)
+  ✘   57 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Echo lane › spacing-scale · echo (0ms)
+  ✘   58 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › gutter · look (0ms)
+  ✓   59 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › logo-edge · look (0ms)
+  ✓   60 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › footer-gap · look (0ms)
+  ✓   61 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › below-footer · look (0ms)
+  ✓   62 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › tabbar-clearance · look (0ms)
+  ✓   63 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › grid-gap · look (0ms)
+  ✘   64 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › control-size · look (0ms)
+  ✓   65 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › control-radius · look (0ms)
+  ✓   66 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › title-ellipsis · look (0ms)
+  ✘   67 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › colour · look (0ms)
+  ✘   68 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Look detail › spacing-scale · look (0ms)
+  ✓   33 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › gutter · echo (1ms)
+  ✓   70 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › logo-edge · echo (0ms)
+  ✘   71 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › page-top · echo (1ms)
+  ✓   72 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › footer-gap · echo (0ms)
+  ✓   41 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › gutter · echo (0ms)
+  ✓   73 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › logo-edge · echo (0ms)
+  ✘   74 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › page-top · echo (1ms)
+  ✘   75 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › footer-gap · echo (0ms)
+(node:849354) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   49 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › gutter · echo (0ms)
+  ✓   77 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › logo-edge · echo (0ms)
+  ✘   78 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › page-top · echo (0ms)
+  ✓   79 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › footer-gap · echo (0ms)
+(node:849364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:849443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   69 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › gutter · creator (1ms)
+  ✓   82 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › logo-edge · creator (0ms)
+  ✓   83 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › page-top · creator (0ms)
+  ✓   84 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › footer-gap · creator (0ms)
+  ✓   85 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › below-footer · creator (0ms)
+(node:849849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   76 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › below-footer · echo (2ms)
+  ✓   87 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › tabbar-clearance · echo (0ms)
+  ✓   88 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › grid-gap · echo (0ms)
+  ✘   89 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › control-size · echo (1ms)
+  ✓   90 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › control-radius · echo (0ms)
+  ✓   91 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › title-ellipsis · echo (1ms)
+  ✘   92 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › colour · echo (1ms)
+  ✘   93 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › spacing-scale · echo (1ms)
+  ✓   80 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › below-footer · echo (3ms)
+  ✓   95 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › tabbar-clearance · echo (1ms)
+  ✓   96 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › grid-gap · echo (0ms)
+  ✓   81 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › below-footer · echo (3ms)
+  ✘   97 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › control-size · echo (2ms)
+  ✓   99 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › control-radius · echo (1ms)
+  ✓   98 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › tabbar-clearance · echo (1ms)
+  ✓  100 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › title-ellipsis · echo (1ms)
+  ✓  101 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › grid-gap · echo (1ms)
+  ✘  103 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › control-size · echo (2ms)
+  ✓  104 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › control-radius · echo (1ms)
+  ✘  102 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › colour · echo (2ms)
+  ✘  106 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › spacing-scale · echo (1ms)
+  ✓  105 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › title-ellipsis · echo (1ms)
+  ✘  108 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › colour · echo (1ms)
+  ✘  109 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › spacing-scale · echo (1ms)
+  ✓   86 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › tabbar-clearance · creator (2ms)
+  ✓  111 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › grid-gap · creator (1ms)
+(node:850186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   94 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › gutter · look (1ms)
+  ✓  113 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › logo-edge · look (0ms)
+  ✓  114 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › footer-gap · look (0ms)
+  ✓  107 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › gutter · look (1ms)
+  ✓  115 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › logo-edge · look (0ms)
+(node:850367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  116 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › footer-gap · look (1ms)
+  ✓  110 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › gutter · look (0ms)
+  ✓  118 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › logo-edge · look (0ms)
+  ✓  119 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › footer-gap · look (0ms)
+(node:850386) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:850467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  112 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › control-size · creator (3ms)
+  ✓  122 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › control-radius · creator (0ms)
+  ✘  123 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › title-ellipsis · creator (1ms)
+  ✘  124 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › colour · creator (1ms)
+  ✘  125 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › spacing-scale · creator (1ms)
+  ✓  120 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › below-footer · look (3ms)
+  ✓  127 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › tabbar-clearance · look (1ms)
+  ✓  128 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › grid-gap · look (1ms)
+  ✓  117 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › below-footer · look (4ms)
+  ✘  129 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › control-size · look (4ms)
+  ✓  130 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › tabbar-clearance · look (0ms)
+  ✓  131 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › control-radius · look (0ms)
+  ✓  132 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › grid-gap · look (0ms)
+  ✓  133 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › title-ellipsis · look (1ms)
+  ✘  134 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › control-size · look (1ms)
+  ✓  136 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › control-radius · look (0ms)
+  ✓  137 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › title-ellipsis · look (0ms)
+  ✘  135 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › colour · look (1ms)
+  ✘  139 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › spacing-scale · look (1ms)
+  ✘  138 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › colour · look (1ms)
+  ✘  141 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › spacing-scale · look (1ms)
+  ✓  121 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › below-footer · look (2ms)
+  ✓  143 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › tabbar-clearance · look (1ms)
+  ✓  144 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › grid-gap · look (1ms)
+  ✘  145 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › control-size · look (2ms)
+  ✓  146 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › control-radius · look (0ms)
+  ✓  147 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › title-ellipsis · look (0ms)
+  ✘  148 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › colour · look (1ms)
+  ✘  149 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › spacing-scale · look (1ms)
+  ✓  126 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › gutter · creator-missing (1ms)
+  ✓  151 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › logo-edge · creator-missing (0ms)
+  ✓  152 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › page-top · creator-missing (1ms)
+  ✓  153 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › footer-gap · creator-missing (0ms)
+  ✓  154 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › below-footer · creator-missing (0ms)
+(node:851038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  140 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › gutter · creator (0ms)
+  ✓  156 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › logo-edge · creator (0ms)
+  ✓  157 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › page-top · creator (0ms)
+  ✓  158 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › footer-gap · creator (0ms)
+  ✓  142 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › gutter · creator (0ms)
+  ✓  159 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › logo-edge · creator (0ms)
+(node:851219) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  160 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › page-top · creator (0ms)
+  ✓  150 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › gutter · creator (1ms)
+(node:851229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:851376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  155 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › tabbar-clearance · creator-missing (3ms)
+  ✓  164 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › grid-gap · creator-missing (2ms)
+  ✘  165 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › control-size · creator-missing (1ms)
+  ✓  166 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › control-radius · creator-missing (1ms)
+  ✓  167 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › title-ellipsis · creator-missing (0ms)
+  ✘  168 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › colour · creator-missing (1ms)
+  ✘  169 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › spacing-scale · creator-missing (1ms)
+  ✓  161 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › below-footer · creator (3ms)
+(node:851753) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  162 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › footer-gap · creator (2ms)
+  ✓  163 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › logo-edge · creator (2ms)
+(node:851768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:851909) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  170 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › gutter · create (2ms)
+  ✓  173 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › logo-edge · create (0ms)
+  ✓  174 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › footer-gap · create (0ms)
+  ✓  175 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › below-footer · create (0ms)
+  ✓  176 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › tabbar-clearance · create (0ms)
+  ✓  177 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › grid-gap · create (1ms)
+  ✘  179 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › control-size · create (1ms)
+  ✓  180 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › control-radius · create (0ms)
+  ✓  181 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › title-ellipsis · create (0ms)
+  ✘  182 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › colour · create (1ms)
+  ✘  183 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Create (empty) › spacing-scale · create (1ms)
+  ✓  171 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › tabbar-clearance · creator (2ms)
+  ✓  185 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › grid-gap · creator (1ms)
+  ✓  184 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › gutter · you (1ms)
+  ✓  186 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › logo-edge · you (0ms)
+(node:852371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  187 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › page-top · you (3ms)
+  ✓  172 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › below-footer · creator (2ms)
+(node:852396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:852395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  178 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › page-top · creator (2ms)
+(node:852814) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  188 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › control-size · creator (3ms)
+  ✓  192 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › control-radius · creator (0ms)
+  ✓  193 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › title-ellipsis · creator (0ms)
+  ✘  194 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › colour · creator (1ms)
+  ✓  195 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › spacing-scale · creator (0ms)
+(node:853001) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  190 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › tabbar-clearance · creator (2ms)
+  ✓  197 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › grid-gap · creator (1ms)
+  ✓  189 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › footer-gap · you (5ms)
+  ✓  198 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › below-footer · you (1ms)
+  ✓  199 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › tabbar-clearance · you (1ms)
+  ✓  200 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › grid-gap · you (1ms)
+  ✘  201 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › control-size · you (3ms)
+  ✘  202 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › control-radius · you (1ms)
+  ✓  203 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › title-ellipsis · you (1ms)
+  ✘  204 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › colour · you (1ms)
+  ✘  205 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › spacing-scale · you (1ms)
+(node:853106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  191 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › footer-gap · creator (3ms)
+(node:853350) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  206 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › gutter · privacy (1ms)
+  ✓  196 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › gutter · creator-missing (2ms)
+  ✓  209 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › logo-edge · creator-missing (0ms)
+  ✓  210 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › page-top · creator-missing (0ms)
+  ✓  211 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › footer-gap · creator-missing (1ms)
+(node:853544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:853554) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  207 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › control-size · creator (4ms)
+  ✓  214 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › control-radius · creator (1ms)
+  ✓  215 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › title-ellipsis · creator (0ms)
+  ✘  216 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › colour · creator (1ms)
+  ✓  217 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › spacing-scale · creator (1ms)
+(node:853835) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  208 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › below-footer · creator (2ms)
+(node:853995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  212 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › logo-edge · privacy (2ms)
+  ✘  220 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › page-top · privacy (1ms)
+(node:854170) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  213 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › below-footer · creator-missing (2ms)
+  ✓  218 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › gutter · creator-missing (6ms)
+  ✓  222 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › logo-edge · creator-missing (0ms)
+  ✓  223 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › page-top · creator-missing (1ms)
+(node:854328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:854338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  219 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › tabbar-clearance · creator (2ms)
+  ✓  226 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › grid-gap · creator (1ms)
+(node:854579) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  221 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › footer-gap · privacy (2ms)
+(node:854797) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  224 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › tabbar-clearance · creator-missing (2ms)
+  ✓  229 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › grid-gap · creator-missing (0ms)
+  ✘  230 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › control-size · creator-missing (1ms)
+  ✓  231 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › control-radius · creator-missing (0ms)
+  ✓  232 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › title-ellipsis · creator-missing (0ms)
+  ✘  233 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › colour · creator-missing (1ms)
+  ✓  234 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › spacing-scale · creator-missing (1ms)
+  ✓  225 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › footer-gap · creator-missing (2ms)
+(node:854957) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:854976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  227 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › control-size · creator (5ms)
+  ✓  237 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › control-radius · creator (1ms)
+  ✓  238 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › title-ellipsis · creator (0ms)
+  ✘  239 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › colour · creator (2ms)
+  ✓  240 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › spacing-scale · creator (1ms)
+(node:855270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  228 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › below-footer · privacy (4ms)
+(node:855433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  235 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › gutter · create (3ms)
+  ✘  243 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › logo-edge · create (1ms)
+  ✓  244 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › page-top · create (0ms)
+(node:855594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  236 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › below-footer · creator-missing (6ms)
+(node:855740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  241 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › gutter · creator-missing (2ms)
+(node:855915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  242 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › tabbar-clearance · privacy (2ms)
+  ✓  248 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › grid-gap · privacy (0ms)
+  ✘  249 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › control-size · privacy (1ms)
+  ✓  250 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › control-radius · privacy (0ms)
+  ✘  251 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › title-ellipsis · privacy (1ms)
+  ✘  252 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › colour · privacy (1ms)
+  ✘  253 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › spacing-scale · privacy (1ms)
+  ✓  245 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › footer-gap · create (3ms)
+(node:856123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  246 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › tabbar-clearance · creator-missing (2ms)
+  ✓  256 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › grid-gap · creator-missing (0ms)
+  ✘  257 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › control-size · creator-missing (1ms)
+  ✓  258 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › control-radius · creator-missing (0ms)
+  ✓  259 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › title-ellipsis · creator-missing (0ms)
+  ✘  260 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › colour · creator-missing (1ms)
+  ✓  261 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › spacing-scale · creator-missing (1ms)
+(node:856282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  254 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › gutter · terms (1ms)
+  ✓  263 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › logo-edge · terms (0ms)
+  ✘  264 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › page-top · terms (0ms)
+  ✓  265 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › footer-gap · terms (0ms)
+  ✓  266 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › below-footer · terms (1ms)
+(node:856430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  247 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › logo-edge · creator-missing (2ms)
+(node:856455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  255 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › below-footer · create (2ms)
+  ✓  269 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › tabbar-clearance · create (0ms)
+  ✓  270 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › grid-gap · create (0ms)
+  ✘  271 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › control-size · create (1ms)
+  ✓  272 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › control-radius · create (0ms)
+  ✓  273 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › title-ellipsis · create (0ms)
+  ✘  274 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › colour · create (1ms)
+  ✘  275 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › spacing-scale · create (1ms)
+  ✓  262 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › gutter · create (2ms)
+  ✓  277 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › logo-edge · create (1ms)
+  ✓  278 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › page-top · create (1ms)
+(node:856808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  267 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › tabbar-clearance · terms (2ms)
+  ✓  280 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › grid-gap · terms (0ms)
+  ✘  281 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › control-size · terms (1ms)
+  ✓  282 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › control-radius · terms (0ms)
+  ✘  283 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › title-ellipsis · terms (1ms)
+  ✘  284 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › colour · terms (1ms)
+  ✘  285 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › spacing-scale · terms (1ms)
+  ✓  268 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › page-top · creator-missing (2ms)
+(node:857016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  276 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › gutter · you (1ms)
+  ✓  288 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › logo-edge · you (1ms)
+  ✓  289 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › page-top · you (1ms)
+(node:857176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  279 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › footer-gap · create (2ms)
+(node:857341) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  286 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › gutter · about (1ms)
+  ✓  292 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › logo-edge · about (0ms)
+  ✘  293 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › page-top · about (0ms)
+  ✓  294 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › footer-gap · about (0ms)
+  ✓  295 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › below-footer · about (1ms)
+(node:857494) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  287 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › footer-gap · creator-missing (2ms)
+(node:857658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  290 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › footer-gap · you (2ms)
+(node:857813) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  291 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › below-footer · create (2ms)
+(node:857984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  296 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › tabbar-clearance · about (2ms)
+  ✓  300 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › grid-gap · about (0ms)
+  ✘  301 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › control-size · about (1ms)
+  ✓  302 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › control-radius · about (0ms)
+  ✘  303 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › title-ellipsis · about (1ms)
+  ✘  304 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › colour · about (1ms)
+  ✘  305 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › spacing-scale · about (1ms)
+  ✓  297 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › below-footer · creator-missing (2ms)
+(node:858178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  298 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › below-footer · you (2ms)
+  ✓  308 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › tabbar-clearance · you (0ms)
+  ✓  309 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › grid-gap · you (0ms)
+  ✘  310 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › control-size · you (1ms)
+  ✘  311 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › control-radius · you (1ms)
+  ✓  312 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › title-ellipsis · you (0ms)
+  ✘  313 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › colour · you (1ms)
+  ✘  314 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › spacing-scale · you (1ms)
+  ✓  299 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › tabbar-clearance · create (2ms)
+  ✓  316 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › grid-gap · create (0ms)
+  ✘  317 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › control-size · create (1ms)
+  ✓  318 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › control-radius · create (0ms)
+  ✓  319 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › title-ellipsis · create (0ms)
+  ✘  320 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › colour · create (1ms)
+  ✘  321 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › spacing-scale · create (1ms)
+  ✓  306 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › gutter · not-found (1ms)
+  ✓  323 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › logo-edge · not-found (0ms)
+  ✓  324 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › page-top · not-found (0ms)
+  ✓  325 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › footer-gap · not-found (0ms)
+  ✓  326 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › below-footer · not-found (0ms)
+(node:858451) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  307 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › tabbar-clearance · creator-missing (2ms)
+  ✓  328 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › grid-gap · creator-missing (0ms)
+  ✘  329 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › control-size · creator-missing (1ms)
+  ✓  330 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › control-radius · creator-missing (1ms)
+  ✓  331 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › title-ellipsis · creator-missing (1ms)
+  ✘  332 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › colour · creator-missing (1ms)
+  ✓  333 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › spacing-scale · creator-missing (1ms)
+(node:858605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  315 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › gutter · privacy (7ms)
+(node:858667) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  322 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › gutter · you (1ms)
+(node:858911) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  327 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › tabbar-clearance · not-found (5ms)
+  ✓  337 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › grid-gap · not-found (1ms)
+  ✘  338 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › control-size · not-found (3ms)
+  ✓  339 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › control-radius · not-found (2ms)
+  ✘  340 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › title-ellipsis · not-found (2ms)
+  ✘  341 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › colour · not-found (3ms)
+  ✘  342 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › spacing-scale · not-found (1ms)
+  ✓  334 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › gutter · create (2ms)
+  ✓  344 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › logo-edge · create (1ms)
+  ✓  345 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › page-top · create (1ms)
+  ✓  335 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › logo-edge · privacy (3ms)
+  ✘  346 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › page-top · privacy (1ms)
+  ✓  347 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › footer-gap · privacy (1ms)
+(node:859218) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:859228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  336 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › logo-edge · you (2ms)
+(node:859526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  343 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › gutter · rank (1ms)
+  ✓  351 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › logo-edge · rank (1ms)
+  ✓  352 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › page-top · rank (1ms)
+  ✓  353 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › footer-gap · rank (0ms)
+  ✓  354 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › below-footer · rank (1ms)
+(node:859693) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  349 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › below-footer · privacy (4ms)
+  ✓  348 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › footer-gap · create (4ms)
+(node:859809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:859857) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  350 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › page-top · you (2ms)
+(node:860165) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  356 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › tabbar-clearance · privacy (2ms)
+  ✓  359 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › grid-gap · privacy (0ms)
+  ✘  360 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › control-size · privacy (2ms)
+  ✓  361 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › control-radius · privacy (1ms)
+  ✓  355 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › tabbar-clearance · rank (2ms)
+  ✓  362 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › title-ellipsis · privacy (1ms)
+  ✓  363 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › grid-gap · rank (1ms)
+  ✘  365 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › control-size · rank (1ms)
+  ✘  364 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › colour · privacy (1ms)
+  ✓  366 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › control-radius · rank (0ms)
+  ✓  368 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › title-ellipsis · rank (0ms)
+  ✘  369 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › colour · rank (1ms)
+  ✘  370 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › spacing-scale · rank (1ms)
+  ✓  367 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › spacing-scale · privacy (1ms)
+  ✓  357 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › below-footer · create (2ms)
+(node:860355) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:860392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  358 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › footer-gap · you (2ms)
+(node:860700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  372 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › gutter · terms (3ms)
+  ✓  375 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › logo-edge · terms (0ms)
+  ✘  376 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › page-top · terms (1ms)
+  ✓  377 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › footer-gap · terms (1ms)
+  ✓  371 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › gutter · houses-off (1ms)
+  ✓  378 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › logo-edge · houses-off (1ms)
+  ✓  379 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › page-top · houses-off (1ms)
+  ✓  380 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › footer-gap · houses-off (0ms)
+  ✓  381 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › below-footer · houses-off (0ms)
+  ✓  373 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › tabbar-clearance · create (3ms)
+  ✓  382 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › grid-gap · create (0ms)
+  ✘  383 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › control-size · create (1ms)
+  ✓  384 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › control-radius · create (1ms)
+  ✓  385 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › title-ellipsis · create (0ms)
+  ✘  386 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › colour · create (1ms)
+  ✘  387 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › spacing-scale · create (1ms)
+(node:860877) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:860888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  374 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › below-footer · you (2ms)
+  ✓  391 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › tabbar-clearance · you (0ms)
+  ✓  392 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › grid-gap · you (0ms)
+  ✘  393 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › control-size · you (1ms)
+  ✘  394 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › control-radius · you (1ms)
+  ✓  395 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › title-ellipsis · you (0ms)
+  ✘  396 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › colour · you (1ms)
+  ✘  397 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › spacing-scale · you (1ms)
+  ✘  388 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › gutter · you (1ms)
+  ✘  399 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › logo-edge · you (0ms)
+  ✘  400 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › page-top · you (1ms)
+  ✓  401 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › footer-gap · you (0ms)
+  ✓  389 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › below-footer · terms (2ms)
+(node:861293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:861292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  390 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › tabbar-clearance · houses-off (2ms)
+  ✓  404 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › grid-gap · houses-off (0ms)
+  ✘  405 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › control-size · houses-off (1ms)
+  ✓  406 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › control-radius · houses-off (0ms)
+  ✘  407 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › title-ellipsis · houses-off (0ms)
+  ✘  408 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › colour · houses-off (1ms)
+  ✘  409 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › spacing-scale · houses-off (1ms)
+  ✘  398 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › gutter · privacy (1ms)
+(node:861639) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  402 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › tabbar-clearance · terms (2ms)
+  ✓  412 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › grid-gap · terms (0ms)
+  ✘  413 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › control-size · terms (1ms)
+  ✓  414 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › control-radius · terms (0ms)
+  ✓  415 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › title-ellipsis · terms (0ms)
+  ✘  416 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › colour · terms (1ms)
+  ✓  403 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › below-footer · you (2ms)
+  ✓  418 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › tabbar-clearance · you (0ms)
+  ✓  417 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › spacing-scale · terms (1ms)
+  ✓  419 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › grid-gap · you (0ms)
+  ✘  420 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › control-size · you (1ms)
+  ✘  421 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › control-radius · you (1ms)
+  ✓  422 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › title-ellipsis · you (0ms)
+  ✘  423 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › colour · you (1ms)
+  ✘  424 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › spacing-scale · you (1ms)
+(node:861815) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  410 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › gutter · house-off (1ms)
+  ✓  427 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › logo-edge · house-off (0ms)
+  ✘  428 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › page-top · house-off (0ms)
+  ✓  429 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › footer-gap · house-off (0ms)
+  ✓  430 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › below-footer · house-off (0ms)
+  ✓  431 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › tabbar-clearance · house-off (0ms)
+  ✓  432 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › grid-gap · house-off (0ms)
+  ✘  433 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › control-size · house-off (1ms)
+  ✓  434 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › control-radius · house-off (0ms)
+  ✓  435 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › title-ellipsis · house-off (0ms)
+  ✘  436 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › colour · house-off (1ms)
+  ✘  437 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › House apply (flag off) › spacing-scale · house-off (0ms)
+  ✓  411 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › logo-edge · privacy (2ms)
+  ✘  439 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › page-top · privacy (2ms)
+  ✓  440 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › footer-gap · privacy (1ms)
+(node:862055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  425 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › gutter · privacy (1ms)
+(node:862228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  426 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › gutter · about (2ms)
+  ✓  443 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › logo-edge · about (0ms)
+  ✘  444 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › page-top · about (0ms)
+  ✓  445 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › footer-gap · about (0ms)
+  ✘  438 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › sheet-padding · signin-sheet (0ms)
+  ✘  446 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › overlay-radius · signin-sheet (0ms)
+  ✓  447 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › control-size · signin-sheet (0ms)
+  ✓  448 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › control-radius · signin-sheet (0ms)
+  ✓  449 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › title-ellipsis · signin-sheet (0ms)
+  ✘  450 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › colour · signin-sheet (0ms)
+  ✘  451 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Sign-in sheet › spacing-scale · signin-sheet (0ms)
+(node:862386) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  441 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › below-footer · privacy (2ms)
+(node:862581) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  442 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › logo-edge · privacy (2ms)
+  ✘  455 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › page-top · privacy (1ms)
+  ✓  456 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › footer-gap · privacy (0ms)
+(node:862763) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  452 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › sheet-padding · feedback-sheet (0ms)
+  ✘  458 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › overlay-radius · feedback-sheet (0ms)
+  ✓  459 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › control-size · feedback-sheet (0ms)
+  ✘  460 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › control-radius · feedback-sheet (0ms)
+  ✓  461 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › title-ellipsis · feedback-sheet (0ms)
+  ✘  462 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › colour · feedback-sheet (0ms)
+  ✘  463 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Feedback sheet › spacing-scale · feedback-sheet (0ms)
+  ✓  454 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › tabbar-clearance · privacy (2ms)
+  ✓  465 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › grid-gap · privacy (1ms)
+  ✘  466 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › control-size · privacy (1ms)
+  ✓  467 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › control-radius · privacy (0ms)
+  ✓  468 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › title-ellipsis · privacy (0ms)
+  ✘  469 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › colour · privacy (1ms)
+  ✓  470 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › spacing-scale · privacy (0ms)
+  ✓  453 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › below-footer · about (2ms)
+(node:862967) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:862975) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  457 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › below-footer · privacy (2ms)
+(node:863283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  464 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › sheet-padding · privacy-choices (1ms)
+  ✘  474 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › overlay-radius · privacy-choices (0ms)
+  ✓  475 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › control-size · privacy-choices (0ms)
+  ✓  476 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › control-radius · privacy-choices (0ms)
+  ✓  477 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › title-ellipsis · privacy-choices (0ms)
+  ✘  478 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › colour · privacy-choices (0ms)
+  ✘  479 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy choices › spacing-scale · privacy-choices (0ms)
+  ✘  471 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › gutter · terms (2ms)
+  ✓  481 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › logo-edge · terms (0ms)
+  ✘  482 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › page-top · terms (1ms)
+  ✓  483 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › footer-gap · terms (0ms)
+(node:863499) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  472 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › tabbar-clearance · about (2ms)
+  ✓  485 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › grid-gap · about (0ms)
+  ✘  486 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › control-size · about (1ms)
+  ✓  487 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › control-radius · about (0ms)
+  ✓  488 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › title-ellipsis · about (0ms)
+  ✘  489 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › colour · about (1ms)
+  ✓  490 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › spacing-scale · about (1ms)
+(node:863648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  473 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › tabbar-clearance · privacy (2ms)
+  ✓  492 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › grid-gap · privacy (0ms)
+  ✘  493 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › control-size · privacy (1ms)
+  ✓  494 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › control-radius · privacy (1ms)
+  ✓  495 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › title-ellipsis · privacy (1ms)
+  ✘  496 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › colour · privacy (1ms)
+  ✓  497 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › spacing-scale · privacy (1ms)
+(node:863809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  480 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › sheet-padding · shop-sheet (8ms)
+  ✘  499 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › overlay-radius · shop-sheet (1ms)
+  ✓  500 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-size · shop-sheet (0ms)
+  ✓  501 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-radius · shop-sheet (0ms)
+  ✓  502 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › title-ellipsis · shop-sheet (0ms)
+  ✘  503 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › colour · shop-sheet (0ms)
+  ✘  504 [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Shop sheet (phone) / pin sheet (tablet, desktop) › spacing-scale · shop-sheet (0ms)
+  ✓  484 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › below-footer · terms (2ms)
+(node:863977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  491 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › gutter · not-found (3ms)
+  ✓  506 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › logo-edge · not-found (1ms)
+  ✓  507 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › page-top · not-found (1ms)
+  ✓  508 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › footer-gap · not-found (1ms)
+(node:864138) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  498 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › gutter · terms (2ms)
+  ✓  510 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › logo-edge · terms (0ms)
+  ✘  511 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › page-top · terms (0ms)
+  ✓  512 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › footer-gap · terms (0ms)
+(node:864239) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  505 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › tabbar-clearance · terms (2ms)
+  ✓  514 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › grid-gap · terms (0ms)
+  ✘  515 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › control-size · terms (1ms)
+  ✓  516 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › control-radius · terms (0ms)
+  ✓  517 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › title-ellipsis · terms (0ms)
+  ✘  518 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › colour · terms (1ms)
+  ✓  519 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › spacing-scale · terms (1ms)
+(node:864453) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  513 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › below-footer · terms (2ms)
+  ✓  509 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › below-footer · not-found (3ms)
+(node:864619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:864630) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  520 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › gutter · about (2ms)
+  ✓  523 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › logo-edge · about (0ms)
+  ✘  524 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › page-top · about (0ms)
+  ✓  525 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › footer-gap · about (0ms)
+(node:864935) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  521 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › tabbar-clearance · terms (2ms)
+  ✓  527 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › grid-gap · terms (0ms)
+  ✘  528 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › control-size · terms (1ms)
+  ✓  529 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › control-radius · terms (0ms)
+  ✓  530 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › title-ellipsis · terms (0ms)
+  ✘  531 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › colour · terms (1ms)
+  ✓  532 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › spacing-scale · terms (1ms)
+(node:865099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  522 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › tabbar-clearance · not-found (2ms)
+  ✓  534 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › grid-gap · not-found (0ms)
+  ✘  535 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › control-size · not-found (1ms)
+  ✓  536 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › control-radius · not-found (0ms)
+  ✓  537 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › title-ellipsis · not-found (0ms)
+  ✘  538 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › colour · not-found (1ms)
+  ✓  539 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › spacing-scale · not-found (1ms)
+(node:865251) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  526 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › below-footer · about (2ms)
+(node:865515) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  533 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › gutter · about (2ms)
+  ✓  542 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › logo-edge · about (0ms)
+  ✘  543 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › page-top · about (1ms)
+  ✓  544 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › footer-gap · about (0ms)
+(node:865673) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  540 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › gutter · rank (2ms)
+  ✓  546 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › logo-edge · rank (0ms)
+  ✓  547 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › page-top · rank (0ms)
+  ✓  548 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › footer-gap · rank (0ms)
+(node:865824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  541 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › tabbar-clearance · about (2ms)
+  ✓  550 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › grid-gap · about (0ms)
+  ✘  551 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › control-size · about (1ms)
+  ✓  552 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › control-radius · about (1ms)
+  ✓  553 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › title-ellipsis · about (0ms)
+  ✘  554 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › colour · about (1ms)
+  ✓  555 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › spacing-scale · about (1ms)
+(node:865998) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  545 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › below-footer · about (2ms)
+(node:866158) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  549 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › below-footer · rank (2ms)
+(node:866324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  556 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › gutter · not-found (2ms)
+  ✓  559 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › logo-edge · not-found (0ms)
+  ✓  560 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › page-top · not-found (0ms)
+(node:866517) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  557 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › tabbar-clearance · about (2ms)
+  ✓  562 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › grid-gap · about (0ms)
+  ✘  563 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › control-size · about (1ms)
+  ✓  564 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › control-radius · about (0ms)
+  ✓  565 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › title-ellipsis · about (0ms)
+  ✘  566 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › colour · about (1ms)
+  ✓  567 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › spacing-scale · about (1ms)
+(node:866682) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  558 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › tabbar-clearance · rank (2ms)
+  ✓  569 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › grid-gap · rank (0ms)
+  ✘  570 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › control-size · rank (1ms)
+  ✓  571 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › control-radius · rank (0ms)
+  ✓  572 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › title-ellipsis · rank (0ms)
+  ✘  573 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › colour · rank (1ms)
+  ✓  574 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › spacing-scale · rank (1ms)
+(node:866850) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  561 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › footer-gap · not-found (2ms)
+(node:867010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  568 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › gutter · not-found (2ms)
+(node:867169) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  575 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › gutter · houses-off (2ms)
+  ✓  578 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › logo-edge · houses-off (0ms)
+  ✓  579 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › page-top · houses-off (0ms)
+  ✓  580 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › footer-gap · houses-off (1ms)
+(node:867339) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  576 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › below-footer · not-found (3ms)
+(node:867493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  577 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › logo-edge · not-found (2ms)
+(node:867650) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  581 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › below-footer · houses-off (2ms)
+(node:867817) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  582 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › tabbar-clearance · not-found (2ms)
+  ✓  585 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › grid-gap · not-found (0ms)
+  ✘  586 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › control-size · not-found (1ms)
+  ✓  587 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › control-radius · not-found (0ms)
+  ✓  588 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › title-ellipsis · not-found (0ms)
+  ✘  589 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › colour · not-found (1ms)
+  ✓  590 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › spacing-scale · not-found (1ms)
+(node:867980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  583 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › page-top · not-found (2ms)
+(node:868140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  584 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › tabbar-clearance · houses-off (2ms)
+  ✓  593 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › grid-gap · houses-off (0ms)
+  ✘  594 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › control-size · houses-off (1ms)
+  ✓  595 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › control-radius · houses-off (0ms)
+  ✓  596 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › title-ellipsis · houses-off (0ms)
+  ✘  597 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › colour · houses-off (1ms)
+  ✓  598 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › spacing-scale · houses-off (1ms)
+(node:868308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  591 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › gutter · rank (3ms)
+  ✓  600 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › logo-edge · rank (1ms)
+  ✓  601 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › page-top · rank (1ms)
+(node:868469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  592 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › footer-gap · not-found (2ms)
+(node:868632) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  599 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › gutter · house-off (2ms)
+  ✓  604 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › logo-edge · house-off (0ms)
+  ✘  605 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › page-top · house-off (1ms)
+  ✓  606 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › footer-gap · house-off (0ms)
+(node:868851) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  602 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › footer-gap · rank (2ms)
+(node:869001) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  603 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › below-footer · not-found (2ms)
+(node:869180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  607 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › below-footer · house-off (2ms)
+  ✓  610 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › tabbar-clearance · house-off (0ms)
+  ✓  611 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › grid-gap · house-off (0ms)
+  ✘  612 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › control-size · house-off (1ms)
+  ✓  613 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › control-radius · house-off (0ms)
+  ✓  614 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › title-ellipsis · house-off (0ms)
+  ✘  615 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › colour · house-off (1ms)
+  ✘  616 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › spacing-scale · house-off (1ms)
+  ✓  608 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › below-footer · rank (3ms)
+(node:869393) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  609 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › tabbar-clearance · not-found (2ms)
+  ✓  619 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › grid-gap · not-found (0ms)
+  ✘  620 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › control-size · not-found (1ms)
+  ✓  621 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › control-radius · not-found (0ms)
+  ✓  622 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › title-ellipsis · not-found (0ms)
+  ✘  623 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › colour · not-found (1ms)
+  ✓  624 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › spacing-scale · not-found (1ms)
+(node:869565) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  617 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › sheet-padding · signin-sheet (1ms)
+  ✘  626 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › overlay-radius · signin-sheet (1ms)
+  ✓  627 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › control-size · signin-sheet (0ms)
+  ✓  628 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › control-radius · signin-sheet (0ms)
+  ✓  629 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › title-ellipsis · signin-sheet (0ms)
+  ✘  630 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › colour · signin-sheet (0ms)
+  ✘  631 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Sign-in sheet › spacing-scale · signin-sheet (0ms)
+  ✓  618 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › tabbar-clearance · rank (2ms)
+  ✓  633 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › grid-gap · rank (1ms)
+  ✘  634 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › control-size · rank (1ms)
+  ✓  635 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › control-radius · rank (0ms)
+  ✓  636 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › title-ellipsis · rank (0ms)
+  ✘  637 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › colour · rank (1ms)
+  ✘  638 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › spacing-scale · rank (1ms)
+  ✘  632 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › sheet-padding · feedback-sheet (1ms)
+  ✘  640 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › overlay-radius · feedback-sheet (0ms)
+  ✓  641 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › control-size · feedback-sheet (0ms)
+  ✘  642 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › control-radius · feedback-sheet (1ms)
+  ✓  643 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › title-ellipsis · feedback-sheet (0ms)
+  ✘  644 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › colour · feedback-sheet (1ms)
+  ✘  645 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Feedback sheet › spacing-scale · feedback-sheet (1ms)
+  ✓  625 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › gutter · rank (2ms)
+(node:869883) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  639 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › gutter · houses-off (1ms)
+  ✓  648 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › logo-edge · houses-off (0ms)
+  ✓  649 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › page-top · houses-off (0ms)
+(node:870052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  646 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › sheet-padding · privacy-choices (1ms)
+  ✘  651 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › overlay-radius · privacy-choices (0ms)
+  ✓  652 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › control-size · privacy-choices (0ms)
+  ✓  653 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › control-radius · privacy-choices (0ms)
+  ✓  654 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › title-ellipsis · privacy-choices (0ms)
+  ✘  655 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › colour · privacy-choices (0ms)
+  ✘  656 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy choices › spacing-scale · privacy-choices (0ms)
+  ✓  647 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › logo-edge · rank (3ms)
+(node:870267) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  657 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › sheet-padding · shop-sheet (0ms)
+  ✘  659 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › overlay-radius · shop-sheet (0ms)
+  ✓  660 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-size · shop-sheet (0ms)
+  ✓  661 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-radius · shop-sheet (0ms)
+  ✓  662 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › title-ellipsis · shop-sheet (0ms)
+  ✘  663 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › colour · shop-sheet (0ms)
+  ✘  664 [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Shop sheet (phone) / pin sheet (tablet, desktop) › spacing-scale · shop-sheet (0ms)
+  ✓  650 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › footer-gap · houses-off (2ms)
+(node:870443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  658 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › page-top · rank (2ms)
+(node:870702) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  665 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › below-footer · houses-off (3ms)
+(node:870869) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  666 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › footer-gap · rank (2ms)
+(node:871044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  667 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › tabbar-clearance · houses-off (2ms)
+  ✓  669 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › grid-gap · houses-off (0ms)
+  ✘  670 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › control-size · houses-off (1ms)
+  ✓  671 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › control-radius · houses-off (0ms)
+  ✓  672 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › title-ellipsis · houses-off (0ms)
+  ✘  673 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › colour · houses-off (1ms)
+  ✓  674 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › spacing-scale · houses-off (1ms)
+(node:871227) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  668 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › below-footer · rank (2ms)
+(node:871391) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  675 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › gutter · house-off (2ms)
+  ✓  677 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › logo-edge · house-off (0ms)
+  ✘  678 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › page-top · house-off (1ms)
+  ✓  679 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › footer-gap · house-off (0ms)
+(node:871570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  676 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › tabbar-clearance · rank (2ms)
+  ✓  681 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › grid-gap · rank (0ms)
+  ✘  682 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › control-size · rank (1ms)
+  ✓  683 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › control-radius · rank (0ms)
+  ✓  684 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › title-ellipsis · rank (0ms)
+  ✘  685 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › colour · rank (1ms)
+  ✘  686 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › spacing-scale · rank (1ms)
+  ✓  680 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › below-footer · house-off (2ms)
+  ✓  688 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › tabbar-clearance · house-off (0ms)
+  ✓  689 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › grid-gap · house-off (0ms)
+  ✘  690 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › control-size · house-off (1ms)
+  ✓  691 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › control-radius · house-off (0ms)
+  ✓  692 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › title-ellipsis · house-off (0ms)
+  ✘  693 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › colour · house-off (1ms)
+  ✘  694 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › spacing-scale · house-off (1ms)
+  ✓  687 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › gutter · houses-off (1ms)
+(node:871849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  695 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › sheet-padding · signin-sheet (1ms)
+  ✘  697 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › overlay-radius · signin-sheet (2ms)
+  ✓  698 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › control-size · signin-sheet (0ms)
+  ✓  699 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › control-radius · signin-sheet (0ms)
+  ✓  700 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › title-ellipsis · signin-sheet (0ms)
+  ✘  701 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › colour · signin-sheet (1ms)
+  ✘  702 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Sign-in sheet › spacing-scale · signin-sheet (1ms)
+  ✓  696 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › logo-edge · houses-off (2ms)
+(node:872088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  703 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › sheet-padding · feedback-sheet (2ms)
+  ✘  705 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › overlay-radius · feedback-sheet (1ms)
+  ✓  706 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › control-size · feedback-sheet (0ms)
+  ✘  707 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › control-radius · feedback-sheet (1ms)
+  ✓  708 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › title-ellipsis · feedback-sheet (0ms)
+  ✘  709 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › colour · feedback-sheet (1ms)
+  ✘  710 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Feedback sheet › spacing-scale · feedback-sheet (1ms)
+  ✘  711 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › sheet-padding · privacy-choices (1ms)
+  ✘  712 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › overlay-radius · privacy-choices (1ms)
+  ✓  713 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › control-size · privacy-choices (0ms)
+  ✓  714 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › control-radius · privacy-choices (0ms)
+  ✓  715 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › title-ellipsis · privacy-choices (0ms)
+  ✘  716 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › colour · privacy-choices (0ms)
+  ✘  717 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy choices › spacing-scale · privacy-choices (1ms)
+  ✓  704 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › page-top · houses-off (2ms)
+(node:872362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  718 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › sheet-padding · shop-sheet (0ms)
+  ✘  720 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › overlay-radius · shop-sheet (1ms)
+  ✓  721 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-size · shop-sheet (1ms)
+  ✓  722 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-radius · shop-sheet (0ms)
+  ✓  723 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › title-ellipsis · shop-sheet (0ms)
+  ✘  724 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › colour · shop-sheet (1ms)
+  ✘  725 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Shop sheet (phone) / pin sheet (tablet, desktop) › spacing-scale · shop-sheet (1ms)
+  ✓  719 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › footer-gap · houses-off (2ms)
+(node:872554) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  726 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › below-footer · houses-off (2ms)
+(node:872748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  727 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › tabbar-clearance · houses-off (2ms)
+  ✓  728 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › grid-gap · houses-off (1ms)
+  ✘  729 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › control-size · houses-off (1ms)
+  ✓  730 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › control-radius · houses-off (0ms)
+  ✓  731 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › title-ellipsis · houses-off (0ms)
+  ✘  732 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › colour · houses-off (1ms)
+  ✓  733 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › spacing-scale · houses-off (1ms)
+(node:872943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  734 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › gutter · house-off (2ms)
+  ✓  735 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › logo-edge · house-off (0ms)
+  ✘  736 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › page-top · house-off (1ms)
+  ✓  737 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › footer-gap · house-off (0ms)
+(node:873132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  738 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › below-footer · house-off (2ms)
+  ✓  739 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › tabbar-clearance · house-off (0ms)
+  ✓  740 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › grid-gap · house-off (0ms)
+  ✘  741 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › control-size · house-off (1ms)
+  ✓  742 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › control-radius · house-off (0ms)
+  ✓  743 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › title-ellipsis · house-off (0ms)
+  ✘  744 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › colour · house-off (1ms)
+  ✘  745 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › spacing-scale · house-off (1ms)
+  ✘  746 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › sheet-padding · signin-sheet (1ms)
+  ✘  747 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › overlay-radius · signin-sheet (1ms)
+  ✓  748 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › control-size · signin-sheet (0ms)
+  ✓  749 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › control-radius · signin-sheet (0ms)
+  ✓  750 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › title-ellipsis · signin-sheet (0ms)
+  ✘  751 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › colour · signin-sheet (0ms)
+  ✘  752 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Sign-in sheet › spacing-scale · signin-sheet (0ms)
+  ✘  753 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › sheet-padding · feedback-sheet (1ms)
+  ✘  754 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › overlay-radius · feedback-sheet (0ms)
+  ✓  755 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › control-size · feedback-sheet (0ms)
+  ✘  756 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › control-radius · feedback-sheet (1ms)
+  ✓  757 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › title-ellipsis · feedback-sheet (0ms)
+  ✘  758 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › colour · feedback-sheet (0ms)
+  ✘  759 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Feedback sheet › spacing-scale · feedback-sheet (1ms)
+  ✘  760 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › sheet-padding · privacy-choices (0ms)
+  ✘  761 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › overlay-radius · privacy-choices (0ms)
+  ✓  762 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › control-size · privacy-choices (0ms)
+  ✓  763 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › control-radius · privacy-choices (0ms)
+  ✓  764 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › title-ellipsis · privacy-choices (0ms)
+  ✘  765 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › colour · privacy-choices (0ms)
+  ✘  766 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy choices › spacing-scale · privacy-choices (1ms)
+  ✓  767 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › sheet-padding · shop-sheet (1ms)
+  ✘  768 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › overlay-radius · shop-sheet (0ms)
+  ✓  769 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-size · shop-sheet (0ms)
+  ✓  770 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › control-radius · shop-sheet (0ms)
+  ✓  771 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › title-ellipsis · shop-sheet (0ms)
+  ✘  772 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › colour · shop-sheet (0ms)
+  ✘  773 [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Shop sheet (phone) / pin sheet (tablet, desktop) › spacing-scale · shop-sheet (0ms)
+
+
+  1) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › footer-gap · home ─
+
+    Error: New design-rule drift (Footer links start 24 below the last content on phone, 48 on tablet and desktop):
+    - Home / Looks @ desktop-1194: the footer links start 120px below the last content (article.wide-tile), expected 48
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.desktop-1194-rules-d-e71f8-ome-Looks-footer-gap-·-home-rules/error-context.md
+
+  2) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › footer-gap · echo ────
+
+    Expected to fail, but passed.
+
+  3) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › footer-gap · look ──
+
+    Expected to fail, but passed.
+
+  4) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › page-top · creator 
+
+    Expected to fail, but passed.
+
+  5) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › footer-gap · creator 
+
+    Expected to fail, but passed.
+
+  6) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › below-footer · creator 
+
+    Expected to fail, but passed.
+
+  7) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › grid-gap · creator 
+
+    Expected to fail, but passed.
+
+  8) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › spacing-scale · creator 
+
+    Expected to fail, but passed.
+
+  9) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › page-top · creator-missing 
+
+    Expected to fail, but passed.
+
+  10) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › footer-gap · creator-missing 
+
+    Expected to fail, but passed.
+
+  11) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › below-footer · creator-missing 
+
+    Expected to fail, but passed.
+
+  12) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › spacing-scale · creator-missing 
+
+    Expected to fail, but passed.
+
+  13) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › page-top · create 
+
+    Expected to fail, but passed.
+
+  14) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › footer-gap · create 
+
+    Expected to fail, but passed.
+
+  15) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › below-footer · create 
+
+    Expected to fail, but passed.
+
+  16) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › gutter · you ──────
+
+    Expected to fail, but passed.
+
+  17) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › logo-edge · you ───
+
+    Expected to fail, but passed.
+
+  18) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › page-top · you ────
+
+    Expected to fail, but passed.
+
+  19) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › footer-gap · you ──
+
+    Expected to fail, but passed.
+
+  20) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › gutter · privacy ──────
+
+    Error: New design-rule drift (Side gutter is 16 phone / 24 tablet / 32 desktop (80 at 1440, the 1344px container); reading pages use the 680px column):
+    - Privacy @ desktop-1194: an element sits 265px from the left, 8px off the gutter line at 257
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.desktop-1194-rules-d-0a078-94-Privacy-gutter-·-privacy-rules/error-context.md
+
+  21) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › footer-gap · privacy ──
+
+    Expected to fail, but passed.
+
+  22) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › below-footer · privacy 
+
+    Expected to fail, but passed.
+
+  23) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › spacing-scale · privacy 
+
+    Expected to fail, but passed.
+
+  24) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › footer-gap · terms ──────
+
+    Expected to fail, but passed.
+
+  25) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › below-footer · terms ────
+
+    Expected to fail, but passed.
+
+  26) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › spacing-scale · terms ───
+
+    Expected to fail, but passed.
+
+  27) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › footer-gap · about ──────
+
+    Expected to fail, but passed.
+
+  28) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › below-footer · about ────
+
+    Expected to fail, but passed.
+
+  29) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › spacing-scale · about ───
+
+    Expected to fail, but passed.
+
+  30) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › page-top · not-found ──────
+
+    Expected to fail, but passed.
+
+  31) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › footer-gap · not-found ────
+
+    Expected to fail, but passed.
+
+  32) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › below-footer · not-found ──
+
+    Expected to fail, but passed.
+
+  33) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › spacing-scale · not-found ─
+
+    Expected to fail, but passed.
+
+  34) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › page-top · rank ──────────
+
+    Expected to fail, but passed.
+
+  35) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › footer-gap · rank ────────
+
+    Expected to fail, but passed.
+
+  36) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › below-footer · rank ──────
+
+    Expected to fail, but passed.
+
+  37) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › page-top · houses-off 
+
+    Expected to fail, but passed.
+
+  38) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › footer-gap · houses-off 
+
+    Expected to fail, but passed.
+
+  39) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › below-footer · houses-off 
+
+    Expected to fail, but passed.
+
+  40) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › spacing-scale · houses-off 
+
+    Expected to fail, but passed.
+
+  41) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › footer-gap · house-off 
+
+    Expected to fail, but passed.
+
+  42) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › footer-gap · home 
+
+    Error: New design-rule drift (Footer links start 24 below the last content on phone, 48 on tablet and desktop):
+    - Home / Looks @ desktop-1440: the footer links start 120px below the last content (article.wide-tile), expected 48
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.desktop-1440-rules-d-f8c68-ome-Looks-footer-gap-·-home-rules/error-context.md
+
+  43) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › footer-gap · echo ───
+
+    Expected to fail, but passed.
+
+  44) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › footer-gap · look ─
+
+    Expected to fail, but passed.
+
+  45) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › gutter · creator 
+
+    Expected to fail, but passed.
+
+  46) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › logo-edge · creator 
+
+    Expected to fail, but passed.
+
+  47) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › page-top · creator 
+
+    Expected to fail, but passed.
+
+  48) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › footer-gap · creator 
+
+    Expected to fail, but passed.
+
+  49) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › below-footer · creator 
+
+    Expected to fail, but passed.
+
+  50) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › grid-gap · creator 
+
+    Expected to fail, but passed.
+
+  51) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › spacing-scale · creator 
+
+    Expected to fail, but passed.
+
+  52) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › gutter · creator-missing 
+
+    Expected to fail, but passed.
+
+  53) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › logo-edge · creator-missing 
+
+    Expected to fail, but passed.
+
+  54) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › page-top · creator-missing 
+
+    Expected to fail, but passed.
+
+  55) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › footer-gap · creator-missing 
+
+    Expected to fail, but passed.
+
+  56) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › below-footer · creator-missing 
+
+    Expected to fail, but passed.
+
+  57) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › spacing-scale · creator-missing 
+
+    Expected to fail, but passed.
+
+  58) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › page-top · create 
+
+    Expected to fail, but passed.
+
+  59) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › footer-gap · create 
+
+    Expected to fail, but passed.
+
+  60) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › below-footer · create 
+
+    Expected to fail, but passed.
+
+  61) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › footer-gap · you ──
+
+    Expected to fail, but passed.
+
+  62) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › gutter · privacy ──────
+
+    Error: New design-rule drift (Side gutter is 16 phone / 24 tablet / 32 desktop (80 at 1440, the 1344px container); reading pages use the 680px column):
+    - Privacy @ desktop-1440: an element sits 388px from the left, 8px off the gutter line at 380
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.desktop-1440-rules-d-3d072-40-Privacy-gutter-·-privacy-rules/error-context.md
+
+  63) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › footer-gap · privacy ──
+
+    Expected to fail, but passed.
+
+  64) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › below-footer · privacy 
+
+    Expected to fail, but passed.
+
+  65) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › spacing-scale · privacy 
+
+    Expected to fail, but passed.
+
+  66) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › footer-gap · terms ──────
+
+    Expected to fail, but passed.
+
+  67) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › below-footer · terms ────
+
+    Expected to fail, but passed.
+
+  68) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › spacing-scale · terms ───
+
+    Expected to fail, but passed.
+
+  69) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › footer-gap · about ──────
+
+    Expected to fail, but passed.
+
+  70) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › below-footer · about ────
+
+    Expected to fail, but passed.
+
+  71) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › spacing-scale · about ───
+
+    Expected to fail, but passed.
+
+  72) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › gutter · not-found ────────
+
+    Expected to fail, but passed.
+
+  73) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › logo-edge · not-found ─────
+
+    Expected to fail, but passed.
+
+  74) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › page-top · not-found ──────
+
+    Expected to fail, but passed.
+
+  75) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › footer-gap · not-found ────
+
+    Expected to fail, but passed.
+
+  76) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › below-footer · not-found ──
+
+    Expected to fail, but passed.
+
+  77) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › spacing-scale · not-found ─
+
+    Expected to fail, but passed.
+
+  78) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › gutter · rank ────────────
+
+    Expected to fail, but passed.
+
+  79) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › logo-edge · rank ─────────
+
+    Expected to fail, but passed.
+
+  80) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › page-top · rank ──────────
+
+    Expected to fail, but passed.
+
+  81) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › footer-gap · rank ────────
+
+    Expected to fail, but passed.
+
+  82) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › below-footer · rank ──────
+
+    Expected to fail, but passed.
+
+  83) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › gutter · houses-off 
+
+    Expected to fail, but passed.
+
+  84) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › logo-edge · houses-off 
+
+    Expected to fail, but passed.
+
+  85) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › page-top · houses-off 
+
+    Expected to fail, but passed.
+
+  86) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › footer-gap · houses-off 
+
+    Expected to fail, but passed.
+
+  87) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › below-footer · houses-off 
+
+    Expected to fail, but passed.
+
+  88) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › spacing-scale · houses-off 
+
+    Expected to fail, but passed.
+
+  89) [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › footer-gap · house-off 
+
+    Expected to fail, but passed.
+
+  90) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › below-footer · creator 
+
+    Expected to fail, but passed.
+
+  91) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › grid-gap · creator 
+
+    Expected to fail, but passed.
+
+  92) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › below-footer · creator-missing 
+
+    Expected to fail, but passed.
+
+  93) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › page-top · you ───────
+
+    Expected to fail, but passed.
+
+  94) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › gutter · privacy ─────────
+
+    Error: New design-rule drift (Side gutter is 16 phone / 24 tablet / 32 desktop (80 at 1440, the 1344px container); reading pages use the 680px column):
+    - Privacy @ phone-390: an element sits 22px from the left, 6px off the gutter line at 16
+    - Privacy @ phone-390: an element sits 24px from the left, 8px off the gutter line at 16
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.phone-390-rules-phone-390-Privacy-gutter-·-privacy-rules/error-context.md
+
+  95) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › page-top · privacy ───────
+
+    Error: New design-rule drift (First line sits 12 below the app bar on phone, 32 on tablet and desktop):
+    - Privacy @ phone-390: first line sits 16px below the app bar, expected 12
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.phone-390-rules-phone-390-Privacy-page-top-·-privacy-rules/error-context.md
+
+  96) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › footer-gap · privacy ─────
+
+    Expected to fail, but passed.
+
+  97) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › below-footer · privacy ───
+
+    Expected to fail, but passed.
+
+  98) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › below-footer · terms ───────
+
+    Expected to fail, but passed.
+
+  99) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › below-footer · about ───────
+
+    Expected to fail, but passed.
+
+  100) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › below-footer · not-found ────
+
+    Expected to fail, but passed.
+
+  101) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › below-footer · rank ────────
+
+    Expected to fail, but passed.
+
+  102) [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › below-footer · houses-off 
+
+    Expected to fail, but passed.
+
+  103) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › footer-gap · home ─
+
+    Error: New design-rule drift (Footer links start 24 below the last content on phone, 48 on tablet and desktop):
+    - Home / Looks @ tablet-834: the footer links start 112px below the last content (article.wide-tile), expected 48
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.tablet-834-rules-tab-67212-ome-Looks-footer-gap-·-home-rules/error-context.md
+
+  104) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › footer-gap · echo ────
+
+    Error: New design-rule drift (Footer links start 24 below the last content on phone, 48 on tablet and desktop):
+    - Echo lane @ tablet-834: the footer links start 112px below the last content (div.fade-layer), expected 48
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.tablet-834-rules-tab-13cf7-Echo-lane-footer-gap-·-echo-rules/error-context.md
+
+  105) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › footer-gap · look ──
+
+    Expected to fail, but passed.
+
+  106) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › footer-gap · creator 
+
+    Expected to fail, but passed.
+
+  107) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › below-footer · creator 
+
+    Expected to fail, but passed.
+
+  108) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › grid-gap · creator 
+
+    Expected to fail, but passed.
+
+  109) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › spacing-scale · creator 
+
+    Expected to fail, but passed.
+
+  110) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › footer-gap · creator-missing 
+
+    Expected to fail, but passed.
+
+  111) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › below-footer · creator-missing 
+
+    Expected to fail, but passed.
+
+  112) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › spacing-scale · creator-missing 
+
+    Expected to fail, but passed.
+
+  113) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › page-top · create 
+
+    Expected to fail, but passed.
+
+  114) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › footer-gap · create 
+
+    Expected to fail, but passed.
+
+  115) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › page-top · you ─────
+
+    Expected to fail, but passed.
+
+  116) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › footer-gap · you ───
+
+    Expected to fail, but passed.
+
+  117) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › gutter · privacy ───────
+
+    Error: New design-rule drift (Side gutter is 16 phone / 24 tablet / 32 desktop (80 at 1440, the 1344px container); reading pages use the 680px column):
+    - Privacy @ tablet-834: an element sits 85px from the left, 8px off the gutter line at 77
+
+      81 |             });
+      82 |             if (uncovered.length) {
+    > 83 |               throw new Error("New design-rule drift (" + RULE_TEXT[rule] + "):\n- " + uncovered.map((v) => v.message).join("\n- "));
+         |                     ^
+      84 |             }
+      85 |             if (known.length) {
+      86 |               for (const k of known) testInfo.annotations.push({ type: "known-issue", description: k.id + ": " + k.todo });
+        at /workspace/visual-tests/e2e/visual/rules.ts:83:21
+
+    Error Context: ../../tmp/vt-results-live-rules-fixed-css/rules.tablet-834-rules-tablet-834-Privacy-gutter-·-privacy-rules/error-context.md
+
+  118) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › footer-gap · privacy ───
+
+    Expected to fail, but passed.
+
+  119) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › below-footer · privacy ─
+
+    Expected to fail, but passed.
+
+  120) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › spacing-scale · privacy 
+
+    Expected to fail, but passed.
+
+  121) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › footer-gap · terms ───────
+
+    Expected to fail, but passed.
+
+  122) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › below-footer · terms ─────
+
+    Expected to fail, but passed.
+
+  123) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › spacing-scale · terms ────
+
+    Expected to fail, but passed.
+
+  124) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › footer-gap · about ───────
+
+    Expected to fail, but passed.
+
+  125) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › below-footer · about ─────
+
+    Expected to fail, but passed.
+
+  126) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › spacing-scale · about ────
+
+    Expected to fail, but passed.
+
+  127) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › footer-gap · not-found ─────
+
+    Expected to fail, but passed.
+
+  128) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › below-footer · not-found ───
+
+    Expected to fail, but passed.
+
+  129) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › spacing-scale · not-found ──
+
+    Expected to fail, but passed.
+
+  130) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › footer-gap · rank ─────────
+
+    Expected to fail, but passed.
+
+  131) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › below-footer · rank ───────
+
+    Expected to fail, but passed.
+
+  132) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › spacing-scale · rank ──────
+
+    Expected to fail, but passed.
+
+  133) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › footer-gap · houses-off 
+
+    Expected to fail, but passed.
+
+  134) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › below-footer · houses-off 
+
+    Expected to fail, but passed.
+
+  135) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › spacing-scale · houses-off 
+
+    Expected to fail, but passed.
+
+  136) [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › footer-gap · house-off 
+
+    Expected to fail, but passed.
+
+  136 failed
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Home / Looks › footer-gap · home ──
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Echo lane › footer-gap · echo ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Look detail › footer-gap · look ───
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › page-top · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › footer-gap · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › below-footer · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › grid-gap · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator profile › spacing-scale · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › page-top · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › footer-gap · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › below-footer · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Creator not found › spacing-scale · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › page-top · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › footer-gap · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Create (empty) › below-footer · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › gutter · you ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › logo-edge · you ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › page-top · you ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › You (guest) › footer-gap · you ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › gutter · privacy ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › footer-gap · privacy ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › below-footer · privacy ──
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Privacy › spacing-scale · privacy ─
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › footer-gap · terms ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › below-footer · terms ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Terms › spacing-scale · terms ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › footer-gap · about ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › below-footer · about ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › About › spacing-scale · about ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › page-top · not-found ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › footer-gap · not-found ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › below-footer · not-found ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › 404 › spacing-scale · not-found ───
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › page-top · rank ────────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › footer-gap · rank ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Rank › below-footer · rank ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › page-top · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › footer-gap · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › below-footer · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › Houses (flag off) › spacing-scale · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1194 › House apply (flag off) › footer-gap · house-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Home / Looks › footer-gap · home ──
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Echo lane › footer-gap · echo ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Look detail › footer-gap · look ───
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › gutter · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › logo-edge · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › page-top · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › footer-gap · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › below-footer · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › grid-gap · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator profile › spacing-scale · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › gutter · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › logo-edge · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › page-top · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › footer-gap · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › below-footer · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Creator not found › spacing-scale · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › page-top · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › footer-gap · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Create (empty) › below-footer · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › You (guest) › footer-gap · you ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › gutter · privacy ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › footer-gap · privacy ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › below-footer · privacy ──
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Privacy › spacing-scale · privacy ─
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › footer-gap · terms ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › below-footer · terms ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Terms › spacing-scale · terms ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › footer-gap · about ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › below-footer · about ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › About › spacing-scale · about ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › gutter · not-found ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › logo-edge · not-found ───────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › page-top · not-found ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › footer-gap · not-found ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › below-footer · not-found ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › 404 › spacing-scale · not-found ───
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › gutter · rank ──────────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › logo-edge · rank ───────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › page-top · rank ────────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › footer-gap · rank ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Rank › below-footer · rank ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › gutter · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › logo-edge · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › page-top · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › footer-gap · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › below-footer · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › Houses (flag off) › spacing-scale · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ desktop-1440 › House apply (flag off) › footer-gap · house-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › below-footer · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator profile › grid-gap · creator ─
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Creator not found › below-footer · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › You (guest) › page-top · you ─────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › gutter · privacy ───────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › page-top · privacy ─────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › footer-gap · privacy ───────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Privacy › below-footer · privacy ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Terms › below-footer · terms ─────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › About › below-footer · about ─────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › 404 › below-footer · not-found ───────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Rank › below-footer · rank ───────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ phone-390 › Houses (flag off) › below-footer · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Home / Looks › footer-gap · home ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Echo lane › footer-gap · echo ───────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Look detail › footer-gap · look ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › footer-gap · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › below-footer · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › grid-gap · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator profile › spacing-scale · creator 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › footer-gap · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › below-footer · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Creator not found › spacing-scale · creator-missing 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › page-top · create ──
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Create (empty) › footer-gap · create 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › page-top · you ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › You (guest) › footer-gap · you ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › gutter · privacy ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › footer-gap · privacy ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › below-footer · privacy ────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Privacy › spacing-scale · privacy ───
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › footer-gap · terms ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › below-footer · terms ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Terms › spacing-scale · terms ───────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › footer-gap · about ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › below-footer · about ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › About › spacing-scale · about ───────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › footer-gap · not-found ────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › below-footer · not-found ──────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › 404 › spacing-scale · not-found ─────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › footer-gap · rank ────────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › below-footer · rank ──────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Rank › spacing-scale · rank ─────────
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › footer-gap · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › below-footer · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › Houses (flag off) › spacing-scale · houses-off 
+    [rules] › e2e/visual/rules.ts:62:11 › rules @ tablet-834 › House apply (flag off) › footer-gap · house-off 
+  637 passed (5.2m)
+
+# Looktag visual suite: FAILED
+
+Tests: 773 | passed 383 | known issues (expected failures) 254 | new failures 9 | fixed known issues (unexpected passes) 127 | flaky 0 | skipped 0
+
+## New drift: these break a design rule and are not in the known-issues map (10)
+- [footer-gap] Home / Looks @ desktop-1194: the footer links start 120px below the last content (article.wide-tile), expected 48
+- [footer-gap] Home / Looks @ tablet-834: the footer links start 112px below the last content (article.wide-tile), expected 48
+- [footer-gap] Home / Looks @ desktop-1440: the footer links start 120px below the last content (article.wide-tile), expected 48
+- [footer-gap] Echo lane @ tablet-834: the footer links start 112px below the last content (div.fade-layer), expected 48
+- [gutter] Privacy @ phone-390: an element sits 22px from the left, 6px off the gutter line at 16
+- [gutter] Privacy @ phone-390: an element sits 24px from the left, 8px off the gutter line at 16
+- [page-top] Privacy @ phone-390: first line sits 16px below the app bar, expected 12
+- [gutter] Privacy @ tablet-834: an element sits 85px from the left, 8px off the gutter line at 77
+- [gutter] Privacy @ desktop-1194: an element sits 265px from the left, 8px off the gutter line at 257
+- [gutter] Privacy @ desktop-1440: an element sits 388px from the left, 8px off the gutter line at 380
+
+## Fixed: retire these known-issue entries (127)
+- V04 no longer reproduces on Echo lane @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Echo lane @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Creator profile @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ phone-390 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Look detail @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Look detail @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Look detail @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Creator not found @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator profile @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ tablet-834 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V15 no longer reproduces on You (guest) @ phone-390 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator profile @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ desktop-1194 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator profile @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator not found @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V11 no longer reproduces on Creator profile @ desktop-1440 (grid-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ phone-390 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator profile @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Privacy @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V12 no longer reproduces on Create (empty) @ tablet-834 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Terms @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V13 no longer reproduces on Create (empty) @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Creator not found @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ tablet-834 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on About @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on You (guest) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Creator not found @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on 404 @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Creator not found @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ desktop-1194 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V13 no longer reproduces on Create (empty) @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ desktop-1194 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Rank @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V03 no longer reproduces on You (guest) @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Create (empty) @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on You (guest) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V17 no longer reproduces on Houses (flag off) @ phone-390 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on You (guest) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Privacy @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Privacy @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Privacy @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Terms @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Terms @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Terms @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on About @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on About @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on 404 @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on About @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ tablet-834 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on 404 @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ tablet-834 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Rank @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on House apply (flag off) @ tablet-834 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on 404 @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on 404 @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Rank @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Houses (flag off) @ desktop-1194 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Rank @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Rank @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1194 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1194 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Rank @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on House apply (flag off) @ desktop-1194 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1440 (gutter). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1440 (logo-edge). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V09 no longer reproduces on Houses (flag off) @ desktop-1440 (page-top). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on Houses (flag off) @ desktop-1440 (below-footer). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V01 no longer reproduces on Houses (flag off) @ desktop-1440 (spacing-scale). Delete or narrow that entry in e2e/visual/known-issues.ts.
+- V04 no longer reproduces on House apply (flag off) @ desktop-1440 (footer-gap). Delete or narrow that entry in e2e/visual/known-issues.ts.
+
+## Known issues still present: 24 IDs across 254 tests (518 individual violations)
+- C01: 90 test(s)
+- K01: 56 test(s)
+- K02: 4 test(s)
+- K03: 4 test(s)
+- K04: 4 test(s)
+- K05: 5 test(s)
+- K06: 4 test(s)
+- R01: 16 test(s)
+- S01: 49 test(s)
+- T01: 6 test(s)
+- V01: 2 test(s)
+- V03: 3 test(s)
+- V04: 7 test(s)
+- V05: 1 test(s)
+- V06: 1 test(s)
+- V07: 6 test(s)
+- V08: 6 test(s)
+- V10: 11 test(s)
+- V12: 2 test(s)
+- V14: 28 test(s)
+- V16: 1 test(s)
+- V17: 8 test(s)
+- V18: 4 test(s)
+- V19: 1 test(s)
+
+EXIT 1 in 312s

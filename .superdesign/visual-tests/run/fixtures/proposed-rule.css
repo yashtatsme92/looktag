@@ -1,0 +1,21 @@
+
+:root{--lt-gutter:16px;--lt-page-top:12px;--lt-section:24px}
+@media (min-width:768px){:root{--lt-gutter:24px;--lt-page-top:32px;--lt-section:32px}}
+@media (min-width:1024px){:root{--lt-gutter:32px}}
+.native-main{padding:var(--lt-page-top) var(--lt-gutter) 0 !important}
+.native-main.native-main-flush{padding:0 !important}
+@media (min-width:768px){
+  html:not(.native-app) .native-main{max-width:84rem !important;padding:var(--lt-page-top) var(--lt-gutter) 0 !important}
+  html:not(.native-app) .native-main.native-main-flush{padding:0 !important;max-width:none !important}
+  html:not(.native-app) .site-footer:has(.site-footer-list){margin-top:24px !important}
+  html:not(.native-app) .you-home{padding:var(--lt-page-top) var(--lt-gutter) 0 !important}
+  html:not(.native-app) .you-switch{margin:0 0 24px !important}
+}
+.privacy-article{padding:0 !important;max-width:680px !important}
+.privacy-article h2{margin:32px 0 8px !important}
+.privacy-contents{margin-top:24px !important;padding:16px !important}
+main .grid.grid-cols-2.gap-3{gap:16px !important}
+@media (min-width:1024px){main .grid.grid-cols-2.gap-3{gap:24px !important}}
+html[data-chrome="phone"] .you-switch{margin:12px 16px 24px !important}
+html[data-chrome="phone"] .you-empty-card{margin:0 16px 0 !important}
+.you-feedback{margin-top:24px !important}

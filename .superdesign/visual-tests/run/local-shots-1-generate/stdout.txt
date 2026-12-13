@@ -1,0 +1,195 @@
+
+Running 64 tests using 4 workers
+
+(node:934844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:934857) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:934851) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:934858) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-phone-390-bottom.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-phone-390-bottom.png, writing actual.
+  ✓   4 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › look (6.2s)
+  ✓   3 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › creator (6.2s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-phone-390-bottom.png, writing actual.
+  ✓   5 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › create (4.6s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-phone-390-bottom.png, writing actual.
+  ✓   6 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › creator-missing (5.2s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-phone-390-bottom.png, writing actual.
+  ✓   2 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › home (12.6s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-phone-390-bottom.png, writing actual.
+  ✓   1 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › echo (15.2s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-phone-390-bottom.png, writing actual.
+  ✓   7 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › you (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-phone-390-bottom.png, writing actual.
+  ✓   8 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › privacy (4.4s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-phone-390-bottom.png, writing actual.
+  ✓   9 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › terms (4.3s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-phone-390-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-phone-390-bottom.png, writing actual.
+  ✓  10 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › about (5.2s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-phone-390-bottom.png, writing actual.
+  ✓  11 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › not-found (5.4s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-phone-390-bottom.png, writing actual.
+  ✓  12 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › rank (5.7s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/signin-sheet-phone-390-top.png, writing actual.
+  ✓  13 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › signin-sheet (4.7s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/feedback-sheet-phone-390-top.png, writing actual.
+  ✓  14 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › feedback-sheet (4.6s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-choices-phone-390-top.png, writing actual.
+  ✓  15 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › privacy-choices (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/shop-sheet-phone-390-top.png, writing actual.
+  ✓  16 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ phone-390 › shop-sheet (5.2s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-tablet-834-bottom.png, writing actual.
+  ✓  19 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › look (5.3s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-tablet-834-bottom.png, writing actual.
+  ✓  20 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › creator (5.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-tablet-834-bottom.png, writing actual.
+  ✓  17 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › home (12.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-tablet-834-bottom.png, writing actual.
+  ✓  22 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › create (4.6s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-tablet-834-bottom.png, writing actual.
+  ✓  21 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › creator-missing (5.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-tablet-834-bottom.png, writing actual.
+  ✓  23 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › you (4.4s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-tablet-834-bottom.png, writing actual.
+  ✓  18 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › echo (13.9s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-tablet-834-bottom.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-tablet-834-bottom.png, writing actual.
+  ✓  24 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › privacy (4.6s)
+  ✓  25 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › terms (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-tablet-834-bottom.png, writing actual.
+  ✓  26 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › about (5.4s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-tablet-834-bottom.png, writing actual.
+  ✓  27 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › not-found (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/signin-sheet-tablet-834-top.png, writing actual.
+  ✓  29 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › signin-sheet (4.3s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-tablet-834-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-tablet-834-bottom.png, writing actual.
+  ✓  28 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › rank (5.7s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/feedback-sheet-tablet-834-top.png, writing actual.
+  ✓  30 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › feedback-sheet (4.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-choices-tablet-834-top.png, writing actual.
+  ✓  31 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › privacy-choices (4.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/shop-sheet-tablet-834-top.png, writing actual.
+  ✓  32 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ tablet-834 › shop-sheet (4.7s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-desktop-1194-bottom.png, writing actual.
+  ✓  35 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › look (5.4s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-desktop-1194-bottom.png, writing actual.
+  ✓  36 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › creator (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-desktop-1194-bottom.png, writing actual.
+  ✓  34 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › echo (8.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-desktop-1194-bottom.png, writing actual.
+  ✓  33 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › home (11.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-desktop-1194-bottom.png, writing actual.
+  ✓  37 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › creator-missing (4.9s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-desktop-1194-bottom.png, writing actual.
+  ✓  38 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › create (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-desktop-1194-bottom.png, writing actual.
+  ✓  39 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › you (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-desktop-1194-bottom.png, writing actual.
+  ✓  41 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › terms (4.6s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-desktop-1194-bottom.png, writing actual.
+  ✓  40 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › privacy (4.7s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-desktop-1194-bottom.png, writing actual.
+  ✓  42 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › about (4.9s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-desktop-1194-bottom.png, writing actual.
+  ✓  43 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › not-found (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-desktop-1194-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/signin-sheet-desktop-1194-top.png, writing actual.
+  ✓  45 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › signin-sheet (4.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-desktop-1194-bottom.png, writing actual.
+  ✓  44 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › rank (5.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/feedback-sheet-desktop-1194-top.png, writing actual.
+  ✓  46 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › feedback-sheet (3.9s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-choices-desktop-1194-top.png, writing actual.
+  ✓  47 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › privacy-choices (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/shop-sheet-desktop-1194-top.png, writing actual.
+  ✓  48 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1194 › shop-sheet (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/look-desktop-1440-bottom.png, writing actual.
+  ✓  51 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › look (5.2s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-desktop-1440-bottom.png, writing actual.
+  ✓  52 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › creator (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/echo-desktop-1440-bottom.png, writing actual.
+  ✓  50 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › echo (9.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/creator-missing-desktop-1440-bottom.png, writing actual.
+  ✓  53 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › creator-missing (4.9s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/home-desktop-1440-bottom.png, writing actual.
+  ✓  49 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › home (11.6s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/create-desktop-1440-bottom.png, writing actual.
+  ✓  54 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › create (4.4s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/you-desktop-1440-bottom.png, writing actual.
+  ✓  55 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › you (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/terms-desktop-1440-bottom.png, writing actual.
+  ✓  57 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › terms (4.5s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-desktop-1440-bottom.png, writing actual.
+  ✓  56 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › privacy (4.7s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/about-desktop-1440-bottom.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-desktop-1440-top.png, writing actual.
+  ✓  58 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › about (5.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/not-found-desktop-1440-bottom.png, writing actual.
+  ✓  59 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › not-found (5.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-desktop-1440-top.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/signin-sheet-desktop-1440-top.png, writing actual.
+  ✓  61 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › signin-sheet (4.1s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/rank-desktop-1440-bottom.png, writing actual.
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/feedback-sheet-desktop-1440-top.png, writing actual.
+  ✓  60 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › rank (5.6s)
+  ✓  62 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › feedback-sheet (4.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/privacy-choices-desktop-1440-top.png, writing actual.
+  ✓  63 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › privacy-choices (4.0s)
+A snapshot doesn't exist at /workspace/visual-tests/run/baselines-local/linux/screenshots/shop-sheet-desktop-1440-top.png, writing actual.
+  ✓  64 [screenshots] › e2e/visual/screenshots.spec.ts:51:7 › screens @ desktop-1440 › shop-sheet (5.3s)
+
+  64 passed (1.6m)
+
+# Looktag visual suite: PASSED
+
+Tests: 64 | passed 64 | known issues (expected failures) 0 | new failures 0 | fixed known issues (unexpected passes) 0 | flaky 0 | skipped 0
+
+EXIT 0 in 96s
