@@ -16,6 +16,8 @@ type PieceThumbProps = {
 /** Crop of the look centred on the pin, with the shop still on top when it loads. */
 export function PieceThumb({ lookSrc, x = 50, y = 50, productSrc, size = "md", alt = "", className }: PieceThumbProps) {
   const frameRef = useRef<HTMLSpanElement>(null);
+  const lookImgRef = useRef<HTMLImageElement>(null);
+  const [lookBroken, setLookBroken] = useState(false);
   const [broken, setBroken] = useState(false);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [thumb, setThumb] = useState(0);
@@ -30,6 +32,32 @@ export function PieceThumb({ lookSrc, x = 50, y = 50, productSrc, size = "md", a
     observer.observe(node);
     return () => observer.disconnect();
   }, [lookSrc, className, size]);
+
+  // SSR images (and cached ones) can finish loading before hydration attaches onLoad,
+  // so also read the image state on mount, like LookCanvas does.
+  useEffect(() => {
+    const img = lookImgRef.current;
+    if (!img) return;
+    const mark = () => {
+      if (img.complete && img.naturalWidth === 0) {
+        setLookBroken(true);
+        return;
+      }
+      if (img.naturalWidth && img.naturalHeight) {
+        setLookBroken(false);
+        setNatural({ w: img.naturalWidth, h: img.naturalHeight });
+      }
+    };
+    mark();
+    img.addEventListener("load", mark);
+    img.addEventListener("error", mark);
+    const later = window.setTimeout(mark, 250);
+    return () => {
+      window.clearTimeout(later);
+      img.removeEventListener("load", mark);
+      img.removeEventListener("error", mark);
+    };
+  }, [lookSrc]);
 
   const crop =
     natural && thumb > 0
@@ -51,8 +79,9 @@ export function PieceThumb({ lookSrc, x = 50, y = 50, productSrc, size = "md", a
       data-crop-w={crop ? crop.width.toFixed(2) : undefined}
       data-crop-h={crop ? crop.height.toFixed(2) : undefined}
     >
-      {lookSrc ? (
+      {lookSrc && !lookBroken ? (
         <img
+          ref={lookImgRef}
           src={lookSrc}
           alt=""
           referrerPolicy="no-referrer"
