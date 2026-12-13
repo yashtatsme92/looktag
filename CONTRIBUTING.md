@@ -44,6 +44,21 @@ sh scripts/dev.sh --background
 npm run test:e2e
 ```
 
+## Visual tests
+
+Install Chromium with `npx playwright install chromium`, then run
+`npm run test:visual` for rules and screenshots, or `npm run test:visual:rules`
+for rules alone. Use `npm run test:visual:report` to open the HTML report.
+
+Record screenshot baselines on the CI runner: manually run the visual workflow
+with `update_baselines: true`, download the `visual-baselines` artifact into
+`e2e/visual/__screenshots__/`, review and commit the images. Verify two normal
+runs are green. For local iteration, `npm run test:visual:update` updates snapshots.
+
+When a known issue is fixed, the rules suite reports an unexpected pass. Remove
+or narrow the matching entry in `e2e/visual/known-issues.ts`, rerun the rules, and
+update the screenshots. Add known issues only for accepted deviations with a ticket.
+
 ## Admin bootstrap for local / e2e
 
 Admin is **not** seeded with a default password. For Studio / admin e2e flows:

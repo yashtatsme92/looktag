@@ -1,0 +1,94 @@
+name: visual
+
+# Looktag visual suite: design-rule assertions + screenshot baselines.
+# Runs against a local dev server with the same dummy env as the e2e-guest job
+# (ephemeral PGlite + seed, no real secrets). The live site is opt-in (manual run
+# or the nightly schedule) and runs the rule layer only.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *" # nightly rule check against thelooktag.com
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "local = PR build on 127.0.0.1:8080, live = https://thelooktag.com (rules only)"
+        type: choice
+        options: [local, live]
+        default: local
+      update_baselines:
+        description: "Re-record screenshot baselines (local target only) and upload them as an artifact"
+        type: boolean
+        default: false
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-local:
+    if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.target == 'local')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # playwright.visual.config.ts starts "npm run dev" on :8080 with dummy env (webServer) when BASE_URL is unset.
+      - name: Visual suite (rules + screenshots)
+        if: ${{ !inputs.update_baselines }}
+        run: npm run test:visual
+      - name: Re-record screenshot baselines
+        if: ${{ inputs.update_baselines }}
+        run: npm run test:visual:update
+      - name: Summary
+        if: always()
+        run: cat test-results/visual/visual-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-report
+          path: |
+            playwright-report/visual
+            test-results/visual
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_baselines }}
+        with:
+          name: visual-baselines
+          path: e2e/visual/__screenshots__
+
+  visual-live:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.target == 'live')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Rule layer against thelooktag.com
+        env:
+          BASE_URL: https://thelooktag.com
+          VISUAL_ALLOW_EXTERNAL_HOST: "1"
+        run: npm run test:visual:rules
+      - name: Summary
+        if: always()
+        run: cat test-results/visual/visual-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-live-report
+          path: |
+            playwright-report/visual
+            test-results/visual
+          retention-days: 14
