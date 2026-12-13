@@ -1,0 +1,5178 @@
+{
+ "generated": "2026-12-13T12:39:27.311Z",
+ "source": "origin/main fc76b5a (package 2.5.90) CSS/markup; live shell+CSS from thelooktag.com (v2.5.85-era bundle)",
+ "rule": {
+  "muted": "#6b6b6b (--color-muted-foreground)",
+  "ink": "#111111",
+  "format": "exact with thousands comma <10,000; 12.4k; 1.2M"
+ },
+ "frames": {
+  "fc-390-0": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "0 looks·0 followers·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 225.796875,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-390-1": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "1 look·1 follower·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 212.75,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-390-1234": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 264.453125,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-390-own": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "own"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 264.453125,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": null,
+    "edit": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    },
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 0,
+   "skeletons": 0,
+   "checks": "all 21 checks pass"
+  },
+  "fc-390-follow-strip.strip": {
+   "name": [
+    {
+     "x": 96,
+     "y": 64,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 96,
+     "y": 64,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 96,
+     "y": 64,
+     "w": 168.81,
+     "h": 40
+    }
+   ],
+   "handle": [
+    {
+     "x": 96,
+     "y": 104,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 96,
+     "y": 104,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 96,
+     "y": 104,
+     "w": 168.81,
+     "h": 24
+    }
+   ],
+   "mark": [
+    {
+     "x": 16,
+     "y": 78.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 16,
+     "y": 78.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 16,
+     "y": 78.5,
+     "w": 64,
+     "h": 64
+    }
+   ],
+   "stats": [
+    {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 16,
+     "y": 181,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 16,
+     "y": 181,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 16,
+     "y": 181,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 160,
+     "y": 181,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 160,
+     "y": 181,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 160,
+     "y": 181,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "fc-390-follow-strip": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 264.453125,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 71 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "hc-390-0": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "0 lines·0 followers·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 141.484375,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 19 checks pass"
+  },
+  "hc-390-1": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "1 line·1 follower·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 128.421875,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 19 checks pass"
+  },
+  "hc-390-1234": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 171.328125,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 19 checks pass"
+  },
+  "hc-390-follow-strip.strip": {
+   "name": [
+    {
+     "x": 16,
+     "y": 569.83,
+     "w": 358,
+     "h": 31.39
+    },
+    {
+     "x": 16,
+     "y": 569.83,
+     "w": 358,
+     "h": 31.39
+    },
+    {
+     "x": 16,
+     "y": 569.83,
+     "w": 358,
+     "h": 31.39
+    }
+   ],
+   "mark": [
+    {
+     "x": 16,
+     "y": 64,
+     "w": 352,
+     "h": 469.33
+    },
+    {
+     "x": 16,
+     "y": 64,
+     "w": 352,
+     "h": 469.33
+    },
+    {
+     "x": 16,
+     "y": 64,
+     "w": 352,
+     "h": 469.33
+    }
+   ],
+   "stats": [
+    {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21
+    },
+    {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21
+    },
+    {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 16,
+     "y": 701.72,
+     "w": 358,
+     "h": 44
+    },
+    {
+     "x": 16,
+     "y": 701.72,
+     "w": 358,
+     "h": 44
+    },
+    {
+     "x": 16,
+     "y": 701.72,
+     "w": 358,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 334,
+     "y": 4,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "x": 334,
+     "y": 4,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "x": 334,
+     "y": 4,
+     "w": 44,
+     "h": 44
+    }
+   ]
+  },
+  "hc-390-follow-strip": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 171.328125,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 61 checks pass",
+   "followButtonWidths": [
+    358,
+    358,
+    358
+   ]
+  },
+  "fc-390-12k": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·12.4k followers·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 262.703125,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-390-alt-3stat": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "pieces": 312,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 254.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·312 pieces·1,234 followers·",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 254.81,
+     "h": 21,
+     "r": 350.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 350.8125,
+    "textColumnRight": 350.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-390-12k": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·12.4k followers·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 169.578125,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 19 checks pass"
+  },
+  "hc-390-alt-3stat": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "pieces": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·48 pieces·1,234 followers·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 248.890625,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 19 checks pass"
+  },
+  "fc-390-loading": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": null,
+    "mode": "follow",
+    "loading": true
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 96,
+    "y": 64,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 104,
+    "b": 128
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "",
+    "rect": {
+     "x": 96,
+     "y": 136,
+     "w": 168.81,
+     "h": 21,
+     "r": 264.81,
+     "b": 157
+    },
+    "font": "Figtree 14px/21px",
+    "wordColor": null,
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 0,
+    "statsRightEdge": null,
+    "textColumnRight": 264.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 15 checks pass"
+  },
+  "hc-390-loading": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": null,
+    "mode": "follow",
+    "loading": true
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "wordColor": null,
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 0,
+    "statsRightEdge": null,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 12 checks pass"
+  },
+  "fc-390-longname": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt-Marchetti Studio",
+    "handle": "elena-vogt-marchetti",
+    "items": 48,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt-Marchetti Studio",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 2,
+    "x": 96,
+    "y": 64,
+    "w": 278
+   },
+   "handle": {
+    "y": 144,
+    "b": 168
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·12.4k followers·",
+    "rect": {
+     "x": 96,
+     "y": 176,
+     "w": 278,
+     "h": 21,
+     "r": 374,
+     "b": 197
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 262.703125,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt-Marchetti Studio",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-390-longname": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "house",
+    "name": "Vogt-Marchetti Atelier Berlin",
+    "city": "Berlin",
+    "items": 6,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Vogt-Marchetti Atelier Berlin",
+    "font": "Playfair Display",
+    "size": "27.3px",
+    "weight": "500",
+    "lineHeight": "31.395px",
+    "lines": 1,
+    "x": 16,
+    "y": 569.83,
+    "w": 358
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·12.4k followers·",
+    "rect": {
+     "x": 16,
+     "y": 609.22,
+     "w": 358,
+     "h": 21,
+     "r": 374,
+     "b": 630.22
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 169.578125,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 358,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 44,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Vogt-Marchetti Atelier Berlin",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 19 checks pass"
+  },
+  "fc-390-longname-3stat": {
+   "viewport": "390x844",
+   "chrome": "phone",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt-Marchetti Studio",
+    "handle": "elena-vogt-marchetti",
+    "items": 48,
+    "pieces": 312,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt-Marchetti Studio",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 2,
+    "x": 96,
+    "y": 64,
+    "w": 278
+   },
+   "handle": {
+    "y": 144,
+    "b": 168
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·312 pieces·12.4k followers·",
+    "rect": {
+     "x": 96,
+     "y": 176,
+     "w": 278,
+     "h": 21,
+     "r": 374,
+     "b": 197
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 349.0625,
+    "textColumnRight": 374
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt-Marchetti Studio",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-834-0": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 104,
+    "y": 92,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 132,
+    "b": 156
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "0 looks·0 followers·",
+    "rect": {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21,
+     "r": 272.81,
+     "b": 185
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 233.796875,
+    "textColumnRight": 272.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-834-1": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 104,
+    "y": 92,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 132,
+    "b": 156
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "1 look·1 follower·",
+    "rect": {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21,
+     "r": 272.81,
+     "b": 185
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 220.75,
+    "textColumnRight": 272.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-834-1234": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 104,
+    "y": 92,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 132,
+    "b": 156
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21,
+     "r": 272.81,
+     "b": 185
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 272.453125,
+    "textColumnRight": 272.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-834-own": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "own"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 104,
+    "y": 92,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 132,
+    "b": 156
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21,
+     "r": 272.81,
+     "b": 185
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 272.453125,
+    "textColumnRight": 272.81
+   },
+   "controls": {
+    "follow": null,
+    "edit": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    },
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 0,
+   "skeletons": 0,
+   "checks": "all 21 checks pass"
+  },
+  "fc-834-follow-strip.strip": {
+   "name": [
+    {
+     "x": 104,
+     "y": 92,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 104,
+     "y": 92,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 104,
+     "y": 92,
+     "w": 168.81,
+     "h": 40
+    }
+   ],
+   "handle": [
+    {
+     "x": 104,
+     "y": 132,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 104,
+     "y": 132,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 104,
+     "y": 132,
+     "w": 168.81,
+     "h": 24
+    }
+   ],
+   "mark": [
+    {
+     "x": 24,
+     "y": 106.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 24,
+     "y": 106.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 24,
+     "y": 106.5,
+     "w": 64,
+     "h": 64
+    }
+   ],
+   "stats": [
+    {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 24,
+     "y": 209,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 24,
+     "y": 209,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 24,
+     "y": 209,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 168,
+     "y": 209,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 168,
+     "y": 209,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 168,
+     "y": 209,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "fc-834-follow-strip": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 104,
+    "y": 92,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 132,
+    "b": 156
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 104,
+     "y": 164,
+     "w": 168.81,
+     "h": 21,
+     "r": 272.81,
+     "b": 185
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 272.453125,
+    "textColumnRight": 272.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 71 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "hc-834-0": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 400,
+    "y": 375.44,
+    "w": 410
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "0 lines·0 followers·",
+    "rect": {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21,
+     "r": 810,
+     "b": 445.83
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 525.484375,
+    "textColumnRight": 810
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-834-1": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 400,
+    "y": 375.44,
+    "w": 410
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "1 line·1 follower·",
+    "rect": {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21,
+     "r": 810,
+     "b": 445.83
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 512.421875,
+    "textColumnRight": 810
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-834-1234": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 400,
+    "y": 375.44,
+    "w": 410
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21,
+     "r": 810,
+     "b": 445.83
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 555.328125,
+    "textColumnRight": 810
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-834-follow-strip.strip": {
+   "name": [
+    {
+     "x": 400,
+     "y": 375.44,
+     "w": 410,
+     "h": 41.39
+    },
+    {
+     "x": 400,
+     "y": 375.44,
+     "w": 410,
+     "h": 41.39
+    },
+    {
+     "x": 400,
+     "y": 375.44,
+     "w": 410,
+     "h": 41.39
+    }
+   ],
+   "mark": [
+    {
+     "x": 24,
+     "y": 92,
+     "w": 352,
+     "h": 469.33
+    },
+    {
+     "x": 24,
+     "y": 92,
+     "w": 352,
+     "h": 469.33
+    },
+    {
+     "x": 24,
+     "y": 92,
+     "w": 352,
+     "h": 469.33
+    }
+   ],
+   "stats": [
+    {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21
+    },
+    {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21
+    },
+    {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 400,
+     "y": 517.33,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 400,
+     "y": 517.33,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 400,
+     "y": 517.33,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 544,
+     "y": 517.33,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 544,
+     "y": 517.33,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 544,
+     "y": 517.33,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "hc-834-follow-strip": {
+   "viewport": "834x1194",
+   "chrome": "tablet",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 400,
+    "y": 375.44,
+    "w": 410
+   },
+   "handle": null,
+   "mark": {
+    "w": 352,
+    "h": 469.33,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 400,
+     "y": 424.83,
+     "w": 410,
+     "h": 21,
+     "r": 810,
+     "b": 445.83
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 555.328125,
+    "textColumnRight": 810
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 70 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "fc-1194-0": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "0 looks·0 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 241.796875,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1194-1": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "1 look·1 follower·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 228.75,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1194-1234": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 280.453125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1194-own": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "own"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 280.453125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": null,
+    "edit": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    },
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 0,
+   "skeletons": 0,
+   "checks": "all 21 checks pass"
+  },
+  "fc-1194-follow-strip.strip": {
+   "name": [
+    {
+     "x": 112,
+     "y": 96,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 112,
+     "y": 96,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 112,
+     "y": 96,
+     "w": 168.81,
+     "h": 40
+    }
+   ],
+   "handle": [
+    {
+     "x": 112,
+     "y": 136,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 112,
+     "y": 136,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 112,
+     "y": 136,
+     "w": 168.81,
+     "h": 24
+    }
+   ],
+   "mark": [
+    {
+     "x": 32,
+     "y": 110.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 32,
+     "y": 110.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 32,
+     "y": 110.5,
+     "w": 64,
+     "h": 64
+    }
+   ],
+   "stats": [
+    {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 32,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 32,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 32,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 176,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 176,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 176,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "fc-1194-follow-strip": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 280.453125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 71 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "hc-1194-0": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "0 lines·0 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 397.484375,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1194-1": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "1 line·1 follower·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 384.421875,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1194-1234": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 427.328125,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1194-follow-strip.strip": {
+   "name": [
+    {
+     "x": 272,
+     "y": 198.11,
+     "w": 576,
+     "h": 41.39
+    },
+    {
+     "x": 272,
+     "y": 198.11,
+     "w": 576,
+     "h": 41.39
+    },
+    {
+     "x": 272,
+     "y": 198.11,
+     "w": 576,
+     "h": 41.39
+    }
+   ],
+   "mark": [
+    {
+     "x": 32,
+     "y": 96,
+     "w": 216,
+     "h": 288
+    },
+    {
+     "x": 32,
+     "y": 96,
+     "w": 216,
+     "h": 288
+    },
+    {
+     "x": 32,
+     "y": 96,
+     "w": 216,
+     "h": 288
+    }
+   ],
+   "stats": [
+    {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21
+    },
+    {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21
+    },
+    {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 272,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 272,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 272,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 416,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 416,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 416,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "hc-1194-follow-strip": {
+   "viewport": "1194x834",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 427.328125,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 70 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "fc-1280-0": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "0 looks·0 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 241.796875,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1280-1": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "1 look·1 follower·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 228.75,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1280-1234": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 280.453125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1280-own": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "own"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 280.453125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": null,
+    "edit": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    },
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 0,
+   "skeletons": 0,
+   "checks": "all 21 checks pass"
+  },
+  "fc-1280-follow-strip.strip": {
+   "name": [
+    {
+     "x": 112,
+     "y": 96,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 112,
+     "y": 96,
+     "w": 168.81,
+     "h": 40
+    },
+    {
+     "x": 112,
+     "y": 96,
+     "w": 168.81,
+     "h": 40
+    }
+   ],
+   "handle": [
+    {
+     "x": 112,
+     "y": 136,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 112,
+     "y": 136,
+     "w": 168.81,
+     "h": 24
+    },
+    {
+     "x": 112,
+     "y": 136,
+     "w": 168.81,
+     "h": 24
+    }
+   ],
+   "mark": [
+    {
+     "x": 32,
+     "y": 110.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 32,
+     "y": 110.5,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "x": 32,
+     "y": 110.5,
+     "w": 64,
+     "h": 64
+    }
+   ],
+   "stats": [
+    {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21
+    },
+    {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 32,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 32,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 32,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 176,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 176,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 176,
+     "y": 213,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "fc-1280-follow-strip": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 280.453125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 71 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "hc-1280-0": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 0,
+    "followers": 0,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "0 lines·0 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 397.484375,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1280-1": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 1,
+    "followers": 1,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "1 line·1 follower·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 384.421875,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1280-1234": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 427.328125,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1280-follow-strip.strip": {
+   "name": [
+    {
+     "x": 272,
+     "y": 198.11,
+     "w": 576,
+     "h": 41.39
+    },
+    {
+     "x": 272,
+     "y": 198.11,
+     "w": 576,
+     "h": 41.39
+    },
+    {
+     "x": 272,
+     "y": 198.11,
+     "w": 576,
+     "h": 41.39
+    }
+   ],
+   "mark": [
+    {
+     "x": 32,
+     "y": 96,
+     "w": 216,
+     "h": 288
+    },
+    {
+     "x": 32,
+     "y": 96,
+     "w": 216,
+     "h": 288
+    },
+    {
+     "x": 32,
+     "y": 96,
+     "w": 216,
+     "h": 288
+    }
+   ],
+   "stats": [
+    {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21
+    },
+    {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21
+    },
+    {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21
+    }
+   ],
+   "follow": [
+    {
+     "x": 272,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 272,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 272,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    }
+   ],
+   "share": [
+    {
+     "x": 416,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 416,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    },
+    {
+     "x": 416,
+     "y": 340,
+     "w": 136,
+     "h": 44
+    }
+   ]
+  },
+  "hc-1280-follow-strip": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·1,234 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 427.328125,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 70 checks pass",
+   "followButtonWidths": [
+    136,
+    136,
+    136
+   ]
+  },
+  "fc-1280-12k": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 168.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·12.4k followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 168.81,
+     "h": 21,
+     "r": 280.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 278.703125,
+    "textColumnRight": 280.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "fc-1280-alt-3stat": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "creator",
+    "name": "Elena Vogt",
+    "handle": "elena-vogt",
+    "items": 48,
+    "pieces": 312,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Elena Vogt",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "400",
+    "lineHeight": "40px",
+    "lines": 1,
+    "x": 112,
+    "y": 96,
+    "w": 254.81
+   },
+   "handle": {
+    "y": 136,
+    "b": 160
+   },
+   "mark": {
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "stats": {
+    "text": "48 looks·312 pieces·1,234 followers·",
+    "rect": {
+     "x": 112,
+     "y": 168,
+     "w": 254.81,
+     "h": 21,
+     "r": 366.81,
+     "b": 189
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 32,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 366.8125,
+    "textColumnRight": 366.81
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Elena Vogt",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1280-12k": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "followers": 12400,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·12.4k followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 425.578125,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  },
+  "hc-1280-alt-3stat": {
+   "viewport": "1280x800",
+   "chrome": "desktop",
+   "spec": {
+    "kind": "house",
+    "name": "Atelier Nordhaus",
+    "city": "Hamburg",
+    "items": 6,
+    "pieces": 48,
+    "followers": 1234,
+    "mode": "follow"
+   },
+   "name": {
+    "text": "Atelier Nordhaus",
+    "font": "Playfair Display",
+    "size": "36px",
+    "weight": "500",
+    "lineHeight": "41.4px",
+    "lines": 1,
+    "x": 272,
+    "y": 198.11,
+    "w": 576
+   },
+   "handle": null,
+   "mark": {
+    "w": 216,
+    "h": 288,
+    "radius": "24px"
+   },
+   "stats": {
+    "text": "6 lines·48 pieces·1,234 followers·",
+    "rect": {
+     "x": 272,
+     "y": 247.5,
+     "w": 576,
+     "h": 21,
+     "r": 848,
+     "b": 268.5
+    },
+    "font": "Figtree 14px/21px",
+    "numberColor": "rgb(17, 17, 17)",
+    "numberWeight": "600",
+    "wordColor": "rgb(107, 107, 107)",
+    "tabularNums": "tabular-nums",
+    "gapNameBottomToStats": 8,
+    "gapIdentityBottomToStats": 8,
+    "leftEdgeVsName": 0,
+    "rows": 1,
+    "dotMargin": "0px 6px",
+    "statsRightEdge": 504.890625,
+    "textColumnRight": 848
+   },
+   "controls": {
+    "follow": {
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgb(17, 17, 17)",
+     "color": "rgb(255, 255, 255)",
+     "border": "1px rgb(17, 17, 17)",
+     "font": "14px 600"
+    },
+    "edit": null,
+    "share": {
+     "tag": "BUTTON",
+     "h": 44,
+     "w": 136,
+     "radius": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "color": "rgb(17, 17, 17)",
+     "border": "1px rgb(17, 17, 17)"
+    }
+   },
+   "barTitle": "Atelier Nordhaus",
+   "barTitleEllipsisActive": false,
+   "filledPrimaries": 1,
+   "skeletons": 0,
+   "checks": "all 22 checks pass"
+  }
+ },
+ "summary": {
+  "fails": []
+ },
+ "loadingNoShift": {
+  "fc-390-loading vs fc-390-1234": {
+   "name": {
+    "dy": 0,
+    "dx": 0
+   },
+   "follow": {
+    "dy": 0,
+    "dx": 0
+   },
+   "share": {
+    "dy": 0,
+    "dx": 0
+   },
+   "stats": {
+    "dy": 0,
+    "dx": 0
+   }
+  },
+  "hc-390-loading vs hc-390-1234": {
+   "name": {
+    "dy": 0,
+    "dx": 0
+   },
+   "follow": {
+    "dy": 0,
+    "dx": 0
+   },
+   "share": {
+    "dy": 0,
+    "dx": 0
+   },
+   "stats": {
+    "dy": 0,
+    "dx": 0
+   }
+  }
+ },
+ "liveCurrentHeader": {
+  "390": {
+   "name": {
+    "x": 96,
+    "y": 64,
+    "w": 168.8125,
+    "h": 40,
+    "fs": "36px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "\"Playfair Display\""
+   },
+   "handle": {
+    "x": 96,
+    "y": 104,
+    "w": 168.8125,
+    "h": 24,
+    "fs": "16px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(107, 107, 107)",
+    "ff": "Figtree"
+   },
+   "mark": {
+    "x": 16,
+    "y": 64,
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "follow": {
+    "x": 16,
+    "y": 152,
+    "w": 136,
+    "h": 44,
+    "fs": "14px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgb(17, 17, 17)",
+    "pad": "20px",
+    "minw": "136px",
+    "bg": "rgb(17, 17, 17)",
+    "color": "rgb(255, 255, 255)",
+    "ff": "Figtree"
+   },
+   "share": {
+    "x": 160,
+    "y": 152,
+    "w": 104,
+    "h": 36,
+    "fs": "13px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgba(17, 17, 17, 0.16)",
+    "pad": "12px",
+    "minw": "104px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "Figtree"
+   },
+   "btnRowTop": 152,
+   "gapHandleToButtons": 24
+  },
+  "834": {
+   "name": {
+    "x": 104,
+    "y": 92,
+    "w": 168.8125,
+    "h": 40,
+    "fs": "36px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "\"Playfair Display\""
+   },
+   "handle": {
+    "x": 104,
+    "y": 132,
+    "w": 168.8125,
+    "h": 24,
+    "fs": "16px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(107, 107, 107)",
+    "ff": "Figtree"
+   },
+   "mark": {
+    "x": 24,
+    "y": 92,
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "follow": {
+    "x": 24,
+    "y": 180,
+    "w": 136,
+    "h": 44,
+    "fs": "14px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgb(17, 17, 17)",
+    "pad": "20px",
+    "minw": "136px",
+    "bg": "rgb(17, 17, 17)",
+    "color": "rgb(255, 255, 255)",
+    "ff": "Figtree"
+   },
+   "share": {
+    "x": 168,
+    "y": 180,
+    "w": 104,
+    "h": 36,
+    "fs": "13px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgba(17, 17, 17, 0.16)",
+    "pad": "12px",
+    "minw": "104px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "Figtree"
+   },
+   "btnRowTop": 180,
+   "gapHandleToButtons": 24
+  },
+  "1194": {
+   "name": {
+    "x": 112,
+    "y": 96,
+    "w": 168.8125,
+    "h": 40,
+    "fs": "36px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "\"Playfair Display\""
+   },
+   "handle": {
+    "x": 112,
+    "y": 136,
+    "w": 168.8125,
+    "h": 24,
+    "fs": "16px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(107, 107, 107)",
+    "ff": "Figtree"
+   },
+   "mark": {
+    "x": 32,
+    "y": 96,
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "follow": {
+    "x": 32,
+    "y": 184,
+    "w": 136,
+    "h": 44,
+    "fs": "14px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgb(17, 17, 17)",
+    "pad": "20px",
+    "minw": "136px",
+    "bg": "rgb(17, 17, 17)",
+    "color": "rgb(255, 255, 255)",
+    "ff": "Figtree"
+   },
+   "share": {
+    "x": 176,
+    "y": 184,
+    "w": 104,
+    "h": 36,
+    "fs": "13px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgba(17, 17, 17, 0.16)",
+    "pad": "12px",
+    "minw": "104px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "Figtree"
+   },
+   "btnRowTop": 184,
+   "gapHandleToButtons": 24
+  },
+  "1280": {
+   "name": {
+    "x": 112,
+    "y": 96,
+    "w": 168.8125,
+    "h": 40,
+    "fs": "36px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "\"Playfair Display\""
+   },
+   "handle": {
+    "x": 112,
+    "y": 136,
+    "w": 168.8125,
+    "h": 24,
+    "fs": "16px",
+    "fw": "400",
+    "radius": "0px",
+    "border": "0px rgb(224, 224, 224)",
+    "pad": "0px",
+    "minw": "0px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(107, 107, 107)",
+    "ff": "Figtree"
+   },
+   "mark": {
+    "x": 32,
+    "y": 96,
+    "w": 64,
+    "h": 64,
+    "radius": "3.35544e+07px"
+   },
+   "follow": {
+    "x": 32,
+    "y": 184,
+    "w": 136,
+    "h": 44,
+    "fs": "14px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgb(17, 17, 17)",
+    "pad": "20px",
+    "minw": "136px",
+    "bg": "rgb(17, 17, 17)",
+    "color": "rgb(255, 255, 255)",
+    "ff": "Figtree"
+   },
+   "share": {
+    "x": 176,
+    "y": 184,
+    "w": 104,
+    "h": 36,
+    "fs": "13px",
+    "fw": "600",
+    "radius": "12px",
+    "border": "1px rgba(17, 17, 17, 0.16)",
+    "pad": "12px",
+    "minw": "104px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(17, 17, 17)",
+    "ff": "Figtree"
+   },
+   "btnRowTop": 184,
+   "gapHandleToButtons": 24
+  }
+ },
+ "notes": [
+  "Follow and Following share one width (136px), so Share never moves; stats rect identical across before/after/unfollow (tabular-nums).",
+  "Creator row sits 8px below the @handle; name-bottom to row is 32px because the 24px handle line sits between. House has no handle, so the row sits 8px under the name.",
+  "House first stat is lines (creator: looks).",
+  "Phone House: Share is the app-bar icon button 44x44 r12 (live structure); tablet/desktop have no app-bar so Share is a 44px ghost button beside Follow."
+ ]
+}
