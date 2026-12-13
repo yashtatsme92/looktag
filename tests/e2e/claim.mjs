@@ -77,6 +77,17 @@ try {
   assert.equal(await scarfPin.getAttribute("aria-pressed"), "true");
   assert.equal(await shop.count(), 0);
   await page.getByRole("button", { name: /Wool coat/ }).last().click();
+  // Piece thumbnails must show the look crop on desktop too (SSR images can load before hydration).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const previewThumbs = page.locator("#preview-pieces .piece-thumb");
+  assert.equal(await previewThumbs.count(), 2);
+  await page.waitForFunction(() => {
+    const thumbs = [...document.querySelectorAll("#preview-pieces .piece-thumb")];
+    return thumbs.length > 0 && thumbs.every((el) => {
+      const img = el.querySelector("img");
+      return el.getAttribute("data-crop-w") && img && getComputedStyle(img).visibility === "visible";
+    });
+  }, null, { timeout: 5000 });
   assert.equal(await coatPin.getAttribute("aria-pressed"), "true");
   await page.waitForTimeout(4200);
   assert.equal(requests.some(({ url }) => url.includes("/api/v1/piece-events")), false);
