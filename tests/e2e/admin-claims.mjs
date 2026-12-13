@@ -55,6 +55,11 @@ try {
     viewport: { width: 1280, height: 800 },
     locale: "en-GB",
   });
+  await context.addCookies([
+    { name: "lt_consent", value: "denied", url: base },
+    { name: "lt_consent_basis", value: "explicit", url: base },
+    { name: "lt_consent_v", value: "1", url: base },
+  ]);
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   await page.goto(base, { waitUntil: "domcontentloaded" });
@@ -160,6 +165,7 @@ try {
 
   await page.goto(claimUrl, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: title }).waitFor();
+  await page.locator('html[data-route-ready="true"]').waitFor({ state: "attached" });
   const pin = page.locator(`[data-tag-pin][aria-label="${pinName}"]`);
   await pin.waitFor({ state: "visible" });
   const previewX = Number(await pin.getAttribute("data-image-x"));
@@ -167,6 +173,7 @@ try {
   assert.ok(Math.abs(previewX - savedX) < 0.01, "preview should preserve the pin's saved horizontal position");
   assert.ok(Math.abs(previewY - savedY) < 0.01, "preview should preserve the pin's saved vertical position");
   await pin.click();
+  assert.equal(await pin.getAttribute("aria-pressed"), "true", "pin click should select the preview piece");
   const retailerLink = page.getByRole("link", { name: /Shop Zalando/i });
   await retailerLink.waitFor({ state: "visible" });
   assert.equal(await retailerLink.getAttribute("href"), productUrl);
