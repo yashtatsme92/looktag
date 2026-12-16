@@ -671,9 +671,11 @@ async function footerAndPrivacy(browser) {
     await privacy.locator("[data-testid='legal-privacy']").waitFor();
     check("privacy has no banner", (await privacy.locator("[data-consent-banner]").count()) === 0);
     const body = await privacy.locator("[data-testid='legal-privacy']").innerText();
+    // Legal-detail placeholders were removed until they can be filled in (tracked in the legal issue).
     for (const token of ["[LEGAL NAME]", "[POSTAL ADDRESS]", "[PUBLISH DATE]", "[MINIMUM AGE]", "[RETENTION]", "[verify]"]) {
-      check(`privacy shows ${token}`, body.includes(token));
+      check(`privacy has no ${token} placeholder`, !body.includes(token));
     }
+    check("privacy has no bracketed placeholders", !/\[[^\]]+\]/.test(body), body.match(/\[[^\]]+\]/)?.[0] ?? "");
     check("privacy contact email", body.includes("hello@thelooktag.com"));
     check("privacy heading", body.includes("Who we are") && body.includes("Privacy choices"));
     const ids = await privacy.locator(".privacy-article h2").evaluateAll((nodes) => nodes.map((node) => node.id));
