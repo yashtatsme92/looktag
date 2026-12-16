@@ -1,9 +1,7 @@
 name: visual
 
-# Looktag visual suite: design-rule assertions + screenshot baselines.
-# Runs against a local dev server with the same dummy env as the e2e-guest job
-# (ephemeral PGlite + seed, no real secrets). The live site is opt-in (manual run
-# or the nightly schedule) and runs the rule layer only.
+# Looktag screenshot baselines. Required design rules run after the PR preview
+# deploy in neon-preview-branch.yml. The scheduled job checks the live site.
 
 on:
   pull_request:
@@ -31,8 +29,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  visual-local:
-    if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.target == 'local')
+  visual-screenshots:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'local')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,10 +41,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # playwright.visual.config.ts starts "npm run dev" on :8080 with dummy env (webServer) when BASE_URL is unset.
-      - name: Visual suite (rules + screenshots)
+      # playwright.visual.config.ts starts the local app with dummy env when BASE_URL is unset.
+      - name: Screenshot suite
         if: ${{ !inputs.update_baselines }}
-        run: npm run test:visual
+        run: npm run test:visual:screens
       - name: Re-record screenshot baselines
         if: ${{ inputs.update_baselines }}
         run: npm run test:visual:update

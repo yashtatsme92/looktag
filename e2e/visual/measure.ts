@@ -616,6 +616,11 @@ export function collectStyle(cfg: {
     if (e.matches(cfg.controlSelector)) {
       const parentCtl = e.parentElement && e.parentElement.closest(cfg.controlSelector);
       if (!parentCtl && r.width > 1 && r.height > 1) {
+        const hit = e.matches(".tag-pin") ? getComputedStyle(e, "::after") : null;
+        const hitAreaActive =
+          hit && hit.content !== "none" && hit.content !== "normal" && hit.pointerEvents !== "none";
+        const hitWidth = hitAreaActive ? parseFloat(hit.width) || 0 : 0;
+        const hitHeight = hitAreaActive ? parseFloat(hit.height) || 0 : 0;
         const bg = s.backgroundColor;
         const boxed =
           (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") ||
@@ -630,8 +635,8 @@ export function collectStyle(cfg: {
         bump(controls, key, {
           fp,
           desc: fp + ' "' + label(e) + '"',
-          h: r1(r.height),
-          w: r1(r.width),
+          h: r1(Math.max(r.height, hitHeight)),
+          w: r1(Math.max(r.width, hitWidth)),
           radius: r1(Math.min(rad, 999)),
           boxed,
           circle,

@@ -4,7 +4,7 @@
  *   PV..     profile pass IDs (proposed-rule.md PV01-PV38) are cross-referenced in the todo text; guest-reachable ones only
  *   V01-V19  spacing audit, /workspace/spacing-audit/proposed-rule.md (file:line fixes in each todo)
  *   R01      radius audit: overlays at 24, rule is 12
- *   K01-K06  controls under 44px or off radius 12 (locked design system)
+ *   K01-K02, K04-K06  controls under 44px or off radius 12 (locked design system)
  *   T01      title ellipsis in the phone top bar
  *   C01      off-palette greys, listed per surface
  *   S01      off-scale spacing values not covered by a V item, listed per surface
@@ -407,14 +407,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     target: /echo-less/,
     // TODO(K02): Home .echo-less button is 18px (36 at 1440). Make it a 44px control.
     todo: "Home .echo-less button is 18px (36 at 1440). Make it a 44px control.",
-  },
-  {
-    id: "K03",
-    rule: "control-size",
-    at: { look: "all" },
-    target: /tag-pin/,
-    // TODO(K03): DECISION: pins are 28px circles. Either exempt .tag-pin from the 44 rule in design-rules.ts or give pins a 44px hit area.
-    todo: "DECISION: pins are 28px circles. Either exempt .tag-pin from the 44 rule in design-rules.ts or give pins a 44px hit area.",
   },
   {
     id: "K04",
