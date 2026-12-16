@@ -165,6 +165,7 @@ jobs:
       - name: Visual rules against the PR preview
         env:
           BASE_URL: ${{ needs.deploy.outputs.preview_origin }}
+          VISUAL_TARGET_ENV: local
           VISUAL_ALLOW_EXTERNAL_HOST: "1"
         run: npm run test:visual:rules
       - name: Summary

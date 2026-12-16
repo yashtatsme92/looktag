@@ -185,6 +185,7 @@ const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/;
 
 /** "local" for a loopback BASE_URL (fresh PGlite seed), "live" for anything else. */
 export function targetEnv(baseURL: string | undefined): "local" | "live" {
+  if (process.env.VISUAL_TARGET_ENV === "local") return "local";
   return baseURL && !LOOPBACK.test(baseURL) ? "live" : "local";
 }
 
