@@ -17,8 +17,11 @@ export const getClaimPreview = createServerFn({ method: "GET" })
 
 export const beginClaim = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { token: string }) => ({ token: input.token.slice(0, 100) }))
-  .handler(async ({ context, data }) => startClaim(await getSql(), data.token, context.userId));
+  .validator((input: { token: string; email?: string }) => ({
+    token: input.token.slice(0, 100),
+    email: typeof input.email === "string" ? input.email.slice(0, 320) : undefined,
+  }))
+  .handler(async ({ context, data }) => startClaim(await getSql(), data.token, context.userId, {}, { email: data.email }));
 
 export const verifyClaimCode = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
@@ -30,5 +33,8 @@ export const verifyClaimCode = createServerFn({ method: "POST" })
 
 export const resendClaimVerification = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { token: string }) => ({ token: input.token.slice(0, 100) }))
-  .handler(async ({ context, data }) => resendClaimCode(await getSql(), data.token, context.userId));
+  .validator((input: { token: string; email?: string }) => ({
+    token: input.token.slice(0, 100),
+    email: typeof input.email === "string" ? input.email.slice(0, 320) : undefined,
+  }))
+  .handler(async ({ context, data }) => resendClaimCode(await getSql(), data.token, context.userId, {}, { email: data.email }));

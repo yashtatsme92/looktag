@@ -52,6 +52,7 @@ function ClaimsPage() {
   const [caption, setCaption] = useState("");
   const [handle, setHandle] = useState("");
   const [email, setEmail] = useState("");
+  const [openClaim, setOpenClaim] = useState(false);
   const [sourceUrl, setSourceUrl] = useState("");
   const [credit, setCredit] = useState("");
   const [consentNote, setConsentNote] = useState("");
@@ -142,7 +143,7 @@ function ClaimsPage() {
     void run(async () => {
       const data = new FormData();
       data.set("photo", photo);
-      data.set("input", JSON.stringify({ title, caption, handle, email, sourceUrl, credit, consentNote, moods, pieces }));
+      data.set("input", JSON.stringify({ title, caption, handle, ...(openClaim ? { open: true } : { email }), sourceUrl, credit, consentNote, moods, pieces }));
       const result = await createAdminClaim({ data });
       setClaimUrl(result.claimUrl);
       setMessage("Claim created. Copy the link now; it will not be shown again.");
@@ -153,6 +154,7 @@ function ClaimsPage() {
       setCaption("");
       setHandle("");
       setEmail("");
+      setOpenClaim(false);
       setSourceUrl("");
       setCredit("");
       setConsentNote("");
@@ -253,7 +255,11 @@ function ClaimsPage() {
           </div>
         </fieldset>
         <label className="block space-y-1 text-sm">Creator handle<Input required value={handle} onChange={(event) => setHandle(event.target.value)} /></label>
-        <label className="block space-y-1 text-sm">Creator email<Input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={openClaim} onChange={(event) => setOpenClaim(event.target.checked)} />
+          Open claim (no email: whoever opens the link first verifies their own email)
+        </label>
+        {openClaim ? null : <label className="block space-y-1 text-sm">Creator email<Input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>}
         <label className="block space-y-1 text-sm">Source post URL<Input required type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Photo credit<Input value={credit} onChange={(event) => setCredit(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Consent note<Textarea value={consentNote} onChange={(event) => setConsentNote(event.target.value)} /></label>
@@ -269,7 +275,7 @@ function ClaimsPage() {
           {claims.map((claim) => (
             <li key={claim.id} className="rounded-xl border border-border p-4">
               <p className="font-medium">@{claim.target_handle} · {claim.status}</p>
-              <p className="break-all text-sm text-muted-foreground">{claim.target_email} · Look {claim.look_id}</p>
+              <p className="break-all text-sm text-muted-foreground">{claim.target_email ?? "Open claim"} · Look {claim.look_id}</p>
               <p className="text-sm text-muted-foreground">
                 Created {new Date(claim.created_at).toISOString().slice(0, 10)} · Expires {new Date(claim.expires_at).toISOString().slice(0, 10)}
               </p>

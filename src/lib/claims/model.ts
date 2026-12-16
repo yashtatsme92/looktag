@@ -9,10 +9,14 @@ export const CLAIM_PLACEHOLDER_USER_ID = "claim-placeholder";
 export const CLAIM_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 export const CLAIM_CLEANUP_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 export const CLAIM_CODE_TTL_MS = 10 * 60 * 1000;
-/** Keep in sync with look_claim_complete() in migrations/0024_look_claims.sql. */
+/** Keep in sync with look_claim_complete() in migrations/0028_open_claims.sql. */
 export const CLAIM_CODE_MAX_ATTEMPTS = 5;
 export const CLAIM_CODE_MAX_SENDS = 5;
 export const CLAIM_CODE_RESEND_MS = 60 * 1000;
+/** Open claims: codes sent to, and wrong codes entered for, one address across all claims. */
+export const CLAIM_EMAIL_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const CLAIM_EMAIL_MAX_SENDS = CLAIM_CODE_MAX_SENDS;
+export const CLAIM_EMAIL_MAX_ATTEMPTS = CLAIM_CODE_MAX_ATTEMPTS;
 
 /** Providers whose email we accept as proof of inbox ownership. X and email/password never count. */
 export const VERIFIED_EMAIL_PROVIDERS = new Set(["google", "apple", "grok-google", "grok-apple"]);
@@ -94,6 +98,32 @@ export function maskEmail(email: string): string {
   const tld = dot > 0 ? domain.slice(dot) : "";
   const head = (value: string) => (value ? `${value[0]}***` : "***");
   return `${head(local)}@${head(host)}${tld}`;
+}
+
+/**
+ * Open claims (no target email): the code is required unless the signed-in
+ * account's email is verified by Google or Apple. That proves the same thing
+ * the code would: the claimant owns the address the claim is recorded with.
+ */
+export function openClaimCodeRequired(input: {
+  email: string | null | undefined;
+  emailVerified: boolean;
+  providers: string[];
+}): boolean {
+  const verifiedProvider = input.providers.some((id) => VERIFIED_EMAIL_PROVIDERS.has(id));
+  return !(verifiedProvider && input.emailVerified && isValidEmail(input.email ?? ""));
+}
+
+/** Lower-cased, trimmed address, or null when it isn't one. */
+export function normalizeClaimEmail(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim().toLowerCase();
+  return value.length <= 254 && isValidEmail(value) ? value : null;
+}
+
+/** Event detail for per-email limits. Matches look_claim_complete(): 'email:' || sha256(lower(trim(email))). */
+export function claimEmailDetail(email: string): string {
+  return "email:" + createHash("sha256").update(email.trim().toLowerCase(), "utf8").digest("hex");
 }
 
 export function isValidEmail(value: string): boolean {

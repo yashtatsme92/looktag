@@ -5,8 +5,8 @@ export function parseArgs(args) {
     const key = args[index];
     if (!key?.startsWith("--")) throw new Error(`Unexpected argument: ${key}`);
     const name = key.slice(2);
-    if (name === "apply") {
-      options.apply = true;
+    if (name === "apply" || name === "open") {
+      options[name] = true;
       continue;
     }
     const value = args[++index];
@@ -14,5 +14,6 @@ export function parseArgs(args) {
     if (name === "piece") (options.pieces ??= []).push(JSON.parse(value));
     else options[name] = value;
   }
+  if (options.open && options.email !== undefined) throw new Error("--open and --email can't be used together");
   return { command, options };
 }
