@@ -17,6 +17,15 @@ describe("claim admin CLI arguments", () => {
     assert.equal(parsed.options.apply, true);
   });
 
+  it("parses --open as a flag and keeps it exclusive with --email", () => {
+    const parsed = parseArgs(["create", "--open", "--handle", "creator"]);
+    assert.equal(parsed.options.open, true);
+    assert.equal(parsed.options.email, undefined);
+    assert.equal(parsed.options.handle, "creator");
+    assert.throws(() => parseArgs(["create", "--open", "--email", "a@example.com"]), /can't be used together/);
+    assert.throws(() => parseArgs(["create", "--email", "a@example.com", "--open"]), /can't be used together/);
+  });
+
   it("rejects unexpected arguments and missing option values", () => {
     assert.throws(() => parseArgs(["list", "unexpected"]), /Unexpected argument/);
     assert.throws(() => parseArgs(["revoke", "--id"]), /Missing value for --id/);

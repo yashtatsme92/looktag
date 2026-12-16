@@ -40,6 +40,9 @@ function ClaimPreview() {
   const [busy, setBusy] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState("");
+  // Open claims: the claimant's own email (prefilled from the account).
+  const [claimEmail, setClaimEmail] = useState("");
+  const [emailTouched, setEmailTouched] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (preview.status !== "valid") {
@@ -53,17 +56,19 @@ function ClaimPreview() {
     );
   }
 
-  async function claim() {
+  async function claim(email?: string) {
     if (!user || busy) return;
     setBusy(true);
     setError("");
     try {
-      const result = await beginClaim({ data: { token } });
+      const result = await beginClaim({ data: email === undefined ? { token } : { token, email } });
       if (result.result === "claimed") {
         await navigate({ to: "/looks/$lookId/edit", params: { lookId: result.lookId }, replace: true });
       } else if (result.result === "code_sent") {
         setNeedsCode(true);
         setMessage(`Enter the 6-digit code sent to ${result.maskedEmail}.`);
+      } else if (result.result === "email_required") {
+        setError("Enter your email address.");
       } else {
         setError(neutralUnavailable);
       }
@@ -102,7 +107,7 @@ function ClaimPreview() {
     setBusy(true);
     setError("");
     try {
-      const result = await resendClaimVerification({ data: { token } });
+      const result = await resendClaimVerification({ data: openClaim ? { token, email: openEmail } : { token } });
       if (result.result === "code_sent") setMessage(`A new code was sent to ${result.maskedEmail}.`);
       else setError(neutralUnavailable);
     } catch (failure) {
@@ -113,6 +118,13 @@ function ClaimPreview() {
   }
 
   const { look, credit, maskedEmail } = preview;
+  const openClaim = preview.open === true;
+  const openEmail = emailTouched ? claimEmail : claimEmail || user?.primaryEmail || "";
+
+  function submitEmail(event: FormEvent) {
+    event.preventDefault();
+    void claim(openEmail.trim());
+  }
   const imageSrc = look.images?.original || look.imageSrc;
   return (
     <AppShell title="A look for you" header="bar">
@@ -162,6 +174,32 @@ function ClaimPreview() {
                 <Button type="submit" disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Verify code"}</Button>
                 <Button type="button" variant="outline" disabled={busy} onClick={() => void resend()}>Resend code</Button>
               </div>
+              {openClaim ? (
+                <button
+                  type="button"
+                  className="text-sm text-muted-foreground underline underline-offset-4"
+                  disabled={busy}
+                  onClick={() => { setNeedsCode(false); setCode(""); setMessage(""); setError(""); }}
+                >
+                  Use a different email
+                </button>
+              ) : null}
+            </form>
+          ) : openClaim ? (
+            <form className="mt-5 max-w-sm space-y-3" onSubmit={submitEmail}>
+              <label className="block text-sm" htmlFor="claim-email">
+                Your email. We'll send a 6-digit code to confirm it's yours.
+              </label>
+              <Input
+                id="claim-email"
+                type="email"
+                value={openEmail}
+                onChange={(event) => { setEmailTouched(true); setClaimEmail(event.target.value); }}
+                autoComplete="email"
+                maxLength={254}
+                required
+              />
+              <Button type="submit" disabled={busy || !openEmail.trim()}>{busy ? "Sending…" : "Send code"}</Button>
             </form>
           ) : (
             <Button className="mt-5" disabled={busy} onClick={() => void claim()}>

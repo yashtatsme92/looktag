@@ -18,6 +18,14 @@ describe("admin claim input", () => {
     }
   });
 
+  it("accepts an open claim without email and rejects email plus open", () => {
+    const { email: _email, ...rest } = input;
+    assert.equal(parseAdminClaimInput({ ...rest, open: true }).open, true);
+    assert.equal(parseAdminClaimInput({ ...rest, email: "", open: true }).open, true);
+    assert.throws(() => parseAdminClaimInput({ ...input, open: true }));
+    assert.throws(() => parseAdminClaimInput(rest));
+  });
+
   it("rejects unsafe URLs and requires an explicit boolean for cleanup", () => {
     assert.throws(() => parseAdminClaimInput({ ...input, sourceUrl: "javascript:alert(1)" }));
     assert.throws(() => parseAdminClaimInput({ ...input, pieces: [{ ...input.pieces[0], url: "javascript:alert(1)" }] }));
