@@ -10,6 +10,8 @@ describe("pin style v1", () => {
     assert.doesNotMatch(css, /pin-pulse|@keyframes pin-pulse/);
     assert.match(css, /\.tag-pin-dot\s*\{[^}]*width:\s*28px/s);
     assert.match(css, /\.tag-pin-dot\s*\{[^}]*height:\s*28px/s);
+    assert.match(css, /\.tag-pin::after\s*\{[^}]*width:\s*44px/s);
+    assert.match(css, /\.tag-pin::after\s*\{[^}]*height:\s*44px/s);
     assert.match(css, /\.tag-pin\[aria-pressed="true"\] \.tag-pin-dot/);
   });
 });

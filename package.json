@@ -1,6 +1,6 @@
 {
   "name": "app-builder-workspace",
-  "version": "2.5.94",
+  "version": "2.5.95",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -70,7 +70,13 @@
     "test:e2e:echo": "node tests/e2e/echo-lane.mjs",
     "test:e2e:account": "node tests/e2e/account-library.mjs",
     "test:e2e:feedback": "node tests/e2e/feedback.mjs",
-    "test:e2e:create-iphone": "node --experimental-strip-types tests/e2e/create-phone-iphone.mjs"
+    "test:e2e:create-iphone": "node --experimental-strip-types tests/e2e/create-phone-iphone.mjs",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:visual:rules": "playwright test -c playwright.visual.config.ts --project=rules",
+    "test:visual:screens": "playwright test -c playwright.visual.config.ts --project=screenshots",
+    "test:visual:update": "playwright test -c playwright.visual.config.ts --project=screenshots --update-snapshots=all",
+    "test:visual:live": "BASE_URL=https://thelooktag.com VISUAL_ALLOW_EXTERNAL_HOST=1 playwright test -c playwright.visual.config.ts --project=rules",
+    "test:visual:report": "playwright show-report playwright-report/visual"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1165.0",
@@ -139,6 +145,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.1",
     "@eslint/js": "^9.20.0",
+    "@playwright/test": "^1.62.0",
     "@types/node": "^22.16.5",
     "@types/pg": "^8.11.10",
     "@types/react": "^19.2.0",

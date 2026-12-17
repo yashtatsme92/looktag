@@ -1,0 +1,136 @@
+name: visual
+
+# Local design rules and screenshot baselines. The scheduled job checks the live site.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *" # nightly rule check against thelooktag.com
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "local = PR build on 127.0.0.1:8080, live = https://thelooktag.com (rules only)"
+        type: choice
+        options: [local, live]
+        default: local
+      update_baselines:
+        description: "Re-record screenshot baselines (local target only) and upload them as an artifact"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-rules:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'local')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Rule layer against the local app
+        run: npm run test:visual:rules
+      - name: Summary
+        if: always()
+        run: cat test-results/visual/visual-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-rules-report
+          path: |
+            playwright-report/visual
+            test-results/visual
+          retention-days: 14
+
+  screenshot-policy:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'local')
+    runs-on: ubuntu-latest
+    outputs:
+      informational: ${{ steps.window.outputs.informational }}
+    steps:
+      - id: window
+        run: |
+          if [[ "$(date -u +%F)" < "2026-12-30" ]]; then
+            echo "informational=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "informational=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  visual-screenshots:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'local')
+    needs: screenshot-policy
+    continue-on-error: ${{ needs.screenshot-policy.outputs.informational == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # playwright.visual.config.ts starts the local app with dummy env when BASE_URL is unset.
+      - name: Screenshot suite
+        if: ${{ !inputs.update_baselines }}
+        run: npm run test:visual:screens
+      - name: Re-record screenshot baselines
+        if: ${{ inputs.update_baselines }}
+        run: npm run test:visual:update
+      - name: Summary
+        if: always()
+        run: cat test-results/visual/visual-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-report
+          path: |
+            playwright-report/visual
+            test-results/visual
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_baselines }}
+        with:
+          name: visual-baselines
+          path: e2e/visual/__screenshots__
+
+  visual-live:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.target == 'live')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Rule layer against thelooktag.com
+        env:
+          BASE_URL: https://thelooktag.com
+          VISUAL_ALLOW_EXTERNAL_HOST: "1"
+        run: npm run test:visual:rules
+      - name: Summary
+        if: always()
+        run: cat test-results/visual/visual-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-live-report
+          path: |
+            playwright-report/visual
+            test-results/visual
+          retention-days: 14
