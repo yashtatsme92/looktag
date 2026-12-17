@@ -70,7 +70,7 @@ function PublicCreator() {
         <div><h1 className="font-display text-4xl">{creator.displayName}</h1><p className="text-muted-foreground">@{creator.handle}</p></div>
       </div>
       {creator.bio ? <p className="mb-4 whitespace-pre-wrap text-sm">{creator.bio}</p> : null}
-      <div className="mb-6 flex gap-2">
+      <div className="creator-profile-actions mb-6 flex items-center gap-2">
         {mine ? <Link to="/settings/profile" className="house-ghost">Edit profile</Link> : <FollowButton creatorId={creator.userId} name={creator.displayName} variant="profile" />}
         <button type="button" className="house-ghost" onClick={() => void share()}>Share</button>
       </div>
