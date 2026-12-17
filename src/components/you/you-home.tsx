@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -216,59 +216,23 @@ function SavedPane({
 
 function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | null }) {
   const userId = user?.id ?? null;
-  const [owned, setOwned] = useState<OwnedLooksData>(EMPTY_OWNED_LOOKS);
-  const [ownedLoading, setOwnedLoading] = useState(Boolean(userId));
-  const [ownedError, setOwnedError] = useState("");
+  const [ownedOverride, setOwnedOverride] = useState<OwnedLooksData | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [busyId, setBusyId] = useState("");
   const upsertLookLocal = useLooksStore((s) => s.upsertLookLocal);
   const removeLookLocal = useLooksStore((s) => s.removeLookLocal);
 
-  const loadOwned = useCallback(async () => {
-    if (!userId) {
-      setOwned(EMPTY_OWNED_LOOKS);
-      setOwnedLoading(false);
-      setOwnedError("");
-      return;
-    }
-    setOwnedLoading(true);
-    setOwnedError("");
-    try {
-      const result = await getMyLooks();
-      setOwned(result);
-    } catch (failure) {
-      setOwnedError(userMessage(failure, "Could not load your looks."));
-    } finally {
-      setOwnedLoading(false);
-    }
-  }, [userId]);
-
   useEffect(() => {
-    let active = true;
-    if (!userId) {
-      setOwned(EMPTY_OWNED_LOOKS);
-      setOwnedLoading(false);
-      setOwnedError("");
-      return;
-    }
-    setOwnedLoading(true);
-    setOwnedError("");
-    void getMyLooks()
-      .then((result) => {
-        if (active) setOwned(result);
-      })
-      .catch((failure) => {
-        if (active) setOwnedError(userMessage(failure, "Could not load your looks."));
-      })
-      .finally(() => {
-        if (active) setOwnedLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [userId]);
+    setOwnedOverride(null);
+  }, [userId, reloadTick]);
 
+  const ownedLoad = useDelayedLoad(
+    () => settleLoad(userId ? getMyLooks() : Promise.resolve(EMPTY_OWNED_LOOKS)),
+    { cacheKey: userId ? `you:owned:${userId}:${reloadTick}` : "you:owned:guest" },
+  );
   const draftLoad = useCachedLoad(draft, draft ? `you:draft:${draft.updatedAt}` : "you:draft:empty");
-  if (draftLoad.skeleton || (userId && ownedLoading)) {
+
+  if (draftLoad.skeleton || (userId && ownedLoad.phase === "skeleton")) {
     return (
       <div className="you-drafts" aria-busy="true">
         <Skeleton className="skeleton-draft-row" />
@@ -277,16 +241,29 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
     );
   }
 
+  if (userId && ownedLoad.phase === "waiting") {
+    return <div className="you-drafts" aria-busy="true" />;
+  }
+
+  const owned = ownedOverride ?? ownedLoad.data ?? EMPTY_OWNED_LOOKS;
+  const ownedError =
+    userId && ownedLoad.phase === "error"
+      ? userMessage(ownedLoad.error, "Could not load your looks.")
+      : "";
+
   const handlePublish = (look: Look) => {
     setBusyId(look.id);
     void publishMyLook({ data: look.id })
       .then((published) => {
-        setOwned((current) => ({
-          unpublished: current.unpublished.filter((item) => item.id !== look.id),
-          published: [published, ...current.published.filter((item) => item.id !== published.id)].sort(
-            (a, b) => b.createdAt - a.createdAt,
-          ),
-        }));
+        setOwnedOverride((prev) => {
+          const current = prev ?? ownedLoad.data ?? EMPTY_OWNED_LOOKS;
+          return {
+            unpublished: current.unpublished.filter((item) => item.id !== look.id),
+            published: [published, ...current.published.filter((item) => item.id !== published.id)].sort(
+              (a, b) => b.createdAt - a.createdAt,
+            ),
+          };
+        });
         upsertLookLocal(published);
         toast.success("Look published");
       })
@@ -298,12 +275,15 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
     setBusyId(look.id);
     void unpublishMyLook({ data: look.id })
       .then((unpublished) => {
-        setOwned((current) => ({
-          unpublished: [unpublished, ...current.unpublished.filter((item) => item.id !== unpublished.id)].sort(
-            (a, b) => b.createdAt - a.createdAt,
-          ),
-          published: current.published.filter((item) => item.id !== look.id),
-        }));
+        setOwnedOverride((prev) => {
+          const current = prev ?? ownedLoad.data ?? EMPTY_OWNED_LOOKS;
+          return {
+            unpublished: [unpublished, ...current.unpublished.filter((item) => item.id !== unpublished.id)].sort(
+              (a, b) => b.createdAt - a.createdAt,
+            ),
+            published: current.published.filter((item) => item.id !== look.id),
+          };
+        });
         removeLookLocal(look.id);
         toast.success("Look unpublished");
       })
@@ -330,7 +310,7 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
           <button
             type="button"
             className="you-look-action you-look-action--ghost mt-3"
-            onClick={() => void loadOwned()}
+            onClick={() => setReloadTick((n) => n + 1)}
           >
             {COPY.tryAgain}
           </button>
