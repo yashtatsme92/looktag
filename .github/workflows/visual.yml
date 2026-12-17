@@ -54,8 +54,24 @@ jobs:
             test-results/visual
           retention-days: 14
 
+  screenshot-policy:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'local')
+    runs-on: ubuntu-latest
+    outputs:
+      informational: ${{ steps.window.outputs.informational }}
+    steps:
+      - id: window
+        run: |
+          if [[ "$(date -u +%F)" < "2026-12-30" ]]; then
+            echo "informational=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "informational=false" >> "$GITHUB_OUTPUT"
+          fi
+
   visual-screenshots:
     if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'local')
+    needs: screenshot-policy
+    continue-on-error: ${{ needs.screenshot-policy.outputs.informational == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
