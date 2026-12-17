@@ -50,7 +50,7 @@ Install Chromium with `npx playwright install chromium`, then run
 `npm run test:visual` for rules and screenshots, or `npm run test:visual:rules`
 for rules alone. Use `npm run test:visual:report` to open the HTML report.
 
-Require `neon-preview-branch / visual-rules`; it runs against the PR preview.
+Require `visual / visual-rules`; it runs against the local test app.
 `visual / visual-screenshots` runs on the local test app and is informational
 through December 29, 2026. Add it as a required check starting December 30, 2026.
 
