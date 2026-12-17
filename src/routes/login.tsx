@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { markStyleGuideDone } from "@/components/home/style-guide";
 import { AppShell } from "@/components/layout/app-shell";
 import { ScreenTitle } from "@/components/layout/screen-title";
-import { YouHome } from "@/components/you/you-home";
+import { YouHome, type YouPane } from "@/components/you/you-home";
 import { SavedLooks } from "@/components/looks/saved-looks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,7 @@ type LoginSearch = {
   next?: string;
   intent?: "save";
   email?: string;
+  pane?: YouPane;
 };
 
 function rejectAfter(ms: number, message: string): Promise<never> {
@@ -79,12 +80,13 @@ export const Route = createFileRoute("/login")({
     next: search.next === "/login" ? "/login" : safeNext(search.next),
     intent: search.intent === "save" ? "save" : undefined,
     email: typeof search.email === "string" ? search.email.slice(0, 254) : undefined,
+    pane: search.pane === "saved" || search.pane === "drafts" || search.pane === "profile" ? search.pane : undefined,
   }),
   component: Login,
 });
 
 function Login() {
-  const { next, intent, email: initialEmail } = Route.useSearch();
+  const { next, intent, email: initialEmail, pane } = Route.useSearch();
   const dest = postAuthPath(next, "/login");
   const navigate = useNavigate();
   const router = useRouter();
@@ -356,7 +358,7 @@ function Login() {
     if (next) return <Navigate to={dest as "/"} replace />;
     return (
       <AppShell title="You" header="hidden" flush>
-        <YouHome user={user} />
+        <YouHome user={user} initialPane={pane ?? "saved"} />
       </AppShell>
     );
   }
@@ -373,7 +375,7 @@ function Login() {
     }
     return (
       <AppShell title="You" header="hidden" flush>
-        <YouHome user={null} />
+        <YouHome user={null} initialPane={pane ?? "saved"} />
       </AppShell>
     );
   }

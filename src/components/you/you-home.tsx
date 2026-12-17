@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -6,10 +6,12 @@ import { ImgSlot } from "@/components/ds/img-slot";
 import { Skeleton, SkeletonGrid } from "@/components/ds/skeleton";
 import { toast } from "sonner";
 import { COPY } from "@/lib/errors/copy";
+import { userMessage } from "@/lib/errors/user-message";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { signOut } from "@/lib/auth/client";
 import type { AppUser } from "@/lib/auth/use-current-user";
 import { useAdminStatus } from "@/lib/admin/admin-status";
+import { getMyLooks, publishMyLook, unpublishMyLook } from "@/lib/claims/owner-api";
 import { resetFeedTuning } from "@/lib/home/follows";
 import { CREATE_DRAFT_KEY } from "@/lib/looks/create-draft";
 import { useAccountSavedLoading, useSavedLookIds } from "@/lib/account/library";
@@ -22,7 +24,7 @@ import { UsernameNotice } from "@/components/looks/username-picker";
 import { useConsent } from "@/components/consent/consent-ui";
 import { useFeedback } from "@/lib/feedback/store";
 
-type YouPane = "saved" | "drafts" | "profile";
+export type YouPane = "saved" | "drafts" | "profile";
 
 type DraftCard = {
   title: string;
@@ -31,13 +33,24 @@ type DraftCard = {
   updatedAt: number;
 };
 
-export function YouHome({ user }: { user: AppUser | null }) {
-  const [pane, setPane] = useState<YouPane>("saved");
+type OwnedLooksData = {
+  unpublished: Look[];
+  published: Look[];
+};
+
+const EMPTY_OWNED_LOOKS: OwnedLooksData = { unpublished: [], published: [] };
+
+export function YouHome({ user, initialPane = "saved" }: { user: AppUser | null; initialPane?: YouPane }) {
+  const [pane, setPane] = useState<YouPane>(initialPane);
   const [sheetOpen, setSheetOpen] = useState(false);
   const saved = useSavedItems(user?.id ?? null);
   const draft = useCreateDraft();
   const guest = !user;
   const { openChoices, analyticsOn } = useConsent();
+
+  useEffect(() => {
+    setPane(initialPane);
+  }, [initialPane]);
 
   return (
     <div className="you-home">
@@ -77,7 +90,7 @@ export function YouHome({ user }: { user: AppUser | null }) {
           onSignIn={() => setSheetOpen(true)}
         />
       ) : null}
-      {pane === "drafts" ? <DraftsPane draft={draft} /> : null}
+      {pane === "drafts" ? <DraftsPane draft={draft} user={user} /> : null}
       {pane === "profile" ? <ProfilePane user={user} onSignIn={() => setSheetOpen(true)} /> : null}
 
       <button type="button" className="you-feedback" data-testid="you-feedback" onClick={() => useFeedback.getState().show("you")}>
@@ -201,9 +214,61 @@ function SavedPane({
   );
 }
 
-function DraftsPane({ draft }: { draft: DraftCard | null }) {
+function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | null }) {
+  const userId = user?.id ?? null;
+  const [owned, setOwned] = useState<OwnedLooksData>(EMPTY_OWNED_LOOKS);
+  const [ownedLoading, setOwnedLoading] = useState(Boolean(userId));
+  const [ownedError, setOwnedError] = useState("");
+  const [busyId, setBusyId] = useState("");
+  const upsertLookLocal = useLooksStore((s) => s.upsertLookLocal);
+  const removeLookLocal = useLooksStore((s) => s.removeLookLocal);
+
+  const loadOwned = useCallback(async () => {
+    if (!userId) {
+      setOwned(EMPTY_OWNED_LOOKS);
+      setOwnedLoading(false);
+      setOwnedError("");
+      return;
+    }
+    setOwnedLoading(true);
+    setOwnedError("");
+    try {
+      const result = await getMyLooks();
+      setOwned(result);
+    } catch (failure) {
+      setOwnedError(userMessage(failure, "Could not load your looks."));
+    } finally {
+      setOwnedLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+    if (!userId) {
+      setOwned(EMPTY_OWNED_LOOKS);
+      setOwnedLoading(false);
+      setOwnedError("");
+      return;
+    }
+    setOwnedLoading(true);
+    setOwnedError("");
+    void getMyLooks()
+      .then((result) => {
+        if (active) setOwned(result);
+      })
+      .catch((failure) => {
+        if (active) setOwnedError(userMessage(failure, "Could not load your looks."));
+      })
+      .finally(() => {
+        if (active) setOwnedLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
   const draftLoad = useCachedLoad(draft, draft ? `you:draft:${draft.updatedAt}` : "you:draft:empty");
-  if (draftLoad.skeleton) {
+  if (draftLoad.skeleton || (userId && ownedLoading)) {
     return (
       <div className="you-drafts" aria-busy="true">
         <Skeleton className="skeleton-draft-row" />
@@ -211,7 +276,43 @@ function DraftsPane({ draft }: { draft: DraftCard | null }) {
       </div>
     );
   }
-  if (!draft) {
+
+  const handlePublish = (look: Look) => {
+    setBusyId(look.id);
+    void publishMyLook({ data: look.id })
+      .then((published) => {
+        setOwned((current) => ({
+          unpublished: current.unpublished.filter((item) => item.id !== look.id),
+          published: [published, ...current.published.filter((item) => item.id !== published.id)].sort(
+            (a, b) => b.createdAt - a.createdAt,
+          ),
+        }));
+        upsertLookLocal(published);
+        toast.success("Look published");
+      })
+      .catch((failure) => toast.error(userMessage(failure, "Could not publish this look.")))
+      .finally(() => setBusyId(""));
+  };
+
+  const handleUnpublish = (look: Look) => {
+    setBusyId(look.id);
+    void unpublishMyLook({ data: look.id })
+      .then((unpublished) => {
+        setOwned((current) => ({
+          unpublished: [unpublished, ...current.unpublished.filter((item) => item.id !== unpublished.id)].sort(
+            (a, b) => b.createdAt - a.createdAt,
+          ),
+          published: current.published.filter((item) => item.id !== look.id),
+        }));
+        removeLookLocal(look.id);
+        toast.success("Look unpublished");
+      })
+      .catch((failure) => toast.error(userMessage(failure, "Could not unpublish this look.")))
+      .finally(() => setBusyId(""));
+  };
+
+  const hasAny = Boolean(draft) || owned.unpublished.length > 0 || owned.published.length > 0;
+  if (!hasAny && !ownedError) {
     return (
       <div className="you-empty">
         <p className="you-empty-title">In progress</p>
@@ -219,23 +320,139 @@ function DraftsPane({ draft }: { draft: DraftCard | null }) {
       </div>
     );
   }
-  const when = draftLabel(draft.updatedAt);
+
+  const when = draft ? draftLabel(draft.updatedAt) : "";
   return (
     <div className="you-drafts">
-      <p className="you-kicker">In progress</p>
-      <article className="you-draft">
-        {draft.imageSrc ? <ImgSlot src={draft.imageSrc} alt="" slotClassName="you-draft-photo" /> : null}
-        <div className="you-draft-copy">
-          <p className="you-draft-title">{draft.title.trim() || "Untitled draft"}</p>
-          <p className="you-draft-meta">
-            {draft.pins === 1 ? "1 pin" : `${draft.pins} pins`}
-            {when ? ` · ${when}` : ""}
-          </p>
-          <Link to="/create" className="you-draft-edit">
-            Edit
-          </Link>
+      {ownedError ? (
+        <div className="you-looks-section" role="alert" aria-live="polite">
+          <p className="you-empty-body">{ownedError}</p>
+          <button
+            type="button"
+            className="you-look-action you-look-action--ghost mt-3"
+            onClick={() => void loadOwned()}
+          >
+            {COPY.tryAgain}
+          </button>
         </div>
-      </article>
+      ) : null}
+
+      {draft ? (
+        <section className="you-looks-section" aria-labelledby="you-in-progress-heading">
+          <h2 id="you-in-progress-heading" className="you-kicker">In progress</h2>
+          <article className="you-draft">
+            {draft.imageSrc ? <ImgSlot src={draft.imageSrc} alt="" slotClassName="you-draft-photo" /> : null}
+            <div className="you-draft-copy">
+              <p className="you-draft-title">{draft.title.trim() || "Untitled draft"}</p>
+              <p className="you-draft-meta">
+                {draft.pins === 1 ? "1 pin" : `${draft.pins} pins`}
+                {when ? ` · ${when}` : ""}
+              </p>
+              <Link to="/create" className="you-draft-edit">
+                Edit
+              </Link>
+            </div>
+          </article>
+        </section>
+      ) : null}
+
+      {owned.unpublished.length > 0 ? (
+        <section className="you-looks-section" aria-labelledby="you-unpublished-heading">
+          <h2 id="you-unpublished-heading" className="you-kicker">Not published</h2>
+          <ul className="you-draft-list">
+            {owned.unpublished.map((look) => {
+              const pins = look.tags.length;
+              const isBusy = busyId === look.id;
+              return (
+                <li key={look.id}>
+                  <article className="you-draft" data-look-id={look.id} data-look-state="unpublished">
+                    {look.imageSrc ? (
+                      <ImgSlot src={look.imageSrc} alt="" slotClassName="you-draft-photo" />
+                    ) : (
+                      <span className="you-draft-photo" aria-hidden />
+                    )}
+                    <div className="you-draft-copy">
+                      <p className="you-draft-title">{look.title.trim() || "Untitled"}</p>
+                      <p className="you-draft-meta">
+                        {pins === 1 ? "1 pin" : `${pins} pins`} · Not published
+                      </p>
+                      <div className="you-draft-actions">
+                        <Link
+                          to="/looks/$lookId/edit"
+                          params={{ lookId: look.id }}
+                          className="you-look-action you-look-action--ghost"
+                        >
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          className="you-look-action you-look-action--primary"
+                          disabled={isBusy}
+                          onClick={() => handlePublish(look)}
+                        >
+                          {isBusy ? "Publishing…" : "Publish"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {owned.published.length > 0 ? (
+        <section className="you-looks-section" aria-labelledby="you-published-heading">
+          <h2 id="you-published-heading" className="you-kicker">Published</h2>
+          <ul className="you-draft-list">
+            {owned.published.map((look) => {
+              const pins = look.tags.length;
+              const isBusy = busyId === look.id;
+              return (
+                <li key={look.id}>
+                  <article className="you-draft" data-look-id={look.id} data-look-state="published">
+                    <Link to="/looks/$lookId" params={{ lookId: look.id }} className="shrink-0" aria-label={look.title.trim() || "View look"}>
+                      {look.imageSrc ? (
+                        <ImgSlot src={look.imageSrc} alt="" slotClassName="you-draft-photo" />
+                      ) : (
+                        <span className="you-draft-photo" aria-hidden />
+                      )}
+                    </Link>
+                    <div className="you-draft-copy">
+                      <p className="you-draft-title">
+                        <Link to="/looks/$lookId" params={{ lookId: look.id }} className="you-draft-title-link">
+                          {look.title.trim() || "Untitled"}
+                        </Link>
+                      </p>
+                      <p className="you-draft-meta">
+                        {pins === 1 ? "1 pin" : `${pins} pins`} · Published
+                      </p>
+                      <div className="you-draft-actions">
+                        <Link
+                          to="/looks/$lookId/edit"
+                          params={{ lookId: look.id }}
+                          className="you-look-action you-look-action--ghost"
+                        >
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          className="you-look-action you-look-action--ghost"
+                          disabled={isBusy}
+                          onClick={() => handleUnpublish(look)}
+                        >
+                          {isBusy ? "Unpublishing…" : "Unpublish"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -141,7 +141,35 @@ try {
   await page.waitForURL(/\/looks\/.+\/edit$/);
   await page.getByText("Save changes").waitFor();
   await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
-  console.log("ok - creator claims a private look with the email code");
+
+  // Claimed look appears in You → Drafts (not on Edit Profile) and can be published & unpublished.
+  await page.goto(`${base}/settings/profile`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
+  assert.equal(await page.getByRole("heading", { name: "Not published" }).count(), 0, "Edit Profile should not show Not published section");
+
+  await page.goto(`${base}/login?pane=drafts`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Not published" }).waitFor({ timeout: 10_000 });
+  const unpubCard = page.locator(`article[data-look-id="${claim.lookId}"][data-look-state="unpublished"]`);
+  await unpubCard.waitFor({ timeout: 10_000 });
+  await unpubCard.getByRole("button", { name: "Publish" }).click();
+
+  const pubCard = page.locator(`article[data-look-id="${claim.lookId}"][data-look-state="published"]`);
+  await pubCard.waitFor({ timeout: 10_000 });
+  const pubRes = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(pubRes.status, 200, "Published look should be publicly readable via API");
+
+  await pubCard.getByRole("button", { name: "Unpublish" }).click();
+  await unpubCard.waitFor({ timeout: 10_000 });
+  const unpubRes = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(unpubRes.status, 404, "Unpublished look should return 404 via public API");
+
+  // Re-publish cleanly
+  await unpubCard.getByRole("button", { name: "Publish" }).click();
+  await pubCard.waitFor({ timeout: 10_000 });
+  const repubRes = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(repubRes.status, 200, "Re-published look should be publicly readable again");
+
+  console.log("ok - creator claims a private look, manages it in You tab, publishes and unpublishes");
 } finally {
   await browser?.close();
   await vite.close();

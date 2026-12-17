@@ -34,6 +34,10 @@ function EditLook() {
       router.history.back();
       return;
     }
+    if (unpublishedOwnerUserId) {
+      void navigate({ to: "/login", search: { pane: "drafts" }, replace: true });
+      return;
+    }
     void navigate({ to: "/looks/$lookId", params: { lookId }, replace: true });
   }
 
@@ -130,7 +134,7 @@ function EditLook() {
   }
 
   return (
-    <AppShell title="Edit" backTo={lookPath} onBack={leaveLook} header="hidden">
+    <AppShell title="Edit" backTo={unpublishedOwnerUserId ? "/login?pane=drafts" : lookPath} onBack={leaveLook} header="hidden">
       <LookEditor
         look={look}
         mode="edit"
