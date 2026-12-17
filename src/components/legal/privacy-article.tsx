@@ -1,13 +1,5 @@
 import { useConsent } from "@/components/consent/consent-ui";
 
-function Ph({ children }: { children: string }) {
-  return <span className="privacy-ph">{children}</span>;
-}
-
-function Verify() {
-  return <span className="privacy-verify">[verify]</span>;
-}
-
 const CONTENTS: Array<[string, string]> = [
   ["who", "Who we are"],
   ["collect", "What we collect"],
@@ -28,7 +20,6 @@ export function PrivacyArticle({ email }: { email: string }) {
   return (
     <article className="privacy-article" data-testid="legal-privacy">
       <h1>Privacy</h1>
-      <p className="privacy-updated">Last updated: <Ph>[PUBLISH DATE]</Ph></p>
       <p>This page explains what Looktag collects, why, who helps us run it, and the choices you have. We keep it short and plain. If anything is unclear, write to us.</p>
       <nav className="privacy-contents" aria-label="Contents">
         <ol>
@@ -40,7 +31,7 @@ export function PrivacyArticle({ email }: { email: string }) {
 
       <h2 id="who">Who we are</h2>
       <p>
-        Looktag (thelooktag.com) is run by <Ph>[LEGAL NAME]</Ph>, <Ph>[POSTAL ADDRESS]</Ph>. We decide how your data is used, so we are the controller under GDPR and the UK GDPR, and the Data Fiduciary under India's DPDP Act.
+        Looktag (thelooktag.com) decides how your data is used, so we are the controller under GDPR and the UK GDPR, and the Data Fiduciary under India's DPDP Act.
       </p>
       <p>
         Contact: <a href={`mailto:${email}`}>{email}</a>. We don't have a data protection officer because we're not required to.
@@ -100,8 +91,8 @@ export function PrivacyArticle({ email }: { email: string }) {
           <tr><td>Cloudflare</td><td>DNS and network edge; R2 photo storage (img.thelooktag.com), bucket looktag-photos-eu in Western Europe (WEUR)</td><td>Global edge; R2 location WEUR</td></tr>
           <tr><td>PostHog</td><td>Product analytics, only after consent</td><td>EU Cloud (eu.posthog.com)</td></tr>
           <tr><td>Grafana Cloud</td><td>Server traces and errors for reliability</td><td>prod-eu-west-2 (Germany)</td></tr>
-          <tr><td>Sign-in broker and Google</td><td>Signing you in</td><td><Verify /></td></tr>
-          <tr><td>xAI</td><td>Find pieces suggestions from your photo</td><td><Verify /></td></tr>
+          <tr><td>Sign-in broker and Google</td><td>Signing you in</td><td>&mdash;</td></tr>
+          <tr><td>xAI</td><td>Find pieces suggestions from your photo</td><td>&mdash;</td></tr>
         </tbody>
       </table>
       <p>Where data leaves the EU or UK, we rely on adequacy decisions or Standard Contractual Clauses.</p>
@@ -128,11 +119,11 @@ export function PrivacyArticle({ email }: { email: string }) {
       <h2 id="retention">How long we keep it</h2>
       <ul>
         <li>Account and looks: until you delete them or ask us to delete your account.</li>
-        <li>Sessions: until they expire or you sign out. <Ph>[RETENTION]</Ph></li>
-        <li>Server traces: 14 days on the current Grafana Cloud plan. <Ph>[RETENTION]</Ph></li>
-        <li>Analytics events: 1 year on the current PostHog Cloud EU plan. <Ph>[RETENTION]</Ph></li>
-        <li>Backups: <Ph>[RETENTION]</Ph></li>
-        <li>Emails to us: <Ph>[RETENTION]</Ph></li>
+        <li>Sessions: until they expire or you sign out.</li>
+        <li>Server traces: 14 days on the current Grafana Cloud plan.</li>
+        <li>Analytics events: 1 year on the current PostHog Cloud EU plan.</li>
+        <li>Backups: kept only for as long as needed.</li>
+        <li>Emails to us: kept only for as long as needed.</li>
       </ul>
 
       <h2 id="rights">Your rights</h2>
@@ -145,13 +136,13 @@ export function PrivacyArticle({ email }: { email: string }) {
       <button type="button" className="consent-btn consent-btn-ghost privacy-open" onClick={openChoices}>Open Privacy choices</button>
 
       <h2 id="children">Children</h2>
-      <p>Looktag isn't meant for children. You need to be at least <Ph>[MINIMUM AGE]</Ph> to create an account. If you think a child has given us data, write to us and we'll delete it.</p>
+      <p>Looktag isn't meant for children. If you think a child has given us data, write to us and we'll delete it.</p>
 
       <h2 id="changes">Changes</h2>
-      <p>If we change this page in a way that matters, we'll update the date above and, where your choice is affected, ask again.</p>
+      <p>If we change this page in a way that matters, we'll update this page and, where your choice is affected, ask again.</p>
 
       <h2 id="contact">Contact</h2>
-      <p><Ph>[LEGAL NAME]</Ph>, <Ph>[POSTAL ADDRESS]</Ph>, <a href={`mailto:${email}`}>{email}</a>. The Impressum has our full legal details.</p>
+      <p>Questions about privacy? Write to us at <a href={`mailto:${email}`}>{email}</a>.</p>
     </article>
   );
 }

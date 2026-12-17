@@ -12,7 +12,8 @@ export const adminClaimInputSchema = z.object({
   caption: createLookRequestSchema.shape.caption,
   moods: createLookRequestSchema.shape.moods,
   handle: z.string().trim().min(1).max(80),
-  email: z.string().trim().email().max(254),
+  email: z.string().trim().email().max(254).optional().or(z.literal("")),
+  open: z.boolean().optional(),
   sourceUrl: httpUrl,
   credit: z.string().max(400).optional(),
   consentNote: z.string().max(4000).optional(),
@@ -26,6 +27,8 @@ export const adminClaimInputSchema = z.object({
     currency: z.string().max(16).optional(),
     retailerId: z.string().max(128).optional(),
   })).min(1).max(100),
+}).refine((value) => Boolean(value.open) !== Boolean(value.email), {
+  message: "Give a creator email, or choose an open claim (not both).",
 });
 
 export type AdminClaimInput = z.input<typeof adminClaimInputSchema>;

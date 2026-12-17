@@ -62,7 +62,7 @@ async function execute(command, options, sql, services) {
         pieces,
         moods: options.moods?.split(",").map((mood) => mood.trim()).filter(Boolean),
         handle: required(options, "handle"),
-        email: required(options, "email"),
+        ...(options.open === true ? { open: true, email: null } : { email: required(options, "email") }),
         sourceUrl: required(options, "source"),
         credit: options.credit,
         consentNote: options["consent-note"],

@@ -25,7 +25,9 @@ export type CreateClaimInput = {
   pieces: Array<Partial<ProductTag> & { x: number; y: number; name: string; url: string }>;
   moods?: string[];
   handle: string;
-  email: string;
+  /** Omit (with open: true) for an open claim. */
+  email?: string | null;
+  open?: boolean;
   sourceUrl: string;
   credit?: string;
   consentNote?: string;
@@ -44,9 +46,11 @@ async function audit(sql: Sql, claimId: string, event: string, detail = "") {
 
 export async function createClaim(sql: Sql, input: CreateClaimInput, deps: { storePhoto: StorePhoto; now?: number }) {
   const handle = cleanHandle(input.handle);
-  const email = input.email.trim().toLowerCase();
+  const rawEmail = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
   if (!handle) throw new Error("--handle is required");
-  if (!isValidEmail(email)) throw new Error("--email must be an email address");
+  if (input.open && rawEmail) throw new Error("--open and --email can't be used together");
+  const email: string | null = input.open ? null : rawEmail;
+  if (email !== null && !isValidEmail(email)) throw new Error("--email must be an email address (or use --open)");
   if (!input.title.trim()) throw new Error("--title is required");
   if (!/^https?:\/\//i.test(input.sourceUrl.trim())) throw new Error("--source must be the public post URL");
   if (!input.pieces.length) throw new Error("add at least one piece");
@@ -113,7 +117,7 @@ export async function reissueClaim(sql: Sql, claimId: string, now = Date.now()) 
   const token = newClaimToken();
   const rows = await sql<{ id: string }>`
     update look_claims set token_hash = ${hashClaimToken(token)}, expires_at = ${new Date(now + CLAIM_TTL_MS).toISOString()},
-      revoked_at = null, otp_hash = null, otp_user_id = null, otp_expires_at = null, otp_attempts = 0, otp_sent_count = 0, otp_last_sent_at = null
+      revoked_at = null, otp_hash = null, otp_user_id = null, otp_email = null, otp_expires_at = null, otp_attempts = 0, otp_sent_count = 0, otp_last_sent_at = null
     where id = ${claimId} and used_at is null and cleanup_started_at is null
       and exists (select 1 from looks where id = look_claims.look_id and user_id = ${CLAIM_PLACEHOLDER_USER_ID})
     returning id
@@ -125,7 +129,7 @@ export async function reissueClaim(sql: Sql, claimId: string, now = Date.now()) 
 
 export async function listClaims(sql: Sql, now = Date.now()) {
   const rows = await sql<{
-    id: string; look_id: string; target_handle: string; target_email: string; expires_at: Date | string;
+    id: string; look_id: string; target_handle: string; target_email: string | null; expires_at: Date | string;
     used_at: Date | string | null; revoked_at: Date | string | null; used_by: string | null; created_at: Date | string;
   }>`
     select id, look_id, target_handle, target_email, expires_at, used_at, revoked_at, used_by, created_at

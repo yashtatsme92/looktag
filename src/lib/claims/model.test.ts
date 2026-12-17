@@ -3,6 +3,9 @@ import { describe, it } from "node:test";
 import {
   CLAIM_CODE_MAX_ATTEMPTS,
   claimCodeRequired,
+  claimEmailDetail,
+  normalizeClaimEmail,
+  openClaimCodeRequired,
   claimStatus,
   hashClaimCode,
   hashClaimToken,
@@ -49,5 +52,21 @@ describe("creator claim model", () => {
     assert.equal(claimStatus({ expires_at: now, used_at: now, revoked_at: null }, now), "used");
     assert.equal(claimStatus({ expires_at: now, used_at: now, revoked_at: now }, now), "revoked");
     assert.equal(maskEmail("ada@example.com"), "a***@e***.com");
+  });
+
+  it("open claims skip the code only for a provider-verified account email", () => {
+    assert.equal(openClaimCodeRequired({ email: "a@example.com", emailVerified: true, providers: ["google"] }), false);
+    assert.equal(openClaimCodeRequired({ email: "a@example.com", emailVerified: true, providers: ["apple"] }), false);
+    assert.equal(openClaimCodeRequired({ email: "a@example.com", emailVerified: false, providers: ["google"] }), true);
+    assert.equal(openClaimCodeRequired({ email: "a@example.com", emailVerified: true, providers: ["credential"] }), true);
+    assert.equal(openClaimCodeRequired({ email: "", emailVerified: true, providers: ["google"] }), true);
+  });
+
+  it("normalizes entered emails and hashes them for per-email limits", () => {
+    assert.equal(normalizeClaimEmail("  Ada@Example.COM "), "ada@example.com");
+    assert.equal(normalizeClaimEmail("nope"), null);
+    assert.equal(normalizeClaimEmail(42), null);
+    assert.equal(claimEmailDetail("Ada@Example.com"), claimEmailDetail("ada@example.com"));
+    assert.match(claimEmailDetail("ada@example.com"), /^email:[0-9a-f]{64}$/);
   });
 });
