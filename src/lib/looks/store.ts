@@ -16,6 +16,8 @@ type LooksState = {
   addLook: (look: Look) => Promise<Look>;
   replaceLook: (look: Look) => Promise<Look>;
   deleteLook: (id: string) => Promise<void>;
+  upsertLookLocal: (look: Look) => void;
+  removeLookLocal: (id: string) => void;
 };
 
 function applyLooks(looks: Look[], current: Look[]): Look[] {
@@ -84,6 +86,13 @@ export const useLooksStore = create<LooksState>((set, get) => {
     },
     deleteLook: async (id) => {
       await deleteLookOnServer({ data: id });
+      set({ looks: get().looks.filter((item) => item.id !== id) });
+    },
+    upsertLookLocal: (look) => {
+      const looks = [look, ...get().looks.filter((item) => item.id !== look.id)].sort((a, b) => b.createdAt - a.createdAt);
+      set({ looks });
+    },
+    removeLookLocal: (id) => {
       set({ looks: get().looks.filter((item) => item.id !== id) });
     },
   };

@@ -141,7 +141,121 @@ try {
   await page.waitForURL(/\/looks\/.+\/edit$/);
   await page.getByText("Save changes").waitFor();
   await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
-  console.log("ok - creator claims a private look with the email code");
+
+  // Claimed look appears in You → Drafts (not on Edit Profile) and can be published & unpublished.
+  await page.goto(`${base}/settings/profile`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
+  assert.equal(await page.getByRole("heading", { name: "Not published" }).count(), 0, "Edit Profile should not show Not published section");
+
+  await page.goto(`${base}/login?pane=drafts`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Not published" }).waitFor({ timeout: 10_000 });
+  const unpubCard = page.locator(`article[data-look-id="${claim.lookId}"][data-look-state="unpublished"]`);
+  const pubCard = page.locator(`article[data-look-id="${claim.lookId}"][data-look-state="published"]`);
+  await unpubCard.waitFor({ timeout: 10_000 });
+
+  let nativeConfirm = 0;
+  page.on("dialog", async (dialog) => {
+    nativeConfirm += 1;
+    await dialog.dismiss();
+  });
+
+  const publishDialog = () => page.getByRole("dialog", { name: "Publish look?" });
+  const unpublishDialog = () => page.getByRole("dialog", { name: "Unpublish look?" });
+
+  await unpubCard.getByRole("button", { name: "Publish", exact: true }).click();
+  await publishDialog().waitFor({ timeout: 10_000 });
+  assert.equal(await publishDialog().getAttribute("aria-modal"), "true");
+  assert.equal(await publishDialog().getAttribute("aria-labelledby"), "you-confirm-title");
+  assert.match(await publishDialog().innerText(), /publicly visible on your profile and Looktag/);
+  const focused = await page.evaluate(() => {
+    const active = document.activeElement;
+    return active?.getAttribute("role") === "dialog" || Boolean(active?.closest?.("[role=dialog]"));
+  });
+  assert.equal(focused, true, "focus moves into the publish dialog");
+  for (const vp of [
+    { name: "phone", width: 390, height: 844 },
+    { name: "tablet", width: 834, height: 1112 },
+    { name: "desktop", width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const phone = vp.width < 768;
+    await page.waitForFunction((expectPhone) => {
+      const root = document.querySelector("[data-you-confirm]");
+      if (!(root instanceof HTMLElement) || !root.isConnected) return false;
+      const inScreen = root.parentElement?.id === "native-screen";
+      if (Boolean(expectPhone) !== inScreen) return false;
+      const dialog = root.querySelector('[role="dialog"]');
+      if (!(dialog instanceof HTMLElement)) return false;
+      const buttons = [...dialog.querySelectorAll("button")];
+      const publish = buttons.find((button) => (button.textContent || "").trim() === "Publish");
+      const cancel = buttons.find((button) => (button.textContent || "").trim() === "Cancel");
+      if (!(publish instanceof HTMLElement) || !(cancel instanceof HTMLElement)) return false;
+      const publishBox = publish.getBoundingClientRect();
+      const cancelBox = cancel.getBoundingClientRect();
+      return publishBox.width > 0 && publishBox.height >= 43 && cancelBox.width > 0 && cancelBox.height >= 43;
+    }, phone);
+    const publishBtn = publishDialog().getByRole("button", { name: "Publish", exact: true });
+    const cancelBtn = publishDialog().getByRole("button", { name: "Cancel", exact: true });
+    const publishBox = await publishBtn.boundingBox();
+    const cancelBox = await cancelBtn.boundingBox();
+    assert.ok(publishBox && publishBox.height >= 43, `${vp.name} Publish is at least 44px (${publishBox?.height})`);
+    assert.ok(cancelBox && cancelBox.height >= 43, `${vp.name} Cancel is at least 44px (${cancelBox?.height})`);
+    const host = await page.evaluate(() => document.querySelector("[data-you-confirm]")?.parentElement?.id || "");
+    if (vp.width < 768) assert.equal(host, "native-screen", `${vp.name} dialog stays in the phone screen`);
+    else assert.equal(host, "", `${vp.name} dialog portals to the page`);
+  }
+  await publishDialog().getByRole("button", { name: "Cancel", exact: true }).click();
+  await publishDialog().waitFor({ state: "hidden" });
+  await unpubCard.waitFor();
+  assert.equal(await pubCard.count(), 0);
+  const cancelled = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(cancelled.status, 404, "Cancel leaves the look unpublished");
+
+  await unpubCard.getByRole("button", { name: "Publish", exact: true }).click();
+  await publishDialog().waitFor();
+  await page.keyboard.press("Escape");
+  await publishDialog().waitFor({ state: "hidden" });
+  const escaped = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(escaped.status, 404, "Escape leaves the look unpublished");
+
+  await unpubCard.getByRole("button", { name: "Publish", exact: true }).click();
+  await publishDialog().waitFor();
+  await page.locator(".you-confirm-scrim").click({ position: { x: 8, y: 8 } });
+  await publishDialog().waitFor({ state: "hidden" });
+
+  await unpubCard.getByRole("button", { name: "Publish", exact: true }).click();
+  await publishDialog().getByRole("button", { name: "Publish", exact: true }).click();
+  await pubCard.waitFor({ timeout: 10_000 });
+  await publishDialog().waitFor({ state: "hidden" });
+  const pubRes = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(pubRes.status, 200, "Published look should be publicly readable via API");
+
+  await pubCard.getByRole("button", { name: "Unpublish", exact: true }).click();
+  await unpublishDialog().waitFor({ timeout: 10_000 });
+  assert.match(await unpublishDialog().innerText(), /hidden from public pages/);
+  assert.match(await unpublishDialog().innerText(), /Not published/);
+  await unpublishDialog().getByRole("button", { name: "Cancel", exact: true }).click();
+  await unpublishDialog().waitFor({ state: "hidden" });
+  await pubCard.waitFor();
+  const stillPublic = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(stillPublic.status, 200, "Cancel leaves the look published");
+
+  await pubCard.getByRole("button", { name: "Unpublish", exact: true }).click();
+  await unpublishDialog().getByRole("button", { name: "Unpublish", exact: true }).click();
+  await unpubCard.waitFor({ timeout: 10_000 });
+  await unpublishDialog().waitFor({ state: "hidden" });
+  const unpubRes = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(unpubRes.status, 404, "Unpublished look should return 404 via public API");
+
+  // Re-publish cleanly
+  await unpubCard.getByRole("button", { name: "Publish", exact: true }).click();
+  await publishDialog().getByRole("button", { name: "Publish", exact: true }).click();
+  await pubCard.waitFor({ timeout: 10_000 });
+  const repubRes = await fetch(`${base}/api/v1/looks/${claim.lookId}`);
+  assert.equal(repubRes.status, 200, "Re-published look should be publicly readable again");
+  assert.equal(nativeConfirm, 0, "publish and unpublish must not use window.confirm");
+
+  console.log("ok - creator claims a private look, manages it in You tab, publishes and unpublishes");
 } finally {
   await browser?.close();
   await vite.close();
