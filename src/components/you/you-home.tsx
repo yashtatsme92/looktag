@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
@@ -232,15 +232,44 @@ function LookVisibilityDialog({
   onConfirm: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
   const phone = useChromeLayout() === "phone";
   const copy = lookVisibilityCopy(action);
   useOverlay(open, ref, () => {
     if (!busy) onCancel();
   });
-  if (!open || typeof document === "undefined") return null;
-  const host = phone ? (document.getElementById("native-screen") ?? document.body) : document.body;
+
+  // One host for the life of the pane. Resizing across 768px reparents it
+  // instead of giving createPortal a new node, which would unmount the buttons.
+  useLayoutEffect(() => {
+    const node = document.createElement("div");
+    node.className = "you-confirm-root";
+    node.setAttribute("data-you-confirm", "");
+    hostRef.current = node;
+    setHost(node);
+    return () => {
+      node.remove();
+      hostRef.current = null;
+      setHost(null);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    if (!open) {
+      node.remove();
+      return;
+    }
+    const parent = phone ? (document.getElementById("native-screen") ?? document.body) : document.body;
+    node.setAttribute("data-confirm-host", phone ? "phone" : "wide");
+    if (node.parentElement !== parent) parent.appendChild(node);
+  }, [open, phone, host]);
+
+  if (!open || !host) return null;
   return createPortal(
-    <div className="you-confirm-root" data-you-confirm="">
+    <>
       <div
         className="you-confirm-scrim"
         onClick={() => {
@@ -269,7 +298,7 @@ function LookVisibilityDialog({
           </button>
         </div>
       </div>
-    </div>,
+    </>,
     host,
   );
 }

@@ -2491,7 +2491,7 @@ html[data-theme="moss"] {
     padding: 16px;
   }
 
-  html[data-chrome="phone"] .you-confirm-root {
+  .you-confirm-root[data-confirm-host="phone"] {
     position: absolute;
   }
 

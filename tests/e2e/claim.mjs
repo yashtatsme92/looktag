@@ -178,10 +178,24 @@ try {
     { name: "desktop", width: 1280, height: 800 },
   ]) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
+    const phone = vp.width < 768;
+    await page.waitForFunction((expectPhone) => {
+      const root = document.querySelector("[data-you-confirm]");
+      if (!(root instanceof HTMLElement) || !root.isConnected) return false;
+      const inScreen = root.parentElement?.id === "native-screen";
+      if (Boolean(expectPhone) !== inScreen) return false;
+      const dialog = root.querySelector('[role="dialog"]');
+      if (!(dialog instanceof HTMLElement)) return false;
+      const buttons = [...dialog.querySelectorAll("button")];
+      const publish = buttons.find((button) => (button.textContent || "").trim() === "Publish");
+      const cancel = buttons.find((button) => (button.textContent || "").trim() === "Cancel");
+      if (!(publish instanceof HTMLElement) || !(cancel instanceof HTMLElement)) return false;
+      const publishBox = publish.getBoundingClientRect();
+      const cancelBox = cancel.getBoundingClientRect();
+      return publishBox.width > 0 && publishBox.height >= 43 && cancelBox.width > 0 && cancelBox.height >= 43;
+    }, phone);
     const publishBtn = publishDialog().getByRole("button", { name: "Publish", exact: true });
     const cancelBtn = publishDialog().getByRole("button", { name: "Cancel", exact: true });
-    await publishBtn.waitFor({ state: "visible" });
-    await cancelBtn.waitFor({ state: "visible" });
     const publishBox = await publishBtn.boundingBox();
     const cancelBox = await cancelBtn.boundingBox();
     assert.ok(publishBox && publishBox.height >= 43, `${vp.name} Publish is at least 44px (${publishBox?.height})`);
