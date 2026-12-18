@@ -2481,6 +2481,73 @@ html[data-theme="moss"] {
     color: #111111;
   }
 
+  .you-confirm-root {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  html[data-chrome="phone"] .you-confirm-root {
+    position: absolute;
+  }
+
+  .you-confirm-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(17 17 17 / 40%);
+  }
+
+  .you-confirm {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(30rem, 100%);
+    max-height: min(80dvh, 720px);
+    overflow: auto;
+    padding: 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #111111;
+  }
+
+  .you-confirm-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .you-confirm-body {
+    margin: 16px 0 0;
+    color: rgb(17 17 17 / 72%);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .you-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .you-confirm .you-look-action:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .you-confirm {
+      padding: 24px;
+    }
+  }
+
   .you-profile {
     display: flex;
     flex-direction: column;

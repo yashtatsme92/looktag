@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -12,6 +13,9 @@ import { signOut } from "@/lib/auth/client";
 import type { AppUser } from "@/lib/auth/use-current-user";
 import { useAdminStatus } from "@/lib/admin/admin-status";
 import { getMyLooks, publishMyLook, unpublishMyLook } from "@/lib/claims/owner-api";
+import { lookVisibilityCopy, type LookVisibilityAction } from "@/lib/looks/look-visibility";
+import { useOverlay } from "@/lib/overlay/use-overlay";
+import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
 import { resetFeedTuning } from "@/lib/home/follows";
 import { CREATE_DRAFT_KEY } from "@/lib/looks/create-draft";
 import { useAccountSavedLoading, useSavedLookIds } from "@/lib/account/library";
@@ -214,11 +218,69 @@ function SavedPane({
   );
 }
 
+function LookVisibilityDialog({
+  open,
+  action,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  action: LookVisibilityAction;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const phone = useChromeLayout() === "phone";
+  const copy = lookVisibilityCopy(action);
+  useOverlay(open, ref, () => {
+    if (!busy) onCancel();
+  });
+  if (!open || typeof document === "undefined") return null;
+  const host = phone ? (document.getElementById("native-screen") ?? document.body) : document.body;
+  return createPortal(
+    <div className="you-confirm-root" data-you-confirm="">
+      <div
+        className="you-confirm-scrim"
+        onClick={() => {
+          if (!busy) onCancel();
+        }}
+      />
+      <div
+        ref={ref}
+        className="you-confirm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="you-confirm-title"
+        aria-describedby="you-confirm-body"
+        aria-busy={busy || undefined}
+        tabIndex={-1}
+        data-overlay-root=""
+      >
+        <h2 id="you-confirm-title" className="you-confirm-title">{copy.title}</h2>
+        <p id="you-confirm-body" className="you-confirm-body">{copy.body}</p>
+        <div className="you-confirm-actions">
+          <button type="button" className="you-look-action you-look-action--ghost" onClick={onCancel} disabled={busy}>
+            Cancel
+          </button>
+          <button type="button" className="you-look-action you-look-action--primary" onClick={onConfirm} disabled={busy}>
+            {busy ? copy.pending : copy.confirm}
+          </button>
+        </div>
+      </div>
+    </div>,
+    host,
+  );
+}
+
 function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | null }) {
   const userId = user?.id ?? null;
   const [ownedOverride, setOwnedOverride] = useState<OwnedLooksData | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [busyId, setBusyId] = useState("");
+  const [confirm, setConfirm] = useState<{ look: Look; action: LookVisibilityAction } | null>(null);
+  const inflight = useRef(false);
   const upsertLookLocal = useLooksStore((s) => s.upsertLookLocal);
   const removeLookLocal = useLooksStore((s) => s.removeLookLocal);
 
@@ -251,44 +313,52 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
       ? userMessage(ownedLoad.error, "Could not load your looks.")
       : "";
 
-  const handlePublish = (look: Look) => {
-    setBusyId(look.id);
-    void publishMyLook({ data: look.id })
-      .then((published) => {
-        setOwnedOverride((prev) => {
-          const current = prev ?? ownedLoad.data ?? EMPTY_OWNED_LOOKS;
-          return {
-            unpublished: current.unpublished.filter((item) => item.id !== look.id),
-            published: [published, ...current.published.filter((item) => item.id !== published.id)].sort(
-              (a, b) => b.createdAt - a.createdAt,
-            ),
-          };
-        });
-        upsertLookLocal(published);
-        toast.success("Look published");
-      })
-      .catch((failure) => toast.error(userMessage(failure, "Could not publish this look.")))
-      .finally(() => setBusyId(""));
+  const ask = (look: Look, action: LookVisibilityAction) => {
+    if (inflight.current) return;
+    setConfirm({ look, action });
   };
 
-  const handleUnpublish = (look: Look) => {
+  const dismissConfirm = () => {
+    if (inflight.current) return;
+    setConfirm(null);
+  };
+
+  const confirmVisibility = () => {
+    if (!confirm || inflight.current) return;
+    const { look, action } = confirm;
+    const copy = lookVisibilityCopy(action);
+    inflight.current = true;
     setBusyId(look.id);
-    void unpublishMyLook({ data: look.id })
-      .then((unpublished) => {
+    const request = action === "publish" ? publishMyLook({ data: look.id }) : unpublishMyLook({ data: look.id });
+    void request
+      .then((next) => {
         setOwnedOverride((prev) => {
           const current = prev ?? ownedLoad.data ?? EMPTY_OWNED_LOOKS;
+          if (action === "publish") {
+            return {
+              unpublished: current.unpublished.filter((item) => item.id !== look.id),
+              published: [next, ...current.published.filter((item) => item.id !== next.id)].sort(
+                (a, b) => b.createdAt - a.createdAt,
+              ),
+            };
+          }
           return {
-            unpublished: [unpublished, ...current.unpublished.filter((item) => item.id !== unpublished.id)].sort(
+            unpublished: [next, ...current.unpublished.filter((item) => item.id !== next.id)].sort(
               (a, b) => b.createdAt - a.createdAt,
             ),
             published: current.published.filter((item) => item.id !== look.id),
           };
         });
-        removeLookLocal(look.id);
-        toast.success("Look unpublished");
+        if (action === "publish") upsertLookLocal(next);
+        else removeLookLocal(look.id);
+        setConfirm(null);
+        toast.success(copy.success);
       })
-      .catch((failure) => toast.error(userMessage(failure, "Could not unpublish this look.")))
-      .finally(() => setBusyId(""));
+      .catch((failure) => toast.error(userMessage(failure, copy.error)))
+      .finally(() => {
+        inflight.current = false;
+        setBusyId("");
+      });
   };
 
   const hasAny = Boolean(draft) || owned.unpublished.length > 0 || owned.published.length > 0;
@@ -342,7 +412,6 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
           <ul className="you-draft-list">
             {owned.unpublished.map((look) => {
               const pins = look.tags.length;
-              const isBusy = busyId === look.id;
               return (
                 <li key={look.id}>
                   <article className="you-draft" data-look-id={look.id} data-look-state="unpublished">
@@ -367,10 +436,10 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
                         <button
                           type="button"
                           className="you-look-action you-look-action--primary"
-                          disabled={isBusy}
-                          onClick={() => handlePublish(look)}
+                          disabled={Boolean(busyId)}
+                          onClick={() => ask(look, "publish")}
                         >
-                          {isBusy ? "Publishing…" : "Publish"}
+                          Publish
                         </button>
                       </div>
                     </div>
@@ -388,7 +457,6 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
           <ul className="you-draft-list">
             {owned.published.map((look) => {
               const pins = look.tags.length;
-              const isBusy = busyId === look.id;
               return (
                 <li key={look.id}>
                   <article className="you-draft" data-look-id={look.id} data-look-state="published">
@@ -419,10 +487,10 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
                         <button
                           type="button"
                           className="you-look-action you-look-action--ghost"
-                          disabled={isBusy}
-                          onClick={() => handleUnpublish(look)}
+                          disabled={Boolean(busyId)}
+                          onClick={() => ask(look, "unpublish")}
                         >
-                          {isBusy ? "Unpublishing…" : "Unpublish"}
+                          Unpublish
                         </button>
                       </div>
                     </div>
@@ -433,6 +501,13 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
           </ul>
         </section>
       ) : null}
+      <LookVisibilityDialog
+        open={confirm !== null}
+        action={confirm?.action ?? "publish"}
+        busy={Boolean(busyId)}
+        onCancel={dismissConfirm}
+        onConfirm={confirmVisibility}
+      />
     </div>
   );
 }
