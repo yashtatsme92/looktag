@@ -1,6 +1,4 @@
 import { act, createElement, useEffect, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
-import { JSDOM } from "jsdom";
 
 const mockParams = { id: "house-a" };
 const mockApi = {
@@ -64,9 +62,18 @@ jest.mock(
 jest.mock("@/src/lib/media", () => ({ feedImageUrl: () => "", absoluteMediaUrl: () => "" }), { virtual: true });
 jest.mock("@/src/theme", () => ({ theme: {} }), { virtual: true });
 
+const { JSDOM } = jest.requireActual("jsdom") as {
+  JSDOM: new () => { window: Window & typeof globalThis };
+};
 const dom = new JSDOM();
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, navigator: dom.window.navigator });
 
+const { createRoot } = jest.requireActual("react-dom/client") as {
+  createRoot: (container: HTMLElement) => {
+    render: (node: ReturnType<typeof createElement>) => void;
+    unmount: () => void;
+  };
+};
 const HouseDetailScreen = jest.requireActual<typeof import("../app/house/[id]")>("../app/house/[id]").default;
 
 function house(id: string) {
