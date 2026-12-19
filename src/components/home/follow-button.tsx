@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { authEnabled } from "@/lib/auth/client";
@@ -7,23 +7,28 @@ import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-cur
 import { useAccountLibrary } from "@/lib/account/library";
 import { CREATOR_FOLLOWS_KEY, omitSelfFollow, readStoredIds, toggleStoredId, viewerCanFollow, writeStoredIds } from "@/lib/home/follows";
 import { takePendingFollow } from "@/lib/home/pending-follow";
+import { changeCreatorFollow, type FollowCountChange } from "@/lib/home/profile-follow";
 
 export function FollowButton({
   creatorId,
   name,
   variant = "text-ink",
   onSheetChange,
+  onFollowCountChange,
 }: {
   creatorId: string;
   name: string;
   /** text-light: white on a photo. text-ink: ink on paper. profile: filled, then a ghost once following. */
   variant?: "text-light" | "text-ink" | "profile";
   onSheetChange?: (open: boolean) => void;
+  onFollowCountChange?: FollowCountChange;
 }) {
   const { user } = useCurrentUserState();
   const runSettled = useSettledSessionAction();
   const [ids, setIds] = useState<string[]>([]);
   const [sheet, setSheet] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const accountCreators = useAccountLibrary((s) => s.creators);
   const accountReady = useAccountLibrary((s) => s.status === "ready" && s.userId === user?.id);
   useEffect(() => {
@@ -40,19 +45,37 @@ export function FollowButton({
     }
     setIds(stored);
   }, [creatorId, user?.id]);
+  const followAccount = useCallback((userId: string, resumed = false) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    void (async () => {
+      let library = useAccountLibrary.getState();
+      if (library.userId !== userId || library.status !== "ready") {
+        await library.reload(userId);
+        library = useAccountLibrary.getState();
+        if (library.userId !== userId || library.status !== "ready") return;
+      }
+      const wasFollowing = library.creators.includes(creatorId);
+      if (resumed && wasFollowing) return;
+      try {
+        const result = await changeCreatorFollow(wasFollowing, resumed, () => library.toggleCreator(creatorId), onFollowCountChange);
+        track(result ? "creator_followed" : "creator_unfollowed");
+        toast.success(result ? `Following ${name}` : `Unfollowed ${name}`);
+      } catch { /* the library reports failures */ }
+    })()
+      .catch(() => undefined)
+      .finally(() => {
+        busyRef.current = false;
+        setBusy(false);
+      });
+  }, [creatorId, name, onFollowCountChange]);
   useEffect(() => {
     if (!authEnabled || !user?.id || !accountReady || !takePendingFollow(creatorId)) return;
     if (!viewerCanFollow(user.id, creatorId) || accountCreators.includes(creatorId)) return;
     track("auth_action_resumed", { source: "follow" });
-    void useAccountLibrary.getState().toggleCreator(creatorId)
-      .then((following) => {
-        if (following) {
-          track("creator_followed");
-          toast.success(`Following ${name}`);
-        }
-      })
-      .catch(() => undefined);
-  }, [accountCreators, accountReady, creatorId, name, user?.id]);
+    followAccount(user.id, true);
+  }, [accountCreators, accountReady, creatorId, followAccount, user?.id]);
   if (self) return null;
   const on = authEnabled && user ? accountCreators.includes(creatorId) : ids.includes(creatorId);
   const label = on ? "Following ✓" : "Follow";
@@ -73,14 +96,7 @@ export function FollowButton({
         return;
       }
       if (authEnabled && sessionUser) {
-        void useAccountLibrary
-          .getState()
-          .toggleCreator(creatorId)
-          .then((following) => {
-            track(following ? "creator_followed" : "creator_unfollowed");
-            toast.success(following ? `Following ${name}` : `Unfollowed ${name}`);
-          })
-          .catch(() => undefined);
+        followAccount(sessionUser.id);
         return;
       }
       const next = toggleStoredId(ids, creatorId);
@@ -92,7 +108,7 @@ export function FollowButton({
   }
   return (
     <>
-      <button type="button" className={className} onClick={click}>
+      <button type="button" className={className} onClick={click} disabled={busy}>
         {label}
       </button>
       <AccountSheet

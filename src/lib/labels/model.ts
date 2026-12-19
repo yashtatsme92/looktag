@@ -26,6 +26,8 @@ export type FashionLabel = {
   createdAt: number;
   website?: string;
   coverSrc?: string;
+  lineCount?: number;
+  followerCount?: number;
 };
 
 export type FashionCollection = {

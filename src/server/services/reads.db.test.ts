@@ -71,6 +71,110 @@ function viteServer() {
 }
 
 describe("read services", () => {
+  it("returns public creator and house counts without counting seeds or self-follows", async () => {
+    const { pg, sql } = await openDb();
+    const vite = await viteServer();
+    try {
+      const profiles = (await vite.ssrLoadModule("/src/server/services/profiles.ts")) as typeof import("./profiles.ts");
+      const houses = (await vite.ssrLoadModule("/src/server/services/houses.ts")) as typeof import("./houses.ts");
+      const looks = (await vite.ssrLoadModule("/src/server/services/looks.ts")) as typeof import("./looks.ts");
+      const { handlePublicCounts } = (await vite.ssrLoadModule("/src/server/http/public-counts.ts")) as typeof import("../http/public-counts.ts");
+      await sql`
+        insert into "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt")
+        values ('creator', 'Creator', 'creator@example.com', true, now(), now()),
+               ('follower', 'Follower', 'follower@example.com', true, now(), now())
+      `;
+      await sql`
+        insert into profiles (user_id, display_name, handle)
+        values ('creator', 'Creator', 'test-creator-one'), ('follower', 'Follower', 'test-follower-one')
+      `;
+      await sql`
+        insert into looks (id, user_id, title, creator_name, image_src, published, created_at, updated_at)
+        values ('live', 'creator', 'Live', 'Creator', '/live.jpg', true, 1, 1),
+               ('draft', 'creator', 'Draft', 'Creator', '/draft.jpg', false, 1, 1),
+               ('seed-old', 'creator', 'Seed', 'Creator', '/seed.jpg', true, 1, 1),
+               ('demo-example', 'creator', 'Demo', 'Creator', '/demo.jpg', true, 1, 1),
+               ('house-example', 'creator', 'House', 'Creator', '/house.jpg', true, 1, 1),
+               ('ledger-look', 'creator', 'Seed', 'Creator', '/seed.jpg', true, 1, 1)
+      `;
+      await sql`insert into seeded_items (kind, id) values ('editorial_look', 'ledger-look')`;
+      await sql`
+        insert into fashion_labels (id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id)
+        values ('label-test', 'House', 'test-house-one', '', '', '[]', true, 1, 'approved', 'creator'),
+               ('label-empty', 'Empty', 'test-house-empty', '', '', '[]', false, 1, 'approved', null)
+      `;
+      await sql`
+        insert into fashion_collections (id, label_id, name, slug, created_at)
+        values ('line-live', 'label-test', 'Live', 'live', 1),
+               ('line-empty', 'label-test', 'Empty', 'empty', 1)
+      `;
+      await sql`
+        insert into fashion_styles (id, label_id, collection_id, name, created_at)
+        values ('style-one', 'label-test', 'line-live', 'One', 1),
+               ('style-two', 'label-test', 'line-live', 'Two', 1)
+      `;
+      await sql`
+        insert into creator_follows (user_id, creator_user_id)
+        values ('creator', 'creator'), ('follower', 'creator')
+      `;
+      await sql`
+        insert into house_follows (user_id, label_id)
+        values ('creator', 'label-test'), ('follower', 'label-test')
+      `;
+      const creator = await profiles.readCreator(sql, "creator");
+      assert.equal(creator?.creator.lookCount, 1);
+      assert.equal(creator?.creator.followerCount, 1);
+      assert.equal((await profiles.readCreator(sql, "follower"))?.creator.lookCount, 0);
+      assert.equal((await profiles.readCreator(sql, "follower"))?.creator.followerCount, 0);
+      const rankedCreator = (await looks.readRankedCreators(sql)).find((item) => item.userId === "creator");
+      assert.equal(rankedCreator?.lookCount, 1);
+      assert.equal(rankedCreator?.followerCount, 1);
+      const labels = await houses.readFashionLabels(sql);
+      assert.deepEqual(labels.map(({ id, lineCount, followerCount }) => ({ id, lineCount, followerCount })).sort((a, b) => a.id.localeCompare(b.id)), [
+        { id: "label-empty", lineCount: 0, followerCount: 0 },
+        { id: "label-test", lineCount: 1, followerCount: 2 },
+      ]);
+      const page = await houses.readFashionLabel(sql, "label-test");
+      assert.equal(page?.label.lineCount, 1);
+      assert.equal(page?.label.followerCount, 2);
+      const collection = await houses.readFashionCollection(sql, { labelId: "label-test", collectionId: "line-live" });
+      assert.equal(collection?.label.lineCount, 1);
+      assert.equal(collection?.label.followerCount, 2);
+      const rankedHouse = (await houses.readRankedLabels(sql)).find((item) => item.label.id === "label-test");
+      assert.equal(rankedHouse?.label.lineCount, 1);
+      assert.equal(rankedHouse?.label.followerCount, 2);
+      const publicCreator = await handlePublicCounts(sql, "creator", "creator", false);
+      assert.equal(publicCreator.headers.get("cache-control"), "public, max-age=60, s-maxage=60, must-revalidate");
+      assert.deepEqual(await publicCreator.json(), { lookCount: 1, followerCount: 1 });
+      const publicHouse = await handlePublicCounts(sql, "house", "label-test", false);
+      assert.deepEqual(await publicHouse.json(), { lineCount: 1, followerCount: 2 });
+      assert.equal((await handlePublicCounts(sql, "creator", "missing", false)).status, 404);
+      assert.equal((await handlePublicCounts(sql, "creator", "invalid id", false)).status, 400);
+      assert.equal((await handlePublicCounts(sql, "creator", "label-test", false)).status, 404);
+      await sql`delete from creator_follows where user_id = 'follower'`;
+      await sql`delete from house_follows where user_id = 'follower'`;
+      assert.equal((await profiles.readCreator(sql, "creator"))?.creator.followerCount, 0);
+      assert.equal((await houses.readFashionLabel(sql, "label-test"))?.label.followerCount, 1);
+      const freshCreator = await handlePublicCounts(sql, "creator", "creator", true);
+      assert.equal(freshCreator.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await freshCreator.json(), { lookCount: 1, followerCount: 0 });
+      const freshHouse = await handlePublicCounts(sql, "house", "label-test", true);
+      assert.equal(freshHouse.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await freshHouse.json(), { lineCount: 1, followerCount: 1 });
+      await sql`update profiles set disabled = true where user_id = 'creator'`;
+      const disabled = await handlePublicCounts(sql, "creator", "creator", false);
+      assert.equal(disabled.status, 404);
+      assert.equal(disabled.headers.get("cache-control"), "no-store");
+      await sql`update fashion_labels set status = 'pending' where id = 'label-test'`;
+      assert.equal((await handlePublicCounts(sql, "house", "label-test", false)).status, 404);
+      await sql`update looktag_settings set labels_enabled = false where id = 'default'`;
+      assert.equal((await handlePublicCounts(sql, "house", "label-empty", false)).status, 404);
+    } finally {
+      await vite.close();
+      await pg.close();
+    }
+  });
+
   it("does not name a seed helper", async () => {
     for (const rel of ["src/server/services/looks.ts", "src/server/services/houses.ts", "src/server/services/profiles.ts"]) {
       const source = await readFile(path.join(process.cwd(), rel), "utf8");

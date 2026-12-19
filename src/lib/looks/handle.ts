@@ -85,6 +85,8 @@ export function emptySelfProfile(input: {
     city: string;
     bio: string;
     looks: number;
+    lookCount: number;
+    followerCount: number;
     pins: number;
     compared: number;
     score: number;
@@ -100,6 +102,8 @@ export function emptySelfProfile(input: {
       city: input.city?.trim() || "",
       bio: input.bio?.trim() || "",
       looks: 0,
+      lookCount: 0,
+      followerCount: 0,
       pins: 0,
       compared: 0,
       score: 0,
