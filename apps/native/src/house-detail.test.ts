@@ -1,4 +1,6 @@
-import { act, createElement } from "react";
+import { act, createElement, useEffect, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { JSDOM } from "jsdom";
 
 const mockParams = { id: "house-a" };
 const mockApi = {
@@ -7,48 +9,65 @@ const mockApi = {
   followHouse: jest.fn(),
   unfollowHouse: jest.fn(),
 };
+const mockUseEffect = useEffect;
 
-jest.mock("react-native", () => {
-  const React = require("react");
-  const element = (tag: string) => ({ children, onPress }: { children?: unknown; onPress?: () => void }) =>
-    React.createElement(tag, { onClick: onPress }, children);
-  return {
-    Image: element("div"),
-    Pressable: element("button"),
-    ScrollView: element("div"),
-    Text: element("span"),
-    View: element("div"),
-    StyleSheet: { create: (styles: unknown) => styles },
-  };
-});
+function mockNative(tag: string) {
+  function MockNative({ children, onPress }: { children?: ReactNode; onPress?: () => void }) {
+    return createElement(tag, { onClick: onPress }, children);
+  }
+  MockNative.displayName = tag;
+  return MockNative;
+}
+
+function mockLoadingState({ label }: { label: string }) {
+  return createElement("span", null, label);
+}
+mockLoadingState.displayName = "LoadingState";
+
+function mockErrorState({ message }: { message: string }) {
+  return createElement("span", null, message);
+}
+mockErrorState.displayName = "ErrorState";
+
+function mockEmptyState({ title }: { title: string }) {
+  return createElement("span", null, title);
+}
+mockEmptyState.displayName = "EmptyState";
+
+jest.mock("react-native", () => ({
+  Image: mockNative("div"),
+  Pressable: mockNative("button"),
+  ScrollView: mockNative("div"),
+  Text: mockNative("span"),
+  View: mockNative("div"),
+  StyleSheet: { create: (styles: unknown) => styles },
+}));
 
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
   useRouter: () => ({ push: jest.fn() }),
-  useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]),
+  useFocusEffect: (callback: () => void) => mockUseEffect(callback, [callback]),
 }));
 
 jest.mock("@/src/api", () => ({ api: mockApi }), { virtual: true });
 jest.mock("@/src/auth/session", () => ({ useSession: () => ({ ready: true, signedIn: true }) }), { virtual: true });
 jest.mock("@/src/config", () => ({ API_URL: "https://example.test" }), { virtual: true });
-jest.mock("@/src/components/states", () => {
-  const React = require("react");
-  return {
-    LoadingState: ({ label }: { label: string }) => React.createElement("span", null, label),
-    ErrorState: ({ message }: { message: string }) => React.createElement("span", null, message),
-    EmptyState: ({ title }: { title: string }) => React.createElement("span", null, title),
-  };
-}, { virtual: true });
+jest.mock(
+  "@/src/components/states",
+  () => ({
+    LoadingState: mockLoadingState,
+    ErrorState: mockErrorState,
+    EmptyState: mockEmptyState,
+  }),
+  { virtual: true },
+);
 jest.mock("@/src/lib/media", () => ({ feedImageUrl: () => "", absoluteMediaUrl: () => "" }), { virtual: true });
 jest.mock("@/src/theme", () => ({ theme: {} }), { virtual: true });
 
-const HouseDetailScreen = require("../app/house/[id]").default;
-const { JSDOM } = require("jsdom") as { JSDOM: new () => { window: Window & typeof globalThis } };
 const dom = new JSDOM();
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, navigator: dom.window.navigator });
-const { createRoot } = require("react-dom/client") as {
-  createRoot: (container: HTMLElement) => { render: (node: ReturnType<typeof createElement>) => void; unmount: () => void };
-};
+
+const HouseDetailScreen = jest.requireActual<typeof import("../app/house/[id]")>("../app/house/[id]").default;
 
 function house(id: string) {
   return {
@@ -60,7 +79,9 @@ function house(id: string) {
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((done) => { resolve = done; });
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
   return { promise, resolve };
 }
 
