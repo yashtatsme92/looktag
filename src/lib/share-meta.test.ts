@@ -55,6 +55,8 @@ describe("creatorShareMeta", () => {
       city: "",
       bio: "</script><script>alert(1)</script>",
       looks: 1,
+      lookCount: 1,
+      followerCount: 0,
       pins: 0,
       compared: 0,
       score: 0,

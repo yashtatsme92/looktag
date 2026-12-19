@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { describeHouse } from "@/lib/geo/describe";
 import { publicUrl } from "@/lib/site/public-url";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -14,15 +14,18 @@ import { FadeLayer } from "@/components/ds/fade-layer";
 import { ImgSlot } from "@/components/ds/img-slot";
 import { SkeletonGrid } from "@/components/ds/skeleton";
 import { HouseProfilePending } from "@/components/ds/route-pending";
+import { ProfileStats } from "@/components/profile/profile-stats";
 import { authEnabled } from "@/lib/auth/client";
 import { track } from "@/lib/analytics/runtime";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { useAccountLibrary } from "@/lib/account/library";
 import { HOUSE_FOLLOWS_KEY, readStoredIds, writeStoredIds } from "@/lib/home/follows";
+import { takePendingFollow } from "@/lib/home/pending-follow";
 import { getFashionLabel, getHousesAvailability, type FashionLabelPage } from "@/lib/labels/api";
 import { houseCoverSrc, publicLines, toggleHouseFollow, type FashionLabel } from "@/lib/labels/model";
+import { clearHouseFollowRevision, houseFollowerCount, houseFollowRevision, markHouseFollowChanged, optimisticHouseFollow, pendingHouseFollowId } from "@/lib/labels/profile-follow";
 import { loadingCache } from "@/lib/loading/cache";
-import { clientDeferred, isDeferred, useRouteLoad } from "@/lib/loading/route-load";
+import { clientDeferred, isDeferred, useRouteLoad, type Deferred } from "@/lib/loading/route-load";
 import { shareOrCopy } from "@/lib/looks/share";
 import { recordShareView } from "@/lib/share/api";
 import {
@@ -31,6 +34,7 @@ import {
   shareCacheHeaders,
   shareHead,
 } from "@/lib/share-meta";
+import "./house-profile.css";
 
 type HouseProfileData = {
   open: boolean;
@@ -59,9 +63,23 @@ async function loadHouseProfile(labelId: string): Promise<HouseProfileData> {
   }
 }
 
+function loadHouseRoute(labelId: string): Promise<HouseProfileData | Deferred> {
+  const revision = houseFollowRevision(labelId);
+  if (revision) loadingCache.delete(`house:${labelId}`);
+  return clientDeferred(async () => {
+    const data = await loadHouseProfile(labelId);
+    if (revision && data.open && data.house) clearHouseFollowRevision(labelId, revision);
+    return data;
+  }, `house:${labelId}`);
+}
+
 export const Route = createFileRoute("/houses_/$labelId")({
   ssr: true,
-  loader: ({ params }) => clientDeferred(() => loadHouseProfile(params.labelId), `house:${params.labelId}`),
+  loader: {
+    staleReloadMode: "blocking",
+    handler: ({ params }: { params: { labelId: string } }): Promise<HouseProfileData | Deferred> => loadHouseRoute(params.labelId),
+  },
+  preloadStaleTime: 0,
   pendingMs: 300,
   pendingMinMs: 420,
   pendingComponent: HouseProfilePending,
@@ -89,12 +107,22 @@ function HouseHeader({
   summary,
   following,
   onFollow,
+  onShare,
+  sharing,
+  followDisabled,
+  lineCount,
+  followerCount,
 }: {
   label: FashionLabel;
   cover: string;
   summary: string;
   following: boolean;
   onFollow: () => void;
+  onShare: () => void;
+  sharing: boolean;
+  followDisabled: boolean;
+  lineCount: number | undefined;
+  followerCount: number | undefined;
 }) {
   return (
     <div className="house-profile-hero">
@@ -102,6 +130,7 @@ function HouseHeader({
       <div className="house-profile-info">
         <p className="wide-kicker">House</p>
         <ScreenTitle>{label.name}</ScreenTitle>
+        <ProfileStats count={lineCount} followerCount={followerCount} label="line" />
         {label.scouted ? (
           <p className="house-profile-scout">
             <span className="scouted-dot" aria-hidden />
@@ -109,13 +138,19 @@ function HouseHeader({
           </p>
         ) : null}
         {summary ? <p className="house-line">{summary}</p> : null}
-        <button
-          type="button"
-          className={following ? "follow-profile follow-profile-ghost house-follow" : "follow-profile follow-profile-filled house-follow"}
-          onClick={onFollow}
-        >
-          {following ? "Following ✓" : "Follow"}
-        </button>
+        <div className="house-profile-actions">
+          <button
+            type="button"
+            className={following ? "follow-profile follow-profile-ghost house-follow" : "follow-profile follow-profile-filled house-follow"}
+            disabled={followDisabled}
+            onClick={onFollow}
+          >
+            {following ? "Following ✓" : "Follow"}
+          </button>
+          <button type="button" className="follow-profile house-profile-share" disabled={sharing} onClick={onShare}>
+            <Share2 size={18} aria-hidden="true" /> Share
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -132,7 +167,42 @@ function HouseProfile() {
   const [sharing, setSharing] = useState(false);
   const [follows, setFollows] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [followingBusy, setFollowingBusy] = useState(false);
+  const followFlight = useRef(false);
+  const [countChange, setCountChange] = useState<{ snapshot: FashionLabel | null; delta: number }>({ snapshot: null, delta: 0 });
+  const currentLabel = useRef<FashionLabel | null>(null);
+  currentLabel.current = data?.house?.label ?? null;
   const accountHouses = useAccountLibrary((s) => s.houses);
+  const accountReady = useAccountLibrary((s) => s.status === "ready" && s.userId === user?.id);
+
+  const changeAccountFollow = useCallback((target: FashionLabel, wasFollowing: boolean, optimistic = true) => {
+    if (followFlight.current) return;
+    followFlight.current = true;
+    setFollowingBusy(true);
+    let first = true;
+    let changedSnapshot: FashionLabel | null = null;
+    void optimisticHouseFollow(wasFollowing, (delta) => {
+      const isFirst = first;
+      first = false;
+      const snapshot = isFirst ? currentLabel.current : changedSnapshot;
+      if (!snapshot || snapshot.id !== target.id) return;
+      if (isFirst) changedSnapshot = snapshot;
+      setCountChange((current) => {
+        if (!isFirst && current.snapshot !== snapshot) return current;
+        return { snapshot, delta: (current.snapshot === snapshot ? current.delta : 0) + delta };
+      });
+    }, () => useAccountLibrary.getState().toggleHouse(target.id), optimistic)
+      .then((on) => {
+        markHouseFollowChanged(target.id);
+        if (on) track("house_followed");
+        toast.success(on ? `Following ${target.name}` : `Unfollowed ${target.name}`);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        followFlight.current = false;
+        setFollowingBusy(false);
+      });
+  }, []);
 
   useEffect(() => {
     if (authEnabled && user?.id) return;
@@ -143,6 +213,15 @@ function HouseProfile() {
     if (!data?.house?.label?.id) return;
     track("house_viewed");
   }, [data?.house?.label?.id]);
+
+  useEffect(() => {
+    const houseLabel = data?.house?.label;
+    if (closed || !houseLabel || !authEnabled || !user?.id || !accountReady || followFlight.current) return;
+    if (!takePendingFollow(pendingHouseFollowId(houseLabel.id))) return;
+    if (accountHouses.includes(houseLabel.id)) return;
+    track("auth_action_resumed", { source: "follow" });
+    changeAccountFollow(houseLabel, false, false);
+  }, [accountHouses, accountReady, changeAccountFollow, closed, data?.house?.label, user?.id]);
 
   if (closed) return <HousesClosed />;
 
@@ -181,6 +260,7 @@ function HouseProfile() {
       })
     : "";
   const stateKey = houseLoad.error ? "error" : houseLoad.skeleton ? "skeleton" : pending ? "waiting" : "ready";
+  const followerCount = houseFollowerCount(house?.label ?? null, countChange);
 
   async function shareHouse() {
     if (!label) return;
@@ -205,14 +285,9 @@ function HouseProfile() {
         return;
       }
       if (authEnabled && sessionUser) {
-        void useAccountLibrary
-          .getState()
-          .toggleHouse(label.id)
-          .then((on) => {
-            if (on) track("house_followed");
-            toast.success(on ? `Following ${label.name}` : `Unfollowed ${label.name}`);
-          })
-          .catch(() => undefined);
+        const account = useAccountLibrary.getState();
+        if (account.userId !== sessionUser.id || account.status !== "ready") return;
+        changeAccountFollow(label, account.houses.includes(label.id));
         return;
       }
       const next = toggleHouseFollow(follows, label.id);
@@ -227,27 +302,25 @@ function HouseProfile() {
     <AppShell
       title={label?.name ?? "House"}
       backTo="/houses"
-      trailing={
-        label ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11"
-            aria-label="Share house"
-            disabled={sharing}
-            onClick={() => void shareHouse()}
-          >
-            <Share2 className="size-5" />
-          </Button>
-        ) : null
-      }
+      trailing={label ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 house-profile-header-share"
+          aria-label="Share house"
+          disabled={sharing}
+          onClick={() => void shareHouse()}
+        >
+          <Share2 className="size-5" />
+        </Button>
+      ) : null}
     >
       <FadeLayer stateKey={stateKey}>
         {houseLoad.error ? (
           <InlineLoadError />
         ) : houseLoad.skeleton ? (
           <article className="house-profile">
-            {label ? <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} /> : null}
+            {label ? <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} onShare={() => void shareHouse()} sharing={sharing} followDisabled={!house || followingBusy || Boolean(authEnabled && user && !accountReady)} lineCount={house?.label.lineCount} followerCount={followerCount} /> : <ProfileStats count={undefined} followerCount={undefined} label="line" />}
             <div className="house-profile-lines">
               <h2 className="ops-section house-looks-title">Lines</h2>
               <SkeletonGrid count={4} captions />
@@ -256,12 +329,12 @@ function HouseProfile() {
         ) : pending ? (
           label ? (
             <article className="house-profile">
-              <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} />
+              <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} onShare={() => void shareHouse()} sharing={sharing} followDisabled={!house || followingBusy || Boolean(authEnabled && user && !accountReady)} lineCount={house?.label.lineCount} followerCount={followerCount} />
             </article>
-          ) : null
+          ) : <ProfileStats count={undefined} followerCount={undefined} label="line" />
         ) : label && house ? (
           <article className="house-profile">
-            <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} />
+            <HouseHeader label={label} cover={cover} summary={summary} following={following} onFollow={follow} onShare={() => void shareHouse()} sharing={sharing} followDisabled={followingBusy || Boolean(authEnabled && user && !accountReady)} lineCount={house.label.lineCount} followerCount={followerCount} />
             <div className="house-profile-lines">
               <h2 className="ops-section house-looks-title">Lines</h2>
               {lines.length === 0 ? (
@@ -297,6 +370,7 @@ function HouseProfile() {
           title="Sign in to follow"
           description="Follow stays on this house. Cancel returns here."
           intent="follow"
+          pendingFollow={pendingHouseFollowId(label.id)}
           next={`/houses/${label.id}`}
           primary="Continue with email"
           secondary="Cancel"
