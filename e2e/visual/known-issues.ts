@@ -436,7 +436,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     id: "T01",
     rule: "title-ellipsis",
     at: {
-      creator: ["phone-390"],
       privacy: ["phone-390"],
       terms: ["phone-390"],
       about: ["phone-390"],
@@ -444,8 +443,16 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       "houses-off": ["phone-390"],
     },
     target: /native-header-title/,
-    // TODO(T01): Phone top-bar title .native-header-title truncates with an ellipsis (long creator names get cut). Let it wrap to 2 lines.
-    todo: "Phone top-bar title .native-header-title truncates with an ellipsis (long creator names get cut). Let it wrap to 2 lines.",
+    // TODO(T01): Phone top-bar title .native-header-title truncates with an ellipsis. Let it wrap to 2 lines.
+    todo: "Phone top-bar title .native-header-title truncates with an ellipsis. Let it wrap to 2 lines.",
+  },
+  {
+    id: "T01",
+    rule: "title-ellipsis",
+    at: { creator: ["phone-390"] },
+    env: "live",
+    target: /native-header-title/,
+    todo: "Live creator phone top-bar title truncates with an ellipsis. Let it wrap to 2 lines.",
   },
   {
     id: "C01",
