@@ -1,6 +1,7 @@
 export * from "./account-api.ts";
 export * from "./design.ts";
 export * from "./feedback-api.ts";
+export * from "./houses-api.ts";
 export * from "./look-types.ts";
 export * from "./looks-api.ts";
 export * from "./offers.ts";

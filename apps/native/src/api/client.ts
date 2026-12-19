@@ -1,10 +1,14 @@
 import {
   deleteSaveResponseSchema,
+  deleteHouseFollowResponseSchema,
+  getHouseResponseSchema,
   getLookResponseSchema,
   listFollowsResponseSchema,
+  listHousesResponseSchema,
   listLooksResponseSchema,
   listSavesResponseSchema,
   meResponseSchema,
+  putHouseFollowResponseSchema,
   putSaveResponseSchema,
   setUsernameResponseSchema,
 } from "@looktag/shared";
@@ -76,9 +80,19 @@ export function createApiClient(options: ApiClientOptions) {
   return {
     listLooks: () => request("/api/v1/looks", listLooksResponseSchema),
     getLook: (id: string) => request(`/api/v1/looks/${encodeURIComponent(id)}`, getLookResponseSchema),
+    listHouses: () => request("/api/v1/houses", listHousesResponseSchema),
+    getHouse: (id: string) => request(`/api/v1/houses/${encodeURIComponent(id)}`, getHouseResponseSchema),
     me: () => request("/api/v1/me", meResponseSchema),
     listSaves: () => request("/api/v1/me/saves", listSavesResponseSchema),
     listFollows: () => request("/api/v1/me/follows", listFollowsResponseSchema),
+    followHouse: (id: string) =>
+      request(`/api/v1/me/follows/houses/${encodeURIComponent(id)}`, putHouseFollowResponseSchema, {
+        method: "PUT",
+      }),
+    unfollowHouse: (id: string) =>
+      request(`/api/v1/me/follows/houses/${encodeURIComponent(id)}`, deleteHouseFollowResponseSchema, {
+        method: "DELETE",
+      }),
     saveLook: (id: string) =>
       request(`/api/v1/me/saves/${encodeURIComponent(id)}`, putSaveResponseSchema, { method: "PUT" }),
     unsaveLook: (id: string) =>
