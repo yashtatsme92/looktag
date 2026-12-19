@@ -1,6 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
@@ -14,36 +13,51 @@ type House = Awaited<ReturnType<typeof api.getHouse>>;
 export default function HouseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const houseId = typeof id === "string" ? id : "";
+  return <HouseDetail key={houseId} houseId={houseId} />;
+}
+
+function HouseDetail({ houseId }: { houseId: string }) {
   const router = useRouter();
   const session = useSession();
   const [house, setHouse] = useState<House | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     if (!houseId) {
       setError("House not found");
       return;
     }
     try {
       const next = await api.getHouse(houseId);
+      if (currentRequest !== requestId.current) return;
       setHouse(next);
       setError(null);
       if (session.signedIn) {
-        const follows = await api.listFollows();
-        setFollowing(follows.houses.some((row) => row.labelId === houseId));
+        try {
+          const follows = await api.listFollows();
+          if (currentRequest !== requestId.current) return;
+          setFollowing(follows.houses.some((row) => row.labelId === houseId));
+        } catch {
+          if (currentRequest === requestId.current) setFollowing(false);
+        }
       } else {
         setFollowing(false);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this House");
+      if (currentRequest === requestId.current) {
+        setError(err instanceof Error ? err.message : "Could not load this House");
+      }
     }
   }, [houseId, session.signedIn]);
 
   useFocusEffect(
     useCallback(() => {
       void load();
+      return () => { requestId.current += 1; };
     }, [load]),
   );
 
@@ -77,44 +91,42 @@ export default function HouseDetailScreen() {
   const cover = house.label.coverSrc || house.styles[0]?.imageSrc;
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {cover ? <Image source={{ uri: absoluteMediaUrl(API_URL, cover) }} style={styles.cover} /> : null}
-        <Text style={styles.title} accessibilityRole="header">{house.label.name}</Text>
-        {house.label.city ? <Text style={styles.city}>{house.label.city}</Text> : null}
-        {house.label.scouted ? <Text style={styles.scouted}>Scouted</Text> : null}
-        {house.label.bio ? <Text style={styles.bio}>{house.label.bio}</Text> : null}
-        {session.ready ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: updating }}
-            disabled={updating}
-            onPress={() => void toggleFollow()}
-            style={styles.follow}
-          >
-            <Text style={styles.followText}>{updating ? "Updating" : following ? "Following" : "Follow"}</Text>
-          </Pressable>
-        ) : null}
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        <Text style={styles.section}>Looks</Text>
-        {house.collection.length === 0 ? <EmptyState title="No looks yet." /> : null}
-        {house.collection.map((look) => (
-          <Pressable
-            key={look.id}
-            accessibilityRole="button"
-            accessibilityLabel={look.title}
-            onPress={() => router.push({ pathname: "/look/[id]", params: { id: look.id } })}
-            style={styles.look}
-          >
-            <Image source={{ uri: feedImageUrl(API_URL, look) }} style={styles.lookImage} />
-            <View style={styles.lookText}>
-              <Text style={styles.lookTitle}>{look.title}</Text>
-              {look.creator ? <Text style={styles.lookCreator}>{look.creator}</Text> : null}
-            </View>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+    <ScrollView style={styles.safe} contentContainerStyle={styles.content}>
+      {cover ? <Image source={{ uri: absoluteMediaUrl(API_URL, cover) }} style={styles.cover} /> : null}
+      <Text style={styles.title} accessibilityRole="header">{house.label.name}</Text>
+      {house.label.city ? <Text style={styles.city}>{house.label.city}</Text> : null}
+      {house.label.scouted ? <Text style={styles.scouted}>Scouted</Text> : null}
+      {house.label.bio ? <Text style={styles.bio}>{house.label.bio}</Text> : null}
+      {session.ready ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: updating }}
+          disabled={updating}
+          onPress={() => void toggleFollow()}
+          style={styles.follow}
+        >
+          <Text style={styles.followText}>{updating ? "Updating" : following ? "Following" : "Follow"}</Text>
+        </Pressable>
+      ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <Text style={styles.section}>Looks</Text>
+      {house.collection.length === 0 ? <EmptyState title="No looks yet." /> : null}
+      {house.collection.map((look) => (
+        <Pressable
+          key={look.id}
+          accessibilityRole="button"
+          accessibilityLabel={look.title}
+          onPress={() => router.push({ pathname: "/look/[id]", params: { id: look.id } })}
+          style={styles.look}
+        >
+          <Image source={{ uri: feedImageUrl(API_URL, look) }} style={styles.lookImage} />
+          <View style={styles.lookText}>
+            <Text style={styles.lookTitle}>{look.title}</Text>
+            {look.creator ? <Text style={styles.lookCreator}>{look.creator}</Text> : null}
+          </View>
+        </Pressable>
+      ))}
+    </ScrollView>
   );
 }
 
