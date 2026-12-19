@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { SkeletonGrid } from "@/components/ds/skeleton";
+import { ProfileStats } from "@/components/profile/profile-stats";
 
 /** Marks the document so the dimmed previous page is replaced by an opaque skeleton, not a blank frame. */
 function useRouteSkeleton() {
@@ -25,6 +26,7 @@ export function HouseProfilePending() {
   return (
     <AppShell title="House" backTo="/houses">
       <article className="house-profile">
+        <ProfileStats count={undefined} followerCount={undefined} label="line" />
         <div className="house-profile-lines">
           <h2 className="ops-section house-looks-title">Lines</h2>
           <SkeletonGrid count={4} captions />

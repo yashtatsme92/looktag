@@ -1,0 +1,75 @@
+.house-profile-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 2rem;
+}
+
+.house-profile .house-profile-actions .house-follow,
+.house-profile-share {
+  width: 136px;
+  min-width: 136px;
+  margin: 0;
+}
+
+.house-profile-header-share {
+  border: 1px solid #111;
+  border-radius: 12px;
+}
+
+.house-profile .house-profile-actions .house-follow {
+  padding: 0 20px;
+}
+
+.house-profile-share {
+  gap: 0.5rem;
+  border: 1px solid #111;
+  background: transparent;
+  color: #111;
+}
+
+.house-profile-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (max-width: 833px) {
+  .house-profile .house-profile-actions .house-follow {
+    width: 100%;
+  }
+
+  .house-profile-share {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 833px) {
+  html:not(.native-app) .native-screen:has(.house-profile) .native-header {
+    display: grid !important;
+  }
+}
+
+@media (min-width: 834px) {
+  .house-profile-actions {
+    margin-bottom: 0;
+  }
+
+  .house-profile-header-share {
+    display: none;
+  }
+}
+.house-profile-info > .mb-5 {
+  margin-bottom: 0;
+}
+
+.native-screen:has(.house-profile) .native-header {
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(0, auto) minmax(4.5rem, 1fr);
+}
+
+.native-screen:has(.house-profile) .native-header-title {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.2;
+}
+

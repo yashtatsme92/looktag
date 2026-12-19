@@ -5,6 +5,46 @@ import { capIds, isoTimestamp } from "./library-ids.ts";
 export type CreatorFollow = { userId: string; createdAt: string };
 export type HouseFollow = { labelId: string; createdAt: string };
 
+export async function creatorCounts(sql: Sql, userIds: readonly string[]) {
+  if (!userIds.length) return new Map<string, { lookCount: number; followerCount: number }>();
+  const marks = userIds.map((_, index) => `$${index + 1}`).join(", ");
+  const rows = await sql.query<{ user_id: string; look_count: number; follower_count: number }>(
+    `select p.user_id,
+       (select count(*)::int from looks l
+        where l.user_id = p.user_id and l.published = true
+          and l.user_id <> 'editorial' and l.user_id not like 'seed-%' and l.user_id not like 'demo-%'
+          and l.id not like 'seed-%' and l.id not like 'demo-%' and l.id not like 'house-%'
+          and not exists (select 1 from seeded_items s where s.id = l.id and s.kind in ('editorial_look', 'house_look'))) as look_count,
+       (select count(*)::int from creator_follows f
+        where f.creator_user_id = p.user_id and f.user_id <> p.user_id) as follower_count
+     from profiles p where p.user_id in (${marks})`,
+    [...userIds],
+  );
+  return new Map(rows.map((row) => [row.user_id, {
+    lookCount: Number(row.look_count),
+    followerCount: Number(row.follower_count),
+  }]));
+}
+
+export async function houseCounts(sql: Sql, labelIds: readonly string[]) {
+  if (!labelIds.length) return new Map<string, { lineCount: number; followerCount: number }>();
+  const marks = labelIds.map((_, index) => `$${index + 1}`).join(", ");
+  const rows = await sql.query<{ id: string; line_count: number; follower_count: number }>(
+    `select l.id,
+       (select count(*)::int from fashion_collections c
+        where c.label_id = l.id and exists
+          (select 1 from fashion_styles s where s.collection_id = c.id and s.label_id = l.id)) as line_count,
+       (select count(*)::int from house_follows f
+        where f.label_id = l.id) as follower_count
+     from fashion_labels l where l.id in (${marks})`,
+    [...labelIds],
+  );
+  return new Map(rows.map((row) => [row.id, {
+    lineCount: Number(row.line_count),
+    followerCount: Number(row.follower_count),
+  }]));
+}
+
 export type FollowAdd =
   | { status: "following"; createdAt: string }
   | { status: "self" }

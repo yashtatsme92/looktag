@@ -8,6 +8,7 @@ import { readPublicSettings } from "../../lib/looks/public-read.ts";
 import { lookResponseSchema } from "../../lib/looks/api-contract.ts";
 import { encodeLookCursor, type LookCursor } from "../../lib/looks/look-cursor.ts";
 import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
+import { creatorCounts } from "./follows.ts";
 
 const LOOK_PAGE_COLUMNS =
   "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text";
@@ -154,6 +155,7 @@ export async function readRankedCreators(sql: Sql) {
         p.display_name asc
     `;
     span.setAttribute("looktag.rank.count", rows.length);
+    const counts = await creatorCounts(sql, rows.map((row) => row.user_id));
     return rows.map((row) => {
       const looks = Number(row.looks);
       const pins = Number(row.pins);
@@ -171,7 +173,7 @@ export async function readRankedCreators(sql: Sql) {
           compared: settings.scoreCompared,
         }),
       };
-      return ranked;
+      return { ...ranked, ...(counts.get(row.user_id) ?? { lookCount: 0, followerCount: 0 }) };
     });
   });
 }

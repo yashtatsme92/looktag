@@ -13,6 +13,7 @@ import { parseStoredLookImages, toPublicImages } from "./image-variants";
 import { recordRepoSeedLedger } from "./seed-ledger";
 import { ensureFashionLabels } from "@/lib/labels/api";
 import { uniqueBy } from "@/lib/db/batch";
+import { creatorCounts } from "../../server/services/follows.ts";
 
 export type CreatorProfile = {
   userId: string;
@@ -21,6 +22,8 @@ export type CreatorProfile = {
   city: string;
   bio: string;
   looks: number;
+  lookCount: number;
+  followerCount: number;
   pins: number;
   compared: number;
   score: number;
@@ -323,6 +326,7 @@ export async function creatorPayload(sql: Sql, userId: string, weights: RankWeig
     select scouted from fashion_labels where id = ${userId} limit 1
   `;
   const isLabel = flags.length > 0;
+  const counts = (await creatorCounts(sql, [userId])).get(userId) ?? { lookCount: 0, followerCount: 0 };
   const creator: CreatorProfile = {
     userId: profile.user_id,
     displayName: profile.display_name,
@@ -330,6 +334,7 @@ export async function creatorPayload(sql: Sql, userId: string, weights: RankWeig
     city: profile.city ?? "",
     bio: profile.bio ?? "",
     looks: looks.length,
+    ...counts,
     pins,
     compared,
     score: rankScore(looks.length, pins, compared, weights),
