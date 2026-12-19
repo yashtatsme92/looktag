@@ -7445,21 +7445,21 @@ html.native-app .house-manage[data-editor="open"] .house-save {
 }
 
 .house-ghost {
-  position: relative;
   width: auto;
-  height: 36px;
+  height: 44px;
+  min-height: 44px;
   min-width: 6.5rem;
-  padding: 0 0.75rem;
+  padding: 0 1.25rem;
   border: 1px solid rgb(17 17 17 / 16%);
   background: transparent;
   color: #111111;
-  font-size: 0.8125rem;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.2;
 }
 
-.house-ghost::before {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
+.creator-profile-actions .house-ghost {
+  min-width: 8.5rem;
 }
 
 .house-exit {

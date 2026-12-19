@@ -409,14 +409,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     todo: "Home .echo-less button is 18px (36 at 1440). Make it a 44px control.",
   },
   {
-    id: "K04",
-    rule: "control-size",
-    at: { creator: "all" },
-    target: /house-ghost/,
-    // TODO(K04): Creator Share uses the 36px .house-ghost button. Use the 44px outline profile button (@{$username}.tsx:75).
-    todo: "[also PV04, profile pass] Creator Share uses the 36px .house-ghost button. Use the 44px outline profile button (@{$username}.tsx:75).",
-  },
-  {
     id: "K05",
     rule: "control-size",
     at: { you: ["phone-390"] },
