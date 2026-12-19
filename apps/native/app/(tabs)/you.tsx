@@ -1,12 +1,13 @@
 import { useCallback, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
 import { API_URL } from "@/src/config";
 import { ErrorState, LoadingState } from "@/src/components/states";
-import { savedLookEntries } from "@/src/lib/saved-look";
+import { savedLookEntries, savedLookTitle } from "@/src/lib/saved-look";
+import { feedImageUrl } from "@/src/lib/media";
 import { theme } from "@/src/theme";
 
 type Look = Awaited<ReturnType<typeof api.listLooks>>[number];
@@ -15,6 +16,7 @@ type Library = {
   saves: { lookId: string; title: string; imageUrl: string | null }[];
   creators: { userId: string }[];
   houses: { labelId: string }[];
+  owned: { id: string; title: string; imageUrl: string | null }[];
 };
 
 export default function YouScreen() {
@@ -30,7 +32,8 @@ export default function YouScreen() {
       return;
     }
     try {
-      const [saves, follows, looks] = await Promise.all([
+      const [me, saves, follows, looks] = await Promise.all([
+        api.me(),
         api.listSaves(),
         api.listFollows(),
         api.listLooks().catch(() => [] as Look[]),
@@ -39,12 +42,44 @@ export default function YouScreen() {
         saves: savedLookEntries(saves.saves, looks, API_URL),
         creators: follows.creators,
         houses: follows.houses,
+        owned: looks
+          .filter((look) => look.userId === me.user.id)
+          .map((look) => {
+            const imageUrl = feedImageUrl(API_URL, look);
+            return {
+              id: look.id,
+              title: savedLookTitle(look.title),
+              imageUrl: imageUrl || null,
+            };
+          }),
       });
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load your account");
     }
   }, [session.signedIn]);
+
+  function askDelete(look: { id: string; title: string }) {
+    Alert.alert("Delete look?", "This look will be removed from Looktag.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          void (async () => {
+            try {
+              await api.deleteLook(look.id);
+              setLibrary((current) =>
+                current ? { ...current, owned: current.owned.filter((row) => row.id !== look.id) } : current,
+              );
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Could not delete this look.");
+            }
+          })();
+        },
+      },
+    ]);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -73,6 +108,22 @@ export default function YouScreen() {
           {!library && !error ? <LoadingState label="Loading your lists" /> : null}
           {library ? (
             <>
+              <Text style={styles.section}>Your looks</Text>
+              {library.owned.length === 0 ? <Text style={styles.muted}>You have not published a look yet.</Text> : null}
+              {library.owned.map((look) => (
+                <View key={look.id} style={styles.row}>
+                  {look.imageUrl ? <Image source={{ uri: look.imageUrl }} style={styles.cover} /> : null}
+                  <Text style={styles.rowText}>{look.title}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Delete ${look.title}`}
+                    onPress={() => askDelete(look)}
+                    style={styles.delete}
+                  >
+                    <Text style={styles.deleteText}>Delete</Text>
+                  </Pressable>
+                </View>
+              ))}
               <Text style={styles.section}>Saved</Text>
               {library.saves.length === 0 ? <Text style={styles.muted}>No saves yet.</Text> : null}
               {library.saves.map((save) => (
@@ -164,6 +215,14 @@ const styles = StyleSheet.create({
     width: 48,
   },
   rowText: { color: theme.foreground, flex: 1, fontFamily: theme.fontSans, fontSize: 15 },
+  delete: {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: 8,
+  },
+  deleteText: { color: theme.destructive, fontFamily: theme.fontSansMedium, fontSize: 15 },
   primary: {
     alignItems: "center",
     backgroundColor: theme.foreground,

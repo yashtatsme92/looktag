@@ -60,6 +60,25 @@ describe("piece display", () => {
     expect(row.name).toBe("Sunday Coat");
   });
 
+  it("shows the typed retailer when the shop is not in the catalog", () => {
+    const row = pieceDisplay(
+      tag({
+        brand: "Atelier Noir",
+        retailerId: "",
+        url: "https://atelier-noir.example/coat",
+        wornUrl: "https://atelier-noir.example/coat",
+        wornRetailerId: "",
+        offers: [],
+        price: "",
+        currency: "",
+      }),
+    );
+    expect(row.retailer).toBe("Atelier Noir");
+    expect(row.shopLabel).toBe("Shop Atelier Noir");
+    expect(row.url).toBe("https://atelier-noir.example/coat");
+    expect(JSON.stringify(row)).not.toMatch(/priceLabel|cheapest|[$€£]/);
+  });
+
   it("never contains a currency symbol or price digits", () => {
     const row = pieceDisplay(
       tag({
