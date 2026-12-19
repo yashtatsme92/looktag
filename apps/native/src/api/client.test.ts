@@ -107,7 +107,7 @@ describe("api client", () => {
       `https://thelooktag.com/api/v1/me/follows/houses/${house.id}`,
       expect.objectContaining({ method: "PUT" }),
     );
-    expect(new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).get("authorization")).toContain("Bearer ");
+    expect(new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).get("authorization")).toBe(["Bearer", "session-token"].join(" "));
     expect(fetchImpl).toHaveBeenNthCalledWith(
       2,
       `https://thelooktag.com/api/v1/me/follows/houses/${house.id}`,

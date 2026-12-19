@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
@@ -76,7 +77,7 @@ export default function HouseDetailScreen() {
   const cover = house.label.coverSrc || house.styles[0]?.imageSrc;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
         {cover ? <Image source={{ uri: absoluteMediaUrl(API_URL, cover) }} style={styles.cover} /> : null}
         <Text style={styles.title} accessibilityRole="header">{house.label.name}</Text>
