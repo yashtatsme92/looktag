@@ -44,12 +44,14 @@ import { Route as PreviewTokenRouteImport } from './routes/preview.$token'
 import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1FeedbackRouteImport } from './routes/api/v1/feedback'
+import { Route as ApiV1HousesRouteImport } from './routes/api/v1/houses'
 import { Route as ApiV1LooksRouteImport } from './routes/api/v1/looks'
 import { Route as ApiV1MeRouteImport } from './routes/api/v1/me'
 import { Route as ApiV1PieceEventsRouteImport } from './routes/api/v1/piece-events'
 import { Route as HousesLabelIdCollectionIdRouteImport } from './routes/houses_.$labelId_.$collectionId'
 import { Route as LooksLookIdEditRouteImport } from './routes/looks.$lookId_.edit'
 import { Route as ApiV1FeedbackOutboxRouteImport } from './routes/api/v1/feedback.outbox'
+import { Route as ApiV1HousesIdRouteImport } from './routes/api/v1/houses.$id'
 import { Route as ApiV1LooksIdRouteImport } from './routes/api/v1/looks.$id'
 import { Route as ApiV1MeFollowsRouteImport } from './routes/api/v1/me.follows'
 import { Route as ApiV1MeMergeGuestRouteImport } from './routes/api/v1/me.merge-guest'
@@ -239,6 +241,11 @@ const ApiV1FeedbackRoute = ApiV1FeedbackRouteImport.update({
   path: '/api/v1/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1HousesRoute = ApiV1HousesRouteImport.update({
+  id: '/api/v1/houses',
+  path: '/api/v1/houses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1LooksRoute = ApiV1LooksRouteImport.update({
   id: '/api/v1/looks',
   path: '/api/v1/looks',
@@ -269,6 +276,11 @@ const ApiV1FeedbackOutboxRoute = ApiV1FeedbackOutboxRouteImport.update({
   id: '/outbox',
   path: '/outbox',
   getParentRoute: () => ApiV1FeedbackRoute,
+} as any)
+const ApiV1HousesIdRoute = ApiV1HousesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1HousesRoute,
 } as any)
 const ApiV1LooksIdRoute = ApiV1LooksIdRouteImport.update({
   id: '/$id',
@@ -370,12 +382,14 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
+  '/api/v1/houses': typeof ApiV1HousesRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
+  '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -425,12 +439,14 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
+  '/api/v1/houses': typeof ApiV1HousesRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
+  '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -481,12 +497,14 @@ export interface FileRoutesById {
   '/settings/profile': typeof SettingsProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/feedback': typeof ApiV1FeedbackRouteWithChildren
+  '/api/v1/houses': typeof ApiV1HousesRouteWithChildren
   '/api/v1/looks': typeof ApiV1LooksRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses_/$labelId_/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId_/edit': typeof LooksLookIdEditRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
+  '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -538,12 +556,14 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
+    | '/api/v1/houses'
     | '/api/v1/looks'
     | '/api/v1/me'
     | '/api/v1/piece-events'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/api/v1/feedback/outbox'
+    | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
@@ -593,12 +613,14 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
+    | '/api/v1/houses'
     | '/api/v1/looks'
     | '/api/v1/me'
     | '/api/v1/piece-events'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/api/v1/feedback/outbox'
+    | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
@@ -648,12 +670,14 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/api/auth/$'
     | '/api/v1/feedback'
+    | '/api/v1/houses'
     | '/api/v1/looks'
     | '/api/v1/me'
     | '/api/v1/piece-events'
     | '/houses_/$labelId_/$collectionId'
     | '/looks/$lookId_/edit'
     | '/api/v1/feedback/outbox'
+    | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
     | '/api/v1/me/follows'
     | '/api/v1/me/merge-guest'
@@ -704,6 +728,7 @@ export interface RootRouteChildren {
   SettingsProfileRoute: typeof SettingsProfileRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1FeedbackRoute: typeof ApiV1FeedbackRouteWithChildren
+  ApiV1HousesRoute: typeof ApiV1HousesRouteWithChildren
   ApiV1LooksRoute: typeof ApiV1LooksRouteWithChildren
   ApiV1MeRoute: typeof ApiV1MeRouteWithChildren
   ApiV1PieceEventsRoute: typeof ApiV1PieceEventsRoute
@@ -961,6 +986,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1FeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/houses': {
+      id: '/api/v1/houses'
+      path: '/api/v1/houses'
+      fullPath: '/api/v1/houses'
+      preLoaderRoute: typeof ApiV1HousesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/looks': {
       id: '/api/v1/looks'
       path: '/api/v1/looks'
@@ -1002,6 +1034,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/v1/feedback/outbox'
       preLoaderRoute: typeof ApiV1FeedbackOutboxRouteImport
       parentRoute: typeof ApiV1FeedbackRoute
+    }
+    '/api/v1/houses/$id': {
+      id: '/api/v1/houses/$id'
+      path: '/$id'
+      fullPath: '/api/v1/houses/$id'
+      preLoaderRoute: typeof ApiV1HousesIdRouteImport
+      parentRoute: typeof ApiV1HousesRoute
     }
     '/api/v1/looks/$id': {
       id: '/api/v1/looks/$id'
@@ -1100,6 +1139,18 @@ const ApiV1FeedbackRouteChildren: ApiV1FeedbackRouteChildren = {
 
 const ApiV1FeedbackRouteWithChildren = ApiV1FeedbackRoute._addFileChildren(
   ApiV1FeedbackRouteChildren,
+)
+
+interface ApiV1HousesRouteChildren {
+  ApiV1HousesIdRoute: typeof ApiV1HousesIdRoute
+}
+
+const ApiV1HousesRouteChildren: ApiV1HousesRouteChildren = {
+  ApiV1HousesIdRoute: ApiV1HousesIdRoute,
+}
+
+const ApiV1HousesRouteWithChildren = ApiV1HousesRoute._addFileChildren(
+  ApiV1HousesRouteChildren,
 )
 
 interface ApiV1LooksIdRouteChildren {
@@ -1205,6 +1256,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsProfileRoute: SettingsProfileRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1FeedbackRoute: ApiV1FeedbackRouteWithChildren,
+  ApiV1HousesRoute: ApiV1HousesRouteWithChildren,
   ApiV1LooksRoute: ApiV1LooksRouteWithChildren,
   ApiV1MeRoute: ApiV1MeRouteWithChildren,
   ApiV1PieceEventsRoute: ApiV1PieceEventsRoute,
