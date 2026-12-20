@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Image,
   Pressable,
@@ -35,8 +35,28 @@ export default function CreateScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const askedSignIn = useRef(false);
+  const wasSignedIn = useRef(session.signedIn);
+  const [trackedSignIn, setTrackedSignIn] = useState(session.signedIn);
+
+  const clearDraft = useCallback(() => {
+    setTitle("");
+    setCaption("");
+    setImageSrc("");
+    setPhotoSize({ width: 3, height: 4 });
+    setPins([]);
+    setSelected(null);
+    setCreatedId(null);
+    setError(null);
+  }, []);
+
+  if (session.signedIn !== trackedSignIn) {
+    setTrackedSignIn(session.signedIn);
+    if (!session.signedIn) clearDraft();
+  }
 
   useEffect(() => {
+    if (wasSignedIn.current && !session.signedIn) askedSignIn.current = false;
+    wasSignedIn.current = session.signedIn;
     if (!session.ready || session.signedIn || askedSignIn.current) return;
     askedSignIn.current = true;
     router.push("/sign-in");
@@ -58,38 +78,43 @@ export default function CreateScreen() {
 
   async function choosePhoto() {
     setError(null);
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setError("Looktag needs photo access to publish a look.");
-      return;
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setError("Looktag needs photo access to publish a look.");
+        return;
+      }
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.85,
+      });
+      if (picked.canceled || !picked.assets[0]) return;
+      const asset = picked.assets[0];
+      const resize = asset.width > MAX_EDGE ? [{ resize: { width: MAX_EDGE } }] : [];
+      const rendered = await ImageManipulator.manipulateAsync(asset.uri, resize, {
+        compress: 0.82,
+        format: ImageManipulator.SaveFormat.JPEG,
+        base64: true,
+      });
+      if (!rendered.base64) {
+        setError("Could not read that photo.");
+        return;
+      }
+      setImageSrc(imageDataUrl("image/jpeg", rendered.base64));
+      setPhotoSize({
+        width: rendered.width || asset.width || 3,
+        height: rendered.height || asset.height || 4,
+      });
+      setPins([]);
+      setSelected(null);
+      setCreatedId(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load that photo.");
     }
-    const picked = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 0.85,
-    });
-    if (picked.canceled || !picked.assets[0]) return;
-    const asset = picked.assets[0];
-    const resize = asset.width > MAX_EDGE ? [{ resize: { width: MAX_EDGE } }] : [];
-    const rendered = await ImageManipulator.manipulateAsync(asset.uri, resize, {
-      compress: 0.82,
-      format: ImageManipulator.SaveFormat.JPEG,
-      base64: true,
-    });
-    if (!rendered.base64) {
-      setError("Could not read that photo.");
-      return;
-    }
-    setImageSrc(imageDataUrl("image/jpeg", rendered.base64));
-    setPhotoSize({
-      width: rendered.width || asset.width || 3,
-      height: rendered.height || asset.height || 4,
-    });
-    setPins([]);
-    setSelected(null);
-    setCreatedId(null);
   }
 
   async function publish() {
+    if (busy) return;
     if (!session.signedIn) {
       router.push("/sign-in");
       return;
@@ -113,6 +138,7 @@ export default function CreateScreen() {
         setCreatedId(id);
       }
       await api.uploadLookImage(id, { imageSrc: parsed.value.imageSrc });
+      clearDraft();
       router.push({ pathname: "/look/[id]", params: { id } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not publish this look.");
