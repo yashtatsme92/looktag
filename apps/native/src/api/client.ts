@@ -1,4 +1,6 @@
 import {
+  createLookRequestSchema,
+  deleteLookResponseSchema,
   deleteSaveResponseSchema,
   deleteHouseFollowResponseSchema,
   getHouseResponseSchema,
@@ -7,10 +9,13 @@ import {
   listHousesResponseSchema,
   listLooksResponseSchema,
   listSavesResponseSchema,
+  lookIdSchema,
+  lookResponseSchema,
   meResponseSchema,
   putHouseFollowResponseSchema,
   putSaveResponseSchema,
   setUsernameResponseSchema,
+  uploadLookImageRequestSchema,
 } from "@looktag/shared";
 import type { z } from "zod";
 
@@ -80,6 +85,30 @@ export function createApiClient(options: ApiClientOptions) {
   return {
     listLooks: () => request("/api/v1/looks", listLooksResponseSchema),
     getLook: (id: string) => request(`/api/v1/looks/${encodeURIComponent(id)}`, getLookResponseSchema),
+    /** Create a look. Photo bytes can be a data URL; the image route replaces them. */
+    createLook: (input: z.input<typeof createLookRequestSchema>) => {
+      const body = createLookRequestSchema.parse(input);
+      return request("/api/v1/looks", lookResponseSchema, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    },
+    /** Replace the photo on a look the caller owns. */
+    uploadLookImage: (id: string, input: z.input<typeof uploadLookImageRequestSchema>) => {
+      const lookId = lookIdSchema.parse(id);
+      const body = uploadLookImageRequestSchema.parse(input);
+      return request(`/api/v1/looks/${encodeURIComponent(lookId)}/image`, lookResponseSchema, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    },
+    /** Delete a look the caller owns. */
+    deleteLook: (id: string) => {
+      const lookId = lookIdSchema.parse(id);
+      return request(`/api/v1/looks/${encodeURIComponent(lookId)}`, deleteLookResponseSchema, { method: "DELETE" });
+    },
     listHouses: () => request("/api/v1/houses", listHousesResponseSchema),
     getHouse: (id: string) => request(`/api/v1/houses/${encodeURIComponent(id)}`, getHouseResponseSchema),
     me: () => request("/api/v1/me", meResponseSchema),

@@ -199,4 +199,49 @@ describe("api client", () => {
     );
     await expect(client.setUsername("nadia")).rejects.toThrow("That one's taken");
   });
+
+  it("creates, uploads, and deletes a look with bearer auth", async () => {
+    const created = { ...look, id: "look-coat", title: "Owner Coat", caption: "Wool", userId: "u1" };
+    const uploaded = { ...created, imageSrc: "/looks/owner-coat.jpg" };
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(created))
+      .mockResolvedValueOnce(jsonResponse(uploaded))
+      .mockResolvedValueOnce(jsonResponse({ id: "look-coat" }))
+      .mockResolvedValueOnce(jsonResponse({ error: "You can only delete your own looks." }, 403));
+    const client = createApiClient({
+      baseUrl: "https://thelooktag.com",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      tokenStore: memoryStore("abc123"),
+    });
+    const photo = "data:image/jpeg;base64,abcd";
+    await expect(
+      client.createLook({ title: "Owner Coat", caption: "Wool", imageSrc: photo, tags: [] }),
+    ).resolves.toMatchObject({ id: "look-coat", title: "Owner Coat" });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://thelooktag.com/api/v1/looks",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ title: "Owner Coat", caption: "Wool", imageSrc: photo, tags: [] }),
+      }),
+    );
+    const createHeaders = new Headers((fetchImpl.mock.calls[0]?.[1] as RequestInit).headers);
+    expect(createHeaders.get("authorization")).toBe("Bearer abc123");
+
+    await expect(client.uploadLookImage("look-coat", { imageSrc: photo })).resolves.toMatchObject({
+      id: "look-coat",
+      imageSrc: "/looks/owner-coat.jpg",
+    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://thelooktag.com/api/v1/looks/look-coat/image",
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ imageSrc: photo }) }),
+    );
+
+    await expect(client.deleteLook("look-coat")).resolves.toEqual({ id: "look-coat" });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://thelooktag.com/api/v1/looks/look-coat",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+    await expect(client.deleteLook("look-coat")).rejects.toThrow("You can only delete your own looks.");
+  });
 });

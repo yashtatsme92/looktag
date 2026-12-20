@@ -1,6 +1,6 @@
 # Looktag for Expo
 
-Read-only iPhone app: the feed, a look, email sign-in, and the You tab. It talks to the existing `/api/v1` and `/api/auth` routes. It does not change the website.
+iPhone app: the feed, a look, email sign-in, the You tab, and Create. Create publishes a photo, title, caption, and piece pins through `/api/v1/looks`. It does not change the website. Prices are never shown.
 
 ## Run in Expo Go
 

@@ -33,6 +33,19 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="create"
+        options={{
+          title: "Create",
+          tabBarIcon: ({ color }) => (
+            <SymbolView
+              name={{ ios: "plus", android: "add", web: "add" }}
+              tintColor={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="houses"
         options={{
           title: "Houses",
