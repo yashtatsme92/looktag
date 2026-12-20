@@ -8,6 +8,7 @@
     "./account-api": "./src/account-api.ts",
     "./design": "./src/design.ts",
     "./feedback-api": "./src/feedback-api.ts",
+    "./houses-api": "./src/houses-api.ts",
     "./look-types": "./src/look-types.ts",
     "./looks-api": "./src/looks-api.ts",
     "./offers": "./src/offers.ts",

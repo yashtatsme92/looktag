@@ -1,0 +1,42 @@
+.profile-stats {
+  height: 21px;
+  margin-top: 8px;
+  color: #6b6b6b;
+  font-family: Figtree, sans-serif;
+  font-size: 14px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+
+.profile-stats-content {
+  display: inline-flex;
+  animation: profile-stats-appear 180ms ease-out;
+}
+
+.profile-stats-count {
+  display: inline-grid;
+  color: #111;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-stats-count > span {
+  grid-area: 1 / 1;
+}
+
+.profile-stats-count > span[aria-hidden] {
+  visibility: hidden;
+}
+
+.profile-stats-dot {
+  margin: 0 6px;
+}
+
+@keyframes profile-stats-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-stats-content { animation: none; }
+}

@@ -24,6 +24,15 @@ import {
   parseLook,
 } from "../../lib/labels/labels-shared.ts";
 import { listPublicStyles, listStylesForLabel } from "../../lib/labels/style-record.ts";
+import { houseCounts } from "./follows.ts";
+
+async function withHouseCounts<T extends FashionLabel>(sql: Sql, labels: T[]) {
+  const counts = await houseCounts(sql, labels.map((label) => label.id));
+  return labels.map((label) => ({
+    ...label,
+    ...(counts.get(label.id) ?? { lineCount: 0, followerCount: 0 }),
+  }));
+}
 
 async function housesOpen(sql: Sql): Promise<boolean> {
   const settings = await readPublicSettings(sql);
@@ -48,7 +57,7 @@ export async function readFashionLabels(sql: Sql) {
     `;
     span.setAttribute("looktag.houses.enabled", true);
     span.setAttribute("looktag.houses.count", rows.length);
-    return rows.map(parseLabel);
+    return withHouseCounts(sql, rows.map(parseLabel));
   });
 }
 
@@ -85,7 +94,7 @@ export async function readFashionLabel(sql: Sql, id: string) {
         where id = ${id}
         limit 1
       `;
-      const label = labels[0] ? parseLabel(labels[0]) : null;
+      const label = labels[0] ? (await withHouseCounts(sql, [parseLabel(labels[0])]))[0] : null;
       span.setAttribute("looktag.house.found", Boolean(label));
       if (!label || label.status !== "approved") {
         span.setAttribute("looktag.house.found", Boolean(label && label.status === "approved"));
@@ -155,7 +164,7 @@ export async function readFashionCollection(sql: Sql, data: { labelId: string; c
         where id = ${data.labelId}
         limit 1
       `;
-      const label = labels[0] ? parseLabel(labels[0]) : null;
+      const label = labels[0] ? (await withHouseCounts(sql, [parseLabel(labels[0])]))[0] : null;
       if (!label || label.status !== "approved") {
         span.setAttribute("looktag.collection.found", false);
         return null;
@@ -225,7 +234,9 @@ export async function readRankedLabels(sql: Sql) {
       lookRows.map(parseLook),
       rankWeights(await readPublicSettings(sql)),
     );
+    const countedLabels = await withHouseCounts(sql, ranked.map((item) => item.label));
+    const counted = new Map(countedLabels.map((label) => [label.id, label]));
     span.setAttribute("looktag.houses.rank.count", ranked.length);
-    return ranked;
+    return ranked.map((item) => ({ ...item, label: counted.get(item.label.id)! }));
   });
 }

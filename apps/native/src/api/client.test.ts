@@ -12,6 +12,33 @@ const look = {
   tags: [],
 };
 
+const house = {
+  id: "label-atelier",
+  name: "Atelier",
+  handle: "atelier",
+  bio: "Independent fashion house.",
+  city: "Paris",
+  moods: [],
+  scouted: true,
+  status: "approved" as const,
+  createdAt: 1,
+  website: "",
+  coverSrc: "/houses/atelier.webp",
+};
+
+const houseDetail = {
+  label: house,
+  looks: 1,
+  pins: 0,
+  compared: 0,
+  collectionCount: 0,
+  score: 12,
+  collection: [look],
+  collections: [],
+  lines: [],
+  styles: [],
+};
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -43,6 +70,49 @@ describe("api client", () => {
     const looks = await client.listLooks();
     expect(looks).toEqual([look]);
     expect(fetchImpl).toHaveBeenCalledWith("https://thelooktag.com/api/v1/looks", expect.any(Object));
+  });
+
+  it("lists Houses and loads a House by id", async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse([house]))
+      .mockResolvedValueOnce(jsonResponse(houseDetail));
+    const client = createApiClient({
+      baseUrl: "https://thelooktag.com",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      tokenStore: memoryStore(),
+    });
+
+    await expect(client.listHouses()).resolves.toEqual([house]);
+    await expect(client.getHouse("label-atelier")).resolves.toEqual(houseDetail);
+    expect(fetchImpl).toHaveBeenNthCalledWith(1, "https://thelooktag.com/api/v1/houses", expect.any(Object));
+    expect(fetchImpl).toHaveBeenNthCalledWith(2, "https://thelooktag.com/api/v1/houses/label-atelier", expect.any(Object));
+  });
+
+  it("follows and unfollows a House with authenticated requests", async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ labelId: house.id, following: true, createdAt: "2026-01-01T00:00:00.000Z" }))
+      .mockResolvedValueOnce(jsonResponse({ labelId: house.id, following: false }));
+    const client = createApiClient({
+      baseUrl: "https://thelooktag.com",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      tokenStore: memoryStore("session-token"),
+    });
+
+    await expect(client.followHouse(house.id)).resolves.toMatchObject({ following: true });
+    await expect(client.unfollowHouse(house.id)).resolves.toEqual({ labelId: house.id, following: false });
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      1,
+      `https://thelooktag.com/api/v1/me/follows/houses/${house.id}`,
+      expect.objectContaining({ method: "PUT" }),
+    );
+    expect(new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).get("authorization")).toBe(["Bearer", "session-token"].join(" "));
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      2,
+      `https://thelooktag.com/api/v1/me/follows/houses/${house.id}`,
+      expect.objectContaining({ method: "DELETE" }),
+    );
   });
 
   it("rejects a body that fails the shared schema", async () => {

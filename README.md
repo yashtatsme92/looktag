@@ -10,6 +10,12 @@ photos. The phone tab bar never appears on a wide screen, and looks never
 stretch edge to edge. Shareable `/looks/:id`, `/houses/:id`, and collection
 links work for anonymous traffic on any screen.
 
+Public counts are available at `/api/v1/counts/creator/:id` and
+`/api/v1/counts/house/:id`, cached for at most 60 seconds. After a mutation,
+use the corresponding `/api/v1/counts-fresh/creator/:id` or
+`/api/v1/counts-fresh/house/:id` URL for an uncached read. These endpoints
+return aggregate counts only; they do not contain viewer follow state.
+
 ## Quick start
 
 ```sh

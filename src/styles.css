@@ -7458,8 +7458,26 @@ html.native-app .house-manage[data-editor="open"] .house-save {
   line-height: 1.2;
 }
 
+.creator-profile-actions .house-ghost,
+.creator-profile-actions .follow-profile {
+  width: 136px;
+  min-width: 136px;
+}
+
 .creator-profile-actions .house-ghost {
-  min-width: 8.5rem;
+  border-color: #111111;
+}
+
+.native-screen:has(.creator-profile) .native-header {
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(0, auto) minmax(4.5rem, 1fr);
+}
+
+.native-screen:has(.creator-profile) .native-header-title {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.2;
 }
 
 .house-exit {
