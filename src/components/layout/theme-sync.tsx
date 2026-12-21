@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { parseThemeId, THEME_STORAGE_KEY, themeColor, type ThemeId } from "@/lib/design/themes";
 import { parseSplashId, writeStoredSplash, type SplashId } from "@/lib/pwa/splash";
+import { syncHousesAttribute } from "@/lib/settings/houses-chrome";
 import { useSettingsStore } from "@/lib/settings/store";
 
 function applyTheme(id: ThemeId) {
@@ -23,6 +24,7 @@ function applySplash(id: SplashId) {
 export function ThemeSync() {
   const themeId = useSettingsStore((s) => s.themeId);
   const splashId = useSettingsStore((s) => s.splashId);
+  const labelsEnabled = useSettingsStore((s) => s.labelsEnabled);
   const hydrated = useSettingsStore((s) => s.hydrated);
   const hydrate = useSettingsStore((s) => s.hydrate);
 
@@ -39,6 +41,11 @@ export function ThemeSync() {
     if (!hydrated) return;
     applySplash(splashId);
   }, [hydrated, splashId]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    syncHousesAttribute(labelsEnabled);
+  }, [hydrated, labelsEnabled]);
 
   return null;
 }
