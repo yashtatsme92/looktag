@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
 const CASES: Array<{ name: string; env: Record<string, string>; pattern: RegExp }> = [
   { name: "DB_PROVIDER", env: { DB_PROVIDER: "postgress" }, pattern: /Unknown DB_PROVIDER "postgress"\. Expected postgres\|pglite\|neon\./ },
-  { name: "AI_PROVIDER", env: { AI_PROVIDER: "grok" }, pattern: /Unknown AI_PROVIDER "grok"\. Expected xai\|stub\./ },
+  { name: "AI_PROVIDER", env: { AI_PROVIDER: "grok" }, pattern: /Unknown AI_PROVIDER "grok"\. Expected xai\|gemini\|stub\./ },
   { name: "ERROR_PROVIDER", env: { ERROR_PROVIDER: "sentyr" }, pattern: /Unknown ERROR_PROVIDER "sentyr"\. Expected console\|sentry\|none\./ },
   { name: "SHOP_SEARCH_PROVIDER", env: { SHOP_SEARCH_PROVIDER: "bing" }, pattern: /Unknown SHOP_SEARCH_PROVIDER "bing"\. Expected brave\|google-cse\|duckduckgo\./ },
   { name: "STORAGE_PROVIDER", env: { STORAGE_PROVIDER: "s4" }, pattern: /Unknown STORAGE_PROVIDER "s4"\. Expected local\|s3\|r2\./ },

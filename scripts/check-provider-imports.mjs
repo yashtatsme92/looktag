@@ -45,7 +45,13 @@ const IMPORT_PATTERNS = [
   /import\(\s*["']@better-auth\//,
 ];
 
-const HOSTS = ["api.x.ai", "api.search.brave.com", "googleapis.com/customsearch", "duckduckgo.com"];
+const HOSTS = [
+  "api.x.ai",
+  "api.search.brave.com",
+  "googleapis.com/customsearch",
+  "generativelanguage.googleapis.com",
+  "duckduckgo.com",
+];
 
 /** Better Auth is the auth framework. Password hashing goes through providers/auth. */
 const BETTER_AUTH_ALLOW = new Set([

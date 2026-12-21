@@ -32,12 +32,15 @@ export async function searchEngineWithMeta(
   region: ShopRegion,
   domains: string[],
   keys: { braveApiKey?: string; googleApiKey?: string; googleCx?: string } = {},
+  options?: { trigger?: "user" | "canary" },
 ): Promise<ShopSearchOutcome> {
   if (engine === "google" || engine === "google-cse") {
     return googleSearchWithMeta(query, region, domains, keys.googleApiKey, keys.googleCx);
   }
   if (engine === "duckduckgo") return duckDuckGoSearchWithMeta(query, region, domains);
-  if (engine === "brave") return braveSearchWithMeta(query, region, domains, keys.braveApiKey);
+  if (engine === "brave") {
+    return braveSearchWithMeta(query, region, domains, keys.braveApiKey, options);
+  }
   unknownProvider("shop search engine", engine, ["brave", "google-cse", "duckduckgo"]);
 }
 

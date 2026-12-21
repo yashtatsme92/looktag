@@ -1,4 +1,4 @@
-export type AiProviderName = "xai" | "stub";
+export type AiProviderName = "xai" | "gemini" | "stub";
 
 export type VisionResult =
   | { ok: true; text: string; citations: string[] }

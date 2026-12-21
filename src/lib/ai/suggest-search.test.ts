@@ -158,9 +158,15 @@ describe("suggest-search & suggest-engines telemetry", () => {
     assert.equal(offers[0]!.imageUrl, "https://img.zalando.net/trench.jpg");
 
     const logs = signals.filter((s) => s.kind === "log");
-    assert.equal(logs.length, 3);
+    assert.equal(logs.length, 4);
 
-    const braveLog = logs.find((l) => l.attributes.provider === "brave");
+    const quotaLog = logs.find((l) => l.body === "provider_quota_error");
+    assert.equal(quotaLog?.severity, "WARN");
+    assert.equal(quotaLog?.attributes.provider, "brave");
+    assert.equal(quotaLog?.attributes.status_code, "429");
+    assert.equal(quotaLog?.attributes.error_code, "RATE_LIMITED");
+
+    const braveLog = logs.find((l) => l.attributes.provider === "brave" && l.body === "shop_probe_result");
     assert.equal(braveLog?.severity, "WARN");
     assert.equal(braveLog?.attributes.status_code, "429");
     assert.equal(braveLog?.attributes.error_type, "rate_limited");

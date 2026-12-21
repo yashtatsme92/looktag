@@ -64,9 +64,9 @@ Env: `TELEMETRY_PROVIDER=otlp|none` (default `otlp`). Deployment environment is 
 
 Interface: `describeImage()`, `searchProducts()`.
 
-Adapters: `xai.ts` and `stub.ts`. The stub is deterministic and makes no network call. `process.env.XAI_API_KEY` is read only in `providers/ai/xai.ts` (`readXaiApiKey`). Suggest calls that helper.
+Adapters: `xai.ts`, `gemini.ts`, and `stub.ts`. The stub is deterministic and makes no network call. `process.env.XAI_API_KEY` is read only in `providers/ai/xai.ts` (`readXaiApiKey`). Gemini reads `GEMINI_API_KEY`, then `GOOGLE_API_KEY`, in `providers/ai/gemini.ts`. Suggest calls `readAiApiKey`.
 
-Env: `AI_PROVIDER=xai|stub`. Unset is `xai` when a key is present, otherwise `stub`. `XAI_API_KEY`.
+Env: `AI_PROVIDER=xai|gemini|stub`. Unset is `xai` when a key is present, otherwise `stub`. `XAI_API_KEY`. `GEMINI_API_KEY`.
 
 ## shop-search
 
