@@ -8,9 +8,16 @@
     "scheme": "looktag",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.thelooktag.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.thelooktag.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F4F4F4",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

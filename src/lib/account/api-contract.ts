@@ -5,6 +5,7 @@ export {
   creatorFollowSchema,
   deleteCreatorFollowResponseSchema,
   deleteHouseFollowResponseSchema,
+  deleteMeResponseSchema,
   deleteSaveResponseSchema,
   houseFollowSchema,
   listFollowsResponseSchema,

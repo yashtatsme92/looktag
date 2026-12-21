@@ -59,6 +59,44 @@ export default function YouScreen() {
     }
   }, [session.signedIn]);
 
+  function askDeleteAccount() {
+    Alert.alert(
+      "Delete account?",
+      "This permanently deletes your Looktag account, including your profile and looks. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Continue",
+          style: "destructive",
+          onPress: () => {
+            Alert.alert(
+              "Delete forever?",
+              "Your profile, looks, saves, and follows will be removed. You will be signed out.",
+              [
+                { text: "Cancel", style: "cancel" },
+                {
+                  text: "Delete account",
+                  style: "destructive",
+                  onPress: () => {
+                    void (async () => {
+                      try {
+                        await session.deleteAccount();
+                        setLibrary(null);
+                        setError(null);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Could not delete your account.");
+                      }
+                    })();
+                  },
+                },
+              ],
+            );
+          },
+        },
+      ],
+    );
+  }
+
   function askDelete(look: { id: string; title: string }) {
     Alert.alert("Delete look?", "This look will be removed from Looktag.", [
       { text: "Cancel", style: "cancel" },
@@ -159,6 +197,14 @@ export default function YouScreen() {
           <Pressable accessibilityRole="button" onPress={() => void session.signOut()} style={styles.secondary}>
             <Text style={styles.secondaryText}>Sign out</Text>
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete account"
+            onPress={askDeleteAccount}
+            style={styles.deleteAccount}
+          >
+            <Text style={styles.deleteText}>Delete account</Text>
+          </Pressable>
         </ScrollView>
       ) : null}
     </SafeAreaView>
@@ -241,4 +287,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   secondaryText: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 16 },
+  deleteAccount: {
+    alignItems: "center",
+    borderColor: theme.border,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
+    marginTop: 12,
+    minHeight: 44,
+    justifyContent: "center",
+  },
 });

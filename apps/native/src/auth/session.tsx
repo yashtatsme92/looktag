@@ -13,6 +13,7 @@ type SessionValue = {
   chooseUsername: (username: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
@@ -83,6 +84,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setMe(SIGNED_OUT);
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    await api.deleteAccount();
+    try {
+      await authClient.signOut();
+    } catch {
+      // The account is already gone; still drop the local session.
+    }
+    await sessionToken.set(null);
+    setMe(SIGNED_OUT);
+  }, []);
+
   const chooseUsername = useCallback(async (username: string) => {
     const saved = await api.setUsername(username.trim().toLowerCase());
     setMe((current) => ({ ...current, username: saved.username, needsUsername: false }));
@@ -98,8 +110,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       chooseUsername,
       signIn,
       signOut,
+      deleteAccount,
     }),
-    [email, me.needsUsername, me.username, ready, signIn, signOut, chooseUsername],
+    [email, me.needsUsername, me.username, ready, signIn, signOut, chooseUsername, deleteAccount],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

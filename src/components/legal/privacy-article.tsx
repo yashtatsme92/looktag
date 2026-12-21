@@ -128,7 +128,7 @@ export function PrivacyArticle({ email }: { email: string }) {
 
       <h2 id="rights">Your rights</h2>
       <p>You can ask to see, correct, export or delete your data; to restrict or object to processing; and to withdraw consent at any time without affecting what happened before.</p>
-      <p>To exercise them, write to <a href={`mailto:${email}`}>{email}</a> from the email on your account. We reply within one month. We delete accounts on request by email. There is no self-serve deletion in the app.</p>
+      <p>To exercise them, write to <a href={`mailto:${email}`}>{email}</a> from the email on your account. We reply within one month. You can delete your account yourself at <a className="underline" href="/account-deletion">/account-deletion</a>, or ask us by email if you cannot sign in.</p>
       <p>EU: you can complain to your local data protection authority. UK: the ICO. India: you can raise a grievance with us first and then with the Data Protection Board of India. US residents of states with privacy laws can use the same contact; we won't treat you differently for using your rights.</p>
 
       <h2 id="choices">Privacy choices</h2>

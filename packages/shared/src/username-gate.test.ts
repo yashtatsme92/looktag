@@ -14,7 +14,7 @@ describe("usernameGateRedirect", () => {
     assert.equal(usernameGateRedirect({ signedIn: false, onboarding: true }, "/create"), null);
   });
   it("keeps the step, sign-in and legal pages reachable", () => {
-    for (const path of ["/welcome", "/login", "/privacy", "/terms/", "/impressum"]) assert.equal(usernameGateOpen(path), true, path);
+    for (const path of ["/welcome", "/login", "/privacy", "/terms/", "/impressum", "/account-deletion"]) assert.equal(usernameGateOpen(path), true, path);
     assert.equal(usernameGateOpen("/welcomes"), false);
     assert.equal(usernameGateRedirect({ signedIn: true, onboarding: true }, "/welcome"), null);
   });

@@ -116,3 +116,6 @@ export const meResponseSchema = z.object({
 /** POST /api/v1/me/username: the one-time pick-a-username step (native). */
 export const setUsernameRequestSchema = z.object({ username: z.string().min(1).max(40) });
 export const setUsernameResponseSchema = z.object({ username: z.string() });
+
+/** DELETE /api/v1/me: the signed-in account is gone. */
+export const deleteMeResponseSchema = z.object({ deleted: z.literal(true) });
