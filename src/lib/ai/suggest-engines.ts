@@ -1,42 +1,166 @@
-import { detectRetailer, isProductUrl, pickSearchDomains, type Retailer } from "@/lib/looks/retailers";
+import { detectRetailer, isProductUrl, pickSearchDomains, type Retailer } from "../looks/retailers.ts";
 import {
   localizeProductUrl,
   resolveRegion,
   shopServesRegion,
   urlMatchesRegion,
-} from "@/lib/looks/region.ts";
-import type { CatalogShop, SuggestedOffer, SuggestSearchConfig } from "./suggest-types";
-import { searchEngine } from "@/lib/providers/shop-search";
+} from "../looks/region.ts";
+import type { CatalogShop, SuggestedOffer, SuggestSearchConfig } from "./suggest-types.ts";
+import { searchEngineWithMeta } from "../providers/shop-search/index.ts";
+import {
+  normalizeRetailerDomain,
+  recordShopProbe,
+  type ShopTrigger,
+} from "./shop-telemetry.ts";
 
 const MAX_OFFERS = 4;
+
+export type SearchProbeOptions = {
+  trigger?: ShopTrigger;
+};
+
+type SearchRegionInfo = {
+  id: string;
+  name: string;
+  currency: string;
+  language: string;
+};
+
+/**
+ * Resolve search region, supporting `IN` (India) for canary & future IN shops
+ * even before `IN` is added to `packages/shared/src/region.ts`.
+ */
+export function resolveSearchRegion(country: string | undefined): SearchRegionInfo {
+  const code = (country ?? "DE").trim().toUpperCase();
+  if (code === "IN") {
+    return { id: "IN", name: "India", currency: "INR", language: "en" };
+  }
+  return resolveRegion(code);
+}
+
+/**
+ * Record search-stage shop probes:
+ * - For single-domain searches (e.g. canary or 1-shop config), record 1 probe for that `retailer_domain`.
+ * - For multi-domain searches, if offers resolved, record 1 probe per returned `retailer_domain`;
+ *   if 0 offers resolved, record 1 aggregate probe with `retailer_domain: "unknown"` so we capture
+ *   HTTP errors/429s/timeouts without falsely blaming a single uninvolved shop.
+ */
+export function recordSearchProbes(input: {
+  provider: string;
+  region: string;
+  domains: string[];
+  offers: SuggestedOffer[];
+  status?: number;
+  timedOut?: boolean;
+  error?: unknown;
+  durationMs: number;
+  trigger?: ShopTrigger;
+}): void {
+  const trigger: ShopTrigger = input.trigger ?? "user";
+  if (input.domains.length === 1) {
+    recordShopProbe({
+      retailerDomain: input.domains[0]!,
+      provider: input.provider,
+      region: input.region,
+      status: input.status,
+      timedOut: input.timedOut,
+      error: input.error,
+      resolvedProductPage: input.offers.length > 0,
+      trigger,
+      operation: "search",
+      resultCount: input.offers.length,
+      durationMs: input.durationMs,
+    });
+    return;
+  }
+
+  if (input.offers.length > 0) {
+    const countsByDomain = new Map<string, number>();
+    for (const offer of input.offers) {
+      const domain = normalizeRetailerDomain(offer.url) ?? "unknown";
+      countsByDomain.set(domain, (countsByDomain.get(domain) ?? 0) + 1);
+    }
+    for (const [domain, count] of countsByDomain) {
+      recordShopProbe({
+        retailerDomain: domain,
+        provider: input.provider,
+        region: input.region,
+        status: input.status,
+        timedOut: input.timedOut,
+        error: input.error,
+        resolvedProductPage: true,
+        trigger,
+        operation: "search",
+        resultCount: count,
+        durationMs: input.durationMs,
+      });
+    }
+    return;
+  }
+
+  recordShopProbe({
+    retailerDomain: "unknown",
+    provider: input.provider,
+    region: input.region,
+    status: input.status,
+    timedOut: input.timedOut,
+    error: input.error,
+    resolvedProductPage: false,
+    trigger,
+    operation: "search",
+    resultCount: 0,
+    durationMs: input.durationMs,
+  });
+}
 
 export async function duckDuckGoSearch(
   query: string,
   config: SuggestSearchConfig,
   shops: CatalogShop[],
+  options?: SearchProbeOptions,
 ): Promise<SuggestedOffer[]> {
-  const region = resolveRegion(config.country);
+  const region = resolveSearchRegion(config.country);
   const domains = pickSearchDomains(shops, region.id, 8);
   if (domains.length === 0) return [];
-  const hits = await searchEngine("duckduckgo", query, { id: region.id, name: region.name }, domains);
-  return uniqueOffers(
-    hits.map((hit) => hit.url),
+  const startMs = Date.now();
+  const outcome = await searchEngineWithMeta(
+    "duckduckgo",
+    query,
+    { id: region.id, name: region.name },
+    domains,
+  );
+  const offers = uniqueOffers(
+    outcome.hits.map((hit) => hit.url),
     shops,
     region.id,
   );
+  recordSearchProbes({
+    provider: "duckduckgo",
+    region: region.id,
+    domains,
+    offers,
+    status: outcome.status,
+    timedOut: outcome.timedOut,
+    error: outcome.error,
+    durationMs: Date.now() - startMs,
+    trigger: options?.trigger,
+  });
+  return offers;
 }
 
 export async function braveSearch(
   query: string,
   config: SuggestSearchConfig,
   shops: CatalogShop[],
+  options?: SearchProbeOptions,
 ): Promise<SuggestedOffer[]> {
   const key = config.braveApiKey.trim();
   if (!key) return [];
-  const region = resolveRegion(config.country);
+  const region = resolveSearchRegion(config.country);
   const domains = pickSearchDomains(shops, region.id, 8);
   if (domains.length === 0) return [];
-  const hits = await searchEngine(
+  const startMs = Date.now();
+  const outcome = await searchEngineWithMeta(
     "brave",
     query,
     { id: region.id, name: region.name },
@@ -44,29 +168,48 @@ export async function braveSearch(
     { braveApiKey: key },
   );
   const offers: SuggestedOffer[] = [];
-  for (const row of hits) {
-    const offer = urlToOffer(row.url, shops, {
-      title: row.title,
-      snippet: row.snippet,
-      imageUrl: row.imageUrl,
-    }, config.country);
+  for (const row of outcome.hits) {
+    const offer = urlToOffer(
+      row.url,
+      shops,
+      {
+        title: row.title,
+        snippet: row.snippet,
+        imageUrl: row.imageUrl,
+      },
+      config.country,
+    );
     if (offer) offers.push(offer);
   }
-  return offers.slice(0, MAX_OFFERS);
+  const sliced = offers.slice(0, MAX_OFFERS);
+  recordSearchProbes({
+    provider: "brave",
+    region: region.id,
+    domains,
+    offers: sliced,
+    status: outcome.status,
+    timedOut: outcome.timedOut,
+    error: outcome.error,
+    durationMs: Date.now() - startMs,
+    trigger: options?.trigger,
+  });
+  return sliced;
 }
 
 export async function googleSearch(
   query: string,
   config: SuggestSearchConfig,
   shops: CatalogShop[],
+  options?: SearchProbeOptions,
 ): Promise<SuggestedOffer[]> {
   const key = config.googleApiKey.trim();
   const cx = config.googleCx.trim();
   if (!key || !cx) return [];
-  const region = resolveRegion(config.country);
+  const region = resolveSearchRegion(config.country);
   const domains = pickSearchDomains(shops, region.id, 8);
   if (domains.length === 0) return [];
-  const hits = await searchEngine(
+  const startMs = Date.now();
+  const outcome = await searchEngineWithMeta(
     "google",
     query,
     { id: region.id, name: region.name },
@@ -74,15 +217,32 @@ export async function googleSearch(
     { googleApiKey: key, googleCx: cx },
   );
   const offers: SuggestedOffer[] = [];
-  for (const row of hits) {
-    const offer = urlToOffer(row.url, shops, {
-      title: row.title,
-      snippet: row.snippet,
-      imageUrl: row.imageUrl,
-    }, config.country);
+  for (const row of outcome.hits) {
+    const offer = urlToOffer(
+      row.url,
+      shops,
+      {
+        title: row.title,
+        snippet: row.snippet,
+        imageUrl: row.imageUrl,
+      },
+      config.country,
+    );
     if (offer) offers.push(offer);
   }
-  return offers.slice(0, MAX_OFFERS);
+  const sliced = offers.slice(0, MAX_OFFERS);
+  recordSearchProbes({
+    provider: "google",
+    region: region.id,
+    domains,
+    offers: sliced,
+    status: outcome.status,
+    timedOut: outcome.timedOut,
+    error: outcome.error,
+    durationMs: Date.now() - startMs,
+    trigger: options?.trigger,
+  });
+  return sliced;
 }
 
 export function uniqueOffers(urls: string[], shops: CatalogShop[], country: string): SuggestedOffer[] {
@@ -129,10 +289,15 @@ export function urlToOffer(
   const detected = detectRetailer(localized, catalog);
   if (!detected) return null;
   if (!shopServesRegion(detected.id, country)) return null;
-  const region = resolveRegion(country);
+  const region = resolveSearchRegion(country);
   const price = extra?.price?.replace(/[^0-9.,]/g, "") || priceFromText(`${extra?.title ?? ""} ${extra?.snippet ?? ""}`);
   const currency =
-    extra?.currency === "USD" || extra?.currency === "GBP" || extra?.currency === "CHF" || extra?.currency === "SEK" || extra?.currency === "PLN"
+    extra?.currency === "USD" ||
+    extra?.currency === "GBP" ||
+    extra?.currency === "CHF" ||
+    extra?.currency === "SEK" ||
+    extra?.currency === "PLN" ||
+    extra?.currency === "INR"
       ? extra.currency
       : region.currency;
   return {

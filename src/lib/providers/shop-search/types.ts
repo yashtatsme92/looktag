@@ -9,6 +9,13 @@ export type ShopHit = {
   imageUrl?: string;
 };
 
+export type ShopSearchOutcome = {
+  hits: ShopHit[];
+  status?: number;
+  timedOut?: boolean;
+  error?: unknown;
+};
+
 export interface ShopSearch {
   search(query: string, region: ShopRegion, domains: string[]): Promise<ShopHit[]>;
 }

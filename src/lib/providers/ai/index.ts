@@ -1,9 +1,29 @@
-import { describeImage as stubDescribe, searchProducts as stubSearch } from "./stub.ts";
-import type { AiProviderName, ProductSearchRequest, VisionResult } from "./types.ts";
-import { describeImage as xaiDescribe, readXaiApiKey, searchProducts as xaiSearch } from "./xai.ts";
+import {
+  describeImage as stubDescribe,
+  searchProducts as stubSearch,
+  searchProductsWithMeta as stubSearchWithMeta,
+} from "./stub.ts";
+import type {
+  AiProviderName,
+  ProductSearchOutcome,
+  ProductSearchRequest,
+  VisionResult,
+} from "./types.ts";
+import {
+  describeImage as xaiDescribe,
+  readXaiApiKey,
+  searchProducts as xaiSearch,
+  searchProductsWithMeta as xaiSearchWithMeta,
+} from "./xai.ts";
 import { unknownProvider } from "../unknown.ts";
 
-export type { AiProvider, AiProviderName, ProductSearchRequest, VisionResult } from "./types.ts";
+export type {
+  AiProvider,
+  AiProviderName,
+  ProductSearchOutcome,
+  ProductSearchRequest,
+  VisionResult,
+} from "./types.ts";
 export { readXaiApiKey } from "./xai.ts";
 
 type Env = { AI_PROVIDER?: string; XAI_API_KEY?: string };
@@ -39,4 +59,11 @@ export async function describeImage(
 export async function searchProducts(input: ProductSearchRequest): Promise<Response | null> {
   if (!xaiSelected(input.apiKey)) return stubSearch();
   return xaiSearch(input);
+}
+
+export async function searchProductsWithMeta(
+  input: ProductSearchRequest,
+): Promise<ProductSearchOutcome> {
+  if (!xaiSelected(input.apiKey)) return stubSearchWithMeta();
+  return xaiSearchWithMeta(input);
 }

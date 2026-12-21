@@ -1,10 +1,10 @@
-import { search as braveSearch } from "./brave.ts";
-import { search as duckDuckGoSearch } from "./duckduckgo.ts";
-import { search as googleSearch } from "./google-cse.ts";
-import type { ShopHit, ShopRegion, ShopSearchProviderName } from "./types.ts";
+import { search as braveSearch, searchWithMeta as braveSearchWithMeta } from "./brave.ts";
+import { search as duckDuckGoSearch, searchWithMeta as duckDuckGoSearchWithMeta } from "./duckduckgo.ts";
+import { search as googleSearch, searchWithMeta as googleSearchWithMeta } from "./google-cse.ts";
+import type { ShopHit, ShopRegion, ShopSearchOutcome, ShopSearchProviderName } from "./types.ts";
 import { unknownProvider } from "../unknown.ts";
 
-export type { ShopHit, ShopRegion, ShopSearch, ShopSearchProviderName } from "./types.ts";
+export type { ShopHit, ShopRegion, ShopSearch, ShopSearchOutcome, ShopSearchProviderName } from "./types.ts";
 
 type Env = {
   SHOP_SEARCH_PROVIDER?: string;
@@ -24,6 +24,21 @@ export function resolveShopSearchProvider(env: Env = process.env): ShopSearchPro
   if (named === "google-cse" || named === "google") return "google-cse";
   if (named === "duckduckgo") return "duckduckgo";
   unknownProvider("SHOP_SEARCH_PROVIDER", named, SHOP_SEARCH_PROVIDERS);
+}
+
+export async function searchEngineWithMeta(
+  engine: string,
+  query: string,
+  region: ShopRegion,
+  domains: string[],
+  keys: { braveApiKey?: string; googleApiKey?: string; googleCx?: string } = {},
+): Promise<ShopSearchOutcome> {
+  if (engine === "google" || engine === "google-cse") {
+    return googleSearchWithMeta(query, region, domains, keys.googleApiKey, keys.googleCx);
+  }
+  if (engine === "duckduckgo") return duckDuckGoSearchWithMeta(query, region, domains);
+  if (engine === "brave") return braveSearchWithMeta(query, region, domains, keys.braveApiKey);
+  unknownProvider("shop search engine", engine, ["brave", "google-cse", "duckduckgo"]);
 }
 
 export async function searchEngine(

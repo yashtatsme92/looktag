@@ -12,6 +12,13 @@ export type ProductSearchRequest = {
   signal?: AbortSignal;
 };
 
+export type ProductSearchOutcome = {
+  response: Response | null;
+  status?: number;
+  timedOut?: boolean;
+  error?: unknown;
+};
+
 export interface AiProvider {
   describeImage(apiKey: string, body: Record<string, unknown>): Promise<VisionResult>;
   searchProducts(input: ProductSearchRequest): Promise<Response | null>;
