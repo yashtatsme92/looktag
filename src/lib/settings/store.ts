@@ -4,6 +4,7 @@ import { getAppSettings, saveAppSettings } from "./api";
 import { DEFAULT_SETTINGS, NO_PROVIDERS, type AppSettings, type ProviderAvailability } from "./model";
 import { readStoredTheme } from "../design/themes";
 import { readStoredSplash } from "../pwa/splash";
+import { readHousesFromDocument, syncHousesAttribute } from "./houses-chrome";
 
 type SettingsState = AppSettings & {
   /** What the server can offer for each social method (from getAppSettings). */
@@ -15,10 +16,12 @@ type SettingsState = AppSettings & {
 
 function clientChromeSeed(): Partial<AppSettings> {
   if (typeof document === "undefined") return {};
-  return {
+  const seed: Partial<AppSettings> = {
     themeId: readStoredTheme(),
     splashId: readStoredSplash(),
   };
+  if (readHousesFromDocument() === false) seed.labelsEnabled = false;
+  return seed;
 }
 
 export const useSettingsStore = create<SettingsState>((set, get) => {
@@ -43,6 +46,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
           if (failSafe) window.clearTimeout(failSafe);
           if (id !== load) return;
           set({ ...settings, hydrated: true });
+          syncHousesAttribute(settings.labelsEnabled);
         })
         .catch(() => {
           if (failSafe) window.clearTimeout(failSafe);
@@ -53,9 +57,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
     save: (patch) => {
       load += 1;
       set((state) => ({ ...state, ...patch }));
+      if (typeof patch.labelsEnabled === "boolean") syncHousesAttribute(patch.labelsEnabled);
       const run = async () => {
         const saved = await saveAppSettings({ data: patch });
         set({ ...saved, hydrated: true });
+        syncHousesAttribute(saved.labelsEnabled);
         return saved;
       };
       const next = writes.then(run, run);
