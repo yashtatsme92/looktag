@@ -1,21 +1,21 @@
-import { isProductUrl, pickSearchDomains } from "@/lib/looks/retailers";
-import {
-  preferredHost,
-  resolveRegion,
-  shopServesRegion,
-} from "@/lib/looks/region.ts";
-import { enrichOfferImages } from "./product-image";
-import type { CatalogShop, SuggestedOffer, SuggestSearchConfig } from "./suggest-types";
-import { extractJson } from "./suggest-vision";
-import { searchProducts } from "@/lib/providers/ai";
+import { isProductUrl, pickSearchDomains } from "../looks/retailers.ts";
+import { preferredHost, shopServesRegion } from "../looks/region.ts";
+import { enrichOfferImages } from "./product-image.ts";
+import type { CatalogShop, SuggestedOffer, SuggestSearchConfig } from "./suggest-types.ts";
+import { extractJson } from "./suggest-vision.ts";
+import { searchProductsWithMeta } from "../providers/ai/index.ts";
 import {
   asOffer,
   braveSearch,
   duckDuckGoSearch,
   googleSearch,
+  recordSearchProbes,
   regionalizeOffers,
+  resolveSearchRegion,
   uniqueOffers,
-} from "./suggest-engines";
+  type SearchProbeOptions,
+} from "./suggest-engines.ts";
+import { isTimeoutError } from "./shop-telemetry.ts";
 
 const SEARCH_MODEL = "grok-4-fast-non-reasoning";
 const MAX_OFFERS = 4;
@@ -26,18 +26,20 @@ export async function searchOffers(
   query: string,
   config: SuggestSearchConfig,
   shops: CatalogShop[],
+  options?: SearchProbeOptions,
 ): Promise<SuggestedOffer[]> {
   const engine = config.engine;
   let offers: SuggestedOffer[] = [];
-  if (engine === "brave") offers = await braveSearch(query, config, shops);
-  else if (engine === "google") offers = await googleSearch(query, config, shops);
-  else if (engine === "duckduckgo") offers = await duckDuckGoSearch(query, config, shops);
-  else offers = await xaiProductSearch(apiKey, query, config, shops);
+  if (engine === "brave") offers = await braveSearch(query, config, shops, options);
+  else if (engine === "google") offers = await googleSearch(query, config, shops, options);
+  else if (engine === "duckduckgo") offers = await duckDuckGoSearch(query, config, shops, options);
+  else offers = await xaiProductSearch(apiKey, query, config, shops, options);
   if (offers.length === 0 && engine !== "duckduckgo") {
-    offers = await duckDuckGoSearch(query, config, shops);
+    offers = await duckDuckGoSearch(query, config, shops, options);
   }
   const localized = regionalizeOffers(offers, shops, config.country);
-  return enrichOfferImages(localized);
+  const region = resolveSearchRegion(config.country);
+  return enrichOfferImages(localized, { region: region.id, trigger: options?.trigger });
 }
 
 export async function xaiProductSearch(
@@ -45,9 +47,10 @@ export async function xaiProductSearch(
   query: string,
   config: SuggestSearchConfig,
   shops: CatalogShop[],
+  options?: SearchProbeOptions,
 ): Promise<SuggestedOffer[]> {
   if (!apiKey) return [];
-  const region = resolveRegion(config.country);
+  const region = resolveSearchRegion(config.country);
   const regionalShops = shops.filter((shop) => shopServesRegion(shop.id, region.id));
   const domains = pickSearchDomains(regionalShops, region.id);
   if (domains.length === 0) return [];
@@ -68,25 +71,36 @@ Rules:
 - url MUST be the ${region.name} item page (zalando.${region.id === "GB" ? "co.uk" : region.id.toLowerCase()}, zara.com/${region.id.toLowerCase()}/, cos.com/en-${region.id.toLowerCase()}/). Never a homepage, category, search, campaign, or another country's store.
 - imageUrl: the product still from that page (og:image). Empty string if unknown.`;
 
+  const startMs = Date.now();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, SEARCH_TIMEOUT_MS);
+  let status: number | undefined;
+  let caughtError: unknown;
+  let merged: SuggestedOffer[] = [];
+
   try {
-    const response = await searchProducts({
+    const outcome = await searchProductsWithMeta({
       apiKey,
       model: SEARCH_MODEL,
       prompt,
       domains,
       signal: controller.signal,
     });
-    if (!response) return [];
-    const found = await collectSearchUrls(response);
+    status = outcome.status;
+    if (outcome.timedOut) timedOut = true;
+    if (outcome.error) caughtError = outcome.error;
+    if (!outcome.response) return [];
+    const found = await collectSearchUrls(outcome.response);
     const fromJson: SuggestedOffer[] = [];
     for (const row of found.jsonOffers) {
       const offer = asOffer(row, shops, config.country);
       if (offer) fromJson.push(offer);
     }
     const fromUrls = uniqueOffers(found.urls, shops, config.country);
-    const merged: SuggestedOffer[] = [];
     const seen = new Set<string>();
     for (const offer of [...fromJson, ...fromUrls]) {
       if (seen.has(offer.url)) continue;
@@ -95,10 +109,23 @@ Rules:
       if (merged.length >= MAX_OFFERS) break;
     }
     return merged;
-  } catch {
+  } catch (error) {
+    caughtError = error;
+    if (isTimeoutError(error)) timedOut = true;
     return [];
   } finally {
     clearTimeout(timer);
+    recordSearchProbes({
+      provider: "xai",
+      region: region.id,
+      domains,
+      offers: merged,
+      status,
+      timedOut,
+      error: caughtError,
+      durationMs: Date.now() - startMs,
+      trigger: options?.trigger,
+    });
   }
 }
 

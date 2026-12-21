@@ -1,5 +1,5 @@
 import { COPY } from "../errors/copy.ts";
-import { describeImage } from "@/lib/providers/ai";
+import { describeImage } from "../providers/ai/index.ts";
 
 const MAX_ITEMS = 3;
 

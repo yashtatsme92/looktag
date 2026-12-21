@@ -1,6 +1,13 @@
 /** Pull a product still from a shop page so search rows are not blank. */
 
+import { isTimeoutError, recordShopProbe, type ShopTrigger } from "./shop-telemetry.ts";
+
 const FETCH_MS = 2_400;
+
+export type ProductImageProbeOptions = {
+  region?: string;
+  trigger?: ShopTrigger;
+};
 
 export function extractOgImage(html: string, pageUrl: string): string | undefined {
   const patterns = [
@@ -59,7 +66,16 @@ export function absolutize(raw: string | undefined, pageUrl: string): string | u
   }
 }
 
-export async function fetchProductImage(pageUrl: string): Promise<string | undefined> {
+export async function fetchProductImage(
+  pageUrl: string,
+  options?: ProductImageProbeOptions,
+): Promise<string | undefined> {
+  const startMs = Date.now();
+  let status: number | undefined;
+  let timedOut = false;
+  let caughtError: unknown;
+  let imageUrl: string | undefined;
+
   try {
     const response = await fetch(pageUrl, {
       signal: AbortSignal.timeout(FETCH_MS),
@@ -70,21 +86,40 @@ export async function fetchProductImage(pageUrl: string): Promise<string | undef
       },
       redirect: "follow",
     });
+    status = response.status;
     if (!response.ok) return undefined;
     const html = await response.text();
-    return extractOgImage(html.slice(0, 80_000), pageUrl);
-  } catch {
+    imageUrl = extractOgImage(html.slice(0, 80_000), pageUrl);
+    return imageUrl;
+  } catch (error) {
+    caughtError = error;
+    timedOut = isTimeoutError(error);
     return undefined;
+  } finally {
+    recordShopProbe({
+      retailerDomain: pageUrl,
+      provider: "direct",
+      region: options?.region ?? "unknown",
+      status,
+      timedOut,
+      error: caughtError,
+      resolvedProductPage: Boolean(imageUrl),
+      trigger: options?.trigger ?? "user",
+      operation: "link_parse",
+      resultCount: imageUrl ? 1 : 0,
+      durationMs: Date.now() - startMs,
+    });
   }
 }
 
 export async function enrichOfferImages<T extends { url: string; imageUrl?: string }>(
   offers: T[],
+  options?: ProductImageProbeOptions,
 ): Promise<T[]> {
   const missing = offers.filter((offer) => !offer.imageUrl);
   if (missing.length === 0) return offers;
   const found = await Promise.all(
-    missing.map(async (offer) => [offer.url, await fetchProductImage(offer.url)] as const),
+    missing.map(async (offer) => [offer.url, await fetchProductImage(offer.url, options)] as const),
   );
   const map = new Map(found.filter((row) => row[1]));
   if (map.size === 0) return offers;

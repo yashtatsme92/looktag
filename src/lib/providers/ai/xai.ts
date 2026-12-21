@@ -1,5 +1,5 @@
 import { COPY } from "../../errors/copy.ts";
-import type { ProductSearchRequest, VisionResult } from "./types";
+import type { ProductSearchOutcome, ProductSearchRequest, VisionResult } from "./types.ts";
 
 export const XAI_CHAT_URL = "https://api.x.ai/v1/chat/completions";
 export const XAI_RESPONSES_URL = "https://api.x.ai/v1/responses";
@@ -42,29 +42,47 @@ export async function describeImage(
   }
 }
 
+function isTimeout(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const name = "name" in error ? String((error as { name?: unknown }).name ?? "") : "";
+  return name === "TimeoutError" || name === "AbortError";
+}
+
+/** Live product search with HTTP status & error metadata. */
+export async function searchProductsWithMeta(
+  input: ProductSearchRequest,
+): Promise<ProductSearchOutcome> {
+  try {
+    const response = await fetch(XAI_RESPONSES_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${input.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: input.model,
+        stream: true,
+        max_tool_calls: 1,
+        include: ["web_search_call.action.sources"],
+        input: input.prompt,
+        tools: [
+          {
+            type: "web_search",
+            filters: { allowed_domains: input.domains },
+          },
+        ],
+      }),
+      signal: input.signal,
+    });
+    if (!response.ok) return { response: null, status: response.status };
+    return { response, status: response.status };
+  } catch (error) {
+    return { response: null, timedOut: isTimeout(error), error };
+  }
+}
+
 /** Live product search. Returns null when the vendor refuses the request. */
 export async function searchProducts(input: ProductSearchRequest): Promise<Response | null> {
-  const response = await fetch(XAI_RESPONSES_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${input.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: input.model,
-      stream: true,
-      max_tool_calls: 1,
-      include: ["web_search_call.action.sources"],
-      input: input.prompt,
-      tools: [
-        {
-          type: "web_search",
-          filters: { allowed_domains: input.domains },
-        },
-      ],
-    }),
-    signal: input.signal,
-  });
-  if (!response.ok) return null;
-  return response;
+  const outcome = await searchProductsWithMeta(input);
+  return outcome.response;
 }
