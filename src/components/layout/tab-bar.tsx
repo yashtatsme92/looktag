@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Building2, LayoutGrid, Plus, UserRound } from "lucide-react";
 import { APP_NAV, isYouPath, navItemActive } from "@/components/layout/app-nav";
-import { useSettingsStore } from "@/lib/settings/store";
+import { useHousesNavOn } from "@/components/layout/use-houses-nav";
 import { cn } from "@/lib/utils";
 
 const icons = {
@@ -12,7 +12,7 @@ const icons = {
 
 export function TabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const housesOn = useSettingsStore((s) => s.labelsEnabled);
+  const housesOn = useHousesNavOn();
   const youActive = isYouPath(pathname);
   const items = APP_NAV.filter((item) => item.id !== "houses" || housesOn);
 

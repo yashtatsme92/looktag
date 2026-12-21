@@ -269,4 +269,9 @@ const guestResult = spawnSync(process.execPath, [join(dir, "guest-shared-links.m
   stdio: "inherit",
   env: process.env,
 });
-process.exit(guestResult.status ?? 1);
+if (guestResult.status !== 0) process.exit(guestResult.status ?? 1);
+const housesNavResult = spawnSync(process.execPath, [join(dir, "houses-nav-flash.mjs"), ...process.argv.slice(2)], {
+  stdio: "inherit",
+  env: process.env,
+});
+process.exit(housesNavResult.status ?? 1);

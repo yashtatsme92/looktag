@@ -13,6 +13,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { AnalyticsBridge } from "@/lib/analytics/bridge";
 import { ConsentProvider } from "@/components/consent/consent-ui";
 import { readBootFromDocument, type ConsentBoot } from "@/lib/consent/client";
+import { housesDataAttr, readHousesFromDocument } from "@/lib/settings/houses-chrome";
 import { TelemetryProvider } from "@/lib/observability/client";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { BootSplash, StaticBootSplash } from "@/components/layout/boot-splash";
@@ -116,7 +117,7 @@ const fetchSessionUser = createServerFn({ method: "GET" }).handler(async () => {
 const fetchChrome = createServerFn({ method: "GET" }).handler(async () => {
   const { readSettings } = await import("@/lib/settings/store.server");
   const settings = await readSettings();
-  return { splashId: settings.splashId, themeId: settings.themeId };
+  return { splashId: settings.splashId, themeId: settings.themeId, labelsEnabled: settings.labelsEnabled };
 });
 
 const CONSENT_BOOT_FALLBACK: ConsentBoot = {
@@ -168,6 +169,7 @@ export const Route = createRootRoute({
         splashId: readStoredSplash(),
         themeId: readStoredTheme(),
         consentBoot: readBootFromDocument(),
+        labelsEnabled: readHousesFromDocument(),
       };
     }
     const sessionUser = await withTimeout(fetchSessionUser(), 2000, null);
@@ -175,6 +177,7 @@ export const Route = createRootRoute({
     const chrome = await withTimeout(fetchChrome(), 800, {
       splashId: DEFAULT_SPLASH,
       themeId: DEFAULT_THEME,
+      labelsEnabled: undefined as boolean | undefined,
     });
     const consentBoot = await withTimeout(fetchConsentBoot(), 800, CONSENT_BOOT_FALLBACK);
     return {
@@ -182,6 +185,7 @@ export const Route = createRootRoute({
       splashId: parseSplashId(chrome?.splashId),
       themeId: parseThemeId(chrome?.themeId),
       consentBoot: consentBoot ?? CONSENT_BOOT_FALLBACK,
+      labelsEnabled: typeof chrome?.labelsEnabled === "boolean" ? chrome.labelsEnabled : undefined,
     };
   },
   head: ({ match, matches }) => {
@@ -279,12 +283,14 @@ function RootDocument() {
   const ctx = Route.useRouteContext();
   const splashId = parseSplashId(ctx.splashId);
   const themeId = parseThemeId(ctx.themeId);
+  const housesAttr = housesDataAttr(ctx.labelsEnabled);
   return (
     <html
       lang="en"
       className="antialiased"
       data-splash={splashId}
       data-theme={themeId}
+      data-houses={housesAttr}
       data-lt-region={ctx.consentBoot?.region ?? "eu"}
       data-lt-gpc={ctx.consentBoot?.gpc ? "1" : "0"}
       suppressHydrationWarning
