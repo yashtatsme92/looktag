@@ -166,6 +166,7 @@ export async function braveSearch(
     { id: region.id, name: region.name },
     domains,
     { braveApiKey: key },
+    { trigger: options?.trigger },
   );
   const offers: SuggestedOffer[] = [];
   for (const row of outcome.hits) {
