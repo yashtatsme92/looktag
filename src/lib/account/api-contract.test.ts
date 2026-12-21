@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   GUEST_MERGE_LIMIT,
   accountApiErrorSchema,
+  deleteMeResponseSchema,
   deleteSaveResponseSchema,
   listFollowsResponseSchema,
   listSavesResponseSchema,
@@ -37,6 +38,7 @@ describe("account library contracts", () => {
       true,
     );
     assert.deepEqual(accountApiErrorSchema.parse({ error: "Unauthorized" }), { error: "Unauthorized" });
+    assert.equal(deleteMeResponseSchema.parse({ deleted: true }).deleted, true);
   });
 
   it("caps guest merge arrays and fills missing lists", () => {

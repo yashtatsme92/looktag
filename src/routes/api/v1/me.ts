@@ -25,6 +25,10 @@ export const Route = createFileRoute("/api/v1/me")({
         const needsUsername = !username && (await usernameOnboardingNeeded(sql, user.id));
         return json({ user, username, needsUsername }, 200);
       },
+      DELETE: async ({ request }) => {
+        const { handleDeleteMe } = await import("@/server/http/me-delete");
+        return handleDeleteMe(request);
+      },
     },
   },
 });

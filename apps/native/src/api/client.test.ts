@@ -244,4 +244,18 @@ describe("api client", () => {
     );
     await expect(client.deleteLook("look-coat")).rejects.toThrow("You can only delete your own looks.");
   });
+
+  it("deletes the signed-in account", async () => {
+    const fetchImpl = jest.fn(async () => jsonResponse({ deleted: true }));
+    const client = createApiClient({
+      baseUrl: "https://thelooktag.com",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      tokenStore: memoryStore("abc123"),
+    });
+    await expect(client.deleteAccount()).resolves.toEqual({ deleted: true });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://thelooktag.com/api/v1/me",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
 });

@@ -106,6 +106,7 @@ export function YouHome({ user, initialPane = "saved" }: { user: AppUser | null;
           <span className="you-privacy-state">{analyticsOn ? "Analytics on" : "Analytics off"} ›</span>
         </button>
         <a className="you-privacy-policy" href="/privacy">Privacy policy</a>
+        <a className="you-privacy-policy" href="/account-deletion">Delete account</a>
       </div>
 
       <AccountSheet

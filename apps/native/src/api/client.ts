@@ -1,6 +1,7 @@
 import {
   createLookRequestSchema,
   deleteLookResponseSchema,
+  deleteMeResponseSchema,
   deleteSaveResponseSchema,
   deleteHouseFollowResponseSchema,
   getHouseResponseSchema,
@@ -133,6 +134,8 @@ export function createApiClient(options: ApiClientOptions) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ username }),
       }),
+    /** Permanently delete the signed-in account. */
+    deleteAccount: () => request("/api/v1/me", deleteMeResponseSchema, { method: "DELETE" }),
   };
 }
 

@@ -15,7 +15,7 @@ export type UsernameGateState = {
 };
 
 /** Paths that stay reachable while the gate is up (legal pages, sign-out, the step itself). */
-export const USERNAME_GATE_OPEN_PATHS = ["/welcome", "/login", "/logout", "/privacy", "/terms", "/impressum", "/about"] as const;
+export const USERNAME_GATE_OPEN_PATHS = ["/welcome", "/login", "/logout", "/privacy", "/terms", "/impressum", "/about", "/account-deletion"] as const;
 
 export function usernameGateOpen(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";

@@ -25,6 +25,7 @@ A House is a fashion label. Its page lists the lines, and each line links to its
 - ${page("/rank")}: ranked creators
 - ${page("/about")}: about
 - ${page("/privacy")}: privacy
+- ${page("/account-deletion")}: delete your account
 - ${page("/terms")}: terms
 - ${page("/impressum")}: impressum
 

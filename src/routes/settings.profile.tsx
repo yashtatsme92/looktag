@@ -316,6 +316,14 @@ function CreatorPage() {
               {sessionAction === "signout" ? "Signing out…" : "Sign out"}
             </button>
           ) : null}
+          {authEnabled ? (
+            <Link
+              to="/account-deletion"
+              className="flex min-h-14 w-full items-center gap-3 border-t border-border px-4 text-left text-sm font-medium text-destructive"
+            >
+              Delete account
+            </Link>
+          ) : null}
         </div>
       ) : null}
       {signOutError ? (

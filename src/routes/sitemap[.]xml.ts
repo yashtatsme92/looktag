@@ -28,7 +28,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           span.setAttribute("looktag.sitemap.collections", collections.length);
           span.setAttribute("looktag.sitemap.styles", styles.length);
           span.setAttribute("looktag.share.anonymous", true);
-          const legal = ["/privacy", "/terms", "/impressum", "/about"];
+          const legal = ["/privacy", "/terms", "/impressum", "/about", "/account-deletion"];
           const urls = [
             urlEntry(absoluteUrl("/", origin), "daily"),
             urlEntry(absoluteUrl("/houses", origin), "daily"),
