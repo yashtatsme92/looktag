@@ -7,9 +7,11 @@ describe("ai provider", () => {
     assert.equal(resolveAiProvider({}), "stub");
     assert.equal(resolveAiProvider({ XAI_API_KEY: "present" }), "xai");
     assert.equal(resolveAiProvider({ AI_PROVIDER: "stub", XAI_API_KEY: "present" }), "stub");
+    assert.equal(resolveAiProvider({ AI_PROVIDER: "gemini", XAI_API_KEY: "present" }), "gemini");
+    assert.equal(resolveAiProvider({ GEMINI_API_KEY: "present" }), "stub");
     assert.throws(
       () => resolveAiProvider({ AI_PROVIDER: "grok" }),
-      /Unknown AI_PROVIDER "grok"\. Expected xai\|stub\./,
+      /Unknown AI_PROVIDER "grok"\. Expected xai\|gemini\|stub\./,
     );
     assert.equal(aiAvailable({}), false);
     assert.equal(aiAvailable({ XAI_API_KEY: "present" }), true);

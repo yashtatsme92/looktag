@@ -8,7 +8,7 @@ import {
   requireAiSearchUserId,
   type AiSearchKind,
 } from "./limits";
-import { aiAvailable, readXaiApiKey } from "@/lib/providers/ai";
+import { aiAvailable, readAiApiKey } from "@/lib/providers/ai";
 import { searchOffers } from "./suggest-search";
 import { clampPercent, identifyPin, readLookPhoto } from "./suggest-vision";
 import type { SuggestedPiece, SuggestSearchConfig } from "./suggest-types";
@@ -53,7 +53,7 @@ export const suggestPieces = createServerFn({ method: "POST" })
         span.setAttribute("looktag.search.engine", data.search.engine);
         span.setAttribute("looktag.search.country", (data.search.country || "DE").toUpperCase());
         span.setAttribute("looktag.search.user", userId);
-        const apiKey = readXaiApiKey();
+        const apiKey = readAiApiKey();
         if (!apiKey) return { ok: false as const, error: COPY.findUnavailable };
         const shops = data.search.retailers.filter((shop) => shop.domains.length > 0);
         if (shops.length === 0) {
@@ -108,7 +108,7 @@ export const suggestShops = createServerFn({ method: "POST" })
         span.setAttribute("looktag.search.engine", data.search.engine);
         span.setAttribute("looktag.search.country", (data.search.country || "DE").toUpperCase());
         span.setAttribute("looktag.search.user", userId);
-        const apiKey = readXaiApiKey();
+        const apiKey = readAiApiKey();
         const shops = data.search.retailers.filter((shop) => shop.domains.length > 0);
         if (shops.length === 0) {
           return { ok: false as const, error: COPY.shopsNotReady };
@@ -155,7 +155,7 @@ export const searchPin = createServerFn({ method: "POST" })
         span.setAttribute("looktag.search.engine", data.search.engine);
         span.setAttribute("looktag.search.country", (data.search.country || "DE").toUpperCase());
         span.setAttribute("looktag.search.user", userId);
-        const apiKey = readXaiApiKey();
+        const apiKey = readAiApiKey();
         const shops = data.search.retailers.filter((shop) => shop.domains.length > 0);
         if (shops.length === 0) {
           return { ok: false as const, error: COPY.shopsNotReady };
