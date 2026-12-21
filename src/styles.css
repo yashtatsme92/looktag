@@ -5090,6 +5090,15 @@ html[data-chrome="phone"] [data-pin-nudge],
   height: 72px;
 }
 
+html[data-houses="off"] .web-nav a[href="/houses"],
+html[data-houses="off"] .tab-bar li:has(a[href="/houses"]) {
+  display: none;
+}
+
+html[data-houses="off"] .tab-bar ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
 .tab-item {
   position: relative;
   display: flex;

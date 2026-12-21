@@ -1,6 +1,6 @@
 {
   "name": "app-builder-workspace",
-  "version": "2.5.100",
+  "version": "2.5.101",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -41,6 +41,7 @@
     "test:app": "node scripts/looktag-qa.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
     "test:e2e:splash": "node tests/e2e/splash-designs.mjs",
+    "test:e2e:houses-nav": "node tests/e2e/houses-nav-flash.mjs",
     "test:e2e:auth-methods": "node tests/e2e/auth-methods.mjs",
     "test:e2e:username": "node tests/e2e/username-signup.mjs",
     "test:e2e:claim": "node tests/e2e/claim.mjs && node tests/e2e/open-claim.mjs",

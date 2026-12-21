@@ -13,11 +13,22 @@ type SettingsState = AppSettings & {
   save: (patch: Partial<AppSettings>) => Promise<AppSettings>;
 };
 
+/** "off" means Houses is closed. "on" or a missing attribute keeps the default. */
+export function readHousesEnabledFromDocument(): boolean | undefined {
+  if (typeof document === "undefined") return undefined;
+  const value = document.documentElement.getAttribute("data-houses");
+  if (value === "off") return false;
+  if (value === "on") return true;
+  return undefined;
+}
+
 function clientChromeSeed(): Partial<AppSettings> {
   if (typeof document === "undefined") return {};
+  const houses = readHousesEnabledFromDocument();
   return {
     themeId: readStoredTheme(),
     splashId: readStoredSplash(),
+    ...(houses === false ? { labelsEnabled: false } : {}),
   };
 }
 

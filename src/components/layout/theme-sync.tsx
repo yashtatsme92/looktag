@@ -23,6 +23,7 @@ function applySplash(id: SplashId) {
 export function ThemeSync() {
   const themeId = useSettingsStore((s) => s.themeId);
   const splashId = useSettingsStore((s) => s.splashId);
+  const labelsEnabled = useSettingsStore((s) => s.labelsEnabled);
   const hydrated = useSettingsStore((s) => s.hydrated);
   const hydrate = useSettingsStore((s) => s.hydrate);
 
@@ -39,6 +40,11 @@ export function ThemeSync() {
     if (!hydrated) return;
     applySplash(splashId);
   }, [hydrated, splashId]);
+
+  useEffect(() => {
+    if (!hydrated || typeof document === "undefined") return;
+    document.documentElement.setAttribute("data-houses", labelsEnabled ? "on" : "off");
+  }, [hydrated, labelsEnabled]);
 
   return null;
 }

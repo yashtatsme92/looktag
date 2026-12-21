@@ -22,6 +22,7 @@ import { ViewportLock } from "@/components/layout/viewport-lock";
 import { BOOT_MAX_WAIT_MS, BOOT_ROUTE_READY_EVENT, BOOT_STATIC_FINISH_EVENT } from "@/lib/pwa/boot";
 import { parseThemeId, DEFAULT_THEME, readStoredTheme } from "@/lib/design/themes";
 import { withTimeout } from "@/lib/login-next";
+import { readHousesEnabledFromDocument } from "@/lib/settings/store";
 import { APP_VIEWPORT } from "@/lib/pwa/viewport";
 import {
   DEFAULT_SPLASH,
@@ -113,10 +114,21 @@ const fetchSessionUser = createServerFn({ method: "GET" }).handler(async () => {
   return u ? { id: u.id, email: u.email } : null;
 });
 
-const fetchChrome = createServerFn({ method: "GET" }).handler(async () => {
+type ChromeBoot = {
+  splashId: string;
+  themeId: string;
+  /** Missing when the settings read timed out. Do not guess. */
+  labelsEnabled?: boolean;
+};
+
+const fetchChrome = createServerFn({ method: "GET" }).handler(async (): Promise<ChromeBoot> => {
   const { readSettings } = await import("@/lib/settings/store.server");
   const settings = await readSettings();
-  return { splashId: settings.splashId, themeId: settings.themeId };
+  return {
+    splashId: settings.splashId,
+    themeId: settings.themeId,
+    labelsEnabled: settings.labelsEnabled,
+  };
 });
 
 const CONSENT_BOOT_FALLBACK: ConsentBoot = {
@@ -168,11 +180,12 @@ export const Route = createRootRoute({
         splashId: readStoredSplash(),
         themeId: readStoredTheme(),
         consentBoot: readBootFromDocument(),
+        labelsEnabled: readHousesEnabledFromDocument(),
       };
     }
     const sessionUser = await withTimeout(fetchSessionUser(), 2000, null);
     sessionCache = sessionUser ?? null;
-    const chrome = await withTimeout(fetchChrome(), 800, {
+    const chrome = await withTimeout<ChromeBoot>(fetchChrome(), 800, {
       splashId: DEFAULT_SPLASH,
       themeId: DEFAULT_THEME,
     });
@@ -182,6 +195,7 @@ export const Route = createRootRoute({
       splashId: parseSplashId(chrome?.splashId),
       themeId: parseThemeId(chrome?.themeId),
       consentBoot: consentBoot ?? CONSENT_BOOT_FALLBACK,
+      labelsEnabled: typeof chrome?.labelsEnabled === "boolean" ? chrome.labelsEnabled : undefined,
     };
   },
   head: ({ match, matches }) => {
@@ -279,12 +293,15 @@ function RootDocument() {
   const ctx = Route.useRouteContext();
   const splashId = parseSplashId(ctx.splashId);
   const themeId = parseThemeId(ctx.themeId);
+  const houses =
+    ctx.labelsEnabled === false ? "off" : ctx.labelsEnabled === true ? "on" : undefined;
   return (
     <html
       lang="en"
       className="antialiased"
       data-splash={splashId}
       data-theme={themeId}
+      data-houses={houses}
       data-lt-region={ctx.consentBoot?.region ?? "eu"}
       data-lt-gpc={ctx.consentBoot?.gpc ? "1" : "0"}
       suppressHydrationWarning

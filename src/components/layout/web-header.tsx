@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { APP_NAV, isYouPath, navItemActive } from "@/components/layout/app-nav";
+import { useHousesNavOn } from "@/components/layout/use-houses-nav";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
 
 function initials(name: string): string {
@@ -13,7 +13,7 @@ function initials(name: string): string {
 
 export function WebHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const housesOn = useSettingsStore((s) => s.labelsEnabled);
+  const housesOn = useHousesNavOn();
   const youActive = isYouPath(pathname);
   const { user } = useCurrentUserState();
   const signedIn = Boolean(user && !user.isDevFallback);
