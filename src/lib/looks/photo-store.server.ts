@@ -4,8 +4,9 @@ import sharp from "sharp";
 import { storage } from "../providers/storage/index.ts";
 import type { ObjectStorage } from "../providers/storage/types.ts";
 import { encodeLookVariants } from "./image-encode.server.ts";
-import { contentHash, lookPhotoPrefix } from "./image-keys.ts";
+import { contentHash, galleryPhotoPrefix, lookPhotoPrefix } from "./image-keys.ts";
 import { centeredCrop, type CropRect } from "./crop.ts";
+import { parseGalleryJson } from "./gallery.ts";
 import {
   LOOK_IMAGE_CACHE_CONTROL,
   fallbackImageSrc,
@@ -32,11 +33,23 @@ export async function deleteStoredLookImages(stored: StoredLookImages | null, st
   }
 }
 
+/** Cover variants plus every gallery slide. Missing rows are a no-op. */
+export async function deleteLookPhotoSet(
+  variantsJson: string | null,
+  galleryJson?: string | null,
+  store: ObjectStorage = storage(),
+): Promise<void> {
+  await deleteStoredLookImages(parseStoredLookImages(variantsJson), store);
+  for (const slide of parseGalleryJson(galleryJson)) {
+    await deleteStoredLookImages(slide.variants, store);
+  }
+}
+
 export async function storeLookPhoto(
   lookId: string,
   bytes: Uint8Array,
   store: ObjectStorage = storage(),
-  options?: { avif?: boolean; crop?: CropRect },
+  options?: { avif?: boolean; crop?: CropRect; slideId?: string },
 ): Promise<{ imageSrc: string; images: LookImages; stored: StoredLookImages }> {
   const metadata = await sharp(bytes, { failOn: "none" }).metadata();
   const swapsDimensions = metadata.orientation !== undefined && [5, 6, 7, 8].includes(metadata.orientation);
@@ -44,7 +57,10 @@ export async function storeLookPhoto(
   const height = swapsDimensions ? (metadata.width ?? 0) : (metadata.height ?? 0);
   const crop = options?.crop ?? centeredCrop(width, height);
   const hash = contentHash(bytes, crop);
-  const prefix = lookPhotoPrefix(lookId, hash);
+  if (options?.slideId && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(options.slideId)) {
+    throw new PublicError("Invalid photo.");
+  }
+  const prefix = options?.slideId ? galleryPhotoPrefix(lookId, options.slideId, hash) : lookPhotoPrefix(lookId, hash);
   const encoded = await encodeLookVariants(bytes, { ...options, crop });
   const sourceFormat =
     metadata.format === "png" || metadata.format === "webp"
@@ -81,7 +97,7 @@ export async function persistDataUrlPhoto(
   dataUrl: string,
   previousRaw: string | null,
   store: ObjectStorage = storage(),
-  options?: { avif?: boolean; crop?: CropRect },
+  options?: { avif?: boolean; crop?: CropRect; slideId?: string },
 ): Promise<{ imageSrc: string; images: LookImages; variantsJson: string; crop: CropRect }> {
   const bytes = decodeDataImage(dataUrl);
   const metadata = await sharp(bytes, { failOn: "none" }).metadata();

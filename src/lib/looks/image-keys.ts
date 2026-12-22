@@ -17,3 +17,12 @@ export function lookPhotoPrefix(lookId: string, hash: string): string {
   const idHash = createHash("sha256").update(`looktag-look:${lookId}`).digest("hex").slice(0, 16);
   return `looks/${idHash}/${hash.slice(0, 32)}`;
 }
+
+/**
+ * Extra slides sit beside the cover prefix, never under it, so a cover
+ * replace cannot orphan or collide with detail shots. `slideId` is the
+ * stable gallery id.
+ */
+export function galleryPhotoPrefix(lookId: string, slideId: string, hash: string): string {
+  return `${lookPhotoPrefix(lookId, hash)}/g/${slideId}`;
+}

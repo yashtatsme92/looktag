@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Camera, ChevronLeft, ImagePlus, Plus, ScanSearch, X } from "lucide-react";
 import { LookCanvas } from "@/components/looks/look-canvas";
+import { PhotoStrip } from "@/components/looks/photo-strip";
+import type { DraftPhoto } from "@/lib/looks/gallery-client";
 import { CropStage } from "@/components/looks/crop-stage";
 import { StyleLinkField } from "@/components/labels/style-pin-note";
 import { PieceThumb } from "@/components/looks/piece-thumb";
@@ -70,6 +72,12 @@ type PhoneCreateProps = {
   onFiles: (files: FileList | null) => void | Promise<void>;
   onCamera: () => void;
   onLibrary: () => void;
+  extras?: DraftPhoto[];
+  extraProgress?: Record<string, number | null | undefined>;
+  onExtraFiles?: (files: FileList | null) => void;
+  onRemoveExtra?: (key: string) => void;
+  onMoveExtra?: (from: number, to: number) => void;
+  onSetCover?: (key: string, pins: "move" | "clear") => void;
 };
 
 export function PhoneCreate(props: PhoneCreateProps) {
@@ -424,6 +432,12 @@ function DetailsStep({
   onEditCrop,
   titleError,
   onTitleErrorClear,
+  extras,
+  extraProgress,
+  onExtraFiles,
+  onRemoveExtra,
+  onMoveExtra,
+  onSetCover,
 }: PhoneCreateProps) {
   const hasTitle = look.title.trim().length > 0;
   return (
@@ -491,6 +505,18 @@ function DetailsStep({
         <button type="button" className="create-btn-ghost create-details-crop" onClick={onEditCrop}>
           Edit crop
         </button>
+        {onExtraFiles && extras && onRemoveExtra && onMoveExtra && onSetCover ? (
+          <PhotoStrip
+            cover={{ imageSrc: look.imageSrc }}
+            extras={extras}
+            progress={extraProgress}
+            pinCount={look.tags.length}
+            onAdd={onExtraFiles}
+            onRemove={onRemoveExtra}
+            onMove={onMoveExtra}
+            onSetCover={onSetCover}
+          />
+        ) : null}
         <div className="create-paper-dock create-details-dock" data-kb-dock>
           <button
             type="button"

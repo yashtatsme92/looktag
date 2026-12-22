@@ -193,4 +193,37 @@ describe("claims-owner: owned looks, publish, and unpublish", () => {
       await vite.close();
     }
   });
+
+  it("keeps gallery_json when a claim moves the look to its owner", async () => {
+    const { pg, sql } = await openDb();
+    try {
+      await seedUser(sql, "user-a", "alice", "Alice");
+      const gallery = JSON.stringify([{ id: "back", imageSrc: "/looks/back.jpg", variants: null }]);
+      await sql`
+        insert into looks (
+          id, user_id, title, caption, creator_name, image_src, moods_json, tags_json,
+          pin_count, compared_count, retailer_count, published, created_at, updated_at, gallery_json
+        ) values (
+          ${"claim-look"}, ${"claim-placeholder"}, ${"Claimed coat"}, ${""}, ${"alice"},
+          ${"/looks/cover.jpg"}, ${"[]"}, ${"[]"},
+          ${0}, ${0}, ${0}, ${false}, ${1}, ${1}, ${gallery}
+        )
+      `;
+      await sql`
+        insert into look_claims (id, look_id, token_hash, target_email, target_handle, expires_at)
+        values (${"claim-1"}, ${"claim-look"}, ${"hash-1"}, ${"alice@example.com"}, ${"alice"}, ${new Date(Date.now() + 86_400_000).toISOString()})
+      `;
+      const result = await sql<{ look_claim_complete: string }>`
+        select look_claim_complete(${"hash-1"}, ${"user-a"}, ${"Alice"}, ${null}, ${true}, ${null})
+      `;
+      assert.equal(result[0]?.look_claim_complete, "ok");
+      const rows = await sql<{ user_id: string; gallery_json: string }>`
+        select user_id, gallery_json from looks where id = ${"claim-look"}
+      `;
+      assert.equal(rows[0]?.user_id, "user-a");
+      assert.equal(rows[0]?.gallery_json, gallery);
+    } finally {
+      await pg.close();
+    }
+  });
 });

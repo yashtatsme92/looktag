@@ -123,7 +123,7 @@ export async function replaceLookImage(
 ): Promise<Look> {
   const rows = await sql<LookRow>`
     select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-           created_at, updated_at, collection_id, crop_json
+           created_at, updated_at, collection_id, crop_json, gallery_json
     from looks
     where id = ${id}
     limit 1
@@ -138,15 +138,14 @@ export async function replaceLookImage(
 /** Delete a look the caller owns. Missing is 404, someone else's look is 403. */
 export async function deleteOwnedLook(sql: Sql, userId: string, id: string): Promise<{ id: string }> {
   return withSpan("looktag.looks.delete", async () => {
-    const rows = await sql<{ user_id: string; image_variants_json: string | null }>`
-      select user_id, image_variants_json from looks where id = ${id} limit 1
+    const rows = await sql<{ user_id: string; image_variants_json: string | null; gallery_json: string | null }>`
+      select user_id, image_variants_json, gallery_json from looks where id = ${id} limit 1
     `;
     const row = rows[0];
     if (!row) throw new PublicError("Not found", { status: 404 });
     if (row.user_id !== userId) throw new PublicError("You can only delete your own looks.", { status: 403 });
-    const { deleteStoredLookImages } = await import("../../lib/looks/photo-store.server");
-    const { parseStoredLookImages: parseImages } = await import("../../lib/looks/image-variants");
-    await deleteStoredLookImages(parseImages(row.image_variants_json));
+    const { deleteLookPhotoSet } = await import("../../lib/looks/photo-store.server");
+    await deleteLookPhotoSet(row.image_variants_json, row.gallery_json);
     await sql`delete from looks where id = ${id} and user_id = ${userId}`;
     return { id };
   });

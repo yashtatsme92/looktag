@@ -31,6 +31,20 @@ describe("shared contracts", () => {
       updatedAt: 1,
       tags: [],
     }));
+    const withGallery = lookResponseSchema.parse({
+      ...look,
+      gallery: [
+        { id: "slide-2", imageSrc: "/looks/sunday-coat.webp" },
+      ],
+    });
+    assert.equal(withGallery.gallery?.length, 1);
+    assert.equal(
+      lookResponseSchema.safeParse({
+        ...look,
+        gallery: Array.from({ length: 6 }, (_, index) => ({ id: `s${index}`, imageSrc: "/x.webp" })),
+      }).success,
+      false,
+    );
     const saves = listSavesResponseSchema.parse({
       saves: [{ lookId: "seed-sunday-coat", createdAt: "2026-01-01T00:00:00.000Z" }],
     });

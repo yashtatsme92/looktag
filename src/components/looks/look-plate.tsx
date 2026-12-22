@@ -10,7 +10,7 @@ import { AccountSheet } from "@/components/home/account-sheet";
 import { FollowButton } from "@/components/home/follow-button";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
-import { LookCanvas } from "@/components/looks/look-canvas";
+import { LookGallery } from "@/components/looks/look-gallery";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
@@ -413,16 +413,13 @@ export function LookPlate({
       onKeyDown={onPlateKeyDown}
       onPointerDown={onPlatePointerDown}
     >
-      <LookCanvas
-        imageSrc={look.imageSrc}
-        title={look.title}
-        tags={look.tags}
-        crop={look.crop}
-        baked={Boolean(look.images?.original)}
-        images={look.images}
+      <LookGallery
+        look={look}
+        frame="plate"
         sizes="(min-width: 768px) 50vw, 100vw"
         selectedId={selectedId}
         onSelect={selectPin}
+        onStepPin={stepSpotlight}
         onHiddenPieces={() => openShopSheet(false)}
         fit="cover"
         className="look-plate-canvas"

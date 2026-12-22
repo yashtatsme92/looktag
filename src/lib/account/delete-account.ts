@@ -1,6 +1,6 @@
 import type { Sql } from "@/lib/providers/db/types";
 
-export type AccountPhotoRow = { image_variants_json: string | null };
+export type AccountPhotoRow = { image_variants_json: string | null; gallery_json: string | null };
 
 /**
  * Remove one signed-in account and the personal rows that belong to it.
@@ -32,6 +32,6 @@ export async function deleteUserAccount(
 
 export async function listAccountPhotos(sql: Sql, userId: string): Promise<AccountPhotoRow[]> {
   return sql<AccountPhotoRow>`
-    select image_variants_json from looks where user_id = ${userId}
+    select image_variants_json, gallery_json from looks where user_id = ${userId}
   `;
 }

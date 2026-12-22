@@ -8,6 +8,7 @@ import {
   lookResponseSchema,
   looksApiErrorSchema,
   uploadLookImageRequestSchema,
+  putLookGalleryRequestSchema,
 } from "@/lib/looks/api-contract";
 import type { Look } from "@/lib/looks/types";
 
@@ -118,6 +119,30 @@ export async function handleUploadLookImage(request: Request, id: string) {
     return lookJson(look);
   } catch (error) {
     return failed(error, "[api/v1/looks] upload failed");
+  }
+}
+
+export async function handlePutLookGallery(request: Request, id: string) {
+  const user = await authedUser(request);
+  if (!isUser(user)) return user;
+  const idParsed = lookIdSchema.safeParse(id);
+  if (!idParsed.success) return json(errorBody("Bad request"), 400);
+  const parsed = putLookGalleryRequestSchema.safeParse(await readJson(request));
+  if (!parsed.success) return json(errorBody("Bad request"), 400);
+  try {
+    const [{ getSql }, { replaceLookGallery }, { userFromRequest }, { isAdminSessionUser }] = await Promise.all([
+      import("@/lib/db"),
+      import("@/server/services/look-gallery"),
+      import("@/lib/auth/request-user.server"),
+      import("@/lib/admin/guard.server"),
+    ]);
+    const session = await userFromRequest(request);
+    const look = await replaceLookGallery(await getSql(), user.userId, idParsed.data, parsed.data, {
+      isAdmin: await isAdminSessionUser(session),
+    });
+    return lookJson(look);
+  } catch (error) {
+    return failed(error, "[api/v1/looks] gallery failed");
   }
 }
 

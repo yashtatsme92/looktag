@@ -1,4 +1,5 @@
 import type { CropRect } from "./crop";
+import type { LookGallerySlide } from "./gallery";
 import type { LookImages } from "./image-variants";
 
 export const EDITORIAL_USER_ID = "editorial";
@@ -50,6 +51,8 @@ export type Look = {
   moods?: string[];
   collectionId?: string;
   creditText?: string;
+  /** Slides 2–6. Absent on a one-photo look. */
+  gallery?: LookGallerySlide[];
 };
 
 export function emptyLook(partial?: Partial<Look>): Look {

@@ -18,6 +18,7 @@ import {
 import { userMessage } from "@/lib/errors/user-message";
 import { compressLookPhoto } from "@/lib/looks/compress-photo";
 import { validateLookImage } from "@/lib/looks/image";
+import { PhotoStrip } from "@/components/looks/photo-strip";
 import { MOODS } from "@/lib/looks/moods";
 import { emptyTag, type ProductTag } from "@/lib/looks/types";
 
@@ -44,9 +45,8 @@ export const Route = createFileRoute("/admin_/claims")({
 function ClaimsPage() {
   const initialClaims = Route.useLoaderData();
   const [claims, setClaims] = useState(initialClaims);
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoUrl, setPhotoUrl] = useState("");
-  const [photoProgress, setPhotoProgress] = useState<number | null>(null);
+  const [shots, setShots] = useState<Array<{ key: string; file: File; url: string }>>([]);
+  const [shotProgress, setShotProgress] = useState<Record<string, number | null>>({});
   const photoRequest = useRef(0);
   const [title, setTitle] = useState("");
   const [caption, setCaption] = useState("");
@@ -67,33 +67,57 @@ function ClaimsPage() {
 
   useEffect(() => () => { photoRequest.current += 1; }, []);
 
+  async function fileToShot(file: File, key: string) {
+    validateLookImage(file);
+    const imageSrc = await compressLookPhoto(file, (progress) => {
+      setShotProgress((current) => ({ ...current, [key]: progress }));
+    });
+    const blob = await (await fetch(imageSrc)).blob();
+    return { key, file: new File([blob], "claim-photo.jpg", { type: "image/jpeg" }), url: imageSrc };
+  }
+
   async function pickPhoto(file: File | undefined, input: HTMLInputElement) {
     const request = ++photoRequest.current;
-    setPhoto(null);
-    setPhotoUrl("");
+    setShots([]);
     setPieces([]);
     setSelected(null);
     setError("");
-    if (!file) {
-      setPhotoProgress(null);
-      return;
-    }
-    setPhotoProgress(0);
+    if (!file) return;
+    const key = crypto.randomUUID();
+    setShotProgress({ [key]: 0 });
     try {
-      validateLookImage(file);
-      const imageSrc = await compressLookPhoto(file, (progress) => {
-        if (photoRequest.current === request) setPhotoProgress(progress);
-      });
-      const blob = await (await fetch(imageSrc)).blob();
+      const shot = await fileToShot(file, key);
       if (photoRequest.current !== request) return;
-      setPhoto(new File([blob], "claim-photo.jpg", { type: "image/jpeg" }));
-      setPhotoUrl(imageSrc);
+      setShots([shot]);
     } catch (failure) {
       if (photoRequest.current !== request) return;
       input.value = "";
       setError(userMessage(failure, "Could not process that photo. Try another image."));
     } finally {
-      if (photoRequest.current === request) setPhotoProgress(null);
+      if (photoRequest.current === request) setShotProgress({});
+    }
+  }
+
+  async function addExtraPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    const room = 6 - shots.length;
+    if (room <= 0) {
+      setError("A look can have 6 photos.");
+      return;
+    }
+    const chosen = Array.from(files).slice(0, room);
+    if (files.length > room) setError("A look can have 6 photos.");
+    for (const file of chosen) {
+      const key = crypto.randomUUID();
+      setShotProgress((current) => ({ ...current, [key]: 0 }));
+      try {
+        const shot = await fileToShot(file, key);
+        setShots((current) => (current.length >= 6 ? current : [...current, shot]));
+      } catch (failure) {
+        setError(userMessage(failure, "Could not process that photo. Try another image."));
+      } finally {
+        setShotProgress((current) => ({ ...current, [key]: null }));
+      }
     }
   }
 
@@ -132,7 +156,7 @@ function ClaimsPage() {
   function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!photo || !pieces.length) {
+    if (!shots[0] || !pieces.length) {
       setError("Choose a photo and add at least one pin.");
       return;
     }
@@ -142,14 +166,14 @@ function ClaimsPage() {
     }
     void run(async () => {
       const data = new FormData();
-      data.set("photo", photo);
+      data.set("photo", shots[0]!.file);
+      for (const extra of shots.slice(1)) data.append("gallery", extra.file);
       data.set("input", JSON.stringify({ title, caption, handle, ...(openClaim ? { open: true } : { email }), sourceUrl, credit, consentNote, moods, pieces }));
       const result = await createAdminClaim({ data });
       setClaimUrl(result.claimUrl);
       setMessage("Claim created. Copy the link now; it will not be shown again.");
       form.reset();
-      setPhoto(null);
-      setPhotoUrl("");
+      setShots([]);
       setTitle("");
       setCaption("");
       setHandle("");
@@ -195,14 +219,41 @@ function ClaimsPage() {
           <Input type="file" accept="image/*" required onChange={(event) =>
             void pickPhoto(event.currentTarget.files?.[0], event.currentTarget)} />
         </label>
-        {photoProgress !== null ? <p role="status" className="text-sm">Processing photo… {photoProgress}%</p> : null}
-        {photoUrl ? (
-          <div className="max-w-md">
-            <p className="mb-2 text-sm text-muted-foreground">Tap the photo to add a pin; drag a pin to move it.</p>
-            <LookCanvas imageSrc={photoUrl} title={title || "Claim photo"} tags={pieces} editable
+        {Object.values(shotProgress).some((value) => value != null) ? <p role="status" className="text-sm">Processing photo…</p> : null}
+        {shots[0] ? (
+          <div className="max-w-3xl">
+            <p className="mb-2 text-sm text-muted-foreground">Tap the cover to add a pin; drag a pin to move it. Extra photos are unpinned.</p>
+            <LookCanvas imageSrc={shots[0].url} title={title || "Claim photo"} tags={pieces} editable
               selectedId={selected} onSelect={setSelected} onAddTag={addPin}
               onMoveTag={(id, x, y) => updatePin(id, { x, y })} />
             <Button className="mt-2" type="button" variant="outline" onClick={() => addPin()}>Add pin</Button>
+            <PhotoStrip
+              cover={{ imageSrc: shots[0].url }}
+              extras={shots.slice(1).map((shot) => ({ key: shot.key, imageSrc: shot.url }))}
+              progress={shotProgress}
+              pinCount={pieces.length}
+              onAdd={(files) => void addExtraPhotos(files)}
+              onRemove={(key) => setShots((current) => current.filter((shot) => shot.key !== key))}
+              onMove={(from, to) => setShots((current) => {
+                const extras = current.slice(1);
+                const next = extras.slice();
+                const [item] = next.splice(from, 1);
+                if (!item) return current;
+                next.splice(to, 0, item);
+                return [current[0]!, ...next];
+              })}
+              onSetCover={(key, pins) => {
+                setShots((current) => {
+                  const index = current.findIndex((shot) => shot.key === key);
+                  if (index <= 0) return current;
+                  const next = current.slice();
+                  const [promoted] = next.splice(index, 1);
+                  if (!promoted) return current;
+                  return [promoted, ...next];
+                });
+                if (pins === "clear") setPieces([]);
+              }}
+            />
           </div>
         ) : null}
         {pieces.map((piece, index) => (
@@ -263,7 +314,7 @@ function ClaimsPage() {
         <label className="block space-y-1 text-sm">Source post URL<Input required type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Photo credit<Input value={credit} onChange={(event) => setCredit(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Consent note<Textarea value={consentNote} onChange={(event) => setConsentNote(event.target.value)} /></label>
-        <Button type="submit" disabled={busy || photoProgress !== null || Boolean(claimUrl)}>Create claim</Button>
+        <Button type="submit" disabled={busy || Object.values(shotProgress).some((value) => typeof value === "number") || Boolean(claimUrl)}>Create claim</Button>
         {claimUrl ? <p className="text-sm text-muted-foreground">Copy and dismiss the current link before creating another claim.</p> : null}
         </fieldset>
       </form>

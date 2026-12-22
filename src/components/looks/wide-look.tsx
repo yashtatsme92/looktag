@@ -9,7 +9,7 @@ import { ChevronLeft, Radio, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
-import { LookCanvas } from "@/components/looks/look-canvas";
+import { LookGallery } from "@/components/looks/look-gallery";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { authEnabled } from "@/lib/auth/client";
@@ -60,6 +60,7 @@ export function WideLook({
   const savedIds = useSavedLookIds();
   const saved = savedIds.includes(look.id);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [slide, setSlide] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -110,6 +111,14 @@ export function WideLook({
     });
     const piece = look.tags.find((tag) => tag.id === id);
     trackPieceTap(look, piece);
+  }
+
+  function stepSpotlight(direction: 1 | -1) {
+    if (look.tags.length < 2 || !selectedId) return;
+    const at = look.tags.findIndex((tag) => tag.id === selectedId);
+    if (at < 0) return;
+    const next = (at + direction + look.tags.length) % look.tags.length;
+    setSelectedId(look.tags[next]!.id);
   }
 
   function startEcho() {
@@ -227,22 +236,18 @@ export function WideLook({
           <ConsentLookStrip />
         </div>
         <div className="wide-split">
-          <div className="wide-plate">
-            <LookCanvas
-              imageSrc={look.imageSrc}
-              title={look.title}
-              tags={look.tags}
-              crop={look.crop}
-              baked={Boolean(look.images?.original)}
-              images={look.images}
-              sizes="(min-width: 1024px) 40vw, 50vw"
-              selectedId={selectedId}
-              onSelect={selectPin}
-              onHiddenPieces={() => openShopSheet()}
-              fit="cover"
-              className="wide-plate-canvas"
-            />
-          </div>
+          <LookGallery
+            look={look}
+            frame="wide"
+            sizes="(min-width: 1024px) 40vw, 50vw"
+            selectedId={selectedId}
+            onSelect={selectPin}
+            onStepPin={stepSpotlight}
+            onSlide={setSlide}
+            onHiddenPieces={() => openShopSheet()}
+            fit="cover"
+            className="wide-plate-canvas"
+          />
           <aside className="wide-panel" aria-label="Shop">
             <div className="wide-panel-hd">
               {look.creditText ? <p className="text-xs text-muted-foreground">{look.creditText}</p> : null}
@@ -324,6 +329,7 @@ export function WideLook({
                 <h2>Shop this look</h2>
                 <span>{pieceLine(look) || "No pieces"}</span>
               </div>
+              {slide > 0 ? <p className="look-gallery-note">Pins are on the cover.</p> : null}
               {shopLoad.phase === "error" ? (
                 <p className="wide-prt">No close match yet</p>
               ) : shopLoad.phase === "skeleton" ? (

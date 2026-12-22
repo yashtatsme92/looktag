@@ -40,11 +40,10 @@ async function withTransaction<T>(work: (sql: Sql) => Promise<T>): Promise<T> {
 async function deleteStoredPhotos(userId: string): Promise<void> {
   const sql = await getSql();
   const photos = await listAccountPhotos(sql, userId);
-  if (!photos.some((row) => row.image_variants_json)) return;
-  const { deleteStoredLookImages } = await import("@/lib/looks/photo-store.server");
-  const { parseStoredLookImages } = await import("@/lib/looks/image-variants");
+  if (!photos.some((row) => row.image_variants_json || row.gallery_json)) return;
+  const { deleteLookPhotoSet } = await import("@/lib/looks/photo-store.server");
   for (const row of photos) {
-    await deleteStoredLookImages(parseStoredLookImages(row.image_variants_json));
+    await deleteLookPhotoSet(row.image_variants_json, row.gallery_json);
   }
 }
 

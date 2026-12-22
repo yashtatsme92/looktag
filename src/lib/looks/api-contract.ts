@@ -16,9 +16,11 @@ export {
   listLooksResponseSchema,
   lookIdSchema,
   lookImagesSchema,
+  lookGallerySlideSchema,
   lookResponseSchema,
   looksApiErrorSchema,
   looksListIsPaged,
   looksPageLimit,
+  putLookGalleryRequestSchema,
   uploadLookImageRequestSchema,
 } from "@looktag/shared/looks-api";

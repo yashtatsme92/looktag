@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { randomUUID } from "node:crypto";
 import { PublicError } from "@/lib/errors/public-error";
 import { dbSource, getPgPool, getPglite } from "@/lib/db";
 import type { Sql } from "@/lib/providers/db/types";
@@ -55,28 +56,15 @@ export async function createAdminClaimFromForm(form: FormData) {
   }
   const file = form.get("photo");
   if (!(file instanceof File)) throw new PublicError("Choose a photo (JPG, PNG, or WebP).");
-  try {
-    validateLookImage(file);
-  } catch (error) {
-    throw new PublicError(error instanceof Error ? error.message : "Invalid photo.");
+  const extras = form.getAll("gallery").filter((item): item is File => item instanceof File);
+  if (extras.length > 5) throw new PublicError("A look can have 6 photos.");
+  const prepared = [];
+  for (const item of [file, ...extras]) {
+    prepared.push(await prepareClaimPhoto(item));
   }
-  if (!/^image\/(?:jpeg|jpg|png|webp)$/i.test(file.type)) {
-    throw new PublicError("Use a JPEG, PNG, or WebP photo.");
-  }
-  // Match the normal look upload's data URL size and decoder checks.
-  if (Math.ceil(file.size / 3) * 4 + file.type.length + 13 > 4_000_000) {
-    throw new PublicError("That photo is too large.");
-  }
-  const encoded = Buffer.from(await file.arrayBuffer()).toString("base64");
-  const imageSrc = `data:${file.type};base64,${encoded}`;
-  if (!uploadLookImageRequestSchema.safeParse({ imageSrc }).success) throw new PublicError("Invalid photo.");
-  const bytes = decodeDataImage(imageSrc);
-  try {
-    const metadata = await sharp(bytes, { failOn: "none" }).metadata();
-    if (!["jpeg", "png", "webp"].includes(metadata.format ?? "")) throw new Error();
-  } catch {
-    throw new PublicError("Use a JPEG, PNG, or WebP photo.");
-  }
+  const [hero, ...galleryFiles] = prepared;
+  if (!hero) throw new PublicError("Choose a photo (JPG, PNG, or WebP).");
+  const gallery = galleryFiles.map((bytes) => ({ id: randomUUID(), bytes }));
   adminClaimUrl("", process.env.APP_URL);
   const store = storage();
   const written: string[] = [];
@@ -91,9 +79,9 @@ export async function createAdminClaimFromForm(form: FormData) {
     publicUrl: (key) => store.publicUrl(key),
   };
   try {
-    const created = await transaction((sql) => createClaim(sql, { ...input, photo: bytes }, {
-      storePhoto: async (lookId, photo) => {
-        const saved = await storeLookPhoto(lookId, photo, trackedStore);
+    const created = await transaction((sql) => createClaim(sql, { ...input, photo: hero, gallery }, {
+      storePhoto: async (lookId, photo, slideId) => {
+        const saved = await storeLookPhoto(lookId, photo, trackedStore, slideId ? { slideId } : undefined);
         return { imageSrc: saved.imageSrc, variantsJson: JSON.stringify(saved.stored) };
       },
     }));
@@ -105,4 +93,29 @@ export async function createAdminClaimFromForm(form: FormData) {
     }
     throw new PublicError("Unable to create this claim. Check the details and try again.");
   }
+}
+
+async function prepareClaimPhoto(file: File): Promise<Uint8Array> {
+  try {
+    validateLookImage(file);
+  } catch (error) {
+    throw new PublicError(error instanceof Error ? error.message : "Invalid photo.");
+  }
+  if (!/^image\/(?:jpeg|jpg|png|webp)$/i.test(file.type)) {
+    throw new PublicError("Use a JPEG, PNG, or WebP photo.");
+  }
+  if (Math.ceil(file.size / 3) * 4 + file.type.length + 13 > 4_000_000) {
+    throw new PublicError("That photo is too large.");
+  }
+  const encoded = Buffer.from(await file.arrayBuffer()).toString("base64");
+  const imageSrc = `data:${file.type};base64,${encoded}`;
+  if (!uploadLookImageRequestSchema.safeParse({ imageSrc }).success) throw new PublicError("Invalid photo.");
+  const bytes = decodeDataImage(imageSrc);
+  try {
+    const metadata = await sharp(bytes, { failOn: "none" }).metadata();
+    if (!["jpeg", "png", "webp"].includes(metadata.format ?? "")) throw new Error();
+  } catch {
+    throw new PublicError("Use a JPEG, PNG, or WebP photo.");
+  }
+  return bytes;
 }

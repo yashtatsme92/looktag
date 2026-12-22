@@ -98,8 +98,9 @@ async function execute(command, options, sql, services) {
   if (command === "cleanup") {
     const result = await admin.cleanupClaims(sql, {
       apply: options.apply === true,
-      deletePhotos: async (raw) => {
-        await photos.deleteStoredLookImages(variants.parseStoredLookImages(raw), store);
+      deletePhotos: async (raw, gallery) => {
+        const { deleteLookPhotoSet } = photos;
+        await deleteLookPhotoSet(raw, gallery ?? null, store);
       },
     });
     console.log(JSON.stringify(result, null, 2));
