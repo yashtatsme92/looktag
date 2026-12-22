@@ -1,6 +1,6 @@
 {
   "name": "app-builder-workspace",
-  "version": "2.5.105",
+  "version": "2.5.106",
   "private": true,
   "sideEffects": false,
   "type": "module",
