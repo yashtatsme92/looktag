@@ -150,6 +150,23 @@ try {
     await view.waitForFunction(() => document.querySelector(".web-nav-avatar"));
   }
 
+  async function slideShows(view, label) {
+    await view.locator(`.look-gallery-slide[data-active="true"][aria-label="${label}"]`).waitFor();
+    await view.waitForFunction((wanted) => {
+      const track = document.querySelector(".look-gallery-track");
+      const slide = document.querySelector(`.look-gallery-slide[aria-label="${wanted}"]`);
+      if (!(track instanceof HTMLElement) || !(slide instanceof HTMLElement)) return false;
+      const tr = track.getBoundingClientRect();
+      const sr = slide.getBoundingClientRect();
+      if (tr.width < 8 || sr.width < 8) return false;
+      if (Math.abs(slide.offsetLeft - track.scrollLeft) > 2) return false;
+      const overlap = Math.min(tr.right, sr.right) - Math.max(tr.left, sr.left);
+      if (overlap / tr.width <= 0.95) return false;
+      const img = slide.querySelector("img");
+      return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+    }, label);
+  }
+
   async function shootLook(width, reduced = false) {
     const ctx = await contextFor(width, reduced);
     const cookies = await session.cookies();
@@ -159,10 +176,17 @@ try {
     await view.goto(`${base}/looks/${look.id}`, { waitUntil: "domcontentloaded" });
     await clientReady(view);
     await view.locator(".look-gallery").waitFor();
+    await slideShows(view, "Photo 1 of 4");
     const label = reduced ? `${width}-reduce` : String(width);
     await view.screenshot({ path: join(shotDir, `look-${label}-slide1.png`) });
     const activePins = () => view.locator('.look-gallery-slide[data-active="true"] .tag-pin').count();
     assert.ok(await activePins() > 0, `pins on slide 1 at ${width}`);
+    if (width >= 768) {
+      await view.getByText("1 pin", { exact: true }).waitFor();
+      const shop = view.locator(".wide-prow .wide-btn-primary").first();
+      const background = await shop.evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.notEqual(background, "rgba(0, 0, 0, 0)", `shop filled at ${width}`);
+    }
     if (width < 768) {
       await view.locator(".look-gallery-track").evaluate((el) => {
         el.style.scrollSnapType = "none";
@@ -174,7 +198,7 @@ try {
       await next.evaluate((button) => button.click());
       await next.evaluate((button) => button.click());
     }
-    await view.locator('.look-gallery-slide[data-active="true"][aria-label="Photo 3 of 4"]').waitFor();
+    await slideShows(view, "Photo 3 of 4");
     assert.equal(await activePins(), 0, `no pins on slide 3 at ${width}`);
     await view.getByRole("button", { name: /^Shop/ }).first().waitFor();
     await view.screenshot({ path: join(shotDir, `look-${label}-slide3.png`) });
@@ -192,6 +216,20 @@ try {
   assert.equal(await singlePage.locator(".look-gallery").count(), 0);
   for (const width of widths) {
     await singlePage.setViewportSize({ width, height: heightFor(width) });
+    if (width >= 768) {
+      await singlePage.waitForFunction(
+        (chrome) =>
+          document.documentElement.getAttribute("data-chrome") === chrome &&
+          Boolean(document.querySelector(".wide-look .wide-plate")),
+        width >= 1024 ? "desktop" : "tablet",
+      );
+    } else {
+      await singlePage.waitForFunction(
+        () =>
+          document.documentElement.getAttribute("data-chrome") === "phone" &&
+          Boolean(document.querySelector(".look-plate")),
+      );
+    }
     await singlePage.screenshot({ path: join(shotDir, `look-single-${width}.png`) });
   }
   await single.close();
@@ -219,11 +257,18 @@ try {
   await createPage.locator("#create-title").fill("Gallery create");
   await createPage.getByLabel("Add photo").setInputFiles(extraFiles);
   await createPage.getByText("4 of 6").waitFor();
+  const viewport = createPage.viewportSize();
+  for (const target of [createPage.locator(".photo-strip-tile").nth(3), createPage.locator(".photo-strip-add")]) {
+    const box = await target.boundingBox();
+    assert.ok(box, "photo strip tile");
+    assert.ok(box.x >= -1 && box.x + box.width <= (viewport?.width ?? 390) + 1, `strip clipped at ${box.x}+${box.width}`);
+  }
   await createPage.screenshot({ path: join(shotDir, "create-photos-390.png") });
   await createPage.getByRole("button", { name: "Set as cover" }).first().click();
+  await createPage.getByRole("dialog", { name: "Pins are placed on your current cover." }).waitFor();
+  await createPage.screenshot({ path: join(shotDir, "hero-swap-390.png") });
   await createPage.getByRole("button", { name: "Move pins" }).click();
   await createPage.getByText("Pin pieces").waitFor();
-  await createPage.screenshot({ path: join(shotDir, "hero-swap-390.png") });
   await createPage.setViewportSize({ width: 1440, height: 900 });
   await createPage.getByRole("button", { name: "Done" }).click();
   await createPage.getByText("4 of 6").waitFor();
@@ -266,6 +311,7 @@ try {
   await adminPage.getByLabel("Creator handle").fill(`gallery${stamp}`);
   await adminPage.getByRole("checkbox", { name: /Open claim/ }).check();
   await adminPage.getByLabel("Source post URL").fill("https://www.example.com/post");
+  await adminPage.locator(".photo-strip").scrollIntoViewIfNeeded();
   await adminPage.screenshot({ path: join(shotDir, "admin-claims-photos-1440.png") });
   await adminPage.getByRole("button", { name: "Create claim" }).click();
   await adminPage.locator("#claim-link").waitFor();
@@ -273,8 +319,21 @@ try {
   const preview = await contextFor(390);
   const previewPage = await preview.newPage();
   await previewPage.goto(claimUrl, { waitUntil: "domcontentloaded" });
-  await previewPage.locator(".look-gallery").waitFor();
-  await previewPage.getByText("1 / 4").waitFor();
+  await previewPage.waitForFunction(() => {
+    const html = document.documentElement;
+    if (html.classList.contains("route-pending")) return false;
+    if (!html.classList.contains("boot-done")) return false;
+    const img = document.querySelector(".look-gallery img");
+    if (!(img instanceof HTMLImageElement) || !img.complete || img.naturalWidth === 0) return false;
+    let node = img;
+    while (node) {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) < 0.5) return false;
+      node = node.parentElement;
+    }
+    const rect = img.getBoundingClientRect();
+    return rect.width > 200 && rect.height > 200 && rect.top < window.innerHeight && rect.bottom > 80;
+  });
   await previewPage.screenshot({ path: join(shotDir, "preview-390.png") });
   await preview.close();
   await admin.close();

@@ -71,18 +71,26 @@ export async function replaceLookGallery(
     requested.push({ id: slide.id });
   }
   const look = parseLook(row);
-  const assembled = assembleGallery({
-    current,
-    requested,
-    hero: {
-      imageSrc: row.image_src,
-      variants: parseStoredLookImages(row.image_variants_json),
-      crop: look.crop,
-    },
-    heroSlideId: body.heroSlideId,
-    pins: body.pins,
-    pinCount: look.tags.length,
-  });
+  let assembled;
+  try {
+    assembled = assembleGallery({
+      current,
+      requested,
+      hero: {
+        imageSrc: row.image_src,
+        variants: parseStoredLookImages(row.image_variants_json),
+        crop: look.crop,
+      },
+      heroSlideId: body.heroSlideId,
+      pins: body.pins,
+      pinCount: look.tags.length,
+    });
+  } catch (error) {
+    for (const slide of requested) {
+      if (slide.stored?.variants) await deleteStoredLookImages(slide.stored.variants, store);
+    }
+    throw error;
+  }
   const tags = assembled.clearPins ? [] : look.tags;
   const stats = lookStats({ ...look, tags });
   const now = Date.now();

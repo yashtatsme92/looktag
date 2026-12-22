@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -66,6 +66,20 @@ async function jpeg(color: { r: number; g: number; b: number }) {
   return `data:image/jpeg;base64,${bytes.toString("base64")}`;
 }
 
+async function walk(dir: string): Promise<string[]> {
+  const found: string[] = [];
+  async function visit(current: string, prefix: string) {
+    const entries = await readdir(current, { withFileTypes: true });
+    for (const entry of entries) {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) await visit(path.join(current, entry.name), rel);
+      else if (!entry.name.endsWith(".type") && !entry.name.endsWith(".cache")) found.push(rel);
+    }
+  }
+  await visit(dir, "");
+  return found.sort();
+}
+
 describe("replaceLookGallery", () => {
   it("adds, reorders, removes, and swaps the cover without re-encoding", async () => {
     const vite = await viteServer();
@@ -109,6 +123,12 @@ describe("replaceLookGallery", () => {
       assert.equal(JSON.stringify(swapped.images ?? {}), keysBefore);
       assert.equal(swapped.gallery?.[0]?.images, undefined);
       assert.notEqual(swapped.imageSrc, "/cover.jpg");
+      const before = await walk(root);
+      await assert.rejects(
+        () => gallery.replaceLookGallery(sql, "user-1", "look-1", { slides: [{ imageSrc: second }, { id: "missing-slide" }] }, { store }),
+        /not on this look/,
+      );
+      assert.deepEqual(await walk(root), before);
     } finally {
       await pg.close();
       await vite.close();
