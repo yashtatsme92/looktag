@@ -132,7 +132,7 @@ export function toGeminiGenerateBody(body: Record<string, unknown>): Record<stri
 
   const hasImage = contents.some((entry) => entry.parts.some((part) => "inlineData" in part));
   if (hasImage) {
-    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
     if (generationConfig.responseMimeType === "application/json" && body.singlePiece !== true) {
       generationConfig.responseSchema = PIECES_RESPONSE_SCHEMA;
     }

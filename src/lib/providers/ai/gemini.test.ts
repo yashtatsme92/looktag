@@ -74,7 +74,7 @@ describe("toGeminiGenerateBody", () => {
     assert.deepEqual(payload.generationConfig, {
       maxOutputTokens: 900,
       responseMimeType: "application/json",
-      thinkingConfig: { thinkingBudget: 0 },
+      thinkingConfig: { thinkingLevel: "MINIMAL" },
       responseSchema: PIECES_RESPONSE_SCHEMA,
     });
     const contents = payload.contents as { parts: unknown[] }[];
@@ -100,7 +100,7 @@ describe("toGeminiGenerateBody", () => {
   it("turns thinking off for a single-pin describe without forcing the pieces schema", () => {
     const payload = toGeminiGenerateBody({ ...visionBody, singlePiece: true });
     const config = payload.generationConfig as Record<string, unknown>;
-    assert.deepEqual(config.thinkingConfig, { thinkingBudget: 0 });
+    assert.deepEqual(config.thinkingConfig, { thinkingLevel: "MINIMAL" });
     assert.equal(config.responseMimeType, "application/json");
     assert.equal("responseSchema" in config, false);
   });
