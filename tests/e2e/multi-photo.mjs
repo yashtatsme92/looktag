@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { createServer as createVite } from "vite";
-import { chromium } from "playwright";
+import { chromium, devices, webkit } from "playwright";
 import sharp from "sharp";
 
 process.env.DB_PROVIDER = "pglite";
@@ -56,10 +56,13 @@ try {
   browser = await chromium.launch({ headless: true });
 
   async function contextFor(width, reduced = false) {
+    const phone = width < 768;
     const context = await browser.newContext({
       viewport: { width, height: heightFor(width) },
       reducedMotion: reduced ? "reduce" : "no-preference",
       locale: "en-GB",
+      hasTouch: phone,
+      isMobile: phone,
     });
     await context.addCookies([
       { name: "lt_consent", value: "denied", url: base },
@@ -146,8 +149,199 @@ try {
   console.log("gallery", look.gallery?.length, look.error);
   assert.equal(look.gallery.length, 3);
 
+  const extrasSix = [
+    ...extras,
+    await jpegData({ r: 90, g: 70, b: 20 }),
+    await jpegData({ r: 30, g: 50, b: 90 }),
+  ];
+  const createdSix = await page.evaluate(async ({ cover }) => {
+    const response = await fetch("/api/v1/looks", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        title: "Six photo coat",
+        imageSrc: cover,
+        tags: [{
+          id: "pin-coat-six",
+          x: 40,
+          y: 40,
+          name: "Coat",
+          brand: "Atelier",
+          price: "",
+          currency: "EUR",
+          url: "https://www.example.com/coat",
+          retailerId: "example",
+        }],
+      }),
+    });
+    return response.json();
+  }, { cover });
+  assert.equal(createdSix.error, undefined, JSON.stringify(createdSix));
+  let lookSix = createdSix;
+  for (const imageSrc of extrasSix) {
+    const slides = (lookSix.gallery ?? []).map((slide) => ({ id: slide.id }));
+    slides.push({ imageSrc });
+    lookSix = await page.evaluate(async ({ id, slides }) => {
+      const response = await fetch(`/api/v1/looks/${id}/gallery`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slides }),
+      });
+      return response.json();
+    }, { id: lookSix.id, slides });
+    assert.equal(lookSix.error, undefined, JSON.stringify(lookSix));
+  }
+  assert.equal(lookSix.gallery.length, 5);
+
   async function clientReady(view) {
     await view.waitForFunction(() => document.querySelector(".web-nav-avatar"));
+  }
+
+  async function galleryReady(view) {
+    await view.waitForFunction(() => document.documentElement.classList.contains("boot-done") && document.documentElement.classList.contains("boot-react") && !document.documentElement.classList.contains("route-pending"));
+    await view.locator(".look-gallery-track").waitFor();
+    await view.waitForFunction(() => {
+      const track = document.querySelector(".look-gallery-track");
+      const img = document.querySelector(".look-gallery img");
+      return track instanceof HTMLElement && track.clientWidth > 8 && img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+    });
+  }
+
+  async function currentSlide(view) {
+    return view.evaluate(() => {
+      const track = document.querySelector(".look-gallery-track");
+      const active = document.querySelector('.look-gallery-slide[data-active="true"]');
+      const label = active?.getAttribute("aria-label") || "";
+      const match = /Photo (\d+) of (\d+)/.exec(label);
+      return {
+        index: match ? Number(match[1]) - 1 : -1,
+        count: match ? Number(match[2]) : 0,
+        scrollLeft: track instanceof HTMLElement ? track.scrollLeft : -1,
+        width: track instanceof HTMLElement ? track.clientWidth : 0,
+        label,
+      };
+    });
+  }
+
+  async function instrumentTrack(view) {
+    await view.evaluate(() => {
+      const track = document.querySelector(".look-gallery-track");
+      if (!(track instanceof HTMLElement)) throw new Error("missing gallery track");
+      const state = {
+        calls: [],
+        touching: false,
+        gesture: false,
+        touchStartAt: 0,
+        scrollEndAt: 0,
+        samples: [],
+      };
+      window.__galleryScroll = state;
+      const original = track.scrollTo.bind(track);
+      track.scrollTo = (...args) => {
+        const left = typeof args[0] === "object" && args[0] ? args[0].left : args[1] ?? args[0];
+        state.calls.push({ at: performance.now(), duringGesture: state.gesture, left, scrollLeft: track.scrollLeft });
+        return original(...args);
+      };
+      const markStart = () => {
+        state.touching = true;
+        state.gesture = true;
+        state.touchStartAt = performance.now();
+        state.scrollEndAt = 0;
+      };
+      const markRelease = () => {
+        state.touching = false;
+      };
+      track.addEventListener("touchstart", markStart, { passive: true });
+      track.addEventListener("pointerdown", markStart, { passive: true });
+      track.addEventListener("touchend", markRelease, { passive: true });
+      track.addEventListener("pointerup", markRelease, { passive: true });
+      track.addEventListener("touchcancel", markRelease, { passive: true });
+      track.addEventListener("pointercancel", markRelease, { passive: true });
+      track.addEventListener("scroll", () => {
+        state.samples.push({ at: performance.now(), left: track.scrollLeft });
+      }, { passive: true });
+      track.addEventListener("scrollend", () => {
+        if (!state.touching) {
+          state.gesture = false;
+          state.scrollEndAt = performance.now();
+        }
+      });
+    });
+  }
+
+  async function waitForScrollEnd(view) {
+    await view.waitForFunction(() => {
+      const state = window.__galleryScroll;
+      const track = document.querySelector(".look-gallery-track");
+      if (!(track instanceof HTMLElement)) return false;
+      if (state?.scrollEndAt) return true;
+      return Math.abs(track.scrollLeft - Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)) * track.clientWidth) <= 2;
+    }, null, { timeout: 4000 }).catch(() => {});
+    await view.waitForTimeout(80);
+  }
+
+  async function cdpSwipe(view, { fraction, kind }) {
+    const box = await view.locator(".look-gallery-track").boundingBox();
+    assert.ok(box, "gallery track box");
+    const y = Math.round(box.y + box.height * 0.55);
+    const startX = Math.round(box.x + box.width * 0.82);
+    const distance = Math.round(box.width * fraction);
+    const endX = startX - distance;
+    const steps = kind === "flick" ? 4 : kind === "short" ? 10 : 16;
+    const pause = kind === "flick" ? 8 : kind === "short" ? 18 : 28;
+    const client = await view.context().newCDPSession(view);
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: startX, y, id: 1 }],
+    });
+    for (let step = 1; step <= steps; step += 1) {
+      const x = Math.round(startX + (endX - startX) * (step / steps));
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y, id: 1 }],
+      });
+      await view.waitForTimeout(pause);
+    }
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await client.detach();
+  }
+
+  async function swipeGallery(view, spec) {
+    const before = await currentSlide(view);
+    await cdpSwipe(view, spec);
+    await waitForScrollEnd(view);
+    const after = await currentSlide(view);
+    return { before, after };
+  }
+
+  async function assertSwipeAdvancesAtMostOne(view, spec, label) {
+    await instrumentTrack(view);
+    const before = await currentSlide(view);
+    await view.evaluate(() => {
+      const state = window.__galleryScroll;
+      state.calls = [];
+      state.samples = [];
+      state.scrollEndAt = 0;
+    });
+    await cdpSwipe(view, spec);
+    await waitForScrollEnd(view);
+    const after = await currentSlide(view);
+    const probe = await view.evaluate(() => window.__galleryScroll);
+    const startAt = probe.touchStartAt || 0;
+    const endAt = probe.scrollEndAt || Number.POSITIVE_INFINITY;
+    const during = (probe.calls || []).filter((call) => call.at >= startAt && call.at <= endAt + 1);
+    assert.equal(during.length, 0, `${label}: scrollTo during swipe ${JSON.stringify(during)}`);
+    const delta = after.index - before.index;
+    assert.ok(delta >= 0 && delta <= 1, `${label}: moved ${delta} slides (${before.label} -> ${after.label})`);
+    assert.ok(Math.abs(after.scrollLeft - after.index * after.width) <= 3, `${label}: settled at ${after.scrollLeft}, expected ${after.index * after.width}`);
+    const maxLeft = Math.max(before.scrollLeft, ...(probe.samples || []).map((sample) => sample.left), after.scrollLeft);
+    assert.ok(maxLeft <= (before.index + 1) * before.width + 8, `${label}: bounced or overshot to ${maxLeft}`);
+    return after;
   }
 
   async function slideShows(view, label) {
@@ -188,11 +382,8 @@ try {
       assert.notEqual(background, "rgba(0, 0, 0, 0)", `shop filled at ${width}`);
     }
     if (width < 768) {
-      await view.locator(".look-gallery-track").evaluate((el) => {
-        el.style.scrollSnapType = "none";
-        el.scrollLeft = el.clientWidth * 2;
-        el.dispatchEvent(new Event("scroll", { bubbles: true }));
-      });
+      await swipeGallery(view, { kind: "slow", fraction: 0.7 });
+      await swipeGallery(view, { kind: "slow", fraction: 0.7 });
     } else {
       const next = view.getByRole("button", { name: "Next photo" });
       await next.evaluate((button) => button.click());
@@ -335,8 +526,217 @@ try {
     return rect.width > 200 && rect.height > 200 && rect.top < window.innerHeight && rect.bottom > 80;
   });
   await previewPage.screenshot({ path: join(shotDir, "preview-390.png") });
+  const previewFourUrl = claimUrl;
+
+  const extraSixFiles = [
+    ...claimFiles,
+    await jpegFile("e4", { r: 90, g: 70, b: 20 }),
+    await jpegFile("e5", { r: 30, g: 50, b: 90 }),
+  ];
+  await adminPage.goto(`${base}/admin/claims`, { waitUntil: "domcontentloaded" });
+  await clientReady(adminPage);
+  await adminPage.getByLabel("Photo", { exact: true }).setInputFiles(extraSixFiles[0]);
+  await adminPage.getByText("Cover", { exact: true }).waitFor();
+  await adminPage.getByLabel("Add photo").setInputFiles(extraSixFiles.slice(1));
+  await adminPage.getByText("6 of 6").waitFor();
+  await adminPage.getByRole("button", { name: "Add pin" }).click();
+  await adminPage.getByLabel("Piece name").fill("Coat");
+  await adminPage.getByLabel("Product URL").fill("https://www.example.com/coat");
+  await adminPage.getByLabel("Title").fill(`Gallery claim six ${stamp}`);
+  await adminPage.getByLabel("Creator handle").fill(`gallery${stamp}`);
+  await adminPage.getByRole("checkbox", { name: /Open claim/ }).check();
+  await adminPage.getByLabel("Source post URL").fill("https://www.example.com/post");
+  await adminPage.getByRole("button", { name: "Create claim" }).click();
+  await adminPage.locator("#claim-link").waitFor();
+  const previewSixUrl = await adminPage.locator("#claim-link").inputValue();
   await preview.close();
   await admin.close();
+
+  async function openPhone(url) {
+    const context = await contextFor(390);
+    if (url.includes("/looks/")) await context.addCookies(await session.cookies());
+    const view = await context.newPage();
+    view.setDefaultTimeout(20_000);
+    await view.goto(url, { waitUntil: "domcontentloaded" });
+    if (url.includes("/looks/")) await clientReady(view);
+    await galleryReady(view);
+    await view.locator(".look-gallery").waitFor();
+    return { context, view };
+  }
+
+  async function reopenPhone(view, url) {
+    await view.goto(url, { waitUntil: "domcontentloaded" });
+    if (url.includes("/looks/")) await clientReady(view);
+    await galleryReady(view);
+    await view.locator(".look-gallery").waitFor();
+  }
+
+  async function assertFraming(view, label) {
+    const frame = await view.evaluate(() => {
+      const img = document.querySelector(".look-gallery-img, .look-gallery-slide img, .look-plate-canvas img, .look-gallery canvas");
+      const slide = document.querySelector(".look-gallery-slide, .look-plate-canvas, .wide-plate-canvas");
+      const target = img instanceof HTMLElement ? img : slide;
+      if (!(target instanceof HTMLElement)) return null;
+      const rect = target.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, ratio: rect.height / rect.width };
+    });
+    assert.ok(frame && frame.width > 200, `${label}: photo visible`);
+    assert.ok(Math.abs(frame.ratio - 4 / 3) < 0.08, `${label}: expected 3:4 framing, got ${frame.ratio}`);
+  }
+
+  async function runPhoneSwipeSuite(url, photoCount, surface) {
+    const { context, view } = await openPhone(url);
+    await slideShows(view, `Photo 1 of ${photoCount}`);
+    await assertFraming(view, `${surface} ${photoCount} cover`);
+    await assertSwipeAdvancesAtMostOne(view, { kind: "slow", fraction: 0.7 }, `${surface} ${photoCount} slow 70%`);
+    const afterSlow = await currentSlide(view);
+    assert.equal(afterSlow.index, 1, `${surface} ${photoCount} slow 70% should land on slide 2`);
+    await reopenPhone(view, url);
+    await slideShows(view, `Photo 1 of ${photoCount}`);
+    await assertSwipeAdvancesAtMostOne(view, { kind: "flick", fraction: 0.72 }, `${surface} ${photoCount} flick`);
+    const afterFlick = await currentSlide(view);
+    assert.ok(afterFlick.index <= 1, `${surface} ${photoCount} flick jumped to ${afterFlick.label}`);
+    await reopenPhone(view, url);
+    await slideShows(view, `Photo 1 of ${photoCount}`);
+    await assertSwipeAdvancesAtMostOne(view, { kind: "short", fraction: 0.3 }, `${surface} ${photoCount} short 30%`);
+    await reopenPhone(view, url);
+    await slideShows(view, `Photo 1 of ${photoCount}`);
+    await instrumentTrack(view);
+    for (let step = 1; step <= 3; step += 1) {
+      const before = await currentSlide(view);
+      await view.evaluate(() => {
+        window.__galleryScroll.calls = [];
+        window.__galleryScroll.scrollEndAt = 0;
+      });
+      await cdpSwipe(view, { kind: "flick", fraction: 0.72 });
+      await waitForScrollEnd(view);
+      const after = await currentSlide(view);
+      const probe = await view.evaluate(() => window.__galleryScroll);
+      const during = (probe.calls || []).filter((call) => call.duringGesture);
+      assert.equal(during.length, 0, `${surface} ${photoCount} consecutive swipe ${step} called scrollTo`);
+      assert.equal(after.index, before.index + 1, `${surface} ${photoCount} consecutive swipe ${step}: ${before.label} -> ${after.label}`);
+    }
+    if (surface === "preview") {
+      await reopenPhone(view, url);
+      await slideShows(view, `Photo 1 of ${photoCount}`);
+      await swipeGallery(view, { kind: "slow", fraction: 0.7 });
+      await slideShows(view, `Photo 2 of ${photoCount}`);
+      const piece = view.getByRole("button", { name: /Coat/ }).first();
+      await piece.scrollIntoViewIfNeeded();
+      await piece.click();
+      await slideShows(view, `Photo 1 of ${photoCount}`);
+    }
+    await context.close();
+  }
+
+  await runPhoneSwipeSuite(`${base}/looks/${look.id}`, 4, "look");
+  await runPhoneSwipeSuite(`${base}/looks/${lookSix.id}`, 6, "look");
+  await runPhoneSwipeSuite(previewFourUrl, 4, "preview");
+  await runPhoneSwipeSuite(previewSixUrl, 6, "preview");
+
+  const desktop = await contextFor(1440);
+  await desktop.addCookies(await session.cookies());
+  const desktopPage = await desktop.newPage();
+  desktopPage.setDefaultTimeout(20_000);
+  await desktopPage.goto(`${base}/looks/${lookSix.id}`, { waitUntil: "domcontentloaded" });
+  await clientReady(desktopPage);
+  await galleryReady(desktopPage);
+  await slideShows(desktopPage, "Photo 1 of 6");
+  await desktopPage.getByRole("button", { name: "Next photo" }).evaluate((button) => button.click());
+  await slideShows(desktopPage, "Photo 2 of 6");
+  await desktopPage.getByRole("button", { name: "Next photo" }).evaluate((button) => button.click());
+  await slideShows(desktopPage, "Photo 3 of 6");
+  await desktopPage.getByRole("button", { name: "Previous photo" }).evaluate((button) => button.click());
+  await slideShows(desktopPage, "Photo 2 of 6");
+  await desktopPage.getByRole("button", { name: /View photo 5 of 6/ }).evaluate((button) => button.click());
+  await slideShows(desktopPage, "Photo 5 of 6");
+  await desktopPage.locator(".look-gallery").focus();
+  await desktopPage.keyboard.press("ArrowRight");
+  await slideShows(desktopPage, "Photo 6 of 6");
+  await desktopPage.keyboard.press("ArrowLeft");
+  await slideShows(desktopPage, "Photo 5 of 6");
+  await desktopPage.getByRole("button", { name: /View photo 4 of 6/ }).click();
+  await slideShows(desktopPage, "Photo 4 of 6");
+  await desktopPage.locator(".wide-panel").getByText("Coat", { exact: true }).first().click();
+  await slideShows(desktopPage, "Photo 1 of 6");
+  await desktop.close();
+
+  const safari = await webkit.launch({ headless: true });
+  const safariPhone = await safari.newContext({
+    ...devices["iPhone 13"],
+    viewport: { width: 390, height: 844 },
+    locale: "en-GB",
+  });
+  await safariPhone.addCookies([
+    { name: "lt_consent", value: "denied", url: base },
+    { name: "lt_consent_basis", value: "explicit", url: base },
+    { name: "lt_consent_v", value: "1", url: base },
+  ]);
+  await safariPhone.addCookies(await session.cookies());
+  const safariLook = await safariPhone.newPage();
+  safariLook.setDefaultTimeout(20_000);
+  await safariLook.goto(`${base}/looks/${look.id}`, { waitUntil: "domcontentloaded" });
+  await galleryReady(safariLook);
+  await slideShows(safariLook, "Photo 1 of 4");
+  await assertFraming(safariLook, "webkit look 4");
+  await safariLook.goto(previewFourUrl, { waitUntil: "domcontentloaded" });
+  await galleryReady(safariLook);
+  await slideShows(safariLook, "Photo 1 of 4");
+  await assertFraming(safariLook, "webkit preview 4");
+  await safariLook.getByRole("button", { name: /Coat/ }).first().click();
+  await slideShows(safariLook, "Photo 1 of 4");
+  await safariLook.goto(`${base}/looks/${lookSix.id}`, { waitUntil: "domcontentloaded" });
+  await galleryReady(safariLook);
+  await slideShows(safariLook, "Photo 1 of 6");
+  await assertFraming(safariLook, "webkit look 6");
+  await safariLook.goto(previewSixUrl, { waitUntil: "domcontentloaded" });
+  await galleryReady(safariLook);
+  await slideShows(safariLook, "Photo 1 of 6");
+  await assertFraming(safariLook, "webkit preview 6");
+  await safariPhone.close();
+
+  const safariDesktop = await safari.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "en-GB",
+  });
+  await safariDesktop.addCookies([
+    { name: "lt_consent", value: "denied", url: base },
+    { name: "lt_consent_basis", value: "explicit", url: base },
+    { name: "lt_consent_v", value: "1", url: base },
+  ]);
+  await safariDesktop.addCookies(await session.cookies());
+  const safariWide = await safariDesktop.newPage();
+  safariWide.setDefaultTimeout(20_000);
+  await safariWide.goto(`${base}/looks/${look.id}`, { waitUntil: "domcontentloaded" });
+  await galleryReady(safariWide);
+  await safariWide.locator(".look-gallery").waitFor();
+  await safariWide.getByRole("button", { name: "Next photo" }).evaluate((button) => button.click());
+  await slideShows(safariWide, "Photo 2 of 4");
+  await safariWide.getByRole("button", { name: /View photo 4 of 4/ }).evaluate((button) => button.click());
+  await slideShows(safariWide, "Photo 4 of 4");
+  await safariWide.locator(".look-gallery").focus();
+  await safariWide.keyboard.press("ArrowLeft");
+  await slideShows(safariWide, "Photo 3 of 4");
+  await safariWide.locator(".wide-panel").getByText("Coat", { exact: true }).first().click();
+  await slideShows(safariWide, "Photo 1 of 4");
+  await safariDesktop.close();
+  await safari.close();
+
+  const singleAgain = await contextFor(390);
+  const singleAgainPage = await singleAgain.newPage();
+  await singleAgainPage.goto(`${base}/looks/seed-sunday-coat`, { waitUntil: "domcontentloaded" });
+  await singleAgainPage.locator(".look-plate-canvas, .wide-plate-canvas").first().waitFor();
+  assert.equal(await singleAgainPage.locator(".look-gallery").count(), 0);
+  await assertFraming(singleAgainPage, "single-photo phone").catch(async () => {
+    const ratio = await singleAgainPage.evaluate(() => {
+      const plate = document.querySelector(".look-plate-canvas, .look-plate img");
+      if (!(plate instanceof HTMLElement)) return 0;
+      const rect = plate.getBoundingClientRect();
+      return rect.height / rect.width;
+    });
+    assert.ok(Math.abs(ratio - 4 / 3) < 0.12, `single-photo framing ${ratio}`);
+  });
+  await singleAgain.close();
   await session.close();
   console.log("multi-photo e2e ok");
 } finally {
