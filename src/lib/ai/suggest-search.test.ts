@@ -4,7 +4,7 @@ import type { TelemetrySignal } from "../observability/model.ts";
 import { flushSignals, setTelemetrySink } from "../observability/runtime.ts";
 import { fetchProductImage } from "./product-image.ts";
 import { flushShopTelemetry } from "./shop-telemetry.ts";
-import { braveSearch, duckDuckGoSearch } from "./suggest-engines.ts";
+import { braveSearch, duckDuckGoSearch, resolveBraveApiKey, withServerSearchConfig } from "./suggest-engines.ts";
 import { searchOffers } from "./suggest-search.ts";
 import type { CatalogShop, SuggestSearchConfig } from "./suggest-types.ts";
 
@@ -244,5 +244,51 @@ describe("suggest-search & suggest-engines telemetry", () => {
 
     assert.equal(logs[2]!.attributes.status_code, "timeout");
     assert.equal(logs[2]!.attributes.error_type, "timeout");
+  });
+});
+
+describe("BRAVE_API_KEY server fallback", () => {
+  const previous = process.env.BRAVE_API_KEY;
+
+  afterEach(() => {
+    if (previous === undefined) delete process.env.BRAVE_API_KEY;
+    else process.env.BRAVE_API_KEY = previous;
+  });
+
+  it("uses the client key before the server env", () => {
+    process.env.BRAVE_API_KEY = "server-key";
+    assert.equal(resolveBraveApiKey(" client-key "), "client-key");
+    assert.equal(resolveBraveApiKey("   "), "server-key");
+    assert.equal(resolveBraveApiKey("", {}), "");
+    const filled = withServerSearchConfig(makeConfig({ braveApiKey: "" }), { BRAVE_API_KEY: "server-key" });
+    assert.equal(filled.braveApiKey, "server-key");
+    assert.equal(withServerSearchConfig(makeConfig({ braveApiKey: "local" })).braveApiKey, "local");
+  });
+
+  it("searches with process.env.BRAVE_API_KEY when the client key is empty", async () => {
+    process.env.BRAVE_API_KEY = "server-brave-key";
+    let token = "";
+    globalThis.fetch = (async (_input, init) => {
+      token = String((init?.headers as Record<string, string> | undefined)?.["X-Subscription-Token"] ?? "");
+      return new Response(
+        JSON.stringify({
+          web: {
+            results: [
+              {
+                url: "https://www.zalando.de/mango-wool-coat-abcde1-c11.html",
+                title: "Wool coat",
+                description: "wool",
+              },
+            ],
+          },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const offers = await braveSearch("wool coat", makeConfig({ braveApiKey: "" }), [zalandoShop]);
+    assert.equal(token, "server-brave-key");
+    assert.equal(offers.length, 1);
+    assert.match(offers[0]?.url ?? "", /zalando\.de\/mango-wool-coat/);
   });
 });

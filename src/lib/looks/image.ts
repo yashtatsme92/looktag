@@ -81,6 +81,37 @@ function bitmapToJpeg(bitmap: HTMLImageElement, maxEdge: number, quality: number
   return canvas.toDataURL("image/jpeg", quality);
 }
 
+/** Crop a data URL to the phone look window, then JPEG-compress it for piece detection. */
+export async function cropImageDataUrl(
+  src: string,
+  crop: { x: number; y: number; w: number; h: number },
+): Promise<string> {
+  const img = await loadUrl(src);
+  return cropBitmapToJpeg(img, crop, AI_EDGE, AI_QUALITY);
+}
+
+function cropBitmapToJpeg(
+  bitmap: HTMLImageElement,
+  crop: { x: number; y: number; w: number; h: number },
+  maxEdge: number,
+  quality: number,
+): string {
+  const sx = Math.max(0, Math.min(Math.max(0, bitmap.width - 1), Math.round(crop.x * bitmap.width)));
+  const sy = Math.max(0, Math.min(Math.max(0, bitmap.height - 1), Math.round(crop.y * bitmap.height)));
+  const sw = Math.max(1, Math.min(Math.max(1, bitmap.width - sx), Math.round(crop.w * bitmap.width)));
+  const sh = Math.max(1, Math.min(Math.max(1, bitmap.height - sy), Math.round(crop.h * bitmap.height)));
+  const scale = Math.min(1, maxEdge / Math.max(sw, sh));
+  const width = Math.max(1, Math.round(sw * scale));
+  const height = Math.max(1, Math.round(sh * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not process that photo.");
+  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, width, height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
 function loadImage(file: Blob): Promise<HTMLImageElement> {
   return loadUrl(URL.createObjectURL(file), true);
 }

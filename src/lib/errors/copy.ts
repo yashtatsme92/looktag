@@ -23,6 +23,7 @@ export const COPY = {
   signIn: "Sign in to continue.",
 
   findUnavailable: "We can't find pieces in the photo right now. You can still pin them yourself.",
+  findRetry: "We couldn't find pieces just now. Please try again.",
   findQuota: "You've reached today's find limit. Try again later, or pin the pieces yourself.",
   findEmpty: "No pieces found. Tap the photo to pin them yourself.",
   searchUnavailable: "We can't search shops right now. Try again in a moment, or paste the product page.",

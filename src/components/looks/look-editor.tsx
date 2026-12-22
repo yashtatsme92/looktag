@@ -42,8 +42,9 @@ import type { FashionCollection } from "@/lib/labels/model";
 import { formatCreateUploadError, getCreateUploadPresentation } from "@/lib/looks/create-upload";
 import { discardEmptyPin, initialPhoneStep, type PhoneCreateStepId } from "@/lib/looks/create-steps";
 import type { CropRect } from "@/lib/looks/crop";
+import { keepPinInsideCrop, mapCropPercentToImage } from "@/lib/looks/pin-map";
 import { useCatalogStore } from "@/lib/looks/catalog";
-import { imageSrcToDataUrl, validateLookImage } from "@/lib/looks/image";
+import { imageSrcToDataUrl, cropImageDataUrl, validateLookImage } from "@/lib/looks/image";
 import { compressLookPhoto } from "@/lib/looks/compress-photo";
 import { UploadProgress } from "@/components/ds/upload-progress";
 import { MOODS } from "@/lib/looks/moods";
@@ -71,6 +72,18 @@ type LookEditorProps = {
   mode?: "create" | "edit";
   showCreatorField?: boolean;
 };
+
+function alignSuggestedPins(
+  pieces: SuggestedPiece[],
+  crop: CropRect | undefined,
+  pinsAreCropRelative: boolean,
+): SuggestedPiece[] {
+  if (!crop || !(crop.w > 0) || !(crop.h > 0)) return pieces;
+  return pieces.map((piece) => {
+    const point = pinsAreCropRelative ? mapCropPercentToImage(piece, crop) : keepPinInsideCrop(piece, crop);
+    return { ...piece, x: point.x, y: point.y };
+  });
+}
 
 export function LookEditor({
   look,
@@ -401,7 +414,17 @@ export function LookEditor({
     setFindMessage(null);
     setFindingPieces(true);
     try {
-      const imageDataUrl = await imageSrcToDataUrl(src);
+      const crop = phone ? lookRef.current.crop : undefined;
+      let imageDataUrl = await imageSrcToDataUrl(src);
+      let pinsAreCropRelative = false;
+      if (crop && crop.w > 0 && crop.h > 0) {
+        try {
+          imageDataUrl = await cropImageDataUrl(imageDataUrl, crop);
+          pinsAreCropRelative = true;
+        } catch {
+          pinsAreCropRelative = false;
+        }
+      }
       const result = await suggestPieces({ data: { imageDataUrl, search: searchPayload() } });
       if (!result.ok) {
         if (isAiUnavailableMessage(result.error)) {
@@ -412,16 +435,17 @@ export function LookEditor({
         setFindMessage(presentFindError(result.error));
         return;
       }
-      if (result.pieces.length === 0) {
+      const pieces = alignSuggestedPins(result.pieces, crop, pinsAreCropRelative);
+      if (pieces.length === 0) {
         setSuggestNote(FIND_PIECES_COPY.empty);
         return;
       }
       track("find_pieces_used", { result: "ok" });
       if (phone) {
-        pinSuggestions(result.pieces, { note: true });
+        pinSuggestions(pieces, { note: true });
         return;
       }
-      setSuggestions(result.pieces);
+      setSuggestions(pieces);
       setSuggestOpen(true);
     } catch (error) {
       if (isUnauthorized(error)) {

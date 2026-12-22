@@ -148,13 +148,31 @@ export async function duckDuckGoSearch(
   return offers;
 }
 
+export function resolveBraveApiKey(
+  braveApiKey: string | undefined,
+  env: { BRAVE_API_KEY?: string } = process.env,
+): string {
+  const fromClient = braveApiKey?.trim() ?? "";
+  if (fromClient) return fromClient;
+  return env.BRAVE_API_KEY?.trim() ?? "";
+}
+
+export function withServerSearchConfig<T extends { braveApiKey: string }>(
+  config: T,
+  env: { BRAVE_API_KEY?: string } = process.env,
+): T {
+  const braveApiKey = resolveBraveApiKey(config.braveApiKey, env);
+  if (braveApiKey === config.braveApiKey) return config;
+  return { ...config, braveApiKey };
+}
+
 export async function braveSearch(
   query: string,
   config: SuggestSearchConfig,
   shops: CatalogShop[],
   options?: SearchProbeOptions,
 ): Promise<SuggestedOffer[]> {
-  const key = config.braveApiKey.trim();
+  const key = resolveBraveApiKey(config.braveApiKey);
   if (!key) return [];
   const region = resolveSearchRegion(config.country);
   const domains = pickSearchDomains(shops, region.id, 8);

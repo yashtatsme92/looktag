@@ -10,6 +10,7 @@ import {
 } from "./limits";
 import { aiAvailable, readAiApiKey } from "@/lib/providers/ai";
 import { searchOffers } from "./suggest-search";
+import { withServerSearchConfig } from "./suggest-engines";
 import { clampPercent, identifyPin, readLookPhoto } from "./suggest-vision";
 import type { SuggestedPiece, SuggestSearchConfig } from "./suggest-types";
 import { COPY } from "../errors/copy.ts";
@@ -54,6 +55,7 @@ export const suggestPieces = createServerFn({ method: "POST" })
         span.setAttribute("looktag.search.country", (data.search.country || "DE").toUpperCase());
         span.setAttribute("looktag.search.user", userId);
         const apiKey = readAiApiKey();
+        const search = withServerSearchConfig(data.search);
         if (!apiKey) return { ok: false as const, error: COPY.findUnavailable };
         const shops = data.search.retailers.filter((shop) => shop.domains.length > 0);
         if (shops.length === 0) {
@@ -73,7 +75,7 @@ export const suggestPieces = createServerFn({ method: "POST" })
 
         const pieces: SuggestedPiece[] = [];
         for (const item of vision.items.slice(0, 3)) {
-          const offers = await searchOffers(apiKey, item.searchQuery, data.search, shops);
+          const offers = await searchOffers(apiKey, item.searchQuery, search, shops);
           pieces.push({
             name: item.name,
             brand: item.brand,
@@ -91,7 +93,7 @@ export const suggestPieces = createServerFn({ method: "POST" })
           "looktag.search.thumbs",
           pieces.reduce((sum, piece) => sum + piece.offers.filter((offer) => offer.imageUrl).length, 0),
         );
-        return { ok: true as const, engine: data.search.engine, pieces };
+        return { ok: true as const, engine: search.engine, pieces };
       },
     );
   });
@@ -109,22 +111,23 @@ export const suggestShops = createServerFn({ method: "POST" })
         span.setAttribute("looktag.search.country", (data.search.country || "DE").toUpperCase());
         span.setAttribute("looktag.search.user", userId);
         const apiKey = readAiApiKey();
+        const search = withServerSearchConfig(data.search);
         const shops = data.search.retailers.filter((shop) => shop.domains.length > 0);
         if (shops.length === 0) {
           return { ok: false as const, error: COPY.shopsNotReady };
         }
         const query = data.query.trim();
         if (query.length < 2) return { ok: false as const, error: COPY.namePiece };
-        if (data.search.engine === "xai" && !apiKey) {
+        if (search.engine === "xai" && !apiKey) {
           return { ok: false as const, error: COPY.findUnavailable };
         }
-        if (data.search.engine === "brave" && !data.search.braveApiKey.trim()) {
+        if (search.engine === "brave" && !search.braveApiKey.trim()) {
           return { ok: false as const, error: COPY.searchUnavailable };
         }
-        if (data.search.engine === "google" && (!data.search.googleApiKey.trim() || !data.search.googleCx.trim())) {
+        if (search.engine === "google" && (!search.googleApiKey.trim() || !search.googleCx.trim())) {
           return { ok: false as const, error: COPY.searchUnavailable };
         }
-        const offers = await searchOffers(apiKey ?? "", query, data.search, shops);
+        const offers = await searchOffers(apiKey ?? "", query, search, shops);
         span.setAttribute("looktag.search.offers", offers.length);
         span.setAttribute("looktag.search.thumbs", offers.filter((offer) => offer.imageUrl).length);
         if (offers.length === 0) {
@@ -156,6 +159,7 @@ export const searchPin = createServerFn({ method: "POST" })
         span.setAttribute("looktag.search.country", (data.search.country || "DE").toUpperCase());
         span.setAttribute("looktag.search.user", userId);
         const apiKey = readAiApiKey();
+        const search = withServerSearchConfig(data.search);
         const shops = data.search.retailers.filter((shop) => shop.domains.length > 0);
         if (shops.length === 0) {
           return { ok: false as const, error: COPY.shopsNotReady };
@@ -193,7 +197,7 @@ export const searchPin = createServerFn({ method: "POST" })
           return { ok: false as const, error: COPY.pinUnknown };
         }
 
-        const offers = await searchOffers(apiKey ?? "", query, data.search, shops);
+        const offers = await searchOffers(apiKey ?? "", query, search, shops);
         span.setAttribute("looktag.search.offers", offers.length);
         span.setAttribute("looktag.search.thumbs", offers.filter((offer) => offer.imageUrl).length);
         if (offers.length === 0) {
