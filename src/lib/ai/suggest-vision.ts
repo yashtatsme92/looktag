@@ -11,9 +11,18 @@ type VisionItem = {
   searchQuery: string;
 };
 
+/** Gemini sometimes returns a 0..1 fraction or a 0..1000 tenth instead of a 0..100 percent. */
+export function normalizeGeminiCoordinate(value: number): number {
+  if (!Number.isFinite(value)) return value;
+  if (value > 0 && value <= 1) return value * 100;
+  if (value > 100 && value <= 1000) return value / 10;
+  return value;
+}
+
 export function clampPercent(value: number): number {
-  if (!Number.isFinite(value)) return 50;
-  return Math.min(92, Math.max(8, Math.round(value)));
+  const normalized = normalizeGeminiCoordinate(value);
+  if (!Number.isFinite(normalized)) return 50;
+  return Math.min(92, Math.max(8, Math.round(normalized)));
 }
 
 export async function readLookPhoto(
@@ -21,12 +30,12 @@ export async function readLookPhoto(
   imageDataUrl: string,
 ): Promise<{ ok: true; items: VisionItem[] } | { ok: false; error: string }> {
   const prompt = `You are tagging a fashion look photo so a shopper can buy each worn piece.
-Return JSON only: {"items":[{"name":"","brand":"","x":0,"y":0,"searchQuery":""}]}
+Return JSON only: {"pieces":[{"name":"","brand":"","query":"","x":50,"y":40}]}
 Rules:
 - Identify 2 to ${MAX_ITEMS} garments or accessories actually worn in the photo (coat, knit, bag, shoes, trousers, jewellery). Skip background furniture.
 - name: short product name in English. brand: best guess or "".
-- x,y: percent position of that piece on the image, 8–92. Coat ≈ torso, knit ≈ chest, bag ≈ hand/shoulder, shoes ≈ lower legs.
-- searchQuery: a Google-style query to buy that piece in Germany, including brand if known, colour, and garment type. No quotes.`;
+- x is the percentage from the left edge of the image (0 to 100). y is the percentage from the top edge of the image (0 to 100). Aim at the center of each clothing piece. Keep x and y between 8 and 92.
+- query: a Google-style query to buy that piece in Germany, including brand if known, colour, and garment type. No quotes.`;
 
   const result = await grokChat(apiKey, {
     max_tokens: 900,
@@ -42,12 +51,15 @@ Rules:
     ],
   });
   if (!result.ok) return result;
-  const parsed = extractJson(result.text) as { items?: unknown } | null;
-  const items = Array.isArray(parsed?.items)
-    ? parsed.items
-        .map((row) => asVisionItem(row))
-        .filter((row): row is VisionItem => Boolean(row))
-    : [];
+  const parsed = extractJson(result.text) as { items?: unknown; pieces?: unknown } | null;
+  const rows = Array.isArray(parsed?.pieces)
+    ? parsed.pieces
+    : Array.isArray(parsed?.items)
+      ? parsed.items
+      : [];
+  const items = rows
+    .map((row) => asVisionItem(row))
+    .filter((row): row is VisionItem => Boolean(row));
   if (items.length === 0) {
     return { ok: false, error: COPY.photoNoPieces };
   }
@@ -76,6 +88,7 @@ Rules:
   const result = await grokChat(apiKey, {
     max_tokens: 400,
     response_format: { type: "json_object" },
+    singlePiece: true,
     messages: [
       {
         role: "user",
@@ -105,11 +118,18 @@ export function asVisionItem(row: unknown): VisionItem | null {
     brand: typeof item.brand === "string" ? item.brand.trim().slice(0, 40) : "",
     x: typeof item.x === "number" ? item.x : Number(item.x) || 50,
     y: typeof item.y === "number" ? item.y : Number(item.y) || 50,
-    searchQuery:
-      typeof item.searchQuery === "string" && item.searchQuery.trim()
-        ? item.searchQuery.trim().slice(0, 140)
-        : name,
+    searchQuery: visionQuery(item, name),
   };
+}
+
+function visionQuery(item: Record<string, unknown>, name: string): string {
+  const query =
+    typeof item.query === "string" && item.query.trim()
+      ? item.query
+      : typeof item.searchQuery === "string"
+        ? item.searchQuery
+        : "";
+  return query.trim() ? query.trim().slice(0, 140) : name;
 }
 
 export function extractJson(text: string): unknown {

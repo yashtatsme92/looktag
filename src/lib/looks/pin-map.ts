@@ -87,6 +87,49 @@ export function pinInCrop(
   return { x, y, inside };
 }
 
+function roundPinPercent(value: number): number {
+  if (!Number.isFinite(value)) return 50;
+  const rounded = Math.round(value * 10) / 10;
+  return Math.min(99, Math.max(1, rounded));
+}
+
+/**
+ * Map a pin measured on the cropped photo (0–100 of the crop) back onto the full image.
+ * Inverse of pinInCrop, so LookCanvas can show a suggestion made from the phone crop.
+ */
+export function mapCropPercentToImage(
+  point: { x: number; y: number },
+  crop: { x: number; y: number; w: number; h: number },
+): { x: number; y: number } {
+  if (!(crop.w > 0) || !(crop.h > 0)) return { x: point.x, y: point.y };
+  return {
+    x: roundPinPercent(crop.x * 100 + (point.x / 100) * crop.w * 100),
+    y: roundPinPercent(crop.y * 100 + (point.y / 100) * crop.h * 100),
+  };
+}
+
+/** Pull a full-image pin into the visible crop so LookCanvas does not hide it. */
+export function keepPinInsideCrop(
+  point: { x: number; y: number },
+  crop: { x: number; y: number; w: number; h: number },
+): { x: number; y: number } {
+  if (!(crop.w > 0) || !(crop.h > 0)) return { x: point.x, y: point.y };
+  const minX = crop.x * 100;
+  const maxX = (crop.x + crop.w) * 100;
+  const minY = crop.y * 100;
+  const maxY = (crop.y + crop.h) * 100;
+  const insetX = Math.min(1, crop.w * 100 * 0.04);
+  const insetY = Math.min(1, crop.h * 100 * 0.04);
+  const loX = Math.min(maxX, minX + insetX);
+  const hiX = Math.max(loX, maxX - insetX);
+  const loY = Math.min(maxY, minY + insetY);
+  const hiY = Math.max(loY, maxY - insetY);
+  return {
+    x: roundPinPercent(Math.min(hiX, Math.max(loX, point.x))),
+    y: roundPinPercent(Math.min(hiY, Math.max(loY, point.y))),
+  };
+}
+
 /**
  * Shift a pin that sits within `edgePx` of the frame so the dot is fully inside.
  * The returned delta is in pixels from the true point. A non-zero delta wants a leader.

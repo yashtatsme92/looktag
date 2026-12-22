@@ -27,14 +27,40 @@ type GeminiUsage = {
   candidatesTokenCount?: number;
 };
 
+type GeminiResponsePart = { text?: string; thought?: boolean };
+
 type GeminiResponseBody = {
-  candidates?: { content?: { parts?: { text?: string }[] } }[];
+  candidates?: { content?: { parts?: GeminiResponsePart[] } }[];
   usageMetadata?: GeminiUsage;
   error?: {
     status?: string;
     message?: string;
     details?: unknown[];
   };
+};
+
+const TRANSIENT_BACKOFF_MS = 500;
+
+/** Strict pieces schema for describe_image. Coordinates are percents, 8..92. */
+export const PIECES_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    pieces: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          brand: { type: "STRING" },
+          query: { type: "STRING" },
+          x: { type: "INTEGER", minimum: 8, maximum: 92 },
+          y: { type: "INTEGER", minimum: 8, maximum: 92 },
+        },
+        required: ["name", "brand", "query", "x", "y"],
+      },
+    },
+  },
+  required: ["pieces"],
 };
 
 /** Reads GEMINI_API_KEY, then GOOGLE_API_KEY. Never logs the value. */
@@ -104,6 +130,14 @@ export function toGeminiGenerateBody(body: Record<string, unknown>): Record<stri
     generationConfig.responseMimeType = "application/json";
   }
 
+  const hasImage = contents.some((entry) => entry.parts.some((part) => "inlineData" in part));
+  if (hasImage) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    if (generationConfig.responseMimeType === "application/json" && body.singlePiece !== true) {
+      generationConfig.responseSchema = PIECES_RESPONSE_SCHEMA;
+    }
+  }
+
   const payload: Record<string, unknown> = { contents };
   if (Object.keys(generationConfig).length > 0) payload.generationConfig = generationConfig;
   return payload;
@@ -112,9 +146,20 @@ export function toGeminiGenerateBody(body: Record<string, unknown>): Record<stri
 function candidateText(json: GeminiResponseBody): string {
   const parts = json.candidates?.[0]?.content?.parts ?? [];
   return parts
+    .filter((part) => part.thought !== true)
     .map((part) => (typeof part.text === "string" ? part.text : ""))
     .filter(Boolean)
     .join("");
+}
+
+function isTransientStatus(status: number): boolean {
+  return status >= 500 && status <= 599;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 function readQuotaMetric(json: GeminiResponseBody | null): string | undefined {
@@ -233,14 +278,34 @@ export async function describeImage(
 ): Promise<VisionResult> {
   const key = apiKey.trim() || readGeminiApiKey();
   if (!key) return { ok: false, error: COPY.findUnavailable };
+  const payload = toGeminiGenerateBody(body);
   try {
-    const outcome = await generateContent({
+    let outcome = await generateContent({
       apiKey: key,
-      body: toGeminiGenerateBody(body),
+      body: payload,
       operation: "describe_image",
     });
+    if (isTransientStatus(outcome.status)) {
+      await sleep(TRANSIENT_BACKOFF_MS);
+      try {
+        outcome = await generateContent({
+          apiKey: key,
+          body: payload,
+          operation: "describe_image",
+        });
+      } catch (error) {
+        recordGeminiCall({
+          operation: "describe_image",
+          timedOut: isTimeout(error),
+        });
+        return { ok: false, error: COPY.findRetry };
+      }
+    }
     if (!outcome.response.ok || !outcome.json) {
-      return { ok: false, error: COPY.findUnavailable };
+      return {
+        ok: false,
+        error: isTransientStatus(outcome.status) ? COPY.findRetry : COPY.findUnavailable,
+      };
     }
     const text = candidateText(outcome.json);
     return { ok: true, text, citations: [] };

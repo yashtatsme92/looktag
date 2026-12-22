@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import type { TelemetrySignal } from "../../observability/model.ts";
 import { flushSignals, setTelemetrySink } from "../../observability/runtime.ts";
 import { COPY } from "../../errors/copy.ts";
+import { isAiUnavailableMessage } from "../../looks/find-pieces.ts";
 import {
   describeImage,
   GEMINI_FLASH_LITE_MODEL,
   GEMINI_GENERATE_URL,
+  PIECES_RESPONSE_SCHEMA,
   readGeminiApiKey,
   searchProducts,
   searchProductsWithMeta,
@@ -72,6 +74,8 @@ describe("toGeminiGenerateBody", () => {
     assert.deepEqual(payload.generationConfig, {
       maxOutputTokens: 900,
       responseMimeType: "application/json",
+      thinkingConfig: { thinkingBudget: 0 },
+      responseSchema: PIECES_RESPONSE_SCHEMA,
     });
     const contents = payload.contents as { parts: unknown[] }[];
     assert.equal(contents.length, 1);
@@ -79,6 +83,26 @@ describe("toGeminiGenerateBody", () => {
       inlineData: { mimeType: "image/jpeg", data: "abc123" },
     });
     assert.deepEqual(contents[0]?.parts[1], { text: "Return JSON only" });
+  });
+
+  it("keeps shop search on JSON mode without the pieces schema or thinking budget", () => {
+    const payload = toGeminiGenerateBody({
+      prompt: "buy coat",
+      max_tokens: 400,
+      response_format: { type: "json_object" },
+    });
+    assert.deepEqual(payload.generationConfig, {
+      maxOutputTokens: 400,
+      responseMimeType: "application/json",
+    });
+  });
+
+  it("turns thinking off for a single-pin describe without forcing the pieces schema", () => {
+    const payload = toGeminiGenerateBody({ ...visionBody, singlePiece: true });
+    const config = payload.generationConfig as Record<string, unknown>;
+    assert.deepEqual(config.thinkingConfig, { thinkingBudget: 0 });
+    assert.equal(config.responseMimeType, "application/json");
+    assert.equal("responseSchema" in config, false);
   });
 });
 
@@ -119,8 +143,10 @@ describe("gemini describeImage", () => {
     setTelemetrySink((signals) => {
       captured.push(...signals);
     });
-    globalThis.fetch = (async () =>
-      new Response(
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(
         JSON.stringify({
           error: {
             code: 429,
@@ -136,11 +162,13 @@ describe("gemini describeImage", () => {
           },
         }),
         { status: 429, headers: { "Retry-After": "8" } },
-      )) as typeof fetch;
+      );
+    }) as typeof fetch;
 
     const result = await describeImage("gemini-key", visionBody);
     await flushSignals();
 
+    assert.equal(calls, 1);
     assert.deepEqual(result, { ok: false, error: COPY.findUnavailable });
     const quota = captured.find(
       (s) => s.kind === "metric" && s.name === "looktag.provider.quota_errors",
@@ -162,6 +190,73 @@ describe("gemini describeImage", () => {
     const result = await describeImage("", visionBody);
     assert.deepEqual(result, { ok: false, error: COPY.findUnavailable });
     assert.equal(called, 0);
+  });
+
+  it("drops thought parts so thinking text cannot break the JSON", async () => {
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: "The coat sits near the middle. Not JSON." },
+                  { text: '{"pieces":[{"name":"wool coat","brand":"","query":"wool coat","x":48,"y":36}]}' },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      )) as typeof fetch;
+
+    const result = await describeImage("gemini-key", visionBody);
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.text.includes("Not JSON"), false);
+      assert.match(result.text, /"pieces"/);
+    }
+  });
+
+  it("retries one transient 5xx and returns the pieces JSON", async () => {
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      if (calls === 1) return new Response("unavailable", { status: 503 });
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: "planning" },
+                  { text: '{"pieces":[]}' },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+
+    const result = await describeImage("gemini-key", visionBody);
+    assert.equal(calls, 2);
+    assert.deepEqual(result, { ok: true, text: '{"pieces":[]}', citations: [] });
+  });
+
+  it("returns a retryable error after a second 5xx instead of locking find", async () => {
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response("unavailable", { status: 500 });
+    }) as typeof fetch;
+
+    const result = await describeImage("gemini-key", visionBody);
+    assert.equal(calls, 2);
+    assert.deepEqual(result, { ok: false, error: COPY.findRetry });
+    assert.equal(isAiUnavailableMessage(COPY.findRetry), false);
+    assert.notEqual(COPY.findRetry, COPY.findUnavailable);
   });
 });
 

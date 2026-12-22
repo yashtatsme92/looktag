@@ -8,6 +8,8 @@ import {
   framePercentToImage,
   imagePercentToFrame,
   inFrame,
+  keepPinInsideCrop,
+  mapCropPercentToImage,
   nudgePinInside,
   pinInCrop,
 } from "./pin-map.ts";
@@ -135,5 +137,33 @@ describe("nudgePinInside", () => {
 
   it("does nothing without a frame", () => {
     assert.deepEqual(nudgePinInside(0, 0, 0, 0), { dx: 0, dy: 0, leader: false });
+  });
+});
+
+describe("phone crop pin mapping", () => {
+  const crop = { x: 0.2, y: 0.25, w: 0.5, h: 0.5 };
+
+  it("maps a Gemini pin on the cropped photo back onto the full image", () => {
+    const mapped = mapCropPercentToImage({ x: 50, y: 20 }, crop);
+    assert.equal(mapped.x, 45);
+    assert.equal(mapped.y, 35);
+    const frame = pinInCrop(mapped, crop);
+    assert.equal(frame.inside, true);
+    assert.ok(Math.abs(frame.x - 50) < 0.2);
+    assert.ok(Math.abs(frame.y - 20) < 0.2);
+  });
+
+  it("keeps a full-image pin inside the active crop when the cropped upload fails", () => {
+    const kept = keepPinInsideCrop({ x: 4, y: 90 }, { x: 0.1, y: 0.2, w: 0.6, h: 0.5 });
+    const frame = pinInCrop(kept, { x: 0.1, y: 0.2, w: 0.6, h: 0.5 });
+    assert.equal(frame.inside, true);
+    assert.ok(kept.x > 10 && kept.x < 70);
+    assert.ok(kept.y > 20 && kept.y < 70);
+  });
+
+  it("leaves a full-frame crop as an identity map", () => {
+    const mapped = mapCropPercentToImage({ x: 48, y: 36 }, { x: 0, y: 0, w: 1, h: 1 });
+    assert.equal(mapped.x, 48);
+    assert.equal(mapped.y, 36);
   });
 });
