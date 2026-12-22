@@ -11,7 +11,7 @@ import {
 import { aiAvailable, readAiApiKey } from "@/lib/providers/ai";
 import { searchOffers } from "./suggest-search";
 import { withServerSearchConfig } from "./suggest-engines";
-import { clampPercent, identifyPin, readLookPhoto } from "./suggest-vision";
+import { clampPercent, identifyPin, pieceSearchQueries, readLookPhoto } from "./suggest-vision";
 import type { SuggestedPiece, SuggestSearchConfig } from "./suggest-types";
 import { COPY } from "../errors/copy.ts";
 
@@ -70,12 +70,16 @@ export const suggestPieces = createServerFn({ method: "POST" })
           return { ok: false as const, error: COPY.photoTooLargeSearch };
         }
 
-        const vision = await readLookPhoto(apiKey, image);
+        const vision = await readLookPhoto(apiKey, image, search.country);
         if (!vision.ok) return vision;
 
         const pieces: SuggestedPiece[] = [];
         for (const item of vision.items.slice(0, 3)) {
-          const offers = await searchOffers(apiKey, item.searchQuery, search, shops);
+          let offers: SuggestedPiece["offers"] = [];
+          for (const query of pieceSearchQueries(item, search.country)) {
+            offers = await searchOffers(apiKey, query, search, shops);
+            if (offers.length > 0) break;
+          }
           pieces.push({
             name: item.name,
             brand: item.brand,

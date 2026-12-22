@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { asVisionItem, clampPercent, normalizeGeminiCoordinate } from "./suggest-vision.ts";
+import { asVisionItem, clampPercent, normalizeGeminiCoordinate, pieceSearchQueries } from "./suggest-vision.ts";
 
 describe("normalizeGeminiCoordinate", () => {
   it("scales 0..1 fractions up to percents and leaves 0 alone", () => {
@@ -52,6 +52,20 @@ describe("asVisionItem", () => {
 
     const fromSearch = asVisionItem({ name: "Bag", searchQuery: "black leather bag", x: 40, y: 60 });
     assert.equal(fromSearch?.searchQuery, "black leather bag");
+    assert.equal(fromSearch?.queryLocal, "");
     assert.equal(asVisionItem({ brand: "COS" }), null);
+    const local = asVisionItem({
+      name: "Wool coat",
+      query: "COS brown wool coat",
+      queryLocal: "COS brauner Wollmantel",
+      x: 40,
+      y: 30,
+    });
+    assert.equal(local?.queryLocal, "COS brauner Wollmantel");
+    assert.deepEqual(pieceSearchQueries(local!, "DE"), ["COS brauner Wollmantel", "COS brown wool coat"]);
+    assert.deepEqual(pieceSearchQueries(local!, "US"), ["COS brown wool coat"]);
+    assert.deepEqual(pieceSearchQueries({ searchQuery: "COS brown wool coat", queryLocal: "COS brown wool coat" }, "DE"), [
+      "COS brown wool coat",
+    ]);
   });
 });

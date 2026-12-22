@@ -3,8 +3,10 @@
  * Emits OTLP metrics + structured logs (via Looktag's observability runtime)
  * and a fire-and-forget server-side PostHog event (`shop_search_checked`).
  *
- * Strictly no PII: never log or send user IDs, query strings, emails, IPs,
- * or full product URLs (only normalized `retailer_domain`).
+ * Strictly no PII: never log or send user IDs, emails, IPs, API keys,
+ * or full product URLs on shop probes (only normalized `retailer_domain`).
+ * `recordSearchStage` may log a truncated query and up to three dropped URLs
+ * when a search returns nothing. It still never logs secrets.
  */
 
 import { emitLog, recordMetric } from "../observability/runtime.ts";
@@ -286,4 +288,52 @@ export function recordShopProbe(input: ShopProbeInput): ShopProbeLabels {
 
   captureShopPosthog(labels, safeResultCount, safeDurationMs, input.env, input.fetchImpl);
   return labels;
+}
+
+export type SearchDropReason = "not_pdp" | "region" | "unknown_shop";
+
+/** Filter-stage counters plus a WARN when a search keeps zero offers. Never throws. */
+export function recordSearchStage(input: {
+  mode: "max-recall" | "quota";
+  rawHits: number;
+  dropped: { url: string; reason: SearchDropReason }[];
+  query: string;
+  offerCount: number;
+}): void {
+  try {
+    const mode = input.mode === "quota" ? "quota" : "max-recall";
+    const rawHits = Number.isFinite(input.rawHits) ? Math.max(0, Math.round(input.rawHits)) : 0;
+    recordMetric("looktag.search.raw_hits", rawHits, {
+      type: "histogram",
+      attributes: { mode },
+    });
+    recordMetric("looktag.search.mode", 1, {
+      type: "counter",
+      attributes: { mode },
+    });
+    const counts: Record<SearchDropReason, number> = { not_pdp: 0, region: 0, unknown_shop: 0 };
+    for (const row of input.dropped) {
+      if (row.reason in counts) counts[row.reason] += 1;
+    }
+    for (const reason of ["not_pdp", "region", "unknown_shop"] as const) {
+      if (counts[reason] === 0) continue;
+      recordMetric("looktag.search.dropped", counts[reason], {
+        type: "counter",
+        attributes: { reason, mode },
+      });
+    }
+    if (input.offerCount > 0) return;
+    const attributes: Record<string, string | number> = {
+      mode,
+      query: input.query.trim().slice(0, 180),
+      raw_hits: rawHits,
+    };
+    input.dropped.slice(0, 3).forEach((row, index) => {
+      attributes[`dropped_url_${index + 1}`] = row.url.slice(0, 280);
+      attributes[`dropped_reason_${index + 1}`] = row.reason;
+    });
+    emitLog("WARN", "shop_search_empty", { attributes });
+  } catch {
+    /* telemetry must never break search */
+  }
 }

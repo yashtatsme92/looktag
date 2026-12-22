@@ -53,6 +53,7 @@ export const PIECES_RESPONSE_SCHEMA = {
           name: { type: "STRING" },
           brand: { type: "STRING" },
           query: { type: "STRING" },
+          queryLocal: { type: "STRING" },
           x: { type: "INTEGER", minimum: 8, maximum: 92 },
           y: { type: "INTEGER", minimum: 8, maximum: 92 },
         },

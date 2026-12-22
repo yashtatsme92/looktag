@@ -162,6 +162,40 @@ export function localizeProductUrl(raw: string, country: string): string | undef
   return url.toString();
 }
 
+const COUNTRY_CODES = new Set([
+  "us", "gb", "uk", "fr", "it", "es", "nl", "pl", "se", "at", "ch", "be", "de", "ca", "au", "ie",
+]);
+
+function pathHasCountry(pathname: string, cc: string, lang: string): boolean {
+  const path = pathname.toLowerCase();
+  if (path === `/${cc}` || path.startsWith(`/${cc}/`) || path.startsWith(`/${cc}-`) || path.startsWith(`/${cc}_`)) {
+    return true;
+  }
+  return [`/${lang}-${cc}`, `/${lang}_${cc}`, `/en-${cc}`, `/en_${cc}`, `/${cc}/en/`].some((token) =>
+    path.includes(token),
+  );
+}
+
+function pathIsGenericEnglish(pathname: string): boolean {
+  const path = pathname.toLowerCase();
+  return path === "/en" || path.startsWith("/en/") || path.includes("/en/");
+}
+
+function pathNamesOtherCountry(pathname: string, cc: string): boolean {
+  const segments = pathname.toLowerCase().split("/").filter(Boolean);
+  for (const segment of segments) {
+    for (const part of segment.replace(/_/g, "-").split("-")) {
+      if (part.length === 2 && COUNTRY_CODES.has(part) && part !== cc) return true;
+    }
+  }
+  return false;
+}
+
+function localePathOk(pathname: string, cc: string, lang: string): boolean {
+  if (pathHasCountry(pathname, cc, lang)) return true;
+  return pathIsGenericEnglish(pathname) && !pathNamesOtherCountry(pathname, cc);
+}
+
 export function urlMatchesRegion(raw: string, country: string): boolean {
   const region = resolveRegion(country);
   let url: URL;
@@ -185,20 +219,21 @@ export function urlMatchesRegion(raw: string, country: string): boolean {
     return !preferred || host === preferred;
   }
   if (shopId === "zara" || shopId === "massimodutti") {
-    return url.pathname.toLowerCase().startsWith(`/${cc}/`);
+    return localePathOk(url.pathname, cc, lang);
   }
   if (shopId === "hm") {
-    return new RegExp(`/${lang}_${cc}/`, "i").test(url.pathname);
+    return localePathOk(url.pathname, cc, lang);
   }
   if (shopId === "uniqlo") {
-    return url.pathname.toLowerCase().startsWith(`/${cc}/`);
+    return localePathOk(url.pathname, cc, lang);
   }
   if (shopId === "cos" || shopId === "arket" || shopId === "stories") {
-    return new RegExp(`/(en|${lang})-${cc}/`, "i").test(url.pathname);
+    return localePathOk(url.pathname, cc, lang);
   }
   if (shopId === "asos" || shopId === "sezane" || shopId === "mango") {
-    if (/^\/[a-z]{2}(\/[a-z]{2})?\//i.test(url.pathname)) {
-      return url.pathname.toLowerCase().startsWith(`/${cc}/`);
+    if (localePathOk(url.pathname, cc, lang)) return true;
+    if (/^\/[a-z]{2}(\/[a-z]{2})?\//i.test(url.pathname) || /^\/[a-z]{2}-[a-z]{2}\//i.test(url.pathname)) {
+      return false;
     }
   }
   return true;

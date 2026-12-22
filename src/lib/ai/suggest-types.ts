@@ -6,6 +6,8 @@ export type CatalogShop = {
   domains: string[];
 };
 
+export type BraveSearchMode = "max-recall" | "quota";
+
 export type SuggestSearchConfig = {
   engine: SearchEngineId;
   country: string;
@@ -13,6 +15,8 @@ export type SuggestSearchConfig = {
   googleApiKey: string;
   googleCx: string;
   retailers: CatalogShop[];
+  /** Client hint from settings. `BRAVE_SEARCH_MODE` still wins on the server. */
+  braveSearchMode?: BraveSearchMode;
 };
 
 export type SuggestedOffer = {

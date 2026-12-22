@@ -106,6 +106,13 @@ describe("extras json", () => {
     assert.equal(parsed.searchCountry, "NL");
     assert.equal(parsed.scoreLook, 10);
     assert.equal(parsed.signupApple, true);
+    assert.equal(parseSettings({ braveSearchMode: "quota" }).braveSearchMode, "quota");
+    assert.equal(parseSettings({ braveSearchMode: "nope" }).braveSearchMode, "max-recall");
+    assert.equal(
+      parseExtrasJson(JSON.stringify(extrasFromSettings({ ...DEFAULT_SETTINGS, braveSearchMode: "quota" })))
+        .braveSearchMode,
+      "quota",
+    );
   });
 
   it("returns empty on bad json", () => {
