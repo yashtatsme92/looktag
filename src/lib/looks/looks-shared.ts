@@ -10,6 +10,7 @@ import { normalizeLookTags } from "./offers";
 import type { CropRect } from "./crop";
 import { SEED_LOOKS } from "./seed";
 import { parseStoredLookImages, toPublicImages } from "./image-variants";
+import { parseGalleryJson, toPublicGallery } from "./gallery";
 import { recordRepoSeedLedger } from "./seed-ledger";
 import { ensureFashionLabels } from "@/lib/labels/api";
 import { uniqueBy } from "@/lib/db/batch";
@@ -57,6 +58,7 @@ export type LookRow = {
   collection_id?: string | null;
   crop_json?: string | null;
   credit_text?: string | null;
+  gallery_json?: string | null;
 };
 
 const LOOK_INSERT_COLUMNS =
@@ -100,6 +102,7 @@ export function parseLook(row: LookRow): Look {
     crop = undefined;
   }
   const storedImages = parseStoredLookImages(row.image_variants_json);
+  const gallery = toPublicGallery(parseGalleryJson(row.gallery_json));
   return normalizeLookTags({
     id: row.id,
     userId: row.user_id,
@@ -117,6 +120,7 @@ export function parseLook(row: LookRow): Look {
     moods,
     collectionId: row.collection_id ? String(row.collection_id) : undefined,
     creditText: row.credit_text ?? undefined,
+    ...(gallery.length ? { gallery } : {}),
   });
 }
 
@@ -314,7 +318,7 @@ export async function creatorPayload(sql: Sql, userId: string, weights: RankWeig
   if (!profile) return null;
   const lookRows = await sql<LookRow>`
     select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-           created_at, updated_at, collection_id, crop_json, credit_text
+           created_at, updated_at, collection_id, crop_json, credit_text, gallery_json
     from looks
     where published = true and user_id = ${userId}
     order by created_at desc

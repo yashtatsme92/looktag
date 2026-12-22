@@ -83,7 +83,7 @@ export async function readClaimPreview(sql: Sql, token: unknown): Promise<ClaimP
   if (status !== "valid" || !claim) return { status: status as Exclude<ClaimStatus, "valid"> };
   const rows = await sql<LookRow>`
     select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-           created_at, updated_at, collection_id, crop_json
+           created_at, updated_at, collection_id, crop_json, gallery_json
     from looks where id = ${claim.look_id} and user_id = 'claim-placeholder' and published = false limit 1
   `;
   if (!rows[0]) return { status: "unknown" };

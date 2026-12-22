@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
-import { LookCanvas } from "@/components/looks/look-canvas";
+import { LookGallery } from "@/components/looks/look-gallery";
 import { ProductList } from "@/components/looks/product-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -131,11 +131,10 @@ function ClaimPreview() {
       <main className="mx-auto w-full max-w-3xl px-4 py-8">
         <h1 className="font-display text-4xl">{look.title}</h1>
         <p className="mt-2 text-muted-foreground">A look made for you by {look.creator}</p>
-        <LookCanvas
+        <LookGallery
+          frame="plain"
           className="mt-6 w-full rounded-2xl"
-          imageSrc={imageSrc}
-          title={look.title}
-          tags={look.tags}
+          look={{ ...look, imageSrc }}
           selectedId={selectedId}
           onSelect={setSelectedId}
           onHiddenPieces={() => document.getElementById("preview-pieces")?.scrollIntoView({ behavior: "smooth" })}

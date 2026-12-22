@@ -4,6 +4,9 @@ import { toast } from "sonner";
 import { Chip, Field } from "@/components/ds";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { LookCanvas } from "@/components/looks/look-canvas";
+import { PhotoStrip } from "@/components/looks/photo-strip";
+import { MAX_GALLERY_SLIDES } from "@/lib/looks/gallery";
+import { syncLookGallery, type DraftPhoto, type GalleryDraft } from "@/lib/looks/gallery-client";
 import { PhoneCreate } from "@/components/looks/phone-create";
 import { SuggestDialog } from "@/components/looks/suggest-dialog";
 import { TagForm } from "@/components/looks/tag-form";
@@ -71,6 +74,7 @@ type LookEditorProps = {
   saveLabel: string;
   mode?: "create" | "edit";
   showCreatorField?: boolean;
+  galleryRef?: { current: GalleryDraft | null };
 };
 
 function alignSuggestedPins(
@@ -95,6 +99,7 @@ export function LookEditor({
   saveLabel,
   mode = "create",
   showCreatorField,
+  galleryRef,
 }: LookEditorProps) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
@@ -134,6 +139,17 @@ export function LookEditor({
   const [cropReady, setCropReady] = useState(false);
   const [cropEditing, setCropEditing] = useState(false);
   const [outsideCropPins, setOutsideCropPins] = useState<number[] | null>(null);
+  const [extras, setExtras] = useState<DraftPhoto[]>(() =>
+    (look.gallery ?? []).map((slide) => ({
+      key: slide.id,
+      id: slide.id,
+      imageSrc: slide.imageSrc,
+      crop: slide.crop,
+      images: slide.images,
+    })),
+  );
+  const [extraProgress, setExtraProgress] = useState<Record<string, number | null>>({});
+  const galleryDirty = useRef(false);
   const [discardCropAsk, setDiscardCropAsk] = useState(false);
   const cropOriginalRef = useRef<CropRect | undefined>(undefined);
   const cropReturnStepRef = useRef<PhoneCreateStepId>("publish");
@@ -156,6 +172,11 @@ export function LookEditor({
   useEffect(() => {
     setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!galleryRef) return;
+    galleryRef.current = { slides: extras, dirty: galleryDirty.current };
+  }, [extras, galleryRef]);
 
   useEffect(() => {
     let alive = true;
@@ -321,6 +342,94 @@ export function LookEditor({
     const file = files?.[0];
     if (!file) return;
     await handleFile(file);
+  }
+
+  async function handleExtraFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const room = MAX_GALLERY_SLIDES - extras.length;
+    if (room <= 0) {
+      toast.error("A look can have 6 photos.");
+      return;
+    }
+    const chosen = Array.from(files).slice(0, room);
+    if (files.length > room) toast.error("A look can have 6 photos.");
+    for (const file of chosen) {
+      const key = crypto.randomUUID();
+      setExtraProgress((current) => ({ ...current, [key]: 0 }));
+      try {
+        validateLookImage(file);
+        const imageSrc = await compressLookPhoto(file, (percent) => {
+          setExtraProgress((current) => ({ ...current, [key]: percent }));
+        });
+        galleryDirty.current = true;
+        setExtras((current) => [...current, { key, imageSrc }]);
+      } catch (error) {
+        toast.error(userMessage(error, COPY.photoUpload));
+      } finally {
+        setExtraProgress((current) => ({ ...current, [key]: null }));
+      }
+    }
+  }
+
+  function removeExtra(key: string) {
+    galleryDirty.current = true;
+    setExtras((current) => current.filter((slide) => slide.key !== key));
+  }
+
+  function moveExtra(from: number, to: number) {
+    galleryDirty.current = true;
+    setExtras((current) => {
+      const next = current.slice();
+      const [item] = next.splice(from, 1);
+      if (!item) return current;
+      next.splice(to, 0, item);
+      return next;
+    });
+  }
+
+  async function setCover(key: string, pins: "move" | "clear") {
+    const extra = extras.find((slide) => slide.key === key);
+    const current = lookRef.current;
+    if (!extra) return;
+    const heroStored = Boolean(current.imageSrc) && !current.imageSrc.startsWith("data:");
+    const extraStored = Boolean(extra.id) && !extra.imageSrc.startsWith("data:");
+    if (heroStored && (extraStored || extra.imageSrc.startsWith("data:"))) {
+      const slideId = extra.id ?? crypto.randomUUID();
+      const slides = extras.map((slide) => (slide.key === key ? { ...slide, id: slideId } : slide));
+      try {
+        const next = await syncLookGallery(current.id, slides, { heroSlideId: slideId, pins });
+        galleryDirty.current = false;
+        onChange(next);
+        setExtras(
+          (next.gallery ?? []).map((slide) => ({
+            key: slide.id,
+            id: slide.id,
+            imageSrc: slide.imageSrc,
+            crop: slide.crop,
+            images: slide.images,
+          })),
+        );
+        if (pins === "move") setPhoneStep("pins");
+      } catch (error) {
+        toast.error(userMessage(error, "Could not set the cover."));
+      }
+      return;
+    }
+    galleryDirty.current = true;
+    setExtras(extras.map((slide) => (
+      slide.key === key
+        ? { key: crypto.randomUUID(), imageSrc: current.imageSrc, crop: current.crop, images: current.images }
+        : slide
+    )));
+    onChange({
+      ...current,
+      imageSrc: extra.imageSrc,
+      crop: extra.crop,
+      images: extra.images,
+      tags: pins === "clear" ? [] : current.tags,
+      updatedAt: Date.now(),
+    });
+    if (pins === "move") setPhoneStep("pins");
   }
 
   function addTag(x: number, y: number) {
@@ -808,6 +917,12 @@ export function LookEditor({
           onFiles={handleFiles}
           onCamera={() => cameraRef.current?.click()}
           onLibrary={() => libraryRef.current?.click()}
+          extras={extras}
+          extraProgress={extraProgress}
+          onExtraFiles={(files) => void handleExtraFiles(files)}
+          onRemoveExtra={removeExtra}
+          onMoveExtra={moveExtra}
+          onSetCover={(key, pins) => void setCover(key, pins)}
         />
       ) : studio ? (
         <div className="look-studio-body mt-1">
@@ -838,6 +953,16 @@ export function LookEditor({
             >
               Replace
             </button>
+            <PhotoStrip
+              cover={{ imageSrc: look.imageSrc }}
+              extras={extras}
+              progress={extraProgress}
+              pinCount={look.tags.length}
+              onAdd={(files) => void handleExtraFiles(files)}
+              onRemove={removeExtra}
+              onMove={moveExtra}
+              onSetCover={(key, pins) => void setCover(key, pins)}
+            />
           </div>
 
           <div

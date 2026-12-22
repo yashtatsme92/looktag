@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
@@ -9,6 +9,7 @@ import { isUnauthorized } from "@/lib/looks/api";
 import { chromeLayout } from "@/lib/pwa/use-wide-layout";
 import { funnelUserState, recordLookCreated } from "@/lib/looks/funnel";
 import { useLooksStore } from "@/lib/looks/store";
+import { syncLookGallery, type GalleryDraft } from "@/lib/looks/gallery-client";
 import { CREATE_DRAFT_KEY, persistCreateDraft } from "@/lib/looks/create-draft";
 import { emptyLook, type Look } from "@/lib/looks/types";
 import { userMessage } from "@/lib/errors/user-message";
@@ -63,9 +64,11 @@ function CreateLook() {
   const navigate = useNavigate();
   const router = useRouter();
   const addLook = useLooksStore((s) => s.addLook);
+  const upsertLookLocal = useLooksStore((s) => s.upsertLookLocal);
   const { user, isPending } = useCurrentUserState();
   const [look, setLook] = useState<Look>(PLACEHOLDER_LOOK);
   const [draftReady, setDraftReady] = useState(false);
+  const galleryRef = useRef<GalleryDraft | null>(null);
   const { requestUsername, usernamePicker } = useUsernamePicker();
 
   useLayoutEffect(() => {
@@ -103,6 +106,7 @@ function CreateLook() {
         look={look}
         mode="create"
         onChange={setLook}
+        galleryRef={galleryRef}
         saveLabel={
           user ? "Publish look" : isPending ? "Checking account…" : "Sign in to publish"
         }
@@ -135,6 +139,11 @@ function CreateLook() {
           }
           try {
             const saved = await addLook({ ...look, userId: user.id, updatedAt: Date.now() });
+            const draft = galleryRef.current;
+            if (draft?.dirty) {
+              const withPhotos = await syncLookGallery(saved.id, draft.slides);
+              upsertLookLocal(withPhotos);
+            }
             recordLookCreated({
               chrome: chromeLayout(),
               lookId: saved.id,

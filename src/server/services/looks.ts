@@ -11,7 +11,7 @@ import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
 import { creatorCounts } from "./follows.ts";
 
 const LOOK_PAGE_COLUMNS =
-  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text";
+  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json";
 
 /** Published feed. Reads only. Never seeds. */
 export async function readPublicLookList(sql: Sql) {
@@ -106,7 +106,7 @@ export async function readLookById(sql: Sql, id: string) {
       span.setAttribute("looktag.look.id", id);
       const rows = await sql<LookRow>`
         select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
-               l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text
+               l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json
         from looks l left join profiles p on p.user_id = l.user_id
         where l.id = ${id} and l.published = true
         limit 1

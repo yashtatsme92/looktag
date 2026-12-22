@@ -107,13 +107,13 @@ export const cleanupAdminClaims = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await limitWrite(context.userId);
     const { apply } = parseCleanupInput(data);
-    const [{ getSql }, { cleanupClaims }, { deleteStoredLookImages }, { parseStoredLookImages }] =
+    const [{ getSql }, { cleanupClaims }, { deleteLookPhotoSet }] =
       await Promise.all([
         import("@/lib/db"), import("@/server/services/claims-admin"),
-        import("@/lib/looks/photo-store.server"), import("@/lib/looks/image-variants"),
+        import("@/lib/looks/photo-store.server"),
       ]);
     return cleanupClaims(await getSql(), {
       apply,
-      deletePhotos: (raw) => deleteStoredLookImages(parseStoredLookImages(raw)),
+      deletePhotos: (raw, gallery) => deleteLookPhotoSet(raw, gallery ?? null),
     });
   });

@@ -31,10 +31,16 @@ export type CreateClaimInput = {
   sourceUrl: string;
   credit?: string;
   consentNote?: string;
+  /** Already-encoded extra slides, max 5. */
+  gallery?: Array<{ id: string; bytes: Uint8Array }>;
 };
 
-export type StorePhoto = (lookId: string, bytes: Uint8Array) => Promise<{ imageSrc: string; variantsJson: string }>;
-export type DeletePhotos = (variantsJson: string | null) => Promise<void>;
+export type StorePhoto = (
+  lookId: string,
+  bytes: Uint8Array,
+  slideId?: string,
+) => Promise<{ imageSrc: string; variantsJson: string }>;
+export type DeletePhotos = (variantsJson: string | null, galleryJson?: string | null) => Promise<void>;
 
 function cleanHandle(raw: string): string {
   return raw.trim().replace(/^@/, "").toLowerCase();
@@ -60,6 +66,16 @@ export async function createClaim(sql: Sql, input: CreateClaimInput, deps: { sto
   const now = deps.now ?? Date.now();
   const lookId = randomUUID();
   const stored = await deps.storePhoto(lookId, input.photo);
+  const slides = [];
+  for (const extra of (input.gallery ?? []).slice(0, 5)) {
+    const saved = await deps.storePhoto(lookId, extra.bytes, extra.id);
+    slides.push({
+      id: extra.id,
+      imageSrc: saved.imageSrc,
+      variants: JSON.parse(saved.variantsJson) as unknown,
+    });
+  }
+  const galleryJson = slides.length ? JSON.stringify(slides) : null;
   const look: Look = normalizeLookTags({
     id: lookId,
     userId: CLAIM_PLACEHOLDER_USER_ID,
@@ -85,11 +101,12 @@ export async function createClaim(sql: Sql, input: CreateClaimInput, deps: { sto
   const stats = lookStats(look);
   await sql.query(
     `insert into looks (id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-       pin_count, compared_count, retailer_count, published, created_at, updated_at)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,false,$13,$13)`,
+       pin_count, compared_count, retailer_count, published, created_at, updated_at, gallery_json)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,false,$13,$13,$14)`,
     [
       lookId, CLAIM_PLACEHOLDER_USER_ID, look.title, look.caption, look.creator, look.imageSrc, stored.variantsJson,
       JSON.stringify(look.moods ?? []), JSON.stringify(look.tags), stats.pinCount, stats.comparedCount, stats.retailerCount, now,
+      galleryJson,
     ],
   );
   const token = newClaimToken();
@@ -144,8 +161,8 @@ export async function listClaims(sql: Sql, now = Date.now()) {
  */
 export async function cleanupClaims(sql: Sql, opts: { apply: boolean; deletePhotos: DeletePhotos; now?: number }) {
   const cutoff = new Date((opts.now ?? Date.now()) - CLAIM_CLEANUP_AFTER_MS).toISOString();
-  const rows = await sql<{ id: string; look_id: string; image_variants_json: string | null }>`
-    select c.id, c.look_id, l.image_variants_json
+  const rows = await sql<{ id: string; look_id: string; image_variants_json: string | null; gallery_json: string | null }>`
+    select c.id, c.look_id, l.image_variants_json, l.gallery_json
     from look_claims c join looks l on l.id = c.look_id and l.user_id = ${CLAIM_PLACEHOLDER_USER_ID}
     where c.used_at is null and c.expires_at <= ${cutoff}
   `;
@@ -154,15 +171,15 @@ export async function cleanupClaims(sql: Sql, opts: { apply: boolean; deletePhot
     for (const row of rows) {
       // Recheck under the claim-row update lock. Reissue either wins first and
       // refreshes the deadline, or sees cleanup_started_at and must fail.
-      const locked = await sql<{ id: string; look_id: string; image_variants_json: string | null }>`
+      const locked = await sql<{ id: string; look_id: string; image_variants_json: string | null; gallery_json: string | null }>`
         update look_claims c set cleanup_started_at = coalesce(c.cleanup_started_at, now())
         from looks l
         where c.id = ${row.id} and c.look_id = l.id and l.user_id = ${CLAIM_PLACEHOLDER_USER_ID}
           and c.used_at is null and c.expires_at <= ${cutoff}
-        returning c.id, c.look_id, l.image_variants_json
+        returning c.id, c.look_id, l.image_variants_json, l.gallery_json
       `;
       if (!locked[0]) continue;
-      await opts.deletePhotos(locked[0].image_variants_json);
+      await opts.deletePhotos(locked[0].image_variants_json, locked[0].gallery_json);
       const deleted = await sql<{ id: string }>`delete from looks where id = ${row.look_id} and user_id = ${CLAIM_PLACEHOLDER_USER_ID} returning id`;
       if (deleted[0]) {
         await audit(sql, row.id, "cleanup");

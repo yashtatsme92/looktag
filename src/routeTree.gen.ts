@@ -61,6 +61,7 @@ import { Route as ApiV1MeUsernameRouteImport } from './routes/api/v1/me.username
 import { Route as HousesLabelIdCollectionIdStyleIdRouteImport } from './routes/houses_.$labelId_.$collectionId_.$styleId'
 import { Route as ApiV1CountsFreshKindIdRouteImport } from './routes/api/v1/counts-fresh.$kind.$id'
 import { Route as ApiV1CountsKindIdRouteImport } from './routes/api/v1/counts.$kind.$id'
+import { Route as ApiV1LooksIdGalleryRouteImport } from './routes/api/v1/looks.$id.gallery'
 import { Route as ApiV1LooksIdImageRouteImport } from './routes/api/v1/looks.$id.image'
 import { Route as ApiV1MeSavesLookIdRouteImport } from './routes/api/v1/me.saves.$lookId'
 import { Route as ApiV1MeFollowsCreatorsUserIdRouteImport } from './routes/api/v1/me.follows.creators.$userId'
@@ -329,6 +330,11 @@ const ApiV1CountsKindIdRoute = ApiV1CountsKindIdRouteImport.update({
   path: '/api/v1/counts/$kind/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1LooksIdGalleryRoute = ApiV1LooksIdGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => ApiV1LooksIdRoute,
+} as any)
 const ApiV1LooksIdImageRoute = ApiV1LooksIdImageRouteImport.update({
   id: '/image',
   path: '/image',
@@ -405,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
   '/api/v1/me/follows/creators/$userId': typeof ApiV1MeFollowsCreatorsUserIdRoute
@@ -463,6 +470,7 @@ export interface FileRoutesByTo {
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
   '/api/v1/me/follows/creators/$userId': typeof ApiV1MeFollowsCreatorsUserIdRoute
@@ -522,6 +530,7 @@ export interface FileRoutesById {
   '/houses_/$labelId_/$collectionId_/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
   '/api/v1/me/follows/creators/$userId': typeof ApiV1MeFollowsCreatorsUserIdRoute
@@ -582,6 +591,7 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
     | '/api/v1/me/follows/creators/$userId'
@@ -640,6 +650,7 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
     | '/api/v1/me/follows/creators/$userId'
@@ -698,6 +709,7 @@ export interface FileRouteTypes {
     | '/houses_/$labelId_/$collectionId_/$styleId'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
     | '/api/v1/me/follows/creators/$userId'
@@ -1118,6 +1130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1CountsKindIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/looks/$id/gallery': {
+      id: '/api/v1/looks/$id/gallery'
+      path: '/gallery'
+      fullPath: '/api/v1/looks/$id/gallery'
+      preLoaderRoute: typeof ApiV1LooksIdGalleryRouteImport
+      parentRoute: typeof ApiV1LooksIdRoute
+    }
     '/api/v1/looks/$id/image': {
       id: '/api/v1/looks/$id/image'
       path: '/image'
@@ -1174,10 +1193,12 @@ const ApiV1HousesRouteWithChildren = ApiV1HousesRoute._addFileChildren(
 )
 
 interface ApiV1LooksIdRouteChildren {
+  ApiV1LooksIdGalleryRoute: typeof ApiV1LooksIdGalleryRoute
   ApiV1LooksIdImageRoute: typeof ApiV1LooksIdImageRoute
 }
 
 const ApiV1LooksIdRouteChildren: ApiV1LooksIdRouteChildren = {
+  ApiV1LooksIdGalleryRoute: ApiV1LooksIdGalleryRoute,
   ApiV1LooksIdImageRoute: ApiV1LooksIdImageRoute,
 }
 

@@ -104,7 +104,7 @@ export async function readFashionLabel(sql: Sql, id: string) {
       const looks = await withSpan("looktag.houses.looks", async (child) => {
         const lookRows = await sql<LookRow>`
           select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-                 created_at, updated_at, collection_id
+                 created_at, updated_at, collection_id, gallery_json
           from looks
           where published = true
             and (user_id = ${id} or (${owner} <> '' and user_id = ${owner}))
@@ -182,7 +182,7 @@ export async function readFashionCollection(sql: Sql, data: { labelId: string; c
       span.setAttribute("looktag.collection.slug", collection.slug);
       const lookRows = await sql<LookRow>`
         select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-               created_at, updated_at, collection_id
+               created_at, updated_at, collection_id, gallery_json
         from looks
         where published = true and collection_id = ${collection.id}
         order by created_at desc
@@ -225,7 +225,7 @@ export async function readRankedLabels(sql: Sql) {
     `;
     const lookRows = await sql<LookRow>`
       select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
-             created_at, updated_at, collection_id
+             created_at, updated_at, collection_id, gallery_json
       from looks
       where published = true and user_id <> ${EDITORIAL_USER_ID} and user_id not like 'seed-%'
     `;

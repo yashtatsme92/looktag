@@ -73,6 +73,13 @@ export const lookImagesSchema = z.object({
   original: z.string().optional(),
 });
 
+export const lookGallerySlideSchema = z.object({
+  id: z.string().min(1).max(80),
+  imageSrc: z.string().min(1),
+  images: lookImagesSchema.optional(),
+  crop: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }).optional(),
+});
+
 export const lookResponseSchema = z.object({
   id: lookIdSchema,
   userId: z.string(),
@@ -89,6 +96,8 @@ export const lookResponseSchema = z.object({
   moods: z.array(z.string()).optional(),
   collectionId: z.string().optional(),
   creditText: z.string().optional(),
+  /** Slides 2–6. Omitted when the look has only its cover photo. */
+  gallery: z.array(lookGallerySlideSchema).max(5).optional(),
 });
 
 export const listLooksResponseSchema = z.array(lookResponseSchema);
@@ -140,6 +149,23 @@ export const createLookRequestSchema = z.object({
 export const uploadLookImageRequestSchema = z.object({
   imageSrc: z.string().min(1).max(4_000_000),
   crop: lookCropSchema.optional(),
+});
+
+const gallerySlideRequestSchema = z
+  .object({
+    id: z.string().min(1).max(80).optional(),
+    imageSrc: z.string().min(1).max(4_000_000).optional(),
+    crop: lookCropSchema.optional(),
+  })
+  .refine((slide) => Boolean(slide.id) || Boolean(slide.imageSrc), {
+    message: "Each photo needs an id or an image.",
+  });
+
+/** PUT /api/v1/looks/$id/gallery. At most one new data URL per request. */
+export const putLookGalleryRequestSchema = z.object({
+  slides: z.array(gallerySlideRequestSchema).max(5),
+  heroSlideId: z.string().min(1).max(80).optional(),
+  pins: z.enum(["move", "clear"]).optional(),
 });
 
 export const deleteLookResponseSchema = z.object({ id: lookIdSchema });

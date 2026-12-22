@@ -203,6 +203,59 @@ describe("lookShareMeta", () => {
       origin,
     );
     assert.equal(withDetail.image, "https://cdn.example/detail.webp");
+    const multi = lookShareMeta(
+      {
+        ...{
+          id: "look-1",
+          userId: "u",
+          title: "Coat",
+          caption: "Wool",
+          creator: "Ada",
+          imageSrc: "/looks/sunday-coat.webp",
+          images: {
+            thumb: "https://cdn.example/thumb.webp",
+            feed: "https://cdn.example/feed.webp",
+            card: "https://cdn.example/card.webp",
+            detail: "https://cdn.example/detail.webp",
+            jpeg: {
+              thumb: "https://cdn.example/thumb.jpg",
+              feed: "https://cdn.example/feed.jpg",
+              card: "https://cdn.example/card.jpg",
+              detail: "https://cdn.example/detail.jpg",
+            },
+            width: 10,
+            height: 10,
+            srcWidth: { thumb: 1, feed: 2, card: 3, detail: 4 },
+          },
+          createdAt: 1,
+          updatedAt: 1,
+          tags: [],
+        },
+        gallery: [
+          {
+            id: "back",
+            imageSrc: "https://cdn.example/back.webp",
+            images: {
+              thumb: "https://cdn.example/back-thumb.webp",
+              feed: "https://cdn.example/back-feed.webp",
+              card: "https://cdn.example/back-card.webp",
+              detail: "https://cdn.example/back-detail.webp",
+              jpeg: {
+                thumb: "https://cdn.example/back-thumb.jpg",
+                feed: "https://cdn.example/back-feed.jpg",
+                card: "https://cdn.example/back-card.jpg",
+                detail: "https://cdn.example/back-detail.jpg",
+              },
+              width: 10,
+              height: 10,
+              srcWidth: { thumb: 1, feed: 2, card: 3, detail: 4 },
+            },
+          },
+        ],
+      },
+      origin,
+    );
+    assert.equal(multi.image, "https://cdn.example/detail.webp");
     const feedOnly = lookShareMeta(
       {
         id: "look-1",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
@@ -11,6 +11,7 @@ import { getMyUnpublishedLook } from "@/lib/claims/owner-api";
 import { leaveEditMode } from "@/lib/nav/back";
 import { ownsLook, type Look } from "@/lib/looks/types";
 import { useLook, useLooksStore } from "@/lib/looks/store";
+import { syncLookGallery, type GalleryDraft } from "@/lib/looks/gallery-client";
 import { userMessage } from "@/lib/errors/user-message";
 
 export const Route = createFileRoute("/looks/$lookId_/edit")({ component: EditLook });
@@ -20,6 +21,8 @@ function EditLook() {
   const stored = useLook(lookId);
   const hydrated = useLooksStore((s) => s.hydrated);
   const replaceLook = useLooksStore((s) => s.replaceLook);
+  const upsertLookLocal = useLooksStore((s) => s.upsertLookLocal);
+  const galleryRef = useRef<GalleryDraft | null>(null);
   const { user, isPending } = useCurrentUserState();
   const navigate = useNavigate();
   const router = useRouter();
@@ -139,11 +142,17 @@ function EditLook() {
         look={look}
         mode="edit"
         onChange={setLook}
+        galleryRef={galleryRef}
         saveLabel="Save changes"
         onCancel={leaveLook}
         onSave={async () => {
           try {
             await replaceLook({ ...look, userId: user.id, updatedAt: Date.now() });
+            const draft = galleryRef.current;
+            if (draft?.dirty) {
+              const withPhotos = await syncLookGallery(look.id, draft.slides);
+              upsertLookLocal(withPhotos);
+            }
             toast.success("Look updated");
             if (!unpublishedOwnerUserId) leaveLook();
           } catch (error) {

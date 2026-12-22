@@ -4,10 +4,10 @@ import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
 import { assertUsernameReady } from "./username-gate.ts";
 
 const OWNER_LOOK_COLUMNS =
-  "id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json, created_at, updated_at, collection_id, crop_json, credit_text";
+  "id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json, created_at, updated_at, collection_id, crop_json, credit_text, gallery_json";
 
 const OWNER_LOOK_JOIN_COLUMNS =
-  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text";
+  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json";
 
 type OwnedLookRow = LookRow & { published: boolean };
 
