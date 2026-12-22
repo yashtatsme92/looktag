@@ -158,7 +158,7 @@ describe("suggest-search & suggest-engines telemetry", () => {
     assert.equal(offers[0]!.imageUrl, "https://img.zalando.net/trench.jpg");
 
     const logs = signals.filter((s) => s.kind === "log");
-    assert.equal(logs.length, 4);
+    assert.equal(logs.length, 5);
 
     const quotaLog = logs.find((l) => l.body === "provider_quota_error");
     assert.equal(quotaLog?.severity, "WARN");
@@ -231,19 +231,22 @@ describe("suggest-search & suggest-engines telemetry", () => {
 
     await flushSignals();
     const logs = signals.filter((s) => s.kind === "log");
-    assert.equal(logs.length, 3);
+    assert.equal(logs.length, 4);
 
     assert.equal(logs[0]!.attributes.status_code, "5xx");
     assert.equal(logs[0]!.attributes.region, "IN");
     assert.equal(logs[0]!.attributes.retailer_domain, "myntra.com");
     assert.equal(logs[0]!.attributes.trigger, "canary");
+    assert.equal(logs[1]!.body, "shop_search_empty");
+    assert.equal(logs[1]!.attributes.mode, "max-recall");
+    assert.equal(JSON.stringify(logs[0]!.attributes).includes("kurta"), false);
 
-    assert.equal(logs[1]!.attributes.status_code, "403");
-    assert.equal(logs[1]!.attributes.error_type, "blocked");
-    assert.equal(logs[1]!.attributes.region, "IN");
+    assert.equal(logs[2]!.attributes.status_code, "403");
+    assert.equal(logs[2]!.attributes.error_type, "blocked");
+    assert.equal(logs[2]!.attributes.region, "IN");
 
-    assert.equal(logs[2]!.attributes.status_code, "timeout");
-    assert.equal(logs[2]!.attributes.error_type, "timeout");
+    assert.equal(logs[3]!.attributes.status_code, "timeout");
+    assert.equal(logs[3]!.attributes.error_type, "timeout");
   });
 });
 

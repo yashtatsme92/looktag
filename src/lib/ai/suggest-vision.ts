@@ -1,7 +1,9 @@
 import { COPY } from "../errors/copy.ts";
+import { resolveRegion } from "../looks/region.ts";
 import { describeImage } from "../providers/ai/index.ts";
 
 const MAX_ITEMS = 3;
+const ENGLISH_COUNTRIES = new Set(["US", "GB", "IN", "AU", "CA", "IE"]);
 
 type VisionItem = {
   name: string;
@@ -9,7 +11,39 @@ type VisionItem = {
   x: number;
   y: number;
   searchQuery: string;
+  queryLocal: string;
 };
+
+function promptRegion(country: string): { id: string; name: string; language: string } {
+  const id = (country || "DE").trim().toUpperCase() || "DE";
+  if (ENGLISH_COUNTRIES.has(id)) {
+    const names: Record<string, string> = {
+      US: "United States",
+      GB: "United Kingdom",
+      IN: "India",
+      AU: "Australia",
+      CA: "Canada",
+      IE: "Ireland",
+    };
+    return { id, name: names[id] ?? id, language: "en" };
+  }
+  const region = resolveRegion(id);
+  return { id: region.id, name: region.name, language: region.language };
+}
+
+/** Local query first for non-English countries, then the English query if it differs. */
+export function pieceSearchQueries(
+  item: { searchQuery: string; queryLocal?: string },
+  country: string,
+): string[] {
+  const english = item.searchQuery.trim();
+  const local = item.queryLocal?.trim() ?? "";
+  const cc = (country || "DE").trim().toUpperCase();
+  if (local && !ENGLISH_COUNTRIES.has(cc) && local.toLowerCase() !== english.toLowerCase()) {
+    return english ? [local, english] : [local];
+  }
+  return english ? [english] : [];
+}
 
 /** Gemini sometimes returns a 0..1 fraction or a 0..1000 tenth instead of a 0..100 percent. */
 export function normalizeGeminiCoordinate(value: number): number {
@@ -28,14 +62,21 @@ export function clampPercent(value: number): number {
 export async function readLookPhoto(
   apiKey: string,
   imageDataUrl: string,
+  country = "DE",
 ): Promise<{ ok: true; items: VisionItem[] } | { ok: false; error: string }> {
+  const region = promptRegion(country);
+  const localRule =
+    region.language === "en"
+      ? `queryLocal must be "".`
+      : `queryLocal: the same 3 to 5 tokens in ${region.language}, using local garment words for ${region.name}. No country name.`;
   const prompt = `You are tagging a fashion look photo so a shopper can buy each worn piece.
-Return JSON only: {"pieces":[{"name":"","brand":"","query":"","x":50,"y":40}]}
+Return JSON only: {"pieces":[{"name":"","brand":"","query":"","queryLocal":"","x":50,"y":40}]}
 Rules:
 - Identify 2 to ${MAX_ITEMS} garments or accessories actually worn in the photo (coat, knit, bag, shoes, trousers, jewellery). Skip background furniture.
 - name: short product name in English. brand: best guess or "".
 - x is the percentage from the left edge of the image (0 to 100). y is the percentage from the top edge of the image (0 to 100). Aim at the center of each clothing piece. Keep x and y between 8 and 92.
-- query: a Google-style query to buy that piece in Germany, including brand if known, colour, and garment type. No quotes.`;
+- query: 3 to 5 English tokens — brand if visible, colour, and the garment noun. No quotes, no country name, no extra words.
+- ${localRule}`;
 
   const result = await grokChat(apiKey, {
     max_tokens: 900,
@@ -119,6 +160,7 @@ export function asVisionItem(row: unknown): VisionItem | null {
     x: typeof item.x === "number" ? item.x : Number(item.x) || 50,
     y: typeof item.y === "number" ? item.y : Number(item.y) || 50,
     searchQuery: visionQuery(item, name),
+    queryLocal: typeof item.queryLocal === "string" ? item.queryLocal.trim().slice(0, 140) : "",
   };
 }
 

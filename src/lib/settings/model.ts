@@ -49,7 +49,11 @@ export type AppSettings = {
   footerLinks: string;
   /** Social sign-in methods an admin explicitly switched off (comma-separated: google,apple,x). */
   signupOff: string;
+  /** Brave shop search fan-out. Env `BRAVE_SEARCH_MODE` still wins at request time. */
+  braveSearchMode: BraveSearchMode;
 };
+
+export type BraveSearchMode = "max-recall" | "quota";
 
 export const DEFAULT_SETTINGS: AppSettings = {
   signupEmail: true,
@@ -82,6 +86,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   feedAuditJson: "",
   footerLinks: "",
   signupOff: "",
+  braveSearchMode: "max-recall",
 };
 
 export type OauthProvider = {
@@ -147,6 +152,12 @@ const SOCIAL_FLAG = {
   apple: "signupApple",
   x: "signupX",
 } as const satisfies Record<SocialMethod, keyof AppSettings>;
+
+function asBraveSearchMode(value: unknown): BraveSearchMode {
+  if (typeof value !== "string") return "max-recall";
+  const next = value.trim().toLowerCase();
+  return next === "quota" || next === "max-recall" ? next : "max-recall";
+}
 
 function asSignupOff(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -246,6 +257,7 @@ export function parseSettings(raw: unknown): AppSettings {
     signupApple: asBoolean(extras.signupApple ?? row.signupApple, false),
     footerLinks: asFooterLinks(extras.footerLinks ?? row.footerLinks),
     signupOff: asSignupOff(extras.signupOff ?? row.signupOff),
+    braveSearchMode: asBraveSearchMode(extras.braveSearchMode ?? row.braveSearchMode),
   };
 }
 
@@ -277,6 +289,7 @@ export function extrasFromSettings(settings: AppSettings): Record<string, unknow
     signupApple: settings.signupApple,
     footerLinks: settings.footerLinks,
     signupOff: settings.signupOff,
+    braveSearchMode: settings.braveSearchMode,
   };
 }
 
@@ -308,6 +321,7 @@ export const EXTRAS_KEYS = [
   "signupApple",
   "footerLinks",
   "signupOff",
+  "braveSearchMode",
 ] as const satisfies readonly (keyof AppSettings)[];
 
 export function parseExtrasRecord(raw: unknown): Record<string, unknown> {

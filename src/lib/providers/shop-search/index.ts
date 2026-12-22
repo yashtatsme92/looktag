@@ -32,7 +32,7 @@ export async function searchEngineWithMeta(
   region: ShopRegion,
   domains: string[],
   keys: { braveApiKey?: string; googleApiKey?: string; googleCx?: string } = {},
-  options?: { trigger?: "user" | "canary" },
+  options?: { trigger?: "user" | "canary"; timeoutMs?: number },
 ): Promise<ShopSearchOutcome> {
   if (engine === "google" || engine === "google-cse") {
     return googleSearchWithMeta(query, region, domains, keys.googleApiKey, keys.googleCx);

@@ -97,6 +97,19 @@ describe("urlMatchesRegion", () => {
     );
     assert.equal(urlMatchesRegion("https://www.nordstrom.com/s/coat/123", "DE"), false);
     assert.equal(urlMatchesRegion("https://zara.com.attacker.test/us/en/item", "DE"), true);
+    assert.equal(urlMatchesRegion("https://www2.hm.com/de_de/productpage.1191473002.html", "DE"), true);
+    assert.equal(urlMatchesRegion("https://www2.hm.com/en_de/productpage.1191473002.html", "DE"), true);
+    assert.equal(urlMatchesRegion("https://www2.hm.com/de-de/productpage.1191473002.html", "DE"), true);
+    assert.equal(urlMatchesRegion("https://www.zara.com/de/de/short-wool-coat-p04070023.html", "DE"), true);
+    assert.equal(urlMatchesRegion("https://www.zara.com/en/short-wool-coat-p04070023.html", "DE"), true);
+    assert.equal(urlMatchesRegion("https://www.zara.com/us/en/short-wool-coat-p04070023.html", "DE"), false);
+    assert.equal(
+      urlMatchesRegion(
+        "https://www.cos.com/en-de/women/product/wool-coat-1298577004",
+        "DE",
+      ),
+      true,
+    );
   });
 });
 

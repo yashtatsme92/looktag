@@ -171,6 +171,7 @@ export type SearchPayload = {
   googleApiKey: string;
   googleCx: string;
   retailers: { id: string; name: string; domains: string[] }[];
+  braveSearchMode?: "max-recall" | "quota";
 };
 
 function persist(partial: Partial<CatalogSnapshot>, get: () => CatalogStore): CatalogSnapshot {
@@ -256,6 +257,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
       braveApiKey: state.braveApiKey.trim(),
       googleApiKey: state.googleApiKey.trim(),
       googleCx: state.googleCx.trim(),
+      braveSearchMode: studio.hydrated ? studio.braveSearchMode : undefined,
       retailers: state.retailers
         .filter((retailer) => retailer.enabled)
         .map(({ id, name, domains }) => ({ id, name, domains })),
