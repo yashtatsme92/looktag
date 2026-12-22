@@ -6514,10 +6514,9 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .wide-plate {
-  width: 100%;
   aspect-ratio: 3 / 4;
   height: auto;
-  align-self: stretch;
+  align-self: start;
 }
 
 html:not(.native-app) .wide-plate .look-photo-cover {
@@ -9861,6 +9860,8 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
 
 .wide-photo .wide-plate {
   position: relative;
+  width: 100%;
+  align-self: stretch;
 }
 
 @media (min-width: 768px) {
