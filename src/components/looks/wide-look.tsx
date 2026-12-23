@@ -1,9 +1,8 @@
 import { CreatorLink } from "@/components/looks/creator-link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { describeLook } from "@/lib/geo/describe";
-import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { ConsentLookStrip } from "@/components/consent/consent-ui";
 import { ChevronLeft, Radio, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,9 +28,10 @@ import { retailerLabel } from "@/lib/looks/retailers";
 import { toggleLookSave, useSavedLookIds } from "@/lib/account/library";
 import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { ShareSheet } from "@/components/looks/share-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
-import { shareOrCopy } from "@/lib/looks/share";
+import { copyShareUrl, lookShareUrl, shareUsesSheet } from "@/lib/looks/share";
 import { useLooksStore } from "@/lib/looks/store";
 import { useSettingsStore } from "@/lib/settings/store";
 import type { Look, ProductTag } from "@/lib/looks/types";
@@ -63,6 +63,22 @@ export function WideLook({
   const [slide, setSlide] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [followOpen, setFollowOpen] = useState(false);
+  const [shareSheet, setShareSheet] = useState(() =>
+    typeof window === "undefined"
+      ? true
+      : shareUsesSheet(window.innerWidth, document.documentElement.classList.contains("native-app")),
+  );
+  const pathname = useRouterState({ select: (state) => state.location.href });
+
+  useLayoutEffect(() => {
+    const sync = () => {
+      setShareSheet(shareUsesSheet(window.innerWidth, document.documentElement.classList.contains("native-app")));
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
 
 
   const feedSavesOn = useSettingsStore((s) => s.feedSaves);
@@ -90,10 +106,35 @@ export function WideLook({
   const [restoreShopFocus, setRestoreShopFocus] = useState(true);
   const pinTapAt = useRef(0);
   const shareRef = useRef<HTMLDivElement>(null);
+  const shareBtnRef = useRef<HTMLButtonElement>(null);
 
-  useOverlay(shareOpen, shareRef, () => setShareOpen(false));
+  useOverlay(shareOpen && !shareSheet, shareRef, () => setShareOpen(false), {
+    returnTo: () => shareBtnRef.current,
+  });
+
+  useEffect(() => {
+    setShareOpen(false);
+  }, [look.id, pathname, shareSheet]);
+
+  useEffect(() => {
+    if (!shareOpen) return;
+    if (sheetOpen || shopSheetOpen || followOpen || selectedId) setShareOpen(false);
+  }, [shareOpen, sheetOpen, shopSheetOpen, followOpen, selectedId]);
+
+  useEffect(() => {
+    if (!shareOpen || shareSheet) return;
+    function onPointer(event: MouseEvent) {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (shareRef.current?.contains(target) || shareBtnRef.current?.contains(target)) return;
+      setShareOpen(false);
+    }
+    document.addEventListener("click", onPointer);
+    return () => document.removeEventListener("click", onPointer);
+  }, [shareOpen, shareSheet]);
 
   function selectPin(id: string | null) {
+    setShareOpen(false);
     setSelectedId(id);
     if (!id) return;
     setRestoreShopFocus(false);
@@ -171,6 +212,7 @@ export function WideLook({
   function save() {
     runSettled((sessionUser) => {
       if (authEnabled && !sessionUser) {
+        setShareOpen(false);
         setSheetOpen(true);
         return;
       }
@@ -186,21 +228,23 @@ export function WideLook({
   }
 
   async function share() {
-    const url = publicUrl(`/looks/${look.id}`);
-    const result = await shareOrCopy({
-      title: look.title,
-      text: look.caption || `${look.title} on Looktag`,
-      url,
-      kind: "look",
-    });
+    const url = lookShareUrl(look.id);
+    const result = await copyShareUrl(url, "look");
     track("look_shared", { channel: shareChannel(result) });
     if (result === "copied") toast.success("Link copied");
-    else if (result === "shared") toast.success("Shared");
     else toast.message("Share this look", { description: url });
     setShareOpen(false);
   }
 
+  function openShare() {
+    setSelectedId(null);
+    setShopSheetOpen(false);
+    setSheetOpen(false);
+    setShareOpen(true);
+  }
+
   function openShopSheet() {
+    setShareOpen(false);
     setRestoreShopFocus(true);
     setShopSheetOpen(true);
     track("shop_sheet_opened", { look_id: look.id });
@@ -260,7 +304,15 @@ export function WideLook({
                   <p className="wide-kicker">{echoKicker(look)}</p>
                 )}
                 {look.userId ? (
-                  <FollowButton creatorId={look.userId} name={look.creator || "this creator"} variant="text-ink" />
+                  <FollowButton
+                    creatorId={look.userId}
+                    name={look.creator || "this creator"}
+                    variant="text-ink"
+                    onSheetChange={(open) => {
+                      if (open) setShareOpen(false);
+                      setFollowOpen(open);
+                    }}
+                  />
                 ) : null}
               </span>
               <h1>{look.title || "Untitled look"}</h1>
@@ -283,7 +335,14 @@ export function WideLook({
                   className="wide-btn wide-btn-sq wide-btn-ghost"
                   aria-label="Share"
                   aria-expanded={shareOpen}
-                  onClick={() => setShareOpen((open) => !open)}
+                  ref={shareBtnRef}
+                  onClick={() => {
+                    if (shareSheet) {
+                      openShare();
+                      return;
+                    }
+                    setShareOpen((open) => !open);
+                  }}
                 >
                   <Share2 className="size-5" />
                 </button>
@@ -298,7 +357,7 @@ export function WideLook({
                   </Link>
                 ) : null}
               </div>
-              {shareOpen
+              {shareOpen && !shareSheet
                 ? createPortal(
                     <div
                       ref={shareRef}
@@ -364,6 +423,15 @@ export function WideLook({
             </div>
           </aside>
         </div>
+
+        <ShareSheet
+          open={shareOpen && shareSheet}
+          onClose={() => setShareOpen(false)}
+          title={look.title}
+          text={look.caption || `${look.title} on Looktag`}
+          url={lookShareUrl(look.id)}
+          returnTo={() => shareBtnRef.current}
+        />
 
         <LookShopSheet
           tags={look.tags}
