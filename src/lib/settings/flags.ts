@@ -1,6 +1,6 @@
 import type { AppSettings } from "./model";
 
-export type FeatureFlagKey = "shopWholeLookPhone" | "privacyPlaceholdersHidden";
+export type FeatureFlagKey = "shopWholeLookPhone" | "seedContentEnabled" | "privacyPlaceholdersHidden";
 
 export type FeatureFlag = {
   key: FeatureFlagKey & keyof AppSettings;
@@ -17,6 +17,13 @@ export const FEATURE_FLAGS: readonly FeatureFlag[] = [
     label: "Show Shop whole look on phone",
     helper: "Adds a quiet Shop whole look action to the phone Shop sheet. Off by default.",
     scope: "Phone",
+    default: false,
+  },
+  {
+    key: "seedContentEnabled",
+    label: "Show seed and House demo content",
+    helper: "Shows bundled seed looks, House demo looks, and seed creator profiles. Off by default.",
+    scope: "Sitewide",
     default: false,
   },
   {

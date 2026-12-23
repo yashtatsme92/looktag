@@ -192,6 +192,7 @@ describe("read services", () => {
       const houses = (await vite.ssrLoadModule("/src/server/services/houses.ts")) as typeof import("./houses.ts");
       const profiles = (await vite.ssrLoadModule("/src/server/services/profiles.ts")) as typeof import("./profiles.ts");
       await seedCatalog(sql);
+      await sql`update looktag_settings set extras_json = '{"seedContentEnabled":true}' where id = 'default'`;
       const counted = counting(sql);
       const list = await looks.readPublicLookList(counted.sql);
       assert.ok(list.length > 0);

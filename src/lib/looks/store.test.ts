@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
+import { bootLooksForFlag } from "./seed-content.ts";
 import { applyLooks, looksAfterRefresh } from "./store-sync.ts";
 import type { Look } from "./types.ts";
 
@@ -63,8 +64,18 @@ describe("looks store server sync", () => {
     assert.match(source, /looks: applyLooks\(looks\)/);
     assert.match(source, /looksAfterRefresh\(looks, get\(\)\.looks\)/);
     assert.doesNotMatch(source, /applyLooks\(looks, state\.looks\)/);
-    assert.match(source, /looks: FALLBACK_LOOKS/);
+    assert.match(source, /looks: \[\]/);
+    assert.match(source, /bootLooksForFlag\(enabled, FALLBACK_LOOKS\)/);
     const refreshBlock = source.slice(source.indexOf("refresh:"), source.indexOf("addLook:"));
     assert.doesNotMatch(refreshBlock, /FALLBACK_LOOKS/);
+  });
+
+  it("store boot uses bundled looks only when seed content is on", () => {
+    const bundled = [bundledSeed, bundledHouse];
+    assert.deepEqual(bootLooksForFlag(false, bundled), []);
+    assert.deepEqual(
+      bootLooksForFlag(true, bundled).map((item) => item.id),
+      ["seed-sunday-coat", "house-noir-column"],
+    );
   });
 });

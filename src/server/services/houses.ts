@@ -2,6 +2,7 @@ import type { Sql } from "../../lib/db.ts";
 import { lookStats, rankScore } from "../../lib/looks/rank.ts";
 import { EDITORIAL_USER_ID } from "../../lib/looks/types.ts";
 import { readPublicSettings } from "../../lib/looks/public-read.ts";
+import { filterPublicLooks } from "../../lib/looks/seed-content.ts";
 import { withSpan } from "../../lib/observability/instrument.ts";
 import { rankWeights } from "../../lib/settings/model.ts";
 import {
@@ -111,7 +112,8 @@ export async function readFashionLabel(sql: Sql, id: string) {
           order by created_at desc
         `;
         child.setAttribute("looktag.house.looks", lookRows.length);
-        return lookRows.map(parseLook);
+        const settings = await readPublicSettings(sql);
+        return filterPublicLooks(lookRows.map(parseLook), settings.seedContentEnabled);
       });
       const collections = await withSpan("looktag.houses.collections", async (child) => {
         const next = await collectionsForLabel(sql, id);
@@ -187,7 +189,8 @@ export async function readFashionCollection(sql: Sql, data: { labelId: string; c
         where published = true and collection_id = ${collection.id}
         order by created_at desc
       `;
-      const looks = lookRows.map(parseLook);
+      const settingsForLooks = await readPublicSettings(sql);
+      const looks = filterPublicLooks(lookRows.map(parseLook), settingsForLooks.seedContentEnabled);
       const styles = (await listStylesForLabel(sql, data.labelId)).filter(
         (style) => style.collectionId === collection.id,
       );
@@ -229,10 +232,11 @@ export async function readRankedLabels(sql: Sql) {
       from looks
       where published = true and user_id <> ${EDITORIAL_USER_ID} and user_id not like 'seed-%'
     `;
+    const settings = await readPublicSettings(sql);
     const ranked = rankLabels(
       labels.map(parseLabel).filter((label) => label.status === "approved"),
-      lookRows.map(parseLook),
-      rankWeights(await readPublicSettings(sql)),
+      filterPublicLooks(lookRows.map(parseLook), settings.seedContentEnabled),
+      rankWeights(settings),
     );
     const countedLabels = await withHouseCounts(sql, ranked.map((item) => item.label));
     const counted = new Map(countedLabels.map((label) => [label.id, label]));

@@ -1,4 +1,5 @@
 import { getSql } from "@/lib/db";
+import { resolveSeedContentEnabled } from "@/lib/looks/seed-content";
 import {
   DEFAULT_SETTINGS,
   SETTINGS_ID,
@@ -22,15 +23,18 @@ type SettingsRow = {
 };
 
 function rowToSettings(row: SettingsRow | undefined): AppSettings {
-  if (!row) return DEFAULT_SETTINGS;
+  if (!row) {
+    return { ...DEFAULT_SETTINGS, seedContentEnabled: resolveSeedContentEnabled(DEFAULT_SETTINGS.seedContentEnabled) };
+  }
   const extras = parseExtrasJson(row.extras_json);
-  return parseSettings({
+  const settings = parseSettings({
     signupEmail: Boolean(row.signup_email),
     signupGoogle: Boolean(row.signup_google),
     signupX: Boolean(row.signup_x),
     labelsEnabled: Boolean(row.labels_enabled),
     ...extras,
   });
+  return { ...settings, seedContentEnabled: resolveSeedContentEnabled(settings.seedContentEnabled) };
 }
 
 export async function readSettings(): Promise<AppSettings> {
@@ -50,7 +54,7 @@ export async function readSettings(): Promise<AppSettings> {
       )
       on conflict (id) do nothing
     `;
-    return DEFAULT_SETTINGS;
+    return rowToSettings(undefined);
   }
   return rowToSettings(rows[0]);
 }

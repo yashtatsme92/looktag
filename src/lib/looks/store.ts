@@ -4,6 +4,7 @@ import { deleteLook as deleteLookOnServer, listPublicLooks, saveLook } from "./a
 import { normalizeLookTags } from "./offers";
 import { SEED_LOOKS } from "./seed";
 import { SEED_LABEL_LOOKS } from "@/lib/labels/seed";
+import { bootLooksForFlag } from "./seed-content";
 import { applyLooks, looksAfterRefresh } from "./store-sync";
 import type { Look } from "./types";
 
@@ -12,6 +13,8 @@ const FALLBACK_LOOKS: Look[] = [...SEED_LOOKS, ...SEED_LABEL_LOOKS];
 type LooksState = {
   looks: Look[];
   hydrated: boolean;
+  seedContentEnabled: boolean;
+  applySeedContentFlag: (enabled: boolean) => void;
   hydrate: () => void;
   refresh: () => Promise<void>;
   addLook: (look: Look) => Promise<Look>;
@@ -24,8 +27,19 @@ type LooksState = {
 export const useLooksStore = create<LooksState>((set, get) => {
   let gen = 0;
   return {
-    looks: FALLBACK_LOOKS,
+    looks: [],
     hydrated: false,
+    seedContentEnabled: false,
+    applySeedContentFlag: (enabled) => {
+      if (get().hydrated) {
+        set({ seedContentEnabled: enabled });
+        return;
+      }
+      set({
+        seedContentEnabled: enabled,
+        looks: bootLooksForFlag(enabled, FALLBACK_LOOKS),
+      });
+    },
     hydrate: () => {
       if (get().hydrated) return;
       const id = ++gen;
