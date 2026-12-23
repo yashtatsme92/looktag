@@ -10,8 +10,8 @@ describe("look detail layout", () => {
     assert.equal(lookDetailUsesSplit("desktop"), true);
   });
 
-  it("look route switches on desktop chrome only", async () => {
-    const source = await readFile(new URL("../../routes/looks.$lookId.tsx", import.meta.url), "utf8");
+  it("look page view switches on desktop chrome only", async () => {
+    const source = await readFile(new URL("../../components/looks/look-page-view.tsx", import.meta.url), "utf8");
     assert.match(source, /lookDetailUsesSplit\(chrome\)/);
     assert.doesNotMatch(source, /chrome !== "phone"/);
   });
