@@ -10,6 +10,7 @@ import {
   deleteMyCollection,
   deleteMyStyle,
   getMyHouse,
+  rememberMyHouse,
   listFashionLabels,
   listMyCollections,
   listMyStyles,
@@ -39,11 +40,13 @@ function HouseSession() {
   const [house, setHouse] = useState<FashionLabel | null | undefined>(undefined);
 
   useEffect(() => {
+    if (isPending) return;
     if (!user) {
       setHouse(null);
       return;
     }
     let alive = true;
+    setHouse(undefined);
     void getMyHouse()
       .then((row) => {
         if (alive) setHouse(row);
@@ -54,7 +57,7 @@ function HouseSession() {
     return () => {
       alive = false;
     };
-  }, [user]);
+  }, [user, isPending]);
 
   const mode = houseSessionMode({
     signedIn: Boolean(user),
@@ -209,6 +212,14 @@ function HouseStudio({
   const photoDrag = useRef<number | null>(null);
 
   useEffect(() => {
+    setName(house?.name ?? "");
+    setCity(house?.city ?? "");
+    setBio(house?.bio ?? "");
+    setWebsite(house?.website ?? "");
+    setCoverSrc(house?.coverSrc ?? "");
+  }, [house?.id, house?.name, house?.city, house?.bio, house?.website, house?.coverSrc, house?.status]);
+
+  useEffect(() => {
     if (!house || house.status !== "approved") return;
     let alive = true;
     void listMyCollections()
@@ -238,13 +249,18 @@ function HouseStudio({
         ? await updateMyHouse({ data: { name, city, bio, moods: house.moods, website, coverSrc } })
         : await applyHouse({ data: { name, city, bio, moods: [] } });
       if (saved) {
+        rememberMyHouse(saved);
         onHouse(saved);
         setName(saved.name);
         setCity(saved.city);
         setBio(saved.bio);
         setWebsite(saved.website ?? "");
         setCoverSrc(saved.coverSrc ?? "");
-        toast.success(house ? "House updated" : "Application sent. Admin will review it.");
+        toast.success(
+          house?.status === "rejected" || !house
+            ? "Application sent. Admin will review it."
+            : "House updated",
+        );
       }
     } catch (error) {
       toast.error(userMessage(error, "Could not save the house."));
@@ -429,15 +445,6 @@ function HouseStudio({
     );
   }
 
-  if (managing && house?.status === "rejected") {
-    return (
-      <HouseNotice
-        title="Application not approved"
-        body="Your House wasn't approved this time. You can still browse and save looks."
-      />
-    );
-  }
-
   if (managing && house?.status === "disabled") {
     return (
       <HouseNotice
@@ -447,12 +454,24 @@ function HouseStudio({
     );
   }
 
-  if (!managing) {
+  if (!managing || house?.status === "rejected") {
+    const resubmitting = house?.status === "rejected";
+    const reason = house?.declineReason?.trim() ?? "";
     return (
       <form className="house-apply" onSubmit={(event) => void handleSubmit(event)}>
         <p className="studio-kicker studio-wide-only">House</p>
-        <h1 className="studio-h1">Apply</h1>
-        <p className="studio-sub">First-time house — name, city, about. No moods.</p>
+        <h1 className="studio-h1">{resubmitting ? "Application not approved" : "Apply"}</h1>
+        {resubmitting ? (
+          <>
+            <p className="studio-sub">Update the details below, then resubmit the same application.</p>
+            <p className="house-decline-label">Reason</p>
+            <p className="house-decline-reason">
+              {reason || "Admin declined this application. Update the details and resubmit."}
+            </p>
+          </>
+        ) : (
+          <p className="studio-sub">First-time house — name, city, about. No moods.</p>
+        )}
         <HouseFields
           name={name}
           city={city}
@@ -463,7 +482,7 @@ function HouseStudio({
           placeholders
         />
         <button type="submit" className="house-primary" disabled={busy}>
-          {busy ? "Saving…" : "Submit"}
+          {busy ? "Saving…" : resubmitting ? "Resubmit" : "Submit"}
         </button>
       </form>
     );
