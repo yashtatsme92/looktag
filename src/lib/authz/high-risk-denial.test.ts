@@ -151,7 +151,7 @@ describe("2) setHouseStatus anonymous", () => {
         block.search(/\.middleware\(\[adminMiddleware\]\)/),
       ].filter((idx) => idx >= 0),
     );
-    const workAt = block.search(/update fashion_labels set status/);
+    const workAt = block.search(/setHouseApplicationStatus/);
     assert.ok(gateAt >= 0, "setHouseStatus missing auth check: admin gate call site");
     assert.ok(workAt >= 0, "setHouseStatus handler missing status update work");
     assert.ok(

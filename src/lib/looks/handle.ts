@@ -18,6 +18,7 @@ export const RESERVED_HANDLE_LIST = [
   "logout",
   "signup",
   "privacy",
+  "out",
   "terms",
   "about",
   "share",

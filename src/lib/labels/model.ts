@@ -26,9 +26,13 @@ export type FashionLabel = {
   createdAt: number;
   website?: string;
   coverSrc?: string;
+  /** Present on the owner's House record and Admin queue. Empty unless declined. */
+  declineReason?: string;
   lineCount?: number;
   followerCount?: number;
 };
+
+export const HOUSE_DECLINE_REASON_MAX = 500;
 
 export type FashionCollection = {
   id: string;
@@ -61,6 +65,13 @@ export type SuggestedLook = {
   source: "influencer" | "house";
   score: number;
 };
+
+/** Admin must give a reason the applicant can act on. */
+export function houseDeclineReason(raw: unknown): string {
+  const value = typeof raw === "string" ? raw.trim() : "";
+  if (!value) throw new PublicError("Give a reason for declining.");
+  return value.slice(0, HOUSE_DECLINE_REASON_MAX);
+}
 
 export function parseHouseStatus(value: unknown): HouseStatus {
   if (

@@ -1,4 +1,4 @@
-import { memoPromise } from "@/lib/loading/memo-promise";
+import { forgetMemo, memoPromise, primeMemo } from "@/lib/loading/memo-promise";
 import {
   getHousesAvailability as getHousesAvailabilityFn,
   listFashionCollections as listFashionCollectionsFn,
@@ -32,6 +32,10 @@ export function listFashionStyles() {
 export { setLabelScouted, listAdminHouses, setHouseStatus } from "./labels-admin";
 export function getMyHouse() {
   return memoPromise("my-house", () => getMyHouseFn());
+}
+export function rememberMyHouse(house: unknown) {
+  forgetMemo("my-house");
+  primeMemo("my-house", house);
 }
 export {
   applyHouse,
