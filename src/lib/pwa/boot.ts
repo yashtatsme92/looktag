@@ -1,3 +1,5 @@
+import { RESERVED_HANDLE_LIST, STATIC_ROOT_PATHS, isCreatorHandlePath } from "../looks/handle.ts";
+
 export const BOOT_SKIP_KEY = "looktag-boot-v1";
 export const BOOT_REPLAY_EVENT = "looktag:replay-boot";
 export const BOOT_FEED_READY_EVENT = "looktag:feed-ready";
@@ -8,12 +10,26 @@ export const BOOT_MAX_WAIT_MS = 10_000;
 export const BOOT_CROSSFADE_MS = 150;
 
 export function isSharePath(pathname: string): boolean {
-  if (/^\/looks\/[^/]+$/.test(pathname)) return true;
-  if (/^\/creators\/[^/]+$/.test(pathname)) return true;
-  if (/^\/@[^/]+$/.test(pathname)) return true;
-  if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return true;
-  if (/^\/houses\/[^/]+$/.test(pathname)) return true;
+  let path = pathname.split(/[?#]/)[0] ?? pathname;
+  if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // keep the raw path
+  }
+  if (/^\/looks\/[^/]+$/.test(path)) return true;
+  if (/^\/creators\/[^/]+$/.test(path)) return true;
+  if (isCreatorHandlePath(path)) return true;
+  if (/^\/houses\/[^/]+\/[^/]+$/.test(path)) return true;
+  if (/^\/houses\/[^/]+$/.test(path)) return true;
   return false;
+}
+
+/** Same check as isSharePath, inlined before hydration so the splash skips share URLs. */
+export function earlySharePathExpression(): string {
+  const reserved = JSON.stringify(RESERVED_HANDLE_LIST);
+  const blocked = JSON.stringify(STATIC_ROOT_PATHS);
+  return `(function(p){var path=p.split(/[?#]/)[0]||p;if(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);try{path=decodeURIComponent(path)}catch(e){}if(/^\\/looks\\/[^/]+$/.test(path)||/^\\/creators\\/[^/]+$/.test(path)||/^\\/houses\\/[^/]+\\/[^/]+$/.test(path)||/^\\/houses\\/[^/]+$/.test(path))return true;if(/^\\/@[^/]+$/.test(path))return true;var m=/^\\/([^/]+)$/.exec(path);if(!m)return false;var h=(m[1]||"").toLowerCase();if(${blocked}.indexOf("/"+h)>=0)return false;if(h==="editorial")return true;if(h.length<3||h.length>24||!/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(h))return false;var flat=h.replace(/[._-]/g,"");var head=h.split(/[._-]/)[0];var reserved=${reserved};if(reserved.indexOf(flat)>=0||reserved.indexOf(head)>=0)return false;if(/(fuck|shit|cunt|nigger|faggot)/.test(flat))return false;return true})(p)`;
 }
 
 export function hasBootPlayed(): boolean {

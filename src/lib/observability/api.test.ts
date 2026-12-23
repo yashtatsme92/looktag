@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { maskOtlpHeaders, parseOtlpHeaders } from "./model.ts";
+import { parseOtlpHeaders, persistableOtlpHeaders, publicOtlpHeaders } from "./model.ts";
 import { allowClientSignalIngest } from "./ingest-limit.ts";
 import { resolveClientIp } from "../auth/native-nonce.ts";
 
@@ -96,19 +96,21 @@ describe("observability API admin auth", () => {
 });
 
 describe("observability publicConfig header redaction", () => {
-  it("never exposes otlp header plaintext via mask helpers used by publicConfig", () => {
+  it("never exposes otlp auth header plaintext via helpers used by publicConfig", () => {
     const raw = "Authorization=Bearer super-secret-token, X-Scope=looktag";
     const parsed = parseOtlpHeaders(raw);
     assert.equal(parsed.Authorization, "Bearer super-secret-token");
-    const masked = maskOtlpHeaders(raw);
-    assert.equal(masked.includes("super-secret-token"), false);
-    assert.match(masked, /Authorization=••••/);
-    assert.match(masked, /X-Scope=••••/);
+    const visible = publicOtlpHeaders(raw);
+    assert.equal(visible, "X-Scope=looktag");
+    assert.equal(visible.includes("super-secret-token"), false);
+    assert.equal(persistableOtlpHeaders(raw), "X-Scope=looktag");
 
     const storeSource = readFileSync(join(here, "store.server.ts"), "utf8");
-    assert.match(storeSource, /otlpHeaders:\s*""/);
-    assert.match(storeSource, /hasHeaders:/);
-    assert.match(storeSource, /headersMasked:/);
+    assert.match(storeSource, /otlpHeaders:\s*headers/);
+    assert.match(storeSource, /publicOtlpHeaders\(storedHeaders\)/);
+    assert.match(storeSource, /authConfigured:/);
+    assert.match(storeSource, /persistableOtlpHeaders/);
     assert.equal(storeSource.includes("otlpHeaders: config.otlpHeaders"), false);
+    assert.equal(storeSource.includes("super-secret-token"), false);
   });
 });

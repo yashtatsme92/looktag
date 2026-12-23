@@ -80,6 +80,7 @@ jobs:
           npm run test:e2e:broken-photo
           npm run test:e2e:follow-rule
           npm run test:e2e:create-phone
+          npm run test:e2e:create-pin-plate
           npm run test:e2e:create-iphone
           npm run test:e2e:ios-standalone
           npm run test:e2e:create-desktop
@@ -89,6 +90,7 @@ jobs:
           npm run test:e2e:claim
           npm run test:e2e:admin-claims
           npm run test:e2e:detail
+          npm run test:e2e:share
           npm run test:e2e:echo
           npm run test:e2e:auth-methods
           npm run test:ui

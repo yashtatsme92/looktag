@@ -13,7 +13,7 @@ export const Route = createFileRoute("/creators/$userId")({
       await recordShareView({ data: { kind: "creator", id: params.userId, found: false } });
       throw notFound({ headers: { "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" } });
     }
-    throw redirect({ href: `/@${profile.creator.handle}`, statusCode: 302, headers: { "Cache-Control": "private, no-store" } });
+    throw redirect({ href: `/${profile.creator.handle}`, statusCode: 302, headers: { "Cache-Control": "private, no-store" } });
   },
   headers: () => ({ "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" }),
   notFoundComponent: () => <AppShell title="Creator" backTo="/"><meta name="robots" content="noindex" /><h1>Creator not found</h1><Link to="/">Browse looks</Link></AppShell>,
