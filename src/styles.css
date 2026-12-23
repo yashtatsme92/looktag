@@ -5790,6 +5790,8 @@ html[data-houses="off"] .tab-bar ul {
     display: flex;
     min-height: 0;
     flex: 1 1 auto;
+    /* Size container so the photo can fit a true 3:4 frame inside the leftover space. */
+    container-type: size;
     flex-direction: column;
     overflow: visible;
     border-radius: 16px;
@@ -5799,12 +5801,14 @@ html[data-houses="off"] .tab-bar ul {
   html[data-chrome="tablet"] .look-plate .look-gallery,
   html[data-chrome="tablet"] .look-plate-canvas,
   html[data-chrome="tablet"] .look-plate .look-photo-cover {
-    width: 100%;
+    /* True 3:4: full stage width when it fits, otherwise limited by the stage height and centered. */
+    width: min(100cqw, calc(100cqh * 3 / 4));
     max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    aspect-ratio: auto;
+    height: auto;
+    max-height: 100%;
+    /* Top-aligned so the on-photo controls and caption stay on the frame. */
+    margin: 0 auto;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
     border-radius: 16px;
   }
@@ -5813,7 +5817,15 @@ html[data-houses="off"] .tab-bar ul {
   html[data-chrome="tablet"] .look-plate .look-gallery-track,
   html[data-chrome="tablet"] .look-plate .look-gallery-slide,
   html[data-chrome="tablet"] .look-plate .look-gallery-slide .look-plate-canvas {
-    height: 100%;
+    height: auto;
+  }
+
+  html[data-chrome="tablet"] .look-plate .look-gallery-stage,
+  html[data-chrome="tablet"] .look-plate .look-gallery-track,
+  html[data-chrome="tablet"] .look-plate .look-gallery-slide {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
   }
 
   html[data-chrome="tablet"] .look-plate .look-gallery-img,
@@ -5824,9 +5836,11 @@ html[data-houses="off"] .tab-bar ul {
   }
 
   html[data-chrome="tablet"] .look-plate-bar {
+    /* Follow the centered 3:4 photo when the stage is wider than the frame. */
+    --look-plate-photo-inset: max(0px, calc((100cqw - min(100cqw, 100cqh * 3 / 4)) / 2));
     top: 16px;
-    right: 16px;
-    left: 16px;
+    right: calc(16px + var(--look-plate-photo-inset));
+    left: calc(16px + var(--look-plate-photo-inset));
     min-height: 44px;
     padding: 0;
     background: none;
@@ -5860,10 +5874,12 @@ html[data-houses="off"] .tab-bar ul {
   }
 
   html[data-chrome="tablet"] .look-plate-meta {
+    /* Sit on the bottom edge of the top-aligned 3:4 photo, matching its width. */
+    --look-plate-photo-inset: max(0px, calc((100cqw - min(100cqw, 100cqh * 3 / 4)) / 2));
     position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    right: var(--look-plate-photo-inset);
+    bottom: max(0px, calc(100cqh - min(100cqh, 100cqw * 4 / 3)));
+    left: var(--look-plate-photo-inset);
     z-index: 20;
     padding: 48px 16px 16px;
     background: linear-gradient(to top, rgb(17 17 17 / 72%), rgb(17 17 17 / 18%) 70%, transparent);
@@ -5897,9 +5913,9 @@ html[data-houses="off"] .tab-bar ul {
   }
 
   html[data-chrome="tablet"] .look-plate .look-plate-vignette {
-    left: 0;
-    width: 100%;
-    height: 100%;
+    left: max(0px, calc((100cqw - min(100cqw, 100cqh * 3 / 4)) / 2));
+    width: min(100cqw, calc(100cqh * 3 / 4));
+    height: min(100cqh, calc(100cqw * 4 / 3));
     aspect-ratio: auto;
     transform: none;
   }
