@@ -194,7 +194,13 @@ describe("username required at sign-up", () => {
     const again = await signUp({ email: `${unique("dup-")}@example.com`, username });
     assert.equal(again.status, 409);
     assert.equal(again.json?.code, "USERNAME_TAKEN");
-    const page = await call(`/@${username}`);
+    const legacy = await call(`/@${username}`);
+    assert.equal(legacy.status, 301);
+    assert.equal(legacy.headers.get("location"), `/${username}`);
+    const legacyQuery = await call(`/@${username}?source=feed`);
+    assert.equal(legacyQuery.status, 301);
+    assert.equal(legacyQuery.headers.get("location"), `/${username}?source=feed`);
+    const page = await call(`/${username}`);
     assert.equal(page.status, 200);
   });
 

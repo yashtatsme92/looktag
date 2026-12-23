@@ -12,6 +12,10 @@ describe("app nav paths", () => {
     assert.equal(isHousesPath("/houses/label-atelier-noir"), true);
     assert.equal(isYouPath("/login"), true);
     assert.equal(isYouPath("/admin/studio"), true);
+    assert.equal(isYouPath("/maya-chen"), true);
+    assert.equal(isYouPath("/@maya-chen"), true);
+    assert.equal(isYouPath("/about"), false);
+    assert.equal(isYouPath("/create"), false);
     assert.equal(navItemActive("create", "/create"), true);
     assert.equal(navItemActive("looks", "/rank"), false);
   });

@@ -24,7 +24,7 @@ describe("parseProfileFields", () => {
   });
 
   it("maps the admin alias", () => {
-    const parsed = parseProfileFields({ name: "Admin", email: "admin", handle: "studio-admin" });
+    const parsed = parseProfileFields({ name: "Admin", email: "admin", handle: "ada-admin" });
     assert.equal(parsed.ok, true);
     if (parsed.ok) assert.equal(parsed.value.email, DEFAULT_ADMIN_EMAIL);
   });
