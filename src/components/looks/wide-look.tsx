@@ -31,6 +31,7 @@ import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
 import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
+import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
 import { copyShareUrl, lookShareUrl, shareUsesSheet } from "@/lib/looks/share";
@@ -409,6 +410,7 @@ export function WideLook({
                   categories: look.moods,
                 })}
               </p>
+              <LookReportAction look={look} />
             </div>
             <div className="wide-panel-ft">
               <button type="button" className="wide-btn wide-btn-ghost wide-btn-block" onClick={() => (look.tags.length ? openShopSheet() : toast.message("No pieces on this look yet"))}>

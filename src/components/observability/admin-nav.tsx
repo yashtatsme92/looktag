@@ -9,6 +9,7 @@ export const ITEMS = [
   { to: "/admin/look", label: "Look", id: "look", note: "Looks · Moods" },
   { to: "/admin/usernames", label: "Usernames", id: "usernames", note: "Handles · Moderation" },
   { to: "/admin/claims", label: "Claims", id: "claims", note: "Creator previews · Links" },
+  { to: "/admin/reports", label: "Reports", id: "reports", note: "UGC · Moderation" },
   { to: "/admin/observability", label: "Signals", id: "signals", note: "Observability · Health" },
 ] as const;
 

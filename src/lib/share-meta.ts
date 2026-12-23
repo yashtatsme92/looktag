@@ -136,6 +136,9 @@ export type ShareMeta = {
   description: string;
   canonical: string;
   image: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
   jsonLd: Record<string, unknown>;
   extraJsonLd?: Record<string, unknown>[];
 };
@@ -244,18 +247,21 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
   };
 }
 
-export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), imageSrc = "", avatar = ""): ShareMeta {
+export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), _imageSrc = "", _avatar = ""): ShareMeta {
   const canonical = absoluteUrl(`/${encodeURIComponent(creator.handle)}`, origin);
   const title = `${creator.displayName} (@${creator.handle}) on ${APP_NAME}`;
   const description = creator.bio.trim() || `${creator.looks} ${creator.looks === 1 ? "look" : "looks"} on ${APP_NAME}`;
-  const publicImage = (src: string) => /^(?:https?:\/\/|\/(?!\/))/i.test(src);
-  const image = absoluteUrl(publicImage(imageSrc) ? imageSrc : publicImage(avatar) ? avatar : "/og.jpg", origin);
+  const image = absoluteUrl(`/og/creator/${encodeURIComponent(creator.handle)}.png`, origin);
+  const imageAlt = `${creator.displayName} (@${creator.handle}) on ${APP_NAME}`;
   return {
     kind: "creator",
     title,
     description,
     canonical,
     image,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageAlt,
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "ProfilePage",
@@ -502,6 +508,9 @@ export function shareHead(meta: ShareMeta) {
       { property: "og:url", content: meta.canonical },
       { property: "og:type", content: ogType },
       { property: "og:image", content: meta.image },
+      ...(meta.imageWidth ? [{ property: "og:image:width", content: String(meta.imageWidth) }] : []),
+      ...(meta.imageHeight ? [{ property: "og:image:height", content: String(meta.imageHeight) }] : []),
+      ...(meta.imageAlt ? [{ property: "og:image:alt", content: meta.imageAlt }] : []),
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: meta.title },
       { name: "twitter:description", content: meta.description },
