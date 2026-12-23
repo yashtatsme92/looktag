@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { emptySelfProfile, isCreatorHandlePath, makeHandle, parseHandle, suggestHandle } from "./handle.ts";
+import { canLookupPublicCreatorHandle, emptySelfProfile, isCreatorHandlePath, isUnsafeAtHandleParam, makeHandle, parseHandle, suggestHandle } from "./handle.ts";
 
 describe("makeHandle", () => {
   it("builds a readable handle without embedding an id", () => {
@@ -43,6 +43,17 @@ describe("parseHandle", () => {
     }
   });
 
+  it("keeps exact reserved routes blocked without rejecting dotted handles", () => {
+    for (const handle of ["design", "login", "looks", "llms.txt", "robots.txt", "sitemap.xml"]) {
+      assert.equal(parseHandle(handle).ok, false, handle);
+    }
+    assert.equal(parseHandle("me").ok, false);
+    for (const handle of ["design.x", "me.x", "login.notes"]) {
+      assert.equal(parseHandle(handle).ok, true, handle);
+    }
+    assert.equal(parseHandle("wp-login.php").ok, false);
+  });
+
   it("blocks every top-level static route segment", () => {
     const routesDir = path.join(import.meta.dirname, "../../routes");
     const segments = new Set<string>();
@@ -76,6 +87,8 @@ function topRouteSegment(name: string): string | null {
 describe("isCreatorHandlePath", () => {
   it("accepts root handles and the @ alias, not static routes", () => {
     assert.equal(isCreatorHandlePath("/maya-chen"), true);
+    assert.equal(isCreatorHandlePath("/design.x"), true);
+    assert.equal(isCreatorHandlePath("/me.x"), true);
     assert.equal(isCreatorHandlePath("/@maya-chen"), true);
     assert.equal(isCreatorHandlePath("/@maya-chen?source=feed"), true);
     assert.equal(isCreatorHandlePath("/editorial"), true);
@@ -84,6 +97,44 @@ describe("isCreatorHandlePath", () => {
     for (const pathname of ["/", "/about", "/account-deletion", "/admin", "/create", "/creators", "/design", "/house", "/houses", "/impressum", "/login", "/looks", "/preview", "/privacy", "/rank", "/settings", "/terms", "/welcome", "/robots.txt", "/sitemap.xml", "/llms.txt"]) {
       assert.equal(isCreatorHandlePath(pathname), false, pathname);
     }
+  });
+});
+
+describe("creator handle route guards", () => {
+  it("skips lookup for invalid single-segment handle shapes", () => {
+    for (const handle of ["does-not-exist-visual-test", "wp-login.php", "ab", "1abc", "foo bar", "login.php"]) {
+      assert.equal(canLookupPublicCreatorHandle(handle), false, handle);
+    }
+    assert.equal(canLookupPublicCreatorHandle("maya-chen"), true);
+    assert.equal(canLookupPublicCreatorHandle("Maya-Chen"), true);
+    assert.equal(canLookupPublicCreatorHandle("editorial"), true);
+    assert.equal(canLookupPublicCreatorHandle("design.x"), true);
+    assert.equal(canLookupPublicCreatorHandle("guest-missing-creator"), true);
+  });
+
+  it("rejects @ alias params that contain a slash or backslash", () => {
+    assert.equal(isUnsafeAtHandleParam("/evil.com"), true);
+    assert.equal(isUnsafeAtHandleParam("%2Fevil.com"), true);
+    assert.equal(isUnsafeAtHandleParam("\\evil.com"), true);
+    assert.equal(isUnsafeAtHandleParam("%5Cevil.com"), true);
+    assert.equal(isUnsafeAtHandleParam("maya-chen"), false);
+  });
+
+  it("short-circuits invalid /$username lookups before creator queries", () => {
+    const source = readFileSync(path.join(import.meta.dirname, "../../routes/$username.tsx"), "utf8");
+    const beforeLoad = source.slice(source.indexOf("beforeLoad:"), source.indexOf("loader:"));
+    assert.match(beforeLoad, /canLookupPublicCreatorHandle\(params\.username\)/);
+    assert.match(beforeLoad, /routeId: "__root__"/);
+    assert.match(beforeLoad, /notFound\(/);
+    assert.doesNotMatch(beforeLoad, /getPublicCreator/);
+    assert.doesNotMatch(beforeLoad, /recordShareView/);
+  });
+
+  it("returns notFound for unsafe /@ handle params instead of redirecting", () => {
+    const source = readFileSync(path.join(import.meta.dirname, "../../routes/@{$username}.tsx"), "utf8");
+    assert.match(source, /isUnsafeAtHandleParam\(params\.username\)/);
+    assert.match(source, /throw notFound\(/);
+    assert.ok(source.indexOf("isUnsafeAtHandleParam") < source.indexOf("redirect("));
   });
 });
 
