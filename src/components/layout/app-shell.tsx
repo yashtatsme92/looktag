@@ -172,14 +172,10 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
                 {COPY.offline}
               </p>
             ) : null}
-            {resolvedBack && chrome !== "phone" ? (
-              <Link
-                to={resolvedBack as "/"}
-                className="wide-back"
-                aria-label={resolvedBack === "/admin" ? "Admin" : "Back"}
-              >
+            {resolvedBack === "/admin" && chrome !== "phone" ? (
+              <Link to="/admin" className="wide-back" aria-label="Admin">
                 <ChevronLeft className="size-5" strokeWidth={1.8} />
-                <span>{resolvedBack === "/admin" ? "Admin" : "Back"}</span>
+                <span>Admin</span>
               </Link>
             ) : null}
             {children}
