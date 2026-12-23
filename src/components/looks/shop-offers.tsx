@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { useState } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { hostFromUrl, recordOutboundShopClick, type FunnelUserState } from "@/lib/looks/funnel";
@@ -32,7 +33,7 @@ export function ShopOffers({ tag, lookId, mode = "shop", userState, trackClicks 
     <div className="mt-3 flex flex-col gap-2">
       {!compareOnly ? (
         <a
-          href={target.url}
+          href={shopOutHref(lookId, tag.id, "drawer", target.url) ?? target.url}
           target="_blank"
           rel="noreferrer"
           className="flex h-11 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
@@ -76,7 +77,7 @@ export function ShopOffers({ tag, lookId, mode = "shop", userState, trackClicks 
                 return (
                   <li key={offer.id}>
                     <a
-                      href={offer.url}
+                      href={shopOutHref(lookId, tag.id, "drawer", offer.url) ?? offer.url}
                       target="_blank"
                       rel="noreferrer"
                       className="flex h-11 items-center gap-3 rounded-md border border-border px-3 text-sm transition-colors hover:bg-muted/60"
