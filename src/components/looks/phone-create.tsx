@@ -14,6 +14,7 @@ import { FIND_PIECES_COPY, type FindPiecesState } from "@/lib/looks/find-pieces"
 import { detectRetailer, getRetailer, RETAILERS } from "@/lib/looks/retailers";
 import type { CropRect } from "@/lib/looks/crop";
 import type { Look, ProductTag } from "@/lib/looks/types";
+import { FIT_NOTE_MAX_LENGTH } from "@/lib/looks/offers";
 import { useKeyboardDock } from "@/components/looks/use-keyboard-dock";
 import { cn } from "@/lib/utils";
 
@@ -427,6 +428,16 @@ function PieceChip({
             retailerId: detected?.id || tag.retailerId,
           });
         }}
+      />
+      <input
+        className="create-piece-link"
+        aria-label="Fit / sizing note"
+        placeholder="Fit note (e.g. Size S, runs oversized)"
+        autoComplete="off"
+        autoCapitalize="sentences"
+        maxLength={FIT_NOTE_MAX_LENGTH}
+        value={tag.fitNote ?? ""}
+        onChange={(event) => onChange({ ...tag, fitNote: event.target.value })}
       />
       <StyleLinkField styleId={tag.styleId} onChange={(styleId) => onChange({ ...tag, styleId })} />
       <div className="create-piece-dock" data-kb-dock>
