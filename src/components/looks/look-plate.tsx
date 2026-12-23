@@ -14,6 +14,7 @@ import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
 import { ShareSheet } from "@/components/looks/share-sheet";
+import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
 import { FEED_LESS_KEY, readStoredIds } from "@/lib/home/follows";
@@ -654,6 +655,7 @@ export function LookPlate({
             categories: look.moods,
           })}
         </p>
+        <LookReportAction look={look} />
       </div>
       {echo.open ? (
         <EchoLaneSection
