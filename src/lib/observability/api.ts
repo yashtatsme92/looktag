@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { adminMiddleware } from "@/lib/auth/middleware";
 import type { ObservabilityConfig, SignalKind, TelemetrySignal } from "./model";
-import { isValidSpanId, isValidTraceId, sanitizeAttributes } from "./model";
+import { isValidSpanId, isValidTraceId, persistableOtlpHeaders, sanitizeAttributes } from "./model";
 import { createTraceFilter, parseTraceFilter, type TraceFilter } from "./graph";
 import {
   ensureTelemetrySink,
@@ -10,6 +10,7 @@ import {
   probeOtlp,
   publicConfig,
   readConfig,
+  readStoredConfig,
   writeConfig,
 } from "./store.server";
 
@@ -19,9 +20,9 @@ export const getObservability = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .handler(async () => {
   ensureTelemetrySink();
-  const config = await readConfig();
+  const [config, stored] = await Promise.all([readConfig(), readStoredConfig()]);
   const bundle = await listTraceBundle();
-  return { config: publicConfig(config), ...bundle };
+  return { config: publicConfig(config, stored.otlpHeaders), ...bundle };
 });
 
 export const listObservabilitySignals = createServerFn({ method: "GET" })
@@ -38,11 +39,13 @@ export const saveObservability = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const patch: Partial<ObservabilityConfig> = { ...data };
     if (data.otlpHeaders === HEADER_KEEP) delete patch.otlpHeaders;
+    else if (typeof data.otlpHeaders === "string") patch.otlpHeaders = persistableOtlpHeaders(data.otlpHeaders);
     if (data.filters) {
       patch.filters = data.filters.map(parseTraceFilter).filter((row): row is TraceFilter => Boolean(row));
     }
     const config = await writeConfig(patch);
-    return publicConfig(config);
+    const stored = await readStoredConfig();
+    return publicConfig(config, stored.otlpHeaders);
   });
 
 export const saveObservabilityFilters = createServerFn({ method: "POST" })
@@ -51,7 +54,8 @@ export const saveObservabilityFilters = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const filters = data.filters.map((row) => createTraceFilter(row));
     const config = await writeConfig({ filters });
-    return publicConfig(config);
+    const stored = await readStoredConfig();
+    return publicConfig(config, stored.otlpHeaders);
   });
 
 export const probeObservability = createServerFn({ method: "POST" })

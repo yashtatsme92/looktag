@@ -232,6 +232,14 @@ describe("config and sanitization", () => {
     assert.equal(merged.otlpHeaders, "Authorization=from-env");
   });
 
+  it("keeps stored non-secret OTLP headers when env supplies auth", () => {
+    const merged = mergeConfig(
+      { otlpHeaders: "Authorization=stored-secret, X-Scope=looktag" },
+      { otlpHeaders: "Authorization=from-env" },
+    );
+    assert.equal(merged.otlpHeaders, "X-Scope=looktag, Authorization=from-env");
+  });
+
   it("keeps the saved OTLP endpoint when env does not set one", () => {
     const merged = mergeConfig(
       { otlpEndpoint: "https://collector.internal" },

@@ -203,11 +203,74 @@ export function parseOtlpHeaders(raw: string): Record<string, string> {
   return headers;
 }
 
+export function serializeOtlpHeaders(headers: Record<string, string>): string {
+  return Object.entries(headers)
+    .filter(([key]) => key.trim())
+    .map(([key, value]) => `${key.trim()}=${value}`)
+    .join(", ");
+}
+
+const SENSITIVE_OTLP_HEADER =
+  /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|api-key|api_key|apikey|x-auth-token|x-honeycomb-team|dd-api-key)$/i;
+const SENSITIVE_OTLP_HEADER_PART = /(^|[-_])(api[-_]?key|secret|token|password|authorization)([-_]|$)/i;
+const BEARER_OR_BASIC = /^(bearer|basic)\s+\S+/i;
+
+export function isSensitiveOtlpHeader(name: string, value = ""): boolean {
+  const key = name.trim();
+  if (!key) return false;
+  if (SENSITIVE_OTLP_HEADER.test(key) || SENSITIVE_OTLP_HEADER_PART.test(key)) return true;
+  return BEARER_OR_BASIC.test(value.trim());
+}
+
+export function stripSensitiveOtlpHeaders(raw: string): string {
+  const kept: Record<string, string> = {};
+  for (const [key, value] of Object.entries(parseOtlpHeaders(raw))) {
+    if (!isSensitiveOtlpHeader(key, value)) kept[key] = value;
+  }
+  return serializeOtlpHeaders(kept);
+}
+
+export function persistableOtlpHeaders(raw: string): string {
+  return stripSensitiveOtlpHeaders(raw);
+}
+
+export function headersContainSensitiveOtlpAuth(raw: string): boolean {
+  return Object.entries(parseOtlpHeaders(raw)).some(([key, value]) => isSensitiveOtlpHeader(key, value));
+}
+
+export function resolveEnvOtlpHeaders(
+  env: Record<string, string | undefined> = typeof process === "undefined" ? {} : process.env,
+): string | undefined {
+  const headers = parseOtlpHeaders(env.OTEL_EXPORTER_OTLP_HEADERS?.trim() || "");
+  const dedicated = env.OTEL_EXPORTER_OTLP_AUTHORIZATION?.trim();
+  if (dedicated) headers.Authorization = dedicated;
+  const serialized = serializeOtlpHeaders(headers);
+  return serialized || undefined;
+}
+
+export function otlpAuthConfigured(
+  env: Record<string, string | undefined> = typeof process === "undefined" ? {} : process.env,
+): boolean {
+  return headersContainSensitiveOtlpAuth(resolveEnvOtlpHeaders(env) ?? "");
+}
+
+export function resolveOtlpExportHeaders(stored: string, envHeaders?: string): string {
+  const merged = {
+    ...parseOtlpHeaders(stripSensitiveOtlpHeaders(stored)),
+    ...parseOtlpHeaders(envHeaders ?? ""),
+  };
+  return serializeOtlpHeaders(merged);
+}
+
 export function maskOtlpHeaders(raw: string): string {
-  const headers = parseOtlpHeaders(raw);
+  const headers = parseOtlpHeaders(stripSensitiveOtlpHeaders(raw));
   return Object.keys(headers)
     .map((key) => `${key}=••••`)
     .join(", ");
+}
+
+export function publicOtlpHeaders(raw: string): string {
+  return stripSensitiveOtlpHeaders(raw);
 }
 
 export type OtlpUrls = { traces: string; metrics: string; logs: string };
@@ -254,7 +317,7 @@ export function configFromEnv(
     enabled: disabled ? false : true,
     serviceName: env.OTEL_SERVICE_NAME?.trim() || undefined,
     otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim() || undefined,
-    otlpHeaders: env.OTEL_EXPORTER_OTLP_HEADERS?.trim() || undefined,
+    otlpHeaders: resolveEnvOtlpHeaders(env),
     sampleRatio: sample !== undefined && Number.isFinite(sample) ? clampSampleRatio(sample) : undefined,
   };
 }
@@ -269,10 +332,11 @@ export function mergeConfig(
     ...pickDefined(stored),
     filters: stored?.filters ?? DEFAULT_CONFIG.filters,
   };
-  // Endpoint and headers from the environment beat the stored row.
+  // Endpoint from the environment beats the stored row.
+  // Auth headers come from the environment; stored headers keep non-secret keys only.
   // Other fields stay stored-over-env. Blank env values stay unset.
   if (env?.otlpEndpoint !== undefined) merged.otlpEndpoint = env.otlpEndpoint;
-  if (env?.otlpHeaders !== undefined) merged.otlpHeaders = env.otlpHeaders;
+  merged.otlpHeaders = resolveOtlpExportHeaders(stored?.otlpHeaders ?? "", env?.otlpHeaders);
   return merged;
 }
 
