@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { describeLook } from "@/lib/geo/describe";
@@ -144,7 +145,7 @@ export function WideLook({
     const target = visualShopTarget(tag);
     if (!target?.url) return false;
     // "noopener" in the features string makes window.open return null even when it worked, so detach the opener by hand.
-    const win = window.open(target.url, "_blank");
+    const win = window.open(shopOutHref(look.id, tag.id, "look_page", target.url) ?? target.url, "_blank");
     if (win) win.opener = null;
     if (!win) return false;
     recordOutboundShopClick({

@@ -1,3 +1,4 @@
+import { recordLookView } from "@/lib/looks/shop-out";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
@@ -65,6 +66,7 @@ function LookPage() {
       typeof document === "undefined" ? "deeplink" : lookViewFrom(document.referrer, window.location.origin);
     track("look_viewed", { look_id: look.id, from });
     recordPieceViews(look);
+    recordLookView(look.id);
   }, [look?.id]);
 
   if (!look) {

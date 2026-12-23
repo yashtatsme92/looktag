@@ -2430,6 +2430,45 @@ html[data-theme="moss"] {
     text-decoration: underline;
   }
 
+  .you-insights-total {
+    margin: 0;
+    font-family: var(--font-display, inherit);
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  .you-insights-pieces {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgb(0 0 0 / 0.08);
+  }
+
+  .you-insights-piece {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgb(0 0 0 / 0.08);
+    font-size: 0.875rem;
+  }
+
+  .you-insights-piece-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .you-insights-piece-sub,
+  .you-insights-piece-count {
+    color: #6b6b6b;
+  }
+
+  .you-insights-piece-count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
   .you-draft-meta {
     margin: 0.15rem 0 0.35rem;
     color: #6b6b6b;
