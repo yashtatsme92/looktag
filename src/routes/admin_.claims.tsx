@@ -328,7 +328,7 @@ function ClaimsPage() {
       </form>
 
       <section className="mt-10">
-        <h2 className="mb-4 text-xl font-medium">Existing claims</h2>
+        <h2 className="mb-4 text-xl font-medium">Claim list</h2>
         {claims.length === 0 ? <p className="text-sm text-muted-foreground">No claims yet.</p> : null}
         <ul className="space-y-3">
           {claims.map((claim) => (
