@@ -173,6 +173,29 @@ function LinePage() {
                 </li>
               ))}
             </ul>
+            {page.looks.length > 0 ? (
+              <>
+                <h2 className="ops-section house-looks-title">Looks</h2>
+                <ul className="house-lines">
+                  {page.looks.map((look) => (
+                    <li key={look.id}>
+                      <Link
+                        to="/looks/$lookId"
+                        params={{ lookId: look.id }}
+                        className="house-card"
+                        aria-label={look.title || "Untitled look"}
+                        data-look-id={look.id}
+                      >
+                        <ImgSlot src={look.imageSrc} alt="" slotClassName="img-slot-fill" />
+                        <div className="house-card-caption">
+                          <p className="house-card-name">{look.title || "Untitled look"}</p>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </article>
         ) : null}
       </FadeLayer>
