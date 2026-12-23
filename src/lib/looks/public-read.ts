@@ -48,7 +48,7 @@ export async function loadPublicLooks(sql: Sql, viewerUserId?: string | null) {
   if (viewer) {
     params.push(viewer);
     clauses.push(
-      `l.user_id not in (select blocked_user_id from user_blocks where blocker_user_id = ${params.length})`,
+      `l.user_id not in (select blocked_user_id from user_blocks where blocker_user_id = $${params.length})`,
     );
   }
   const rows = await sql.query<LookRow>(
