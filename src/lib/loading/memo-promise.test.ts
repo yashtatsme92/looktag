@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { memoPromise, primeMemo, resetMemoPromise } from "./memo-promise.ts";
+import { forgetMemo, memoPromise, primeMemo, resetMemoPromise } from "./memo-promise.ts";
 
 describe("memoPromise", () => {
   it("shares one in-flight call and then the settled value", async () => {
@@ -40,5 +40,18 @@ describe("memoPromise", () => {
     });
     assert.deepEqual(value, ["seed"]);
     assert.equal(calls, 0);
+  });
+
+  it("forgets a settled value so the next read loads again", async () => {
+    resetMemoPromise();
+    primeMemo("my-house", { status: "rejected" });
+    forgetMemo("my-house");
+    let calls = 0;
+    const value = await memoPromise("my-house", () => {
+      calls += 1;
+      return Promise.resolve({ status: "pending" });
+    });
+    assert.deepEqual(value, { status: "pending" });
+    assert.equal(calls, 1);
   });
 });

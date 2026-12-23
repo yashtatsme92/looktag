@@ -28,10 +28,12 @@ export const Route = createFileRoute("/api/v1/looks")({
         try {
           const query = listLooksRequestSchema.parse(Object.fromEntries(new URL(request.url).searchParams));
           const { getSql } = await import("@/lib/db");
+          const { userFromRequest } = await import("@/lib/auth/request-user.server");
           const sql = await getSql();
+          const viewer = await userFromRequest(request);
           if (!looksListIsPaged(query)) {
             const { readPublicLookList } = await import("@/server/services/looks");
-            const looks = await readPublicLookList(sql);
+            const looks = await readPublicLookList(sql, viewer?.id ?? null);
             const response = [];
             for (const look of looks) {
               const parsed = lookResponseSchema.safeParse(look);
@@ -48,7 +50,11 @@ export const Route = createFileRoute("/api/v1/looks")({
           }
           const cursor = query.cursor ? decodeLookCursor(query.cursor) : null;
           const { readPublicLookPage } = await import("@/server/services/looks");
-          const page = await readPublicLookPage(sql, { limit: looksPageLimit(query), cursor });
+          const page = await readPublicLookPage(sql, {
+            limit: looksPageLimit(query),
+            cursor,
+            viewerUserId: viewer?.id ?? null,
+          });
           return json(listLooksPageResponseSchema.parse(page), 200);
         } catch (error) {
           if (settleRequestError(error).handled) {

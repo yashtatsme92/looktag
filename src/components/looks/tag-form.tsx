@@ -9,6 +9,7 @@ import { cheapestOffer, removeOffer, sortedOffers, wornLink } from "@/lib/looks/
 import { detectRetailer, retailerLabel } from "@/lib/looks/retailers";
 import { chromeLayout } from "@/lib/pwa/use-wide-layout";
 import type { ProductTag } from "@/lib/looks/types";
+import { FIT_NOTE_MAX_LENGTH } from "@/lib/looks/offers";
 import { cn } from "@/lib/utils";
 
 type TagFormProps = {
@@ -78,6 +79,7 @@ export function TagForm({
               onChange={(event) => patch({ brand: event.target.value })}
             />
           </Field>
+          <FitNoteField tag={tag} onChange={onChange} />
         </>
       ) : compact ? (
         <div className="flex items-center gap-2">
@@ -143,8 +145,11 @@ export function TagForm({
               />
             </Field>
           </div>
+          <FitNoteField tag={tag} onChange={onChange} />
         </>
       )}
+
+      {compact ? <FitNoteField tag={tag} onChange={onChange} compact /> : null}
 
       <Button type="button" onClick={onSearch} disabled={searching}>
         <Search className="size-4" />
@@ -284,5 +289,35 @@ export function TagForm({
         </div>
       )}
     </div>
+  );
+}
+
+function FitNoteField({
+  tag,
+  onChange,
+  compact,
+}: {
+  tag: ProductTag;
+  onChange: (tag: ProductTag) => void;
+  compact?: boolean;
+}) {
+  const input = (
+    <Input
+      id={`fit-${tag.id}`}
+      name={`looktag-fit-${tag.id}`}
+      value={tag.fitNote ?? ""}
+      maxLength={FIT_NOTE_MAX_LENGTH}
+      autoComplete="off"
+      autoCapitalize="sentences"
+      placeholder="Fit note (e.g. Size S, runs oversized)"
+      aria-label="Fit / sizing note"
+      onChange={(event) => onChange({ ...tag, fitNote: event.target.value })}
+    />
+  );
+  if (compact) return input;
+  return (
+    <Field label="Fit / sizing note" htmlFor={`fit-${tag.id}`} hint="Optional.">
+      {input}
+    </Field>
   );
 }

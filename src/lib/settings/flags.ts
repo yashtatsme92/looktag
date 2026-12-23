@@ -1,6 +1,6 @@
 import type { AppSettings } from "./model";
 
-export type FeatureFlagKey = "shopWholeLookPhone" | "seedContentEnabled";
+export type FeatureFlagKey = "shopWholeLookPhone" | "seedContentEnabled" | "privacyPlaceholdersHidden";
 
 export type FeatureFlag = {
   key: FeatureFlagKey & keyof AppSettings;
@@ -25,6 +25,13 @@ export const FEATURE_FLAGS: readonly FeatureFlag[] = [
     helper: "Shows bundled seed looks, House demo looks, and seed creator profiles. Off by default.",
     scope: "Sitewide",
     default: false,
+  },
+  {
+    key: "privacyPlaceholdersHidden",
+    label: "Hide placeholder text on Privacy",
+    helper: "Replaces bracketed legal placeholders on /privacy with neutral copy. On by default.",
+    scope: "Privacy",
+    default: true,
   },
 ];
 

@@ -15,10 +15,12 @@ import {
 describe("isSharePath", () => {
   it("skips the opening splash on look, house, and collection permalinks", () => {
     assert.equal(isSharePath("/looks/seed-sunday-coat"), true);
+    assert.equal(isSharePath("/echo/seed-sunday-coat"), true);
     assert.equal(isSharePath("/creators/seed-maya-chen"), true);
     assert.equal(isSharePath("/houses/label-atelier-noir"), true);
     assert.equal(isSharePath("/houses/label-atelier-noir/kinkistyles"), true);
     assert.equal(isSharePath("/maya-chen"), true);
+    assert.equal(isSharePath("/design.x"), true);
     assert.equal(isSharePath("/@maya-chen"), true);
     assert.equal(isSharePath("/editorial"), true);
   });
@@ -40,10 +42,15 @@ describe("isSharePath", () => {
     const matches = new Function("p", `return ${earlySharePathExpression()};`) as (pathname: string) => boolean;
     for (const pathname of [
       "/looks/seed-sunday-coat",
+      "/echo/seed-sunday-coat",
       "/creators/seed-maya-chen",
       "/houses/label-atelier-noir",
       "/houses/label-atelier-noir/kinkistyles",
       "/maya-chen",
+      "/design.x",
+      "/me.x",
+      "/wp-login.php",
+      "/does-not-exist-visual-test",
       "/@maya-chen",
       "/editorial",
       "/",

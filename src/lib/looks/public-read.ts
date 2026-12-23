@@ -38,16 +38,25 @@ export async function readPublicSettings(sql: Sql): Promise<AppSettings> {
 }
 
 /** Published looks only. This function never writes. */
-export async function loadPublicLooks(sql: Sql) {
+export async function loadPublicLooks(sql: Sql, viewerUserId?: string | null) {
   const settings = await readPublicSettings(sql);
+  const viewer = viewerUserId?.trim() || null;
+  const params: unknown[] = [];
   const clauses = ["l.published = true"];
   if (!settings.labelsEnabled) clauses.push("l.user_id not in (select id from fashion_labels)");
   if (!settings.seedContentEnabled) clauses.push(...seedContentSqlClauses("l"));
+  if (viewer) {
+    params.push(viewer);
+    clauses.push(
+      `l.user_id not in (select blocked_user_id from user_blocks where blocker_user_id = ${params.length})`,
+    );
+  }
   const rows = await sql.query<LookRow>(
     `select ${PUBLIC_LOOK_COLUMNS}
      from looks l left join profiles p on p.user_id = l.user_id
      where ${clauses.join(" and ")}
      order by l.created_at desc, l.id desc`,
+    params,
   );
   return filterPublicLooks(rows.map(parseLook), settings.seedContentEnabled);
 }

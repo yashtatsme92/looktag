@@ -12,7 +12,9 @@ import {
 } from "./seed-content";
 
 export const listPublicLooks = createServerFn({ method: "GET" }).handler(async () => {
-  return readPublicLookList(await getSql());
+  const { getSessionUser } = await import("@/lib/auth/verify.server");
+  const viewer = await getSessionUser();
+  return readPublicLookList(await getSql(), viewer?.id ?? null);
 });
 
 export const loadHomeFeed = createServerFn({ method: "GET" }).handler(async () => {
@@ -25,7 +27,9 @@ export const getLookById = createServerFn({ method: "GET" })
   .handler(async ({ data: id }) => readLookById(await getSql(), id));
 
 export const listRankedCreators = createServerFn({ method: "GET" }).handler(async () => {
-  return readRankedCreators(await getSql());
+  const { getSessionUser } = await import("@/lib/auth/verify.server");
+  const viewer = await getSessionUser();
+  return readRankedCreators(await getSql(), viewer?.id ?? null);
 });
 
 export const getCreator = createServerFn({ method: "GET" })
@@ -36,6 +40,8 @@ export const getPublicCreator = createServerFn({ method: "GET" })
     .validator((input: { username?: string; userId?: string }) => input)
     .handler(async ({ data }) => {
       const sql = await getSql();
+      const { getSessionUser } = await import("@/lib/auth/verify.server");
+      const viewer = await getSessionUser();
       const username = (data.username ?? "").toLowerCase();
       const rows = data.userId
         ? await sql<{ user_id: string }>`select user_id from profiles where user_id = ${data.userId} and disabled = false and user_id not in (select id from fashion_labels) limit 1`
@@ -59,7 +65,7 @@ export const getPublicCreator = createServerFn({ method: "GET" })
       if (!settings.seedContentEnabled && isHiddenSeedCreator(rows[0].user_id, username)) return null;
       const profile = await creatorPayload(sql, rows[0].user_id, {
         look: settings.scoreLook, pin: settings.scorePin, compared: settings.scoreCompared,
-      });
+      }, viewer?.id ?? null);
       if (!profile) return null;
       if (!settings.seedContentEnabled && isHiddenSeedCreator(profile.creator.userId, profile.creator.handle)) {
         return null;

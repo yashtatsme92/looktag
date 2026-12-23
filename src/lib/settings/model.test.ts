@@ -102,6 +102,16 @@ describe("seedContentEnabled", () => {
   });
 });
 
+describe("privacyPlaceholdersHidden", () => {
+  it("defaults on and survives the extras round-trip", () => {
+    assert.equal(parseSettings({}).privacyPlaceholdersHidden, true);
+    assert.equal(DEFAULT_SETTINGS.privacyPlaceholdersHidden, true);
+    const extras = extrasFromSettings({ ...DEFAULT_SETTINGS, privacyPlaceholdersHidden: false });
+    assert.equal(parseSettings(parseExtrasJson(JSON.stringify(extras))).privacyPlaceholdersHidden, false);
+    assert.equal(pickSettingsPatch({ privacyPlaceholdersHidden: false }).privacyPlaceholdersHidden, false);
+  });
+});
+
 describe("extras json", () => {
   it("round-trips configurable knobs", () => {
     const extras = extrasFromSettings({

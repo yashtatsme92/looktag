@@ -15,9 +15,9 @@ const LOOK_PAGE_COLUMNS =
   "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json";
 
 /** Published feed. Reads only. Never seeds. */
-export async function readPublicLookList(sql: Sql) {
+export async function readPublicLookList(sql: Sql, viewerUserId?: string | null) {
   return withSpan("looktag.looks.list", async (span) => {
-    const page = await loadHomeLooks(sql);
+    const page = await loadHomeLooks(sql, viewerUserId);
     span.setAttribute("looktag.looks.count", page.looks.length);
     span.setAttribute("looktag.seed-content.enabled", page.seedContentEnabled);
     return page.looks;
@@ -26,15 +26,30 @@ export async function readPublicLookList(sql: Sql) {
 
 async function queryLookPage(
   sql: Sql,
-  input: { labelsEnabled: boolean; seedContentEnabled: boolean; limit: number; cursor: LookCursor | null },
+  input: {
+    labelsEnabled: boolean;
+    seedContentEnabled: boolean;
+    limit: number;
+    cursor: LookCursor | null;
+    viewerUserId?: string | null;
+  },
 ): Promise<LookRow[]> {
   const params: unknown[] = [];
   const clauses = ["l.published = true"];
   if (!input.labelsEnabled) clauses.push("l.user_id not in (select id from fashion_labels)");
   if (!input.seedContentEnabled) clauses.push(...seedContentSqlClauses("l"));
+  if (input.viewerUserId) {
+    params.push(input.viewerUserId);
+    clauses.push(
+      `l.user_id not in (select blocked_user_id from user_blocks where blocker_user_id = $${params.length})`,
+    );
+  }
+
   if (input.cursor) {
     params.push(input.cursor.createdAt, input.cursor.id);
-    clauses.push("(l.created_at < $1 or (l.created_at = $1 and l.id < $2))");
+    const createdAtIdx = params.length - 1;
+    const idIdx = params.length;
+    clauses.push(`(l.created_at < $${createdAtIdx} or (l.created_at = $${createdAtIdx} and l.id < $${idIdx}))`);
   }
   params.push(input.limit);
   const text = `select ${LOOK_PAGE_COLUMNS}
@@ -52,7 +67,7 @@ async function queryLookPage(
  */
 export async function readPublicLookPage(
   sql: Sql,
-  input: { limit: number; cursor: LookCursor | null },
+  input: { limit: number; cursor: LookCursor | null; viewerUserId?: string | null },
 ) {
   return withSpan("looktag.looks.page", async (span) => {
     const settings = await readPublicSettings(sql);
@@ -69,6 +84,7 @@ export async function readPublicLookPage(
         seedContentEnabled: settings.seedContentEnabled,
         limit: need + 1,
         cursor: after,
+        viewerUserId: input.viewerUserId,
       });
       if (batch.length === 0) {
         nextCursor = null;
@@ -136,10 +152,39 @@ export async function readLookById(sql: Sql, id: string) {
 }
 
 /** Ranked creators. Reads only. Never seeds. */
-export async function readRankedCreators(sql: Sql) {
+export async function readRankedCreators(sql: Sql, viewerUserId?: string | null) {
   return withSpan("looktag.rank.list", async (span) => {
     const settings = await readPublicSettings(sql);
-    const rows = await sql<{
+    const viewer = viewerUserId?.trim() || null;
+    const rows = viewer
+      ? await sql<{
+          user_id: string;
+          display_name: string;
+          handle: string;
+          looks: number;
+          pins: number;
+          compared: number;
+        }>`
+      select
+        p.user_id,
+        p.display_name,
+        p.handle,
+        count(*)::int as looks,
+        coalesce(sum(l.pin_count), 0)::int as pins,
+        coalesce(sum(l.compared_count), 0)::int as compared
+      from looks l
+      join profiles p on p.user_id = l.user_id
+      where l.published = true
+        and l.user_id <> ${EDITORIAL_USER_ID}
+        and l.user_id not like 'seed-%'
+        and l.user_id not in (select id from fashion_labels)
+        and l.user_id not in (select blocked_user_id from user_blocks where blocker_user_id = ${viewer})
+      group by p.user_id, p.display_name, p.handle
+      order by (count(*) * ${settings.scoreLook} + coalesce(sum(l.pin_count), 0) * ${settings.scorePin} + coalesce(sum(l.compared_count), 0) * ${settings.scoreCompared}) desc,
+        count(*) desc,
+        p.display_name asc
+    `
+      : await sql<{
       user_id: string;
       display_name: string;
       handle: string;

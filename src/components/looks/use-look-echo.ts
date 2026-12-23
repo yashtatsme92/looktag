@@ -1,6 +1,7 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
-import { parseLookEchoTrail } from "@/lib/home/echo";
+import { parseLookEchoSearch, parseLookEchoTrail } from "@/lib/home/echo";
+import { isEchoOriginPath } from "@/lib/nav/back";
 
 const SCROLL_KEY = "looktag-look-scroll:";
 const LANE_KEY = "looktag-lane-scroll:";
@@ -44,10 +45,14 @@ export function writeLookScroll(value: number) {
  * leaves the lane instead of undoing a chip. A tile keeps the entry so Back returns to it.
  */
 export function useLookEcho(lookId: string) {
-  const search = useSearch({ from: "/looks/$lookId" });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const rawSearch = useRouterState({ select: (state) => state.location.search });
+  const searchRecord = rawSearch && typeof rawSearch === "object" ? (rawSearch as { echo?: unknown; trail?: unknown }) : {};
+  const search = parseLookEchoSearch(searchRecord);
   const navigate = useNavigate();
-  const open = search.echo === 1;
-  const trail = parseLookEchoTrail(search.trail);
+  const onEchoRoute = isEchoOriginPath(pathname);
+  const open = onEchoRoute || search.echo === 1;
+  const trail = parseLookEchoTrail(typeof searchRecord.trail === "string" ? searchRecord.trail : search.trail);
   const echoRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -79,7 +84,7 @@ export function useLookEcho(lookId: string) {
     box?.setItem(SCROLL_KEY + lookId, String(readLookScroll()));
     box?.removeItem(RETURN_KEY + lookId);
     void navigate({
-      to: "/looks/$lookId",
+      to: onEchoRoute ? "/echo/$lookId" : "/looks/$lookId",
       params: { lookId },
       search: { echo: 1 },
       replace: false,
@@ -89,7 +94,7 @@ export function useLookEcho(lookId: string) {
 
   function setTrail(next: string[]) {
     void navigate({
-      to: "/looks/$lookId",
+      to: onEchoRoute ? "/echo/$lookId" : "/looks/$lookId",
       params: { lookId },
       search: next.length ? { echo: 1, trail: next.join("|") } : { echo: 1 },
       replace: true,
