@@ -10676,6 +10676,13 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
   background: #f4f4f4;
 }
 
+/* Phone Echo scrolls inside #native-main. AppShell flush sets overflow: hidden,
+   and the phone .native-screen is fixed, so nothing scrolled on /echo/$lookId. */
+html[data-chrome="phone"] .native-main-flush:has(.echo-page) {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .echo-page-inner {
   width: 100%;
   max-width: 84rem;
