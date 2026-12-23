@@ -17,6 +17,7 @@ import {
   publicLines,
   styleCardSlot,
   styleDraft,
+  houseDeclineReason,
   houseQueueActions,
   houseSessionMode,
   isLabelUserId,
@@ -472,6 +473,13 @@ describe("house queue", () => {
     assert.equal(houseSessionMode({ signedIn: false, hasHouse: true }), "gate");
     assert.equal(houseSessionMode({ signedIn: true, hasHouse: false }), "apply");
     assert.equal(houseSessionMode({ signedIn: true, hasHouse: true }), "manage");
+  });
+
+  it("requires a non-empty decline reason", () => {
+    assert.equal(houseDeclineReason("  Add a clearer city.  "), "Add a clearer city.");
+    assert.throws(() => houseDeclineReason(""), /Give a reason for declining/);
+    assert.throws(() => houseDeclineReason("   "), /Give a reason for declining/);
+    assert.throws(() => houseDeclineReason(null), /Give a reason for declining/);
   });
 });
 
