@@ -89,6 +89,7 @@ jobs:
           npm run test:e2e:claim
           npm run test:e2e:admin-claims
           npm run test:e2e:detail
+          npm run test:e2e:share
           npm run test:e2e:echo
           npm run test:e2e:auth-methods
           npm run test:ui

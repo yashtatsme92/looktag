@@ -37,6 +37,10 @@ type LookCanvasProps = {
   sizes?: string;
   /** Opens the whole-look shop when some pins sit outside the crop or under the tab bar. */
   onHiddenPieces?: () => void;
+  /** Fires when the photo's natural size is known, so Create can unlock pins. */
+  onPhotoReady?: (ready: boolean) => void;
+  /** Visible crop window V once the photo and frame are measured. */
+  onVisibleCrop?: (crop: CropRect | null) => void;
 };
 
 export function LookCanvas({
@@ -59,6 +63,8 @@ export function LookCanvas({
   images,
   sizes = "(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw",
   onHiddenPieces,
+  onPhotoReady,
+  onVisibleCrop,
 }: LookCanvasProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ id: string; moved: boolean } | null>(null);
@@ -69,6 +75,7 @@ export function LookCanvas({
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const imageBroken = Boolean(imageSrc) && brokenSrc === imageSrc;
   const cropped = fit !== "natural";
+  const photoReady = Boolean(natural && natural.w > 0 && natural.h > 0);
   const avifSrcSet = images ? formatSrcSet(images, "avif") : "";
   const webpSrcSet = images ? formatSrcSet(images, "webp") : "";
   const jpegSrcSet = images ? formatSrcSet(images, "jpeg") : "";
@@ -98,6 +105,8 @@ export function LookCanvas({
   }, [editable, imageSrc, frame?.h]);
 
   useEffect(() => {
+    setNatural(null);
+    setBrokenSrc(null);
     const el = frameRef.current;
     if (!el) return;
     const read = () => {
@@ -142,6 +151,21 @@ export function LookCanvas({
         )
       : null;
 
+  const placementReady = photoReady && (!cropped || baked || Boolean(cropWindow));
+  const visibleCropKey = cropWindow
+    ? `${cropWindow.x},${cropWindow.y},${cropWindow.w},${cropWindow.h}`
+    : "";
+
+  useEffect(() => {
+    onPhotoReady?.(photoReady);
+  }, [photoReady, onPhotoReady]);
+
+  useEffect(() => {
+    onVisibleCrop?.(cropWindow);
+    // cropWindow is rebuilt each render; visibleCropKey tracks its values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleCropKey, onVisibleCrop]);
+
   const imageStyle =
     cropWindow && frame
       ? {
@@ -162,25 +186,28 @@ export function LookCanvas({
     const rect = node.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * 100;
     const y = ((clientY - rect.top) / rect.height) * 100;
-    if (x < 1 || x > 99 || y < 1 || y > 99) return null;
+    if (x < 0 || x > 100 || y < 0 || y > 100) return null;
     return { x, y };
   }
 
   function pointToImagePercent(clientX: number, clientY: number) {
     const framePoint = pointToFramePercent(clientX, clientY);
     if (!framePoint) return null;
-    if (!cropWindow) return framePoint;
-    return {
-      x: cropWindow.x * 100 + (framePoint.x / 100) * cropWindow.w * 100,
-      y: cropWindow.y * 100 + (framePoint.y / 100) * cropWindow.h * 100,
-    };
+    if (cropped && !baked) {
+      if (!cropWindow) return null;
+      return {
+        x: cropWindow.x * 100 + (framePoint.x / 100) * cropWindow.w * 100,
+        y: cropWindow.y * 100 + (framePoint.y / 100) * cropWindow.h * 100,
+      };
+    }
+    return framePoint;
   }
 
   function handleFrameClick(event: MouseEvent<HTMLDivElement>) {
     const startedOnFrame = framePointerDown.current;
     framePointerDown.current = false;
     if (!startedOnFrame) return;
-    if (!editable || !imageSrc) return;
+    if (!editable || !imageSrc || !placementReady) return;
     if (dragRef.current?.moved) return;
     const point = pointToImagePercent(event.clientX, event.clientY);
     if (!point) return;
@@ -188,7 +215,7 @@ export function LookCanvas({
   }
 
   function handlePinPointerDown(id: string, event: PointerEvent<HTMLButtonElement>) {
-    if (!editable) return;
+    if (!editable || !placementReady) return;
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { id, moved: false };
@@ -227,12 +254,14 @@ export function LookCanvas({
       data-visible-crop={JSON.stringify(cropWindow ?? (baked ? crop : null))}
       data-baked={baked ? "true" : undefined}
       data-photo-state={imageSrc && imageBroken ? "broken" : undefined}
+      data-photo-ready={photoReady ? "true" : "false"}
+      aria-busy={editable && imageSrc && !photoReady ? true : undefined}
       className={cn(
         "relative overflow-hidden bg-muted",
         !imageSrc && "h-96",
         fit === "cover" && "look-photo-cover",
         fit === "fill" && "h-full w-full rounded-none",
-        editable && imageSrc && "cursor-crosshair",
+        editable && imageSrc && placementReady && "cursor-crosshair",
         className,
       )}
       onPointerDown={() => { framePointerDown.current = true; }}
@@ -252,7 +281,7 @@ export function LookCanvas({
             draggable={false}
             onLoad={(event) => {
               const img = event.currentTarget;
-              if (img.naturalWidth && img.naturalHeight) {
+              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
                 setBrokenSrc((current) => (current === imageSrc ? null : current));
                 setNatural({ w: img.naturalWidth, h: img.naturalHeight });
               }
@@ -291,6 +320,12 @@ export function LookCanvas({
           </span>
         </button>
       )}
+
+      {editable && imageSrc && !imageBroken && !photoReady ? (
+        <p className="create-plate-loading" role="status" aria-live="polite">
+          Loading photo
+        </p>
+      ) : null}
 
       {imageSrc && onImageTap && !editable ? (
         <button
