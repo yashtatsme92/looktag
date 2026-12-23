@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { AdminDisclosure } from "@/components/admin/admin-disclosure";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { Chip } from "@/components/ds";
-import { AdminNav } from "@/components/observability/admin-nav";
 import { FilterChips, FilterEditor } from "@/components/observability/trace-filters";
 import { OperationMap, TraceDag, TraceWaterfall } from "@/components/observability/trace-graph";
 import { AppShell } from "@/components/layout/app-shell";
-import { ScreenTitle } from "@/components/layout/screen-title";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -220,26 +218,19 @@ function ObservabilityPage() {
 
   return (
     <AppShell title="Signals" backTo="/admin">
-      <ScreenTitle kicker="Catalog">Signals</ScreenTitle>
-      <AdminNav current="signals" />
-      <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-        Traces are a graph of parent and child spans. Admin filters shape that graph. OTLP still ships the same
-        payload any collector understands.
+      <div className="ops-stage" data-loaded={loaded ? "true" : "false"}>
+      <h1 className="ops-title">Signals</h1>
+      <p className="ops-lead">
+        OTLP destination stays here. Filters and the live graph sit under Advanced. Env vars still override stored
+        headers when they are set.
       </p>
 
-      <section className="mb-5 grid grid-cols-2 gap-2" data-loaded={loaded ? "true" : "false"}>
-        <Stat label="Traces" value={summary.traces} />
-        <Stat label="Spans" value={summary.spans} />
-        <Stat label="Errors" value={summary.errors} />
-        <Stat label="p95" value={summary.p95Ms ? `${summary.p95Ms} ms` : "—"} />
-      </section>
-
-      <section className="mb-5 rounded-xl bg-card p-5 shadow-[var(--shadow-border)]">
-        <div className="mb-1 flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl">OTLP destination</h2>
+      <section className="ops-block">
+        <div className="ops-title-row">
+          <h2 className="ops-section">OTLP destination</h2>
           <Badge variant={destination ? "default" : "muted"}>{destination ? "Shipping" : "Local only"}</Badge>
         </div>
-        <p className="mb-4 text-sm text-muted-foreground">
+        <p className="ops-lead">
           Paste an OTLP/HTTP base URL. Grafana Tempo, Jaeger, Honeycomb, Datadog, New Relic, Lightstep and Dash0 all
           speak this protocol.
         </p>
@@ -294,20 +285,27 @@ function ObservabilityPage() {
           {destination ? (
             <p className="truncate text-xs text-muted-foreground">Traces → {destination.traces}</p>
           ) : null}
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button type="button" onClick={handleSave} disabled={saving}>
+          <div className="ops-actions">
+            <button type="button" className="house-primary" onClick={() => void handleSave()} disabled={saving}>
               Save destination
-            </Button>
-            <Button type="button" variant="outline" onClick={handleProbe} disabled={probing || !endpoint.trim()}>
+            </button>
+            <button type="button" className="house-ghost" onClick={() => void handleProbe()} disabled={probing || !endpoint.trim()}>
               Send probe
-            </Button>
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="mb-5 rounded-xl bg-card p-5 shadow-[var(--shadow-border)]">
-        <div className="mb-1 flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl">Filters</h2>
+      <AdminDisclosure title="Advanced" testId="signals-advanced">
+      <section className="ops-block grid grid-cols-2 gap-2">
+        <Stat label="Traces" value={summary.traces} />
+        <Stat label="Spans" value={summary.spans} />
+        <Stat label="Errors" value={summary.errors} />
+        <Stat label="p95" value={summary.p95Ms ? `${summary.p95Ms} ms` : "—"} />
+      </section>
+      <section className="ops-block">
+        <div className="ops-title-row">
+          <h2 className="ops-section">Filters</h2>
           <Badge variant="muted">{savingFilters ? "Saving" : `${filters.filter((row) => row.enabled).length} on`}</Badge>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">
@@ -325,9 +323,9 @@ function ObservabilityPage() {
         />
       </section>
 
-      <section className="rounded-xl bg-card p-5 shadow-[var(--shadow-border)]">
-        <div className="mb-1 flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl">Live graph</h2>
+      <section className="ops-block">
+        <div className="ops-title-row">
+          <h2 className="ops-section">Live graph</h2>
           <div className="flex gap-1">
             {(["graph", "buffer"] as const).map((id) => (
               <Chip key={id} selected={view === id} data-view={id} onClick={() => setView(id)}>
@@ -427,6 +425,8 @@ function ObservabilityPage() {
           </>
         )}
       </section>
+      </AdminDisclosure>
+      </div>
     </AppShell>
   );
 }

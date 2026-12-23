@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { AppShell } from "@/components/layout/app-shell";
+import { useSettingsStore } from "@/lib/settings/store";
 import { SaveStatus } from "@/components/ds/save-status";
 import { InlineLoadError } from "@/components/errors/load-error";
 import { SkeletonAdminRow } from "@/components/ds/skeleton";
@@ -23,6 +24,8 @@ function AdminHousesPage() {
 }
 
 function HousesAdmin() {
+  const labelsEnabled = useSettingsStore((s) => s.labelsEnabled);
+  const hydrated = useSettingsStore((s) => s.hydrated);
   const load = useDelayedLoad(() => settleLoad(listAdminHouses()), { cacheKey: "admin:houses" });
   const [houses, setHouses] = useState<AdminHouse[]>([]);
 
@@ -37,6 +40,21 @@ function HousesAdmin() {
 
   const waiting = useMemo(() => houses.filter((house) => house.status === "pending"), [houses]);
   const rest = useMemo(() => houses.filter((house) => house.status !== "pending"), [houses]);
+
+  if (hydrated && !labelsEnabled) {
+    return (
+      <AppShell title="Houses" backTo="/admin">
+        <div className="ops-stage">
+          <h1 className="ops-title">Houses</h1>
+          <p className="ops-lead">Houses are off. Turn them on in Settings to manage applications.</p>
+          <Link to="/admin/studio" className="ops-row">
+            <span className="ops-row-title">Settings</span>
+            <span className="ops-row-note">Sign-up · Flags · Footer</span>
+          </Link>
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell title="Houses" backTo="/admin">

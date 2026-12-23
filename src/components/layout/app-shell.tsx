@@ -56,7 +56,7 @@ function inferTitle(pathname: string) {
   if (pathname === "/login") return "You";
   if (pathname === "/admin") return "Admin";
   if (pathname === "/admin/shops") return "Shops";
-  if (pathname === "/admin/studio") return "Studio";
+  if (pathname === "/admin/studio") return "Settings";
   if (pathname === "/admin/observability") return "Signals";
   if (pathname === "/admin/houses") return "Houses";
   if (pathname === "/admin/look" || pathname === "/design") return "Look";

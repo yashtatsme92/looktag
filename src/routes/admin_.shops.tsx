@@ -5,13 +5,9 @@ import { toast } from "sonner";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { BrowseBar, BrowsePager, useScrollPicked } from "@/components/admin/browse-bar";
 import { AppShell } from "@/components/layout/app-shell";
-import { ScreenTitle } from "@/components/layout/screen-title";
-import { AdminNav } from "@/components/observability/admin-nav";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import {
   browseShops,
@@ -23,11 +19,8 @@ import {
   type ShopFilter,
   type ShopSort,
 } from "@/lib/admin/browse";
-import {
-  SEARCH_ENGINES,
-  useCatalogStore,
-  type SearchEngineId,
-} from "@/lib/looks/catalog";
+import { SEARCH_ENGINES, useCatalogStore, type SearchEngineId } from "@/lib/looks/catalog";
+import { SEARCH_REGIONS, resolveRegion } from "@/lib/looks/region";
 import { useLooksStore } from "@/lib/looks/store";
 import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
@@ -45,13 +38,17 @@ function AdminShopsPage() {
 function ShopsAdmin() {
   const retailers = useCatalogStore((s) => s.retailers);
   const localEngine = useCatalogStore((s) => s.searchEngine);
+  const localCountry = useCatalogStore((s) => s.searchCountry);
   const studioEngine = useSettingsStore((s) => s.searchEngine);
+  const studioCountry = useSettingsStore((s) => s.searchCountry);
   const studioHydrated = useSettingsStore((s) => s.hydrated);
   const searchEngine = studioHydrated ? studioEngine : localEngine;
+  const searchCountry = studioHydrated ? studioCountry : localCountry;
   const braveApiKey = useCatalogStore((s) => s.braveApiKey);
   const googleApiKey = useCatalogStore((s) => s.googleApiKey);
   const googleCx = useCatalogStore((s) => s.googleCx);
   const setSearchEngine = useCatalogStore((s) => s.setSearchEngine);
+  const setSearchCountry = useCatalogStore((s) => s.setSearchCountry);
   const setBraveApiKey = useCatalogStore((s) => s.setBraveApiKey);
   const setGoogleApiKey = useCatalogStore((s) => s.setGoogleApiKey);
   const setGoogleCx = useCatalogStore((s) => s.setGoogleCx);
@@ -106,113 +103,102 @@ function ShopsAdmin() {
 
   return (
     <AppShell title="Shops" backTo="/admin">
-      <ScreenTitle kicker="Catalog">Shops & search</ScreenTitle>
-      <AdminNav current="shops" />
-      <p className="mb-6 text-sm text-muted-foreground">
-        Search, sort, and page as the catalog grows. Suggested ranks shops by pins on looks, then
-        by how often they should lead search. Hide a retailer and it drops out of new pins.
-      </p>
+      <div className="ops-stage">
+        <h1 className="ops-title">Shops</h1>
+        <p className="ops-lead">
+          Search, sort, and page as the catalog grows. Hide a retailer and it drops out of new pins.
+        </p>
 
-      <section className="mb-6 rounded-xl bg-card p-5 shadow-[var(--shadow-border)]">
-        <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl">Shops</h2>
-          <p className="text-xs tabular-nums text-muted-foreground">{enabledCount} on</p>
-        </div>
-        <BrowseBar
-          id="shops"
-          query={query}
-          onQuery={(value) => {
-            setQuery(value);
-            setPicked(null);
-            resetPage();
-          }}
-          placeholder="Name or domain"
-          sort={sort}
-          onSort={(id) => {
-            setSort(id as ShopSort);
-            resetPage();
-          }}
-          sorts={SHOP_SORTS}
-          filter={filter}
-          onFilter={(id) => {
-            setFilter(id as ShopFilter);
-            resetPage();
-          }}
-          filters={SHOP_FILTERS}
-          suggestions={suggested.map((shop) => ({
-            id: shop.id,
-            title: shop.name,
-            note: shopNote(shop),
-          }))}
-          onPick={pickShop}
-          total={list.total}
-          noun="shops"
-        />
-        {list.total === 0 ? (
-          <p className="text-sm text-muted-foreground">No shops match.</p>
-        ) : (
-          <>
-            <ul className="flex flex-col">
-              {list.items.map((retailer) => (
-                <li
-                  key={retailer.id}
-                  data-picked={picked === retailer.id ? "true" : undefined}
-                  className={cn(
-                    "-mx-2 flex items-center gap-3 rounded-lg border-b border-border px-2 py-3 first:pt-0 last:border-b-0 last:pb-0",
-                    picked === retailer.id && "bg-muted first:pt-3 last:pb-3",
-                  )}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{retailer.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{retailer.domains.join(" · ")}</p>
-                  </div>
-                  <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {retailer.pins > 0
-                      ? `${retailer.pins} ${retailer.pins === 1 ? "pin" : "pins"}`
-                      : retailer.enabled
-                        ? ""
-                        : "Off"}
-                  </p>
-                  {retailer.custom ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive"
-                      onClick={() => removeRetailer(retailer.id)}
-                    >
-                      <Trash2 className="size-4" />
-                      <span className="sr-only">Remove {retailer.name}</span>
-                    </Button>
-                  ) : null}
-                  <Switch
-                    checked={retailer.enabled}
-                    onCheckedChange={(checked) => setRetailerEnabled(retailer.id, checked)}
-                    aria-label={`${retailer.enabled ? "Hide" : "Show"} ${retailer.name}`}
-                  />
-                </li>
-              ))}
-            </ul>
-            <BrowsePager
-              page={list.page}
-              pages={list.pages}
-              from={list.from}
-              to={list.to}
-              total={list.total}
-              onPage={setPage}
-              noun="shops"
-            />
-          </>
-        )}
+        <section className="ops-block">
+          <div className="ops-title-row">
+            <h2 className="ops-section">Catalog</h2>
+            <p className="ops-row-note">{enabledCount} on</p>
+          </div>
+          <BrowseBar
+            id="shops"
+            query={query}
+            onQuery={(value) => {
+              setQuery(value);
+              setPicked(null);
+              resetPage();
+            }}
+            placeholder="Name or domain"
+            sort={sort}
+            onSort={(id) => {
+              setSort(id as ShopSort);
+              resetPage();
+            }}
+            sorts={SHOP_SORTS}
+            filter={filter}
+            onFilter={(id) => {
+              setFilter(id as ShopFilter);
+              resetPage();
+            }}
+            filters={SHOP_FILTERS}
+            suggestions={suggested.map((shop) => ({
+              id: shop.id,
+              title: shop.name,
+              note: shopNote(shop),
+            }))}
+            onPick={pickShop}
+            total={list.total}
+            noun="shops"
+          />
+          {list.total === 0 ? (
+            <p className="ops-lead">No shops match.</p>
+          ) : (
+            <>
+              <ul className="ops-switch-list">
+                {list.items.map((retailer) => (
+                  <li
+                    key={retailer.id}
+                    data-picked={picked === retailer.id ? "true" : undefined}
+                    className={cn("ops-row ops-switch-row", picked === retailer.id && "ops-card-picked")}
+                  >
+                    <div>
+                      <span className="ops-row-title">{retailer.name}</span>
+                      <span className="ops-row-note">{retailer.domains.join(" · ")}</span>
+                    </div>
+                    <p className="ops-row-note">
+                      {retailer.pins > 0
+                        ? `${retailer.pins} ${retailer.pins === 1 ? "pin" : "pins"}`
+                        : retailer.enabled
+                          ? ""
+                          : "Off"}
+                    </p>
+                    {retailer.custom ? (
+                      <button
+                        type="button"
+                        className="house-ghost"
+                        onClick={() => removeRetailer(retailer.id)}
+                      >
+                        <Trash2 className="size-4" />
+                        <span className="sr-only">Remove {retailer.name}</span>
+                      </button>
+                    ) : null}
+                    <Switch
+                      checked={retailer.enabled}
+                      onCheckedChange={(checked) => setRetailerEnabled(retailer.id, checked)}
+                      aria-label={`${retailer.enabled ? "Hide" : "Show"} ${retailer.name}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <BrowsePager
+                page={list.page}
+                pages={list.pages}
+                from={list.from}
+                to={list.to}
+                total={list.total}
+                onPage={setPage}
+                noun="shops"
+              />
+            </>
+          )}
 
-        <Separator className="my-5" />
-
-        <div className="flex flex-col gap-3">
-          <p className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            Add a shop
-          </p>
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
+          <div className="ops-form">
+            <p className="ops-kicker">Add a shop</p>
+            <div className="ops-field">
               <Label htmlFor="shop-name">Name</Label>
               <Input
                 id="shop-name"
@@ -222,7 +208,7 @@ function ShopsAdmin() {
                 onChange={(event) => setName(event.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="ops-field">
               <Label htmlFor="shop-domains">Domains</Label>
               <Input
                 id="shop-domains"
@@ -232,78 +218,92 @@ function ShopsAdmin() {
                 onChange={(event) => setDomains(event.target.value)}
               />
             </div>
+            <button type="button" className="house-primary" onClick={handleAdd}>
+              <Plus className="size-4" />
+              Add shop
+            </button>
           </div>
-          <Button type="button" variant="outline" onClick={handleAdd}>
-            <Plus className="size-4" />
-            Add shop
-          </Button>
-        </div>
-      </section>
+        </section>
 
-      <aside className="rounded-xl bg-card p-5 shadow-[var(--shadow-border)]">
-        <h2 className="font-display text-2xl">Search engine</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Used when you tap Search item. Only shops that are on are searched.
-        </p>
-        <RadioGroup
-          value={searchEngine}
-          onValueChange={(value) => setSearchEngine(value as SearchEngineId)}
-          className="mt-5 flex flex-col gap-3"
-        >
-          {SEARCH_ENGINES.map((engine) => (
-            <label
-              key={engine.id}
-              className="flex cursor-pointer gap-3 rounded-lg border border-border p-3 [&:has([data-state=checked])]:border-foreground"
-            >
-              <RadioGroupItem value={engine.id} className="mt-1" />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium">{engine.name}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                  {engine.hint}
+        <section className="ops-block">
+          <h2 className="ops-section">Search engine</h2>
+          <p className="ops-lead">Used when you tap Search item. Only shops that are on are searched.</p>
+          <RadioGroup
+            value={searchEngine}
+            onValueChange={(value) => setSearchEngine(value as SearchEngineId)}
+            className="ops-choice-grid"
+          >
+            {SEARCH_ENGINES.map((engine) => (
+              <label key={engine.id} className={cn("ops-choice-card", searchEngine === engine.id && "is-on")}>
+                <RadioGroupItem value={engine.id} className="mt-1" />
+                <span className="min-w-0">
+                  <span className="ops-row-title">{engine.name}</span>
+                  <span className="ops-row-note">{engine.hint}</span>
                 </span>
-              </span>
-            </label>
-          ))}
-        </RadioGroup>
+              </label>
+            ))}
+          </RadioGroup>
 
-        {searchEngine === "brave" ? (
-          <div className="mt-5 flex flex-col gap-1.5">
-            <Label htmlFor="brave-key">Brave API key</Label>
-            <Input
-              id="brave-key"
-              type="password"
-              value={braveApiKey}
-              autoComplete="off"
-              placeholder="BSA..."
-              onChange={(event) => setBraveApiKey(event.target.value)}
-            />
-          </div>
-        ) : null}
-
-        {searchEngine === "google" ? (
-          <div className="mt-5 flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="google-key">Google API key</Label>
+          {searchEngine === "brave" ? (
+            <div className="ops-field">
+              <Label htmlFor="brave-key">Brave API key</Label>
               <Input
-                id="google-key"
+                id="brave-key"
                 type="password"
-                value={googleApiKey}
+                value={braveApiKey}
                 autoComplete="off"
-                onChange={(event) => setGoogleApiKey(event.target.value)}
+                placeholder="BSA..."
+                onChange={(event) => setBraveApiKey(event.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="google-cx">Search engine ID (cx)</Label>
-              <Input
-                id="google-cx"
-                value={googleCx}
-                autoComplete="off"
-                onChange={(event) => setGoogleCx(event.target.value)}
-              />
+          ) : null}
+
+          {searchEngine === "google" ? (
+            <div className="ops-form">
+              <div className="ops-field">
+                <Label htmlFor="google-key">Google API key</Label>
+                <Input
+                  id="google-key"
+                  type="password"
+                  value={googleApiKey}
+                  autoComplete="off"
+                  onChange={(event) => setGoogleApiKey(event.target.value)}
+                />
+              </div>
+              <div className="ops-field">
+                <Label htmlFor="google-cx">Search engine ID (cx)</Label>
+                <Input
+                  id="google-cx"
+                  value={googleCx}
+                  autoComplete="off"
+                  onChange={(event) => setGoogleCx(event.target.value)}
+                />
+              </div>
             </div>
+          ) : null}
+
+          <div className="ops-field">
+            <Label htmlFor="search-country">Shop region</Label>
+            <select
+              id="search-country"
+              value={resolveRegion(searchCountry).id}
+              className="ops-select"
+              onChange={(event) => setSearchCountry(event.target.value)}
+            >
+              {SEARCH_REGIONS.map((region) => (
+                <option key={region.id} value={region.id}>
+                  {region.name} · {region.id} · {region.currency}
+                </option>
+              ))}
+            </select>
+            <p className="ops-row-note">
+              New pins open the {resolveRegion(searchCountry).name} storefront — Zalando.
+              {resolveRegion(searchCountry).id === "GB" ? "co.uk" : resolveRegion(searchCountry).id.toLowerCase()}, Zara /
+              {resolveRegion(searchCountry).id.toLowerCase()}/, COS /en-{resolveRegion(searchCountry).id.toLowerCase()}/.
+            </p>
           </div>
-        ) : null}
-      </aside>
+        </section>
+      </div>
     </AppShell>
   );
 }
