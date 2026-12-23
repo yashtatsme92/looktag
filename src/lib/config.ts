@@ -7,7 +7,7 @@
  *      flags plus `extras_json` so a new knob is a key in EXTRAS_KEYS, not
  *      a migration.
  *
- * Edit Studio at `/admin/studio`. Prefer host-injected secrets; see `.env.example`
+ * Edit Settings at `/admin/studio`. Prefer host-injected secrets; see `.env.example`
  * for local placeholders. Unset `DATABASE_URL` uses embedded PGLite (migrations
  * still apply).
  */

@@ -19,7 +19,9 @@ export const listPublicLooks = createServerFn({ method: "GET" }).handler(async (
 
 export const loadHomeFeed = createServerFn({ method: "GET" }).handler(async () => {
   const { loadHomeLooks } = await import("@/lib/home/load-home");
-  return loadHomeLooks(await getSql());
+  const { getSessionUser } = await import("@/lib/auth/verify.server");
+  const viewer = await getSessionUser();
+  return loadHomeLooks(await getSql(), viewer?.id ?? null);
 });
 
 export const getLookById = createServerFn({ method: "GET" })

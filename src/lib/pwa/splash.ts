@@ -53,7 +53,7 @@ export function resolveBootSplash(input: {
 }
 
 /**
- * Runs in <head> before first paint. Restores the theme without changing the
- * server-rendered, admin-selected splash.
+ * Runs in <head> before first paint. Leaves the server-rendered DB theme in
+ * place and does not change the admin-selected splash.
  */
-export const EARLY_CHROME_SCRIPT = `(function(){try{var r=document.documentElement;try{var th=localStorage.getItem("looktag-theme-v1");if(th)r.setAttribute("data-theme",th);localStorage.removeItem("looktag-splash-rotation-v1")}catch(e){}var w=window.innerWidth||0;var native=r.classList.contains("native-app");var phone=native||w<768;r.setAttribute("data-chrome",phone?"phone":w<1024?"tablet":"desktop");if(phone){var vv=window.visualViewport;var t=vv&&vv.offsetTop?vv.offsetTop:0;r.style.setProperty("--vv-offset",Math.max(0,Math.round(t))+"px")}}catch(e){}})();`;
+export const EARLY_CHROME_SCRIPT = `(function(){try{var r=document.documentElement;try{localStorage.removeItem("looktag-splash-rotation-v1")}catch(e){}var w=window.innerWidth||0;var native=r.classList.contains("native-app");var phone=native||w<768;r.setAttribute("data-chrome",phone?"phone":w<1024?"tablet":"desktop");if(phone){var vv=window.visualViewport;var t=vv&&vv.offsetTop?vv.offsetTop:0;r.style.setProperty("--vv-offset",Math.max(0,Math.round(t))+"px")}}catch(e){}})();`;
