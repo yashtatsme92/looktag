@@ -1,6 +1,7 @@
+import { CreatorInsightsSummary, lookCountsLabel, useCreatorInsights } from "@/components/you/creator-insights";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { ImgSlot } from "@/components/ds/img-slot";
@@ -45,6 +46,7 @@ type OwnedLooksData = {
 const EMPTY_OWNED_LOOKS: OwnedLooksData = { unpublished: [], published: [] };
 
 export function YouHome({ user, initialPane = "saved" }: { user: AppUser | null; initialPane?: YouPane }) {
+  const navigate = useNavigate();
   const [pane, setPane] = useState<YouPane>(initialPane);
   const [sheetOpen, setSheetOpen] = useState(false);
   const saved = useSavedItems(user?.id ?? null);
@@ -78,7 +80,15 @@ export function YouHome({ user, initialPane = "saved" }: { user: AppUser | null;
             aria-selected={pane === id}
             className="you-switch-item"
             data-on={pane === id ? "true" : "false"}
-            onClick={() => setPane(id)}
+            onClick={() => {
+              setPane(id);
+              void navigate({
+                to: "/login",
+                search: id === "saved" ? {} : { pane: id },
+                replace: true,
+                resetScroll: false,
+              });
+            }}
           >
             {label}
           </button>
@@ -318,6 +328,7 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
     setOwnedOverride(null);
   }, [userId, reloadTick]);
 
+  const insights = useCreatorInsights(userId, reloadTick);
   const ownedLoad = useDelayedLoad(
     () => settleLoad(userId ? getMyLooks() : Promise.resolve(EMPTY_OWNED_LOOKS)),
     { cacheKey: userId ? `you:owned:${userId}:${reloadTick}` : "you:owned:guest" },
@@ -481,6 +492,7 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
         </section>
       ) : null}
 
+      {owned.published.length > 0 ? <CreatorInsightsSummary phase={insights.phase} data={insights.data} /> : null}
       {owned.published.length > 0 ? (
         <section className="you-looks-section" aria-labelledby="you-published-heading">
           <h2 id="you-published-heading" className="you-kicker">Published</h2>
@@ -505,6 +517,7 @@ function DraftsPane({ draft, user }: { draft: DraftCard | null; user: AppUser | 
                       </p>
                       <p className="you-draft-meta">
                         {pins === 1 ? "1 pin" : `${pins} pins`} · Published
+                        {lookCountsLabel(insights.data, look.id) ? ` · ${lookCountsLabel(insights.data, look.id)}` : ""}
                       </p>
                       <div className="you-draft-actions">
                         <Link

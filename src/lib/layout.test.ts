@@ -8,6 +8,7 @@ describe("app nav paths", () => {
   it("treats look permalinks as Looks, house permalinks as Houses", () => {
     assert.equal(isLooksPath("/"), true);
     assert.equal(isLooksPath("/looks/seed-sunday-coat"), true);
+    assert.equal(isLooksPath("/echo/seed-sunday-coat"), true);
     assert.equal(isLooksPath("/houses"), false);
     assert.equal(isHousesPath("/houses/label-atelier-noir"), true);
     assert.equal(isYouPath("/login"), true);

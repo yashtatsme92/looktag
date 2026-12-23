@@ -59,11 +59,11 @@ import { cn } from "@/lib/utils";
 
 type WideMode = "feed" | "lane" | "creator" | "following";
 
-export function WideHome({ looks }: { looks: Look[] }) {
+export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initialTab?: "feed" | "following" }) {
   const navigate = useNavigate();
   const hash = useRouterState({ select: (state) => state.location.hash });
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
-  const [mode, setMode] = useState<WideMode>("feed");
+  const [mode, setMode] = useState<WideMode>(initialTab === "following" ? "following" : "feed");
   const [followRetry, setFollowRetry] = useState(0);
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -76,6 +76,10 @@ export function WideHome({ looks }: { looks: Look[] }) {
   const [seen, setSeen] = useState<string[]>([]);
   const [trail, setTrail] = useState<string[]>([]);
   useEffect(() => {
+    if (parseHomeEchoHash(hash)) return;
+    setMode((current) => (current === "lane" || current === "creator" ? current : initialTab === "following" ? "following" : "feed"));
+  }, [hash, initialTab]);
+  useEffect(() => {
     const parsed = parseHomeEchoHash(hash);
     if (parsed) {
       setMode("lane");
@@ -83,9 +87,9 @@ export function WideHome({ looks }: { looks: Look[] }) {
       setTrail(parsed.trail);
       return;
     }
-    setMode((current) => (current === "lane" ? "feed" : current));
+    setMode((current) => (current === "lane" ? (initialTab === "following" ? "following" : "feed") : current));
     setTrail([]);
-  }, [hash]);
+  }, [hash, initialTab]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -288,7 +292,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
     setSeen(next);
     setMode("following");
     setAnchorId(null);
-    clearEchoHash();
+    void navigate({ to: "/", search: { tab: "following" }, hash: "", replace: true, resetScroll: false });
   }
 
   const heading =
@@ -310,7 +314,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
                   setTrail([]);
                   setMode("feed");
                   setAnchorId(null);
-                  clearEchoHash();
+                  void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
                 }}
                 onFollowing={openFollowing}
               />
@@ -456,6 +460,7 @@ export function WideHome({ looks }: { looks: Look[] }) {
             <button type="button" className="house-ghost" onClick={() => {
               track("feed_view_switched", { to: "for_you" });
               setMode("feed");
+              void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
             }}>
               Back to For you
             </button>

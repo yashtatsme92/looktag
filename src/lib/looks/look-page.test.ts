@@ -34,7 +34,9 @@ describe("look page server 404", () => {
   });
 
   it("look route uses the server result and does not fall back to the store copy", async () => {
-    const source = await readFile(new URL("../../routes/looks.$lookId.tsx", import.meta.url), "utf8");
+    const route = await readFile(new URL("../../routes/looks.$lookId.tsx", import.meta.url), "utf8");
+    const source = await readFile(new URL("../../components/looks/look-page-view.tsx", import.meta.url), "utf8");
+    assert.match(route, /LookPageView/);
     assert.match(source, /resolveLookPageLook\(lookId, ssrLook, lookFromStore\)/);
     assert.match(source, /Look not found/);
     assert.match(source, /lookDetailUsesSplit\(chrome\)/);

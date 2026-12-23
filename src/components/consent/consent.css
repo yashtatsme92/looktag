@@ -320,7 +320,7 @@ html[data-session="split"] .consent-dialog-sheet {
 }
 
 .you-privacy { display: none; }
-html[data-chrome="phone"] .you-privacy { display: block; }
+html[data-chrome="phone"] .you-privacy { display: block; padding-bottom: 16px; }
 
 .you-privacy-row {
   display: flex;

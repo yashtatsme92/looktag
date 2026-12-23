@@ -19,6 +19,8 @@ export async function deleteUserAccount(
   await sql`update username_audit set user_id = null where user_id = ${userId}`;
   await sql`update username_audit set actor_id = null where actor_id = ${userId}`;
   await sql`update username_redirects set user_id = null where user_id = ${userId}`;
+  await sql`delete from ugc_reports where reporter_user_id = ${userId} or (target_type = 'user' and target_id = ${userId})`;
+  await sql`delete from user_blocks where blocker_user_id = ${userId} or blocked_user_id = ${userId}`;
   if (email) {
     await sql`delete from verification where identifier = ${email}`;
   }
