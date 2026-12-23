@@ -15,7 +15,6 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   getObservability,
-  HEADER_KEEP_VALUE,
   listObservabilitySignals,
   probeObservability,
   saveObservability,
@@ -51,6 +50,7 @@ function ObservabilityPage() {
   const [endpoint, setEndpoint] = useState("");
   const [serviceName, setServiceName] = useState("looktag");
   const [headers, setHeaders] = useState("");
+  const [authConfigured, setAuthConfigured] = useState(false);
   const [enabled, setEnabled] = useState(true);
   const [tracesEnabled, setTracesEnabled] = useState(true);
   const [metricsEnabled, setMetricsEnabled] = useState(true);
@@ -87,7 +87,8 @@ function ObservabilityPage() {
         if (cancelled) return;
         setEndpoint(payload.config.otlpEndpoint);
         setServiceName(payload.config.serviceName);
-        setHeaders(payload.config.headersMasked);
+        setHeaders(payload.config.otlpHeaders);
+        setAuthConfigured(Boolean(payload.config.authConfigured));
         setEnabled(payload.config.enabled);
         setTracesEnabled(payload.config.tracesEnabled);
         setMetricsEnabled(payload.config.metricsEnabled);
@@ -157,7 +158,6 @@ function ObservabilityPage() {
   async function handleSave() {
     setSaving(true);
     try {
-      const headersChanged = !headers.includes("••••");
       const config = await saveObservability({
         data: {
           enabled,
@@ -166,11 +166,12 @@ function ObservabilityPage() {
           logsEnabled,
           serviceName,
           otlpEndpoint: endpoint,
-          otlpHeaders: headersChanged ? headers : HEADER_KEEP_VALUE,
+          otlpHeaders: headers,
         },
       });
       setDestination(config.destination);
-      setHeaders(config.headersMasked);
+      setHeaders(config.otlpHeaders);
+      setAuthConfigured(Boolean(config.authConfigured));
       toast.success(config.destination ? "OTLP destination saved" : "Signals stay on-device until you add a collector");
     } catch (error) {
       toast.error(userMessage(error, "Could not save"));
@@ -266,20 +267,33 @@ function ObservabilityPage() {
               onChange={(event) => setEndpoint(event.target.value)}
             />
           </div>
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+            <div>
+              <p className="text-sm font-medium">OTLP auth</p>
+              <p className="text-xs text-muted-foreground">
+                Set <span className="font-medium">OTEL_EXPORTER_OTLP_HEADERS</span> or{" "}
+                <span className="font-medium">OTEL_EXPORTER_OTLP_AUTHORIZATION</span> on the server. Secret values stay
+                in the environment.
+              </p>
+            </div>
+            <Badge variant={authConfigured ? "default" : "muted"}>
+              {authConfigured ? "Configured" : "Not configured"}
+            </Badge>
+          </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="otel-headers">Headers</Label>
+            <Label htmlFor="otel-headers">Non-secret headers</Label>
             <Textarea
               id="otel-headers"
               value={headers}
               rows={2}
               autoComplete="off"
-              placeholder="Authorization=Bearer …"
+              placeholder="X-Scope=looktag"
               onChange={(event) => setHeaders(event.target.value)}
               className="min-h-16 resize-none font-mono text-xs"
             />
             <p className="text-xs text-muted-foreground">
-              Standard <span className="font-medium">OTEL_EXPORTER_OTLP_HEADERS</span> form. Values are stored on the
-              server, never shown again.
+              Optional collector metadata in <span className="font-medium">OTEL_EXPORTER_OTLP_HEADERS</span> form.
+              Authorization, API keys, and bearer tokens are ignored here and never stored.
             </p>
           </div>
           {destination ? (
