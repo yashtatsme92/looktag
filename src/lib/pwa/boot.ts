@@ -18,6 +18,7 @@ export function isSharePath(pathname: string): boolean {
     // keep the raw path
   }
   if (/^\/looks\/[^/]+$/.test(path)) return true;
+  if (/^\/echo\/[^/]+$/.test(path)) return true;
   if (/^\/creators\/[^/]+$/.test(path)) return true;
   if (isCreatorHandlePath(path)) return true;
   if (/^\/houses\/[^/]+\/[^/]+$/.test(path)) return true;
@@ -29,7 +30,7 @@ export function isSharePath(pathname: string): boolean {
 export function earlySharePathExpression(): string {
   const reserved = JSON.stringify(RESERVED_HANDLE_LIST);
   const blocked = JSON.stringify(STATIC_ROOT_PATHS);
-  return `(function(p){var path=p.split(/[?#]/)[0]||p;if(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);try{path=decodeURIComponent(path)}catch(e){}if(/^\\/looks\\/[^/]+$/.test(path)||/^\\/creators\\/[^/]+$/.test(path)||/^\\/houses\\/[^/]+\\/[^/]+$/.test(path)||/^\\/houses\\/[^/]+$/.test(path))return true;if(/^\\/@[^/]+$/.test(path))return true;var m=/^\\/([^/]+)$/.exec(path);if(!m)return false;var h=(m[1]||"").toLowerCase();if(${blocked}.indexOf("/"+h)>=0)return false;if(h==="editorial")return true;if(h.length<3||h.length>24||!/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(h))return false;if(h.indexOf(".php")>=0)return false;var flat=h.replace(/[._-]/g,"");var reserved=${reserved};if(reserved.indexOf(h)>=0||reserved.indexOf(flat)>=0)return false;if(/(fuck|shit|cunt|nigger|faggot)/.test(flat))return false;return true})(p)`;
+  return `(function(p){var path=p.split(/[?#]/)[0]||p;if(path.length>1&&path.endsWith("/"))path=path.slice(0,-1);try{path=decodeURIComponent(path)}catch(e){}if(/^\\/looks\\/[^/]+$/.test(path)||/^\\/echo\\/[^/]+$/.test(path)||/^\\/creators\\/[^/]+$/.test(path)||/^\\/houses\\/[^/]+\\/[^/]+$/.test(path)||/^\\/houses\\/[^/]+$/.test(path))return true;if(/^\\/@[^/]+$/.test(path))return true;var m=/^\\/([^/]+)$/.exec(path);if(!m)return false;var h=(m[1]||"").toLowerCase();if(${blocked}.indexOf("/"+h)>=0)return false;if(h==="editorial")return true;if(h.length<3||h.length>24||!/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(h))return false;if(h.indexOf(".php")>=0)return false;var flat=h.replace(/[._-]/g,"");var reserved=${reserved};if(reserved.indexOf(h)>=0||reserved.indexOf(flat)>=0)return false;if(/(fuck|shit|cunt|nigger|faggot)/.test(flat))return false;return true})(p)`;
 }
 
 export function hasBootPlayed(): boolean {

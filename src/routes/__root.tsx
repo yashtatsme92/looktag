@@ -18,6 +18,7 @@ import { TelemetryProvider } from "@/lib/observability/client";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { BootSplash, StaticBootSplash } from "@/components/layout/boot-splash";
 import { ThemeSync } from "@/components/layout/theme-sync";
+import { LookOriginTracker } from "@/components/layout/look-origin-tracker";
 import { ScrollRestore } from "@/components/layout/scroll-restore";
 import { ViewportLock } from "@/components/layout/viewport-lock";
 import { BOOT_MAX_WAIT_MS, BOOT_ROUTE_READY_EVENT, BOOT_STATIC_FINISH_EVENT, earlySharePathExpression } from "@/lib/pwa/boot";
@@ -314,6 +315,7 @@ function RootDocument() {
               <ThemeSync />
               <ViewportLock />
               <ScrollRestore />
+              <LookOriginTracker />
               <RoutePendingDim />
               <BootSplash initialSplash={splashId}>
                 <Outlet />

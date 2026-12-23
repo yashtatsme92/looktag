@@ -18,7 +18,7 @@ import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/
 import { FEED_LESS_KEY, readStoredIds } from "@/lib/home/follows";
 import { useEchoLane } from "@/lib/home/use-echo-lane";
 import { refineLane } from "@/lib/home/engagement";
-import { markEditOpenedFromLook, shouldUseHistoryBack } from "@/lib/nav/back";
+import { leaveLookDetail, markEditOpenedFromLook } from "@/lib/nav/back";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { FollowButton } from "@/components/home/follow-button";
 import { hostFromUrl, recordOutboundShopClick, recordPinTap, acceptPinTap, type FunnelUserState } from "@/lib/looks/funnel";
@@ -262,19 +262,11 @@ export function WideLook({
             className="wide-btn wide-btn-ghost"
             aria-label="Back"
             onClick={() => {
-              if (echoUi.open) {
-                if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
-                  router.history.back();
-                  return;
-                }
-                void navigate({ to: "/", resetScroll: true });
-                return;
-              }
-              if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
-                router.history.back();
-                return;
-              }
-              void navigate({ to: "/" });
+              leaveLookDetail({
+                historyState: typeof window === "undefined" ? null : window.history.state,
+                router,
+                navigate,
+              });
             }}
           >
             <ChevronLeft className="size-4" />

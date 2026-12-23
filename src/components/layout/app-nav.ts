@@ -10,7 +10,7 @@ export const APP_NAV = [
 export type AppNavId = (typeof APP_NAV)[number]["id"];
 
 export function isLooksPath(pathname: string) {
-  return pathname === "/" || pathname.startsWith("/looks/");
+  return pathname === "/" || pathname.startsWith("/looks/") || pathname.startsWith("/echo/");
 }
 
 /** Houses index, profile, Line, and Style. */

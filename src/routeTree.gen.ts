@@ -40,6 +40,7 @@ import { Route as AdminUsernamesRouteImport } from './routes/admin_.usernames'
 import { Route as ApiConsentRouteImport } from './routes/api/consent'
 import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as CreatorsUserIdRouteImport } from './routes/creators.$userId'
+import { Route as EchoLookIdRouteImport } from './routes/echo.$lookId'
 import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
 import { Route as HousesApplyRouteImport } from './routes/houses_.apply'
 import { Route as LooksLookIdRouteImport } from './routes/looks.$lookId'
@@ -233,6 +234,11 @@ const ApiVersionRoute = ApiVersionRouteImport.update({
 const CreatorsUserIdRoute = CreatorsUserIdRouteImport.update({
   id: '/creators/$userId',
   path: '/creators/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EchoLookIdRoute = EchoLookIdRouteImport.update({
+  id: '/echo/$lookId',
+  path: '/echo/$lookId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HousesLabelIdRoute = HousesLabelIdRouteImport.update({
@@ -462,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
+  '/echo/$lookId': typeof EchoLookIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
@@ -533,6 +540,7 @@ export interface FileRoutesByTo {
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
+  '/echo/$lookId': typeof EchoLookIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
@@ -605,6 +613,7 @@ export interface FileRoutesById {
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
+  '/echo/$lookId': typeof EchoLookIdRoute
   '/houses_/$labelId': typeof HousesLabelIdRoute
   '/houses_/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
@@ -678,6 +687,7 @@ export interface FileRouteTypes {
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
+    | '/echo/$lookId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
@@ -749,6 +759,7 @@ export interface FileRouteTypes {
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
+    | '/echo/$lookId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
@@ -820,6 +831,7 @@ export interface FileRouteTypes {
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
+    | '/echo/$lookId'
     | '/houses_/$labelId'
     | '/houses_/apply'
     | '/looks/$lookId'
@@ -892,6 +904,7 @@ export interface RootRouteChildren {
   ApiConsentRoute: typeof ApiConsentRoute
   ApiVersionRoute: typeof ApiVersionRoute
   CreatorsUserIdRoute: typeof CreatorsUserIdRoute
+  EchoLookIdRoute: typeof EchoLookIdRoute
   HousesLabelIdRoute: typeof HousesLabelIdRoute
   HousesApplyRoute: typeof HousesApplyRoute
   LooksLookIdRoute: typeof LooksLookIdRoute
@@ -1133,6 +1146,13 @@ declare module '@tanstack/react-router' {
       path: '/creators/$userId'
       fullPath: '/creators/$userId'
       preLoaderRoute: typeof CreatorsUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/echo/$lookId': {
+      id: '/echo/$lookId'
+      path: '/echo/$lookId'
+      fullPath: '/echo/$lookId'
+      preLoaderRoute: typeof EchoLookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/houses_/$labelId': {
@@ -1556,6 +1576,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConsentRoute: ApiConsentRoute,
   ApiVersionRoute: ApiVersionRoute,
   CreatorsUserIdRoute: CreatorsUserIdRoute,
+  EchoLookIdRoute: EchoLookIdRoute,
   HousesLabelIdRoute: HousesLabelIdRoute,
   HousesApplyRoute: HousesApplyRoute,
   LooksLookIdRoute: LooksLookIdRoute,
