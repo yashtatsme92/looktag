@@ -1,6 +1,6 @@
 {
   "name": "app-builder-workspace",
-  "version": "2.5.109",
+  "version": "2.5.115",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -48,6 +48,7 @@
     "test:e2e:guest": "node tests/e2e/guest-shared-links.mjs",
     "test:e2e:houses-nav": "node tests/e2e/houses-nav-flash.mjs",
     "test:e2e:create-phone": "node --experimental-strip-types tests/e2e/create-phone.mjs",
+    "test:e2e:create-pin-plate": "node --experimental-strip-types tests/e2e/create-pin-plate.mjs",
     "test:e2e:create-desktop": "node --experimental-strip-types tests/e2e/create-desktop.mjs && node --experimental-strip-types tests/e2e/create-desktop-upload.mjs",
     "test:e2e:photo-sizes": "node tests/e2e/photo-sizes.mjs",
     "test:e2e:ios-standalone": "node tests/e2e/ios-standalone.mjs",
