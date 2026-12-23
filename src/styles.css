@@ -7601,6 +7601,8 @@ html.native-app .house-manage[data-editor="open"] .house-save {
   font-size: 0.875rem;
 }
 
+.house-primary-inline { width: auto; padding-inline: 1.5rem; }
+
 .house-primary:disabled,
 .house-ghost:disabled {
   opacity: 0.45;
@@ -8675,6 +8677,8 @@ html:not([data-chrome="phone"]) .house-profile-info {
 .native-main-flush:has(.house-session) {
   display: flex;
   flex-direction: column;
+  background: #f4f4f4;
+  color: #111111;
 }
 
 .house-session {
@@ -9702,6 +9706,11 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) {
 }
 
 html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer {
+  background: #f4f4f4;
+  color: #111111;
+}
+
+html[data-chrome="phone"] .native-main-flush:has(.house-session) > .site-footer {
   background: #f4f4f4;
   color: #111111;
 }
