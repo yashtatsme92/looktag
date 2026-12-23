@@ -48,7 +48,7 @@ export function readStoredTheme(): ThemeId {
   try {
     const fromDom = document.documentElement.getAttribute("data-theme");
     if (fromDom) return parseThemeId(fromDom);
-    return parseThemeId(localStorage.getItem(THEME_STORAGE_KEY));
+    return DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
   }

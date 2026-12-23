@@ -9608,6 +9608,160 @@ html[data-chrome="phone"] .look-sheet-host {
   flex: none;
 }
 
+.ops-hub-section {
+  margin-top: 1.75rem;
+}
+
+.ops-hub-section .ops-section {
+  margin-bottom: 0.35rem;
+}
+
+.wide-back {
+  display: none;
+}
+
+.ops-disclosure {
+  margin-top: 1.75rem;
+  border-top: 1px solid #e4e4e4;
+}
+
+.ops-disclosure-summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.75rem 0;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.ops-disclosure-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ops-disclosure-summary::after {
+  content: "Show";
+  margin-left: auto;
+  color: #6b6b6b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ops-disclosure[open] .ops-disclosure-summary::after {
+  content: "Hide";
+}
+
+.ops-disclosure-body {
+  padding-bottom: 0.5rem;
+}
+
+.ops-switch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ops-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.ops-choice-card {
+  display: flex;
+  min-height: 44px;
+  cursor: pointer;
+  gap: 0.75rem;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+.ops-choice-card.is-on {
+  border-color: #111111;
+}
+
+.ops-select {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+}
+
+.ops-stage input,
+.ops-stage textarea,
+.ops-stage select,
+.ops-board input,
+.ops-board select {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.ops-stage button:not([role="switch"]),
+.ops-board button:not([role="switch"]) {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.ops-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.ops-palette-card {
+  display: flex;
+  min-height: 80px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-radius: 12px;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.ops-palette-card.is-selected {
+  outline: 2px solid #111111;
+}
+
+.ops-palette-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ops-palette-swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+}
+
+@media (min-width: 768px) {
+  html:not(.native-app) .wide-back {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.2rem;
+    margin: 0 0 0.75rem;
+    color: #111111;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .ops-choice-grid,
+  .ops-palette-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Site footer (#183). Always present; zero height when no link is on. */
 .site-footer {
   display: block;

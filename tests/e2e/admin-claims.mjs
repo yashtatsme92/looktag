@@ -123,7 +123,7 @@ try {
 
   const claimsResponse = await page.goto(`${base}/admin/claims`, { waitUntil: "domcontentloaded" });
   assert.equal(claimsResponse?.status(), 200, "authenticated admin claims page should load");
-  await page.getByRole("heading", { name: "Creator claims" }).waitFor();
+  await page.getByRole("heading", { name: "Claims" }).waitFor();
   await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
   await page.waitForTimeout(400);
   await page.getByLabel("Photo", { exact: true }).setInputFiles(join(root, "public/looks/sunday-coat.webp"));
@@ -189,14 +189,14 @@ try {
   }
 
   await page.goto(`${base}/admin/claims`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Creator claims" }).waitFor();
+  await page.getByRole("heading", { name: "Claims" }).waitFor();
   assert.equal(await page.getByLabel("Claim link").count(), 0, "claim link should not return after leaving the page");
   assert.equal((await page.locator("body").innerText()).includes(previewUrl.pathname), false);
 
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.getByRole("heading", { name: "Creator claims" }).waitFor();
+    await page.getByRole("heading", { name: "Claims" }).waitFor();
     await page.screenshot({
       path: join(screenshotDir, `admin-${viewport.name}.png`),
       fullPage: false,

@@ -69,8 +69,8 @@ describe("resolveBootSplash", () => {
 });
 
 describe("early chrome script", () => {
-  it("restores the theme without changing the server splash selection", () => {
-    assert.match(EARLY_CHROME_SCRIPT, /looktag-theme-v1/);
+  it("keeps the server theme and splash selection", () => {
+    assert.doesNotMatch(EARLY_CHROME_SCRIPT, /looktag-theme-v1|data-theme/);
     assert.match(EARLY_CHROME_SCRIPT, /removeItem\("looktag-splash-rotation-v1"\)/);
     assert.doesNotMatch(EARLY_CHROME_SCRIPT, /data-splash|setItem\("looktag-splash-rotation-v1"/);
   });

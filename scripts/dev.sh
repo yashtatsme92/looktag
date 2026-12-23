@@ -73,7 +73,7 @@ print_status() {
   echo "  grok search $xai$([ "$xai" = on ] && echo "  (XAI_API_KEY)" || echo "  — set XAI_API_KEY for live shop search")"
   echo "  traces      $otel"
   echo "  listen      ${HOST}:${PORT}"
-  echo "  studio      /admin/studio  (sign-up, Houses, search, rank)"
+  echo "  settings    /admin/studio  (sign-up, Houses, flags, footer)"
   echo "  design      /design"
 }
 

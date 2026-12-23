@@ -2,11 +2,9 @@ import { useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { Chip, Field, Stepper, Surface } from "@/components/ds";
-import { SaveStatus } from "@/components/ds/save-status";
 import { AppShell } from "@/components/layout/app-shell";
 import { ScreenTitle } from "@/components/layout/screen-title";
 import { TagPin } from "@/components/looks/tag-pin";
-import { AdminNav } from "@/components/observability/admin-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,13 +21,9 @@ import {
   space,
   typeRoles,
 } from "@/lib/design/system";
-import { THEMES, type ThemeId } from "@/lib/design/themes";
-import { type OptimisticPhase } from "@/lib/loading/optimistic";
 import { replayBootSplash } from "@/lib/pwa/boot";
 import { requestInstallSheet } from "@/lib/pwa/display";
-import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
-import { userMessage } from "@/lib/errors/user-message";
 
 export const Route = createFileRoute("/admin_/look")({ component: AdminLookPage });
 
@@ -48,75 +42,16 @@ function AdminLookPage() {
 }
 
 function LookAdmin() {
-  const themeId = useSettingsStore((s) => s.themeId);
-  const save = useSettingsStore((s) => s.save);
   const [step, setStep] = useState("pins");
   const [mood, setMood] = useState("tailored");
   const [on, setOn] = useState(true);
-  const [picked, setPicked] = useState<ThemeId | null>(null);
-  const [palettePhase, setPalettePhase] = useState<OptimisticPhase>("idle");
-  const [paletteError, setPaletteError] = useState<string | null>(null);
-  const shownTheme = picked ?? themeId;
-
-  async function pickTheme(id: ThemeId) {
-    setPicked(id);
-    setPalettePhase("saving");
-    setPaletteError(null);
-    try {
-      await save({ themeId: id });
-      setPicked(null);
-      setPalettePhase("saved");
-      window.setTimeout(() => setPalettePhase("idle"), 1650);
-    } catch (error) {
-      setPicked(null);
-      setPalettePhase("error");
-      setPaletteError(userMessage(error, "Could not save palette."));
-    }
-  }
 
   return (
     <AppShell title="Look" backTo="/admin">
       <ScreenTitle kicker="Looktag">Design system</ScreenTitle>
-      <AdminNav current="look" />
       <p className="mb-8 text-sm text-muted-foreground">
-        Palettes, type, and studio. Change tokens in the theme — every screen follows.
+        Static type, colour, and component reference. Palette lives in Settings.
       </p>
-
-      <Section kicker="00" title="Palette">
-        <p className="mb-4 text-sm text-muted-foreground">
-          Ten monotone looks. The choice is stored with Studio settings and applied everywhere.
-        </p>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
-          {THEMES.map((theme) => {
-            const selected = theme.id === shownTheme;
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                data-theme-id={theme.id}
-                aria-pressed={selected}
-                onClick={() => void pickTheme(theme.id)}
-                className={cn(
-                  "flex min-h-20 flex-col items-start gap-2 rounded-xl p-3 text-left shadow-[var(--shadow-border)]",
-                  selected ? "ring-2 ring-foreground" : "bg-card",
-                )}
-                style={{ background: theme.ground, color: theme.ink }}
-              >
-                <span className="flex items-center gap-2">
-                  <span
-                    className="size-4 rounded-full"
-                    style={{ background: theme.ink }}
-                    aria-hidden
-                  />
-                  <span className="text-sm font-medium">{theme.name}</span>
-                </span>
-                <span className="text-xs opacity-70">{theme.note}</span>
-              </button>
-            );
-          })}
-        </div>
-        <SaveStatus phase={palettePhase} error={paletteError} />
-      </Section>
 
       <Section kicker="01" title="How to restyle">
         <ol className="flex flex-col gap-3 text-sm">
