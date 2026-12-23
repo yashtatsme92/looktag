@@ -1,5 +1,6 @@
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { ShopOffers } from "@/components/looks/shop-offers";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import type { FunnelUserState } from "@/lib/looks/funnel";
 import { shopTarget, cheapestOffer, tagOffers } from "@/lib/looks/offers";
@@ -120,6 +121,7 @@ function ProductRow({
             <span className="mt-0.5 block text-sm leading-snug text-muted-foreground [overflow-wrap:anywhere]">
               {stylePin ? stylePin.houseName : labels.join(" · ")}
             </span>
+            <FitNoteLine note={tag.fitNote} />
           </span>
         </button>
         {shoppable && selected && target?.url ? (
