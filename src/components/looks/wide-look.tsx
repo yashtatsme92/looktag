@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { describeLook } from "@/lib/geo/describe";
@@ -28,6 +29,7 @@ import { retailerLabel } from "@/lib/looks/retailers";
 import { toggleLookSave, useSavedLookIds } from "@/lib/account/library";
 import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
 import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
@@ -186,7 +188,7 @@ export function WideLook({
     const target = visualShopTarget(tag);
     if (!target?.url) return false;
     // "noopener" in the features string makes window.open return null even when it worked, so detach the opener by hand.
-    const win = window.open(target.url, "_blank");
+    const win = window.open(shopOutHref(look.id, tag.id, "look_page", target.url) ?? target.url, "_blank");
     if (win) win.opener = null;
     if (!win) return false;
     recordOutboundShopClick({
@@ -507,6 +509,7 @@ function WidePieceRow({
           <span className="wide-prt">
             {stylePin ? stylePin.houseName : target ? retailerLabel(tag) : "No close match yet"}
           </span>
+          <FitNoteLine note={tag.fitNote} className="wide-prt" />
         </span>
       </button>
       <div className="wide-prow-acts">

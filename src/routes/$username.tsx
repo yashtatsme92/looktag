@@ -9,21 +9,29 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { lookViewFrom, shareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
 import { getPublicCreator } from "@/lib/looks/looks-read";
+import { canLookupPublicCreatorHandle } from "@/lib/looks/handle";
 import type { CreatorProfile } from "@/lib/looks/looks-shared";
 import { shareOrCopy } from "@/lib/looks/share";
 import { refreshFollowCountDeltas, updateFollowCountDeltas, type FollowCountChange } from "@/lib/home/profile-follow";
 import { recordShareView } from "@/lib/share/api";
 import { absoluteUrl, creatorShareMeta, shareHead } from "@/lib/share-meta";
 
+const missingHandleHeaders = { "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" };
+
 export const Route = createFileRoute("/$username")({
   ssr: true,
   preloadStaleTime: 0,
+  beforeLoad: ({ params }) => {
+    if (!canLookupPublicCreatorHandle(params.username)) {
+      throw notFound({ routeId: "__root__", headers: missingHandleHeaders });
+    }
+  },
   loader: {
     staleReloadMode: "blocking",
     handler: async ({ params }) => {
       const profile = await getPublicCreator({ data: { username: params.username } });
       const share = await recordShareView({ data: { kind: "creator", id: params.username, found: Boolean(profile) } });
-      if (!profile) throw notFound({ headers: { "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" } });
+      if (!profile) throw notFound({ headers: missingHandleHeaders });
       if (params.username !== profile.creator.handle) {
         const caseOnly = params.username.toLowerCase() === profile.creator.handle;
         throw redirect({
@@ -42,7 +50,7 @@ export const Route = createFileRoute("/$username")({
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Creator not found — Looktag" }, { name: "robots", content: "noindex" }] };
     const { profile, origin } = loaderData;
-    const head = shareHead(creatorShareMeta(profile.creator, origin, profile.looks[0]?.images?.card || profile.looks[0]?.imageSrc, profile.avatar));
+    const head = shareHead(creatorShareMeta(profile.creator, origin));
     if (!profile.looks.length) head.meta = head.meta.map((tag) => "name" in tag && tag.name === "robots" ? { name: "robots", content: "noindex" } : tag);
     return head;
   },

@@ -39,7 +39,11 @@ export async function searchOffers(
   }
   const localized = regionalizeOffers(offers, shops, config.country);
   const region = resolveSearchRegion(config.country);
-  return enrichOfferImages(localized, { region: region.id, trigger: options?.trigger });
+  return enrichOfferImages(localized, {
+    region: region.id,
+    trigger: options?.trigger,
+    lookup: options?.lookup,
+  });
 }
 
 export async function xaiProductSearch(

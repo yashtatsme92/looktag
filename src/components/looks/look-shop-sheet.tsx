@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ExternalLink, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useStylePin } from "@/components/labels/style-pin-note";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { FadeLayer } from "@/components/ds/fade-layer";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
@@ -170,6 +171,7 @@ function SheetRow({
       <span className="look-sheet-text">
         <span className="look-sheet-name">{title}</span>
         <span className="look-sheet-meta">{sub}</span>
+        <FitNoteLine note={tag.fitNote} className="look-sheet-meta" />
       </span>
       {stylePin ? (
         <span className="look-sheet-acts">
