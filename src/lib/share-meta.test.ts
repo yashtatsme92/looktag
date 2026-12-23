@@ -22,6 +22,7 @@ import {
 describe("isSharePath", () => {
   it("treats look, house, and collection profiles as anonymous share pages", () => {
     assert.equal(isSharePath("/looks/seed-sunday-coat"), true);
+    assert.equal(isSharePath("/echo/seed-sunday-coat"), true);
     assert.equal(isSharePath("/creators/seed-maya-chen"), true);
     assert.equal(isSharePath("/maya-chen"), true);
     assert.equal(isSharePath("/@maya-chen"), true);
@@ -40,6 +41,7 @@ describe("isSharePath", () => {
 describe("shareKindFromPath", () => {
   it("names look, house, and collection permalinks", () => {
     assert.equal(shareKindFromPath("/looks/seed-sunday-coat"), "look");
+    assert.equal(shareKindFromPath("/echo/seed-sunday-coat"), "echo");
     assert.equal(shareKindFromPath("/creators/seed-maya-chen"), "creator");
     assert.equal(shareKindFromPath("/maya-chen"), "creator");
     assert.equal(shareKindFromPath("/@maya-chen"), "creator");

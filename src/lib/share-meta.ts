@@ -10,12 +10,13 @@ export { isSharePath };
 
 const APP_NAME = "Looktag";
 
-export type SharePageKind = "look" | "house" | "collection" | "creator";
+export type SharePageKind = "look" | "house" | "collection" | "creator" | "echo";
 
 export type ShareMetaKind = SharePageKind | "style" | "feed" | "houses";
 
 export function shareKindFromPath(pathname: string): SharePageKind | "app" {
   if (/^\/looks\/[^/]+$/.test(pathname)) return "look";
+  if (/^\/echo\/[^/]+$/.test(pathname)) return "echo";
   if (/^\/creators\/[^/]+$/.test(pathname)) return "creator";
   if (isCreatorHandlePath(pathname)) return "creator";
   if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return "collection";
@@ -198,6 +199,26 @@ function productJsonLd(tag: ProductTag, position: number) {
             availability: "https://schema.org/InStock",
           }
         : undefined,
+    },
+  };
+}
+
+export function echoShareMeta(look: Pick<Look, "id" | "title" | "imageSrc" | "images" | "creator">, origin = resolveOrigin()): ShareMeta {
+  const title = look.title?.trim() || "this look";
+  const canonical = absoluteUrl(`/echo/${look.id}`, origin);
+  const image = lookShareImage(look, origin);
+  return {
+    kind: "echo",
+    title: `More like ${title}`,
+    description: `More like ${title} on Looktag`,
+    canonical,
+    image,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: `More like ${title}`,
+      url: canonical,
+      image,
     },
   };
 }
@@ -488,7 +509,7 @@ export function siteJsonLd(origin = resolveOrigin()) {
 }
 
 export function notFoundShareHead(kind: SharePageKind) {
-  const noun = kind === "house" ? "House" : kind === "collection" ? "Collection" : kind === "creator" ? "Creator" : "Look";
+  const noun = kind === "house" ? "House" : kind === "collection" ? "Collection" : kind === "creator" ? "Creator" : kind === "echo" ? "Echo" : "Look";
   return {
     meta: [{ title: `${noun} not found — ${APP_NAME}` }, { name: "robots", content: "noindex" }],
   };

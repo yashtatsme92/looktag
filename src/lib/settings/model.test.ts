@@ -113,6 +113,13 @@ describe("privacyPlaceholdersHidden", () => {
 });
 
 describe("extras json", () => {
+  it("ignores a stored Echo trail key from older settings rows", () => {
+    const parsed = parseSettings({ feedFollow: true, feedEchoTrail: false, feedFresh: true });
+    assert.equal(parsed.feedFollow, true);
+    assert.equal(parsed.feedFresh, true);
+    assert.equal("feedEchoTrail" in parsed, false);
+  });
+
   it("round-trips configurable knobs", () => {
     const extras = extrasFromSettings({
       ...DEFAULT_SETTINGS,

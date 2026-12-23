@@ -23,8 +23,6 @@ import {
   pickWeeklyDrop,
   placeFeed,
   proofFromCadence,
-  pushTrail,
-  refineLane,
   savesTune,
   splitScoutedHouses,
   showLessOrder,
@@ -62,20 +60,6 @@ describe("feed engagement", () => {
     );
     assert.equal(freshDivider({ signedIn: false, returning: true, freshCount: 1 }), null);
     assert.equal(freshDivider({ signedIn: true, returning: true, freshCount: 1 }), "New since your last visit");
-  });
-
-  it("reweights an Echo lane and keeps every look", () => {
-    const lane = [
-      look({ id: "a", moods: ["knit"] }),
-      look({ id: "b", moods: ["evening"] }),
-    ];
-    assert.deepEqual(
-      refineLane(lane, "Darker").map((item) => item.id),
-      ["b", "a"],
-    );
-    assert.equal(refineLane(lane, "Darker").length, 2);
-    assert.deepEqual(pushTrail(["Darker"], "Lighter"), ["Darker", "Lighter"]);
-    assert.equal(pushTrail(["1", "2", "3", "4"], "Darker").length, 4);
   });
 
   it("lists followed creators newest first", () => {
@@ -136,13 +120,13 @@ describe("feed engagement", () => {
   });
 
   it("locks the switch copy and the default interleave", () => {
-    assert.equal(feedSwitchCopy("Echo trail", true).title, "Turn off Echo trail?");
-    assert.equal(feedSwitchCopy("Echo trail", true).confirm, "Turn off Echo trail");
-    assert.equal(feedSwitchCopy("Echo trail", false).title, "Turn Echo trail back on?");
-    assert.equal(feedModulesNote(7), "7 modules · 7 on");
+    assert.equal(feedSwitchCopy("Fresh first", true).title, "Turn off Fresh first?");
+    assert.equal(feedSwitchCopy("Fresh first", true).confirm, "Turn off Fresh first");
+    assert.equal(feedSwitchCopy("Fresh first", false).title, "Turn Fresh first back on?");
+    assert.equal(feedModulesNote(6), "6 modules · 6 on");
     assert.equal(FEED_FEATURES[0]?.label, "Follow creators / Following tab");
     assert.equal(FEED_FEATURES[0]?.settings, false);
-    assert.equal(FEED_FEATURES.find((feature) => feature.key === "feedEchoTrail")?.settings, true);
+    assert.equal(FEED_FEATURES.length, 6);
     assert.equal(DEFAULT_INTERLEAVE, "1 Lead · 3 Drop · 8 Beat · 11 Style · 16 Beat · 20 Because · 24 Run");
   });
 

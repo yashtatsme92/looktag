@@ -214,13 +214,13 @@ test.describe("stay-on-look Back rule", () => {
 
     await page.goto("/echo/seed-sunday-coat");
     await waitForApp(page);
-    await page.locator("[data-echo-lane]").waitFor({ timeout: 15_000 });
+    await page.locator("[data-echo-page]").waitFor({ timeout: 15_000 });
     await scrollOrigin(page, 360);
     const echoBefore = await surfaceScroll(page);
-    await openLookFrom(page, "[data-echo-lane] a[href*='/looks/']");
+    await openLookFrom(page, "[data-echo-page] a.echo-page-tile-hit, [data-echo-page] a[href*='/looks/']");
     await clickBack(page);
     await page.waitForURL(/\/echo\/seed-sunday-coat/, { timeout: 10_000 });
-    await expect(page.locator("[data-echo-lane]")).toBeVisible();
+    await expect(page.locator("[data-echo-page]")).toBeVisible();
     const echoAfter = await surfaceScroll(page);
     expect(scrollDelta(echoBefore, echoAfter)).toBeLessThan(420);
   });

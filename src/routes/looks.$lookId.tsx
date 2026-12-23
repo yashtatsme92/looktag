@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { LookPageView } from "@/components/looks/look-page-view";
 import { parseLookEchoSearch } from "@/lib/home/echo";
 import { getLookById } from "@/lib/looks/api";
@@ -13,6 +13,11 @@ import {
 export const Route = createFileRoute("/looks/$lookId")({
   ssr: true,
   validateSearch: (search: Record<string, unknown>) => parseLookEchoSearch(search),
+  beforeLoad: ({ search, params }) => {
+    if (parseLookEchoSearch(search).echo) {
+      throw redirect({ to: "/echo/$lookId", params: { lookId: params.lookId }, replace: true });
+    }
+  },
   loader: async ({ params }) => {
     try {
       const look = await getLookById({ data: params.lookId });
