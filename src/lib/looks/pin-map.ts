@@ -68,6 +68,34 @@ export function clampPoint(point: Point): Point {
   return { x: clampPin(point.x), y: clampPin(point.y) };
 }
 
+/**
+ * Centre of the visible cropped photo V, in 0–1 image coordinates (P9 / P11 / P12).
+ * Add pin stores this point on the photo, not a hard-coded offset.
+ */
+export function visibleCropCentre(crop: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}): Point {
+  if (!(crop.w > 0) || !(crop.h > 0)) return { x: 0.5, y: 0.5 };
+  return {
+    x: crop.x + crop.w / 2,
+    y: crop.y + crop.h / 2,
+  };
+}
+
+/** Same centre as a stored pin (0–100 on the photo). */
+export function pinAtVisibleCentre(crop: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}): Point {
+  const centre = visibleCropCentre(crop);
+  return clampPoint({ x: centre.x * 100, y: centre.y * 100 });
+}
+
 export function inFrame(point: Point, pad = 8) {
   return point.x >= -pad && point.x <= 100 + pad && point.y >= -pad && point.y <= 100 + pad;
 }
