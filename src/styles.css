@@ -5844,6 +5844,11 @@ html[data-houses="off"] .tab-bar ul {
 
   html[data-chrome="tablet"] .look-plate-dock .look-plate-shop-full {
     margin-top: 0;
+    gap: 8px;
+  }
+
+  html[data-chrome="tablet"] .native-main:has(> .look-plate) > .site-footer .site-footer-list {
+    color: #6b6b6b;
   }
 
   html[data-chrome="tablet"] .look-plate .look-plate-vignette {
