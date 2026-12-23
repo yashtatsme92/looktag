@@ -59,6 +59,8 @@ function inferTitle(pathname: string) {
   if (pathname === "/admin/studio") return "Settings";
   if (pathname === "/admin/observability") return "Signals";
   if (pathname === "/admin/houses") return "Houses";
+  if (pathname === "/admin/claims") return "Claims";
+  if (pathname === "/admin/reports") return "Reports";
   if (pathname === "/admin/look" || pathname === "/design") return "Look";
   if (pathname.endsWith("/edit")) return "Edit";
   if (pathname.startsWith("/looks/")) return "Look";
