@@ -1,6 +1,6 @@
 import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { describeLook } from "@/lib/geo/describe";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
@@ -10,14 +10,9 @@ import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { LookGallery } from "@/components/looks/look-gallery";
-import { EchoLaneSection } from "@/components/looks/echo-lane-section";
-import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
-import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
-import { FEED_LESS_KEY, readStoredIds } from "@/lib/home/follows";
-import { useEchoLane } from "@/lib/home/use-echo-lane";
-import { refineLane } from "@/lib/home/engagement";
+import { echoKicker, pieceLine } from "@/lib/home/echo";
 import { leaveLookDetail, markEditOpenedFromLook } from "@/lib/nav/back";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { FollowButton } from "@/components/home/follow-button";
@@ -35,7 +30,6 @@ import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
 import { copyShareUrl, lookShareUrl, shareUsesSheet } from "@/lib/looks/share";
-import { useLooksStore } from "@/lib/looks/store";
 import { useSettingsStore } from "@/lib/settings/store";
 import type { Look, ProductTag } from "@/lib/looks/types";
 import { useDelayedLoad } from "@/lib/loading/delayed-load";
@@ -56,7 +50,6 @@ export function WideLook({
 }) {
   const navigate = useNavigate();
   const router = useRouter();
-  const looks = useLooksStore((s) => s.looks);
   const { user } = useCurrentUserState();
   const runSettled = useSettledSessionAction();
   useResumePendingSave(Boolean(user));
@@ -84,27 +77,9 @@ export function WideLook({
   }, []);
 
 
-  const feedSavesOn = useSettingsStore((s) => s.feedSaves);
-  const feedFreshOn = useSettingsStore((s) => s.feedFresh);
-  const freshWindow = useSettingsStore((s) => s.feedFreshWindow);
-  const feedTrailOn = useSettingsStore((s) => s.feedEchoTrail);
-  const echoUi = useLookEcho(look.id);
-  const [now] = useState(() => Date.now());
-  const deck = useMemo(() => looks.filter((item) => item.imageSrc), [looks]);
-  const forYou = useMemo(
-    () => forYouOrder(deck, { lessIds: readStoredIds(FEED_LESS_KEY), savedIds, savesOn: feedSavesOn, freshOn: feedFreshOn, now, freshWindow }),
-    [deck, feedFreshOn, feedSavesOn, freshWindow, now, savedIds],
-  );
-  const ranked = useEchoLane(look, deck, forYou, { enabled: echoUi.open, limit: 8 });
-  const refined = useMemo(() => echoUi.trail.reduce((list, chip) => refineLane(list, chip), ranked), [echoUi.trail, ranked]);
   const shopLoad = useDelayedLoad(() => settleLoad(look.tags), {
     cacheKey: `shop-panel:${look.id}:${look.tags.map((tag) => tag.id).join(",")}`,
   });
-  const echoLoad = useDelayedLoad(() => (echoUi.open ? settleLoad(refined) : Promise.resolve(refined)), {
-    cacheKey: `echo-detail:${look.id}:${echoUi.open ? echoUi.trail.join("|") : "closed"}`,
-    trackScroll: false,
-  });
-
   const [shopSheetOpen, setShopSheetOpen] = useState(false);
   const [restoreShopFocus, setRestoreShopFocus] = useState(true);
   const pinTapAt = useRef(0);
@@ -164,25 +139,6 @@ export function WideLook({
     const next = (at + direction + look.tags.length) % look.tags.length;
     setSelectedId(look.tags[next]!.id);
   }
-
-  function startEcho() {
-    recordEchoActivation(look);
-    track("echo_used");
-    echoUi.openLane();
-  }
-
-  const closeEchoRef = useRef(echoUi.closeLane);
-  closeEchoRef.current = echoUi.closeLane;
-  useEffect(() => {
-    if (!echoUi.open) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (!escapeClosesLane(event)) return;
-      event.preventDefault();
-      closeEchoRef.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [echoUi.open]);
 
   function openShop(tag: ProductTag, source: "piece_shop" | "shop_look") {
     const target = visualShopTarget(tag);
@@ -321,10 +277,10 @@ export function WideLook({
                 >
                   <HangtagIcon className="size-5" filled={saved} />
                 </button>
-                <button type="button" className="wide-btn wide-btn-ghost" ref={echoUi.echoRef} aria-expanded={echoUi.open} onClick={startEcho}>
+                <Link to="/echo/$lookId" params={{ lookId: look.id }} className="wide-btn wide-btn-ghost" aria-label="Echo" onClick={() => track("echo_used")}>
                   <Radio className="size-4" />
                   Echo
-                </button>
+                </Link>
                 <button
                   type="button"
                   className="wide-btn wide-btn-sq wide-btn-ghost"
@@ -439,19 +395,6 @@ export function WideLook({
           restoreFocus={restoreShopFocus}
         />
 
-        {echoUi.open ? (
-          <EchoLaneSection
-            anchor={look}
-            looks={refined}
-            trail={echoUi.trail}
-            onTrail={echoUi.setTrail}
-            trailOn={feedTrailOn}
-            phase={echoLoad.phase === "skeleton" ? "skeleton" : "ready"}
-            panelRef={echoUi.panelRef}
-            headingRef={echoUi.headingRef}
-            onOpenLook={echoUi.rememberLaneScroll}
-          />
-        ) : null}
       </div>
       <AccountSheet
         open={sheetOpen}

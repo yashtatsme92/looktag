@@ -30,7 +30,6 @@ export type AppSettings = {
   themeId: ThemeId;
   splashId: SplashId;
   feedFollow: boolean;
-  feedEchoTrail: boolean;
   feedFresh: boolean;
   feedRuns: boolean;
   feedSaves: boolean;
@@ -71,7 +70,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   themeId: DEFAULT_THEME,
   splashId: DEFAULT_SPLASH,
   feedFollow: true,
-  feedEchoTrail: true,
   feedFresh: true,
   feedRuns: true,
   feedSaves: true,
@@ -235,7 +233,6 @@ export function parseSettings(raw: unknown): AppSettings {
     themeId: parseThemeId(extras.themeId ?? row.themeId),
     splashId: parseSplashId(extras.splashId ?? row.splashId),
     feedFollow: asBoolean(extras.feedFollow ?? row.feedFollow, true),
-    feedEchoTrail: asBoolean(extras.feedEchoTrail ?? row.feedEchoTrail, true),
     feedFresh: asBoolean(extras.feedFresh ?? row.feedFresh, true),
     feedRuns: asBoolean(extras.feedRuns ?? row.feedRuns, true),
     feedSaves: asBoolean(extras.feedSaves ?? row.feedSaves, true),
@@ -278,7 +275,6 @@ export function extrasFromSettings(settings: AppSettings): Record<string, unknow
     themeId: settings.themeId,
     splashId: settings.splashId,
     feedFollow: settings.feedFollow,
-    feedEchoTrail: settings.feedEchoTrail,
     feedFresh: settings.feedFresh,
     feedRuns: settings.feedRuns,
     feedSaves: settings.feedSaves,
@@ -311,7 +307,6 @@ export const EXTRAS_KEYS = [
   "themeId",
   "splashId",
   "feedFollow",
-  "feedEchoTrail",
   "feedFresh",
   "feedRuns",
   "feedSaves",

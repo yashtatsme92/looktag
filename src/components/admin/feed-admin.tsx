@@ -411,7 +411,7 @@ export function FeedAdmin() {
               {runDraftState === "attention" ? <p className="ops-row-note">On · needs attention</p> : null}
             </div>
           ) : null}
-          {editing === "feedFollow" || editing === "feedEchoTrail" ? (
+          {editing === "feedFollow" ? (
             <p className="ops-row-note">The switch is the only control for this module.</p>
           ) : null}
           <div className="feed-settings-actions">

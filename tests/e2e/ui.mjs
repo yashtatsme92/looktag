@@ -474,45 +474,19 @@ async function screenLook(page) {
   record("flow.look.spotlight-esc", stillOpen && (await card.count()) === 0, `stillOpen=${stillOpen}`);
   record("flow.look.spotlight-focus-return", pinFocused);
   await page.locator(".look-plate-echo").click();
-  const lane = page.locator("[data-echo-lane]");
-  await lane.waitFor({ timeout: 8_000 });
+  await page.waitForURL(/\/echo\/seed-sunday-coat/, { timeout: 8_000 });
   const echoGate = page.getByRole("heading", { name: /^Sign in to (save|follow)/ });
   const gated = await echoGate.isVisible().catch(() => false);
   record(
     "flow.look.echo",
     !gated &&
-      new URL(page.url()).pathname === "/looks/seed-sunday-coat" &&
-      (await lane.getByText("More like this", { exact: true }).count()) === 1,
+      new URL(page.url()).pathname === "/echo/seed-sunday-coat" &&
+      (await page.locator("[data-echo-page]").count()) === 1,
   );
-  await page.evaluate(() => {
-    try {
-      sessionStorage.setItem("looktag-echo-from", "seed-sunday-coat");
-    } catch {
-      /* private mode */
-    }
-  });
-  await goto(page, "/");
-  const laneLabel = page.locator(".echo-lane-kicker");
-  await laneLabel.waitFor({ timeout: 4_000 });
-  const laneLabelStyle = await laneLabel.evaluate((el) => {
-    const style = getComputedStyle(el);
-    return {
-      background: style.backgroundColor,
-      borderRadius: style.borderRadius,
-      padding: style.padding,
-      shadow: style.boxShadow,
-      text: (el.textContent || "").trim(),
-    };
-  });
-  record(
-    "flow.look.echo-lane-label-not-chip",
-    laneLabelStyle.background === "rgba(0, 0, 0, 0)" &&
-      laneLabelStyle.borderRadius === "0px" &&
-      laneLabelStyle.padding === "0px" &&
-      laneLabelStyle.shadow === "none" &&
-      laneLabelStyle.text === "More like this",
-    JSON.stringify(laneLabelStyle),
-  );
+  await goto(page, "/echo/seed-sunday-coat");
+  const pageKicker = page.locator(".echo-page-kicker");
+  await pageKicker.waitFor({ timeout: 4_000 });
+  record("flow.look.echo-page", (await page.locator(".echo-chip").count()) === 0);
 }
 
 /** Esc closes the account sheet and leaves the pin card (and its place on the plate) alone. */

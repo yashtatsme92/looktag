@@ -266,17 +266,23 @@ async function retailerHref(root) {
 }
 
 async function guestEcho(page, viewport) {
-  const name = `${viewport}.echo.lane`;
+  const name = `${viewport}.echo.link`;
   const beforePath = new URL(page.url()).pathname;
-  await domClick(page.getByRole("button", { name: "Echo", exact: true }).first());
-  const gate = page.getByRole("heading", { name: /^Sign in to (save|follow)/ });
-  const gated = await gate.first().isVisible().catch(() => false);
-  const lane = await page.getByRole("region", { name: "More like this" }).waitFor({ state: "visible", timeout: 6_000 }).then(() => true).catch(() => false);
+  const lookId = beforePath.split("/").filter(Boolean).pop() ?? "";
+  const link = page.getByRole("link", { name: "Echo", exact: true }).first();
+  const href = (await link.getAttribute("href").catch(() => null)) ?? "";
+  await domClick(link);
+  const target = `/echo/${lookId}`;
+  const navigated = await page
+    .waitForURL((u) => new URL(u).pathname === target, { timeout: 8_000 })
+    .then(() => true)
+    .catch(() => false);
   const path = new URL(page.url()).pathname;
-  const oldCopy = await page.getByText("More like this look", { exact: true }).count();
-  if (!gated && lane && path === beforePath && oldCopy === 0) pass(name, "guest Echo stays on the look and opens the lane");
+  const gated = await page.getByRole("heading", { name: /^Sign in to (save|follow)/ }).first().isVisible().catch(() => false);
+  const walled = await wallVisible(page);
+  if (navigated && !gated && !walled && href.endsWith(target)) pass(name, `guest Echo link opens ${target}`);
   else {
-    fail(name, `gate=${gated} lane=${lane} path=${path} oldCopy=${oldCopy}`);
+    fail(name, `href=${href} path=${path} expected=${target} gate=${gated} wall=${walled}`);
     await shot(page, name);
   }
 }
