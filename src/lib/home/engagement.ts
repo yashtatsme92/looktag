@@ -2,9 +2,6 @@ import type { FashionCollection, FashionLabel, FashionStyle } from "../labels/mo
 import { publicLines } from "../labels/model.ts";
 import type { Look } from "../looks/types.ts";
 
-export const ECHO_TRAIL_CHIPS = ["Darker", "Lighter", "More tailored", "More relaxed"] as const;
-export type EchoTrailChip = (typeof ECHO_TRAIL_CHIPS)[number];
-
 export const DEFAULT_INTERLEAVE =
   "1 Lead · 3 Drop · 8 Beat · 11 Style · 16 Beat · 20 Because · 24 Run";
 
@@ -14,12 +11,6 @@ export const FEED_FEATURES = [
     label: "Follow creators / Following tab",
     detail: "Follow on creator names, the For you · Following tabs and the Following feed.",
     settings: false,
-  },
-  {
-    key: "feedEchoTrail",
-    label: "Echo trail",
-    detail: "Up to 4 refine chips and a breadcrumb trail inside the Echo lane.",
-    settings: true,
   },
   {
     key: "feedFresh",
@@ -72,7 +63,7 @@ export function feedSwitchCopy(feature: string, turningOff: boolean): { title: s
 }
 
 export function feedModulesNote(on: number): string {
-  return `7 modules · ${on} on`;
+  return `6 modules · ${on} on`;
 }
 
 /** Status line under one Feed & discovery switch. */
@@ -114,28 +105,6 @@ export function freshFirst(looks: readonly Look[], now: number, window: "24h" | 
 export function freshDivider(input: { signedIn: boolean; returning: boolean; freshCount: number }): string | null {
   if (!input.signedIn || !input.returning || input.freshCount < 1) return null;
   return "New since your last visit";
-}
-
-/** Reweights a lane. Nothing is removed and there are no counts. */
-export function refineLane(looks: readonly Look[], chip: string): Look[] {
-  const score = (look: Look) => {
-    const moods = new Set(look.moods ?? []);
-    if (chip === "Darker") return moods.has("evening") ? 0 : 1;
-    if (chip === "Lighter") return moods.has("coastal") ? 0 : moods.has("evening") ? 2 : 1;
-    if (chip === "More tailored") return moods.has("tailored") ? 0 : 1;
-    if (chip === "More relaxed") return moods.has("knit") || moods.has("coastal") ? 0 : 1;
-    return 1;
-  };
-  return looks
-    .map((look, index) => ({ look, index, score: score(look) }))
-    .sort((a, b) => a.score - b.score || a.index - b.index)
-    .map((row) => row.look);
-}
-
-export function pushTrail(trail: readonly string[], chip: string): string[] {
-  if (trail.length >= 4) return trail.slice();
-  if (trail[trail.length - 1] === chip) return trail.slice();
-  return [...trail, chip];
 }
 
 /** Reverse-chronological looks from followed creators. No ranking. */

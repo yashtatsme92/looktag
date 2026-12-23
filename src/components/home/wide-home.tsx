@@ -1,6 +1,6 @@
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Radio } from "lucide-react";
 import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -8,7 +8,6 @@ import { BecauseRow, RunRow, ShowLess } from "@/components/home/feed-modules";
 import { FollowButton } from "@/components/home/follow-button";
 import { FollowingHouseTile } from "@/components/home/following-card";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
-import { EchoRefine } from "@/components/home/echo-refine";
 import { FeedLoadError } from "@/components/ds/feed-error";
 import { FeedTabs } from "@/components/ds/feed-tabs";
 import { FadeLayer, useStaggerIn } from "@/components/ds/fade-layer";
@@ -17,10 +16,9 @@ import { FEED_GRID_SIZES, FEED_LEAD_SIZES } from "@/lib/media/feed-image";
 import { SkeletonGrid } from "@/components/ds/skeleton";
 import { followingSkeletonCount } from "@/lib/loading/grid";
 import { StyleFrame } from "@/components/labels/style-frame";
-import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, echoLaneAnnouncement, forYouOrder, formatHomeEchoHash, parseHomeEchoHash, recordEchoActivation, pieceLine } from "@/lib/home/echo";
+import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, forYouOrder, pieceLine } from "@/lib/home/echo";
 import { track } from "@/lib/analytics/runtime";
 import { recordPieceSaves } from "@/lib/looks/piece-tracking";
-import { useEchoLane } from "@/lib/home/use-echo-lane";
 import {
   becauseYouSaved,
   freshDivider,
@@ -30,7 +28,6 @@ import {
   mixFollowing,
   parseMoodRun,
   pickWeeklyDrop,
-  refineLane,
   styleCardAfterDrop,
 } from "@/lib/home/engagement";
 import {
@@ -57,11 +54,10 @@ import type { Look } from "@/lib/looks/types";
 import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
 
-type WideMode = "feed" | "lane" | "creator" | "following";
+type WideMode = "feed" | "creator" | "following";
 
 export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initialTab?: "feed" | "following" }) {
   const navigate = useNavigate();
-  const hash = useRouterState({ select: (state) => state.location.hash });
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
   const [mode, setMode] = useState<WideMode>(initialTab === "following" ? "following" : "feed");
   const [followRetry, setFollowRetry] = useState(0);
@@ -74,22 +70,9 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   const [followed, setFollowed] = useState<string[]>([]);
   const [houseFollows, setHouseFollows] = useState<string[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
-  const [trail, setTrail] = useState<string[]>([]);
   useEffect(() => {
-    if (parseHomeEchoHash(hash)) return;
-    setMode((current) => (current === "lane" || current === "creator" ? current : initialTab === "following" ? "following" : "feed"));
-  }, [hash, initialTab]);
-  useEffect(() => {
-    const parsed = parseHomeEchoHash(hash);
-    if (parsed) {
-      setMode("lane");
-      if (parsed.lookId) setAnchorId(parsed.lookId);
-      setTrail(parsed.trail);
-      return;
-    }
-    setMode((current) => (current === "lane" ? (initialTab === "following" ? "following" : "feed") : current));
-    setTrail([]);
-  }, [hash, initialTab]);
+    setMode((current) => (current === "creator" ? current : initialTab === "following" ? "following" : "feed"));
+  }, [initialTab]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -97,7 +80,6 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   const feedDropOn = useSettingsStore((s) => s.feedDrop);
   const feedStyleOn = useSettingsStore((s) => s.feedStyleCards);
   const feedFollowOn = useSettingsStore((s) => s.feedFollow);
-  const feedTrailOn = useSettingsStore((s) => s.feedEchoTrail);
   const feedFreshOn = useSettingsStore((s) => s.feedFresh);
   const feedRunsOn = useSettingsStore((s) => s.feedRuns);
   const feedSavesOn = useSettingsStore((s) => s.feedSaves);
@@ -178,16 +160,14 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
       return;
     }
     if (!from || !deck.some((look) => look.id === from)) return;
-    setAnchorId(from);
-    setMode("lane");
-  }, [deck]);
+    void navigate({ to: "/echo/$lookId", params: { lookId: from } });
+  }, [deck, navigate]);
 
   const tuned = useMemo(
     () => forYouOrder(deck, { lessIds, savedIds, savesOn: feedSavesOn, freshOn: feedFreshOn, now, freshWindow }),
     [deck, feedFreshOn, feedSavesOn, freshWindow, lessIds, now, savedIds],
   );
   const anchor = (mode === "feed" ? tuned : deck).find((look) => look.id === anchorId) ?? (mode === "feed" ? tuned[0] : deck[0]);
-  const echoLane = useEchoLane(anchor, deck, tuned, { enabled: mode === "lane", limit: 4 });
   const followingLoad = useDelayedLoad(
     () =>
       mode === "following"
@@ -195,20 +175,13 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
         : Promise.resolve(null),
     { cacheKey: mode === "following" ? `feed:wide:following:${followRetry}` : "feed:wide:following:idle" },
   );
-  const laneLoad = useDelayedLoad(
-    () => (mode === "lane" ? settleLoad(echoLane) : Promise.resolve(echoLane)),
-    { cacheKey: mode === "lane" && anchor ? `echo:wide:${anchor.id}:${trail.join("|")}` : "echo:wide:idle" },
-  );
   useDelayedLoad(() => Promise.resolve(deck.length), { cacheKey: "feed:wide" });
   const plates = useMemo(() => {
     if (!anchor) return [];
     if (mode === "following") return followingLooks(deck, followed);
-    if (mode === "lane") {
-      return trail.reduce((list, chip) => refineLane(list, chip), echoLane);
-    }
     if (mode === "creator") return creatorRun(anchor, deck).filter((look) => look.id !== anchor.id);
     return tuned.slice(1);
-  }, [anchor, deck, echoLane, followed, mode, trail, tuned]);
+  }, [anchor, deck, followed, mode, tuned]);
 
   const houseCards = useMemo(
     () => (mode === "following" ? followingHouseCards(labels, collections, styles, houseFollows) : []),
@@ -225,9 +198,8 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   const followError = mode === "following" && followingLoad.phase === "error";
   const followWaiting = mode === "following" && followingLoad.phase === "waiting";
   const showFollowing = mode === "following" && !followSkeleton && followingLoad.phase !== "error";
-  const laneSkeleton = mode === "lane" && laneLoad.phase === "skeleton";
-  const staggerRef = useStaggerIn(`${mode}:${followingLoad.phase}:${laneLoad.phase}`);
-  const gridKey = `${mode}:${followSkeleton ? "s" : followError ? "e" : "c"}:${laneSkeleton ? "l" : "t"}`;
+  const staggerRef = useStaggerIn(`${mode}:${followingLoad.phase}`);
+  const gridKey = `${mode}:${followSkeleton ? "s" : followError ? "e" : "c"}`;
 
   if (!anchor) return null;
 
@@ -265,25 +237,6 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
     });
   }
 
-  function echo(look: Look) {
-    recordEchoActivation(look);
-    track("echo_used");
-    setTrail([]);
-    setAnchorId(look.id);
-    setMode("lane");
-    void navigate({ to: "/", hash: formatHomeEchoHash(look.id), resetScroll: false });
-  }
-
-  function onTrail(next: string[]) {
-    setTrail(next);
-    if (!anchor) return;
-    void navigate({ to: "/", hash: formatHomeEchoHash(anchor.id, next), replace: true, resetScroll: false });
-  }
-
-  function clearEchoHash() {
-    if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", resetScroll: false });
-  }
-
   function openFollowing() {
     if (mode !== "following") track("feed_view_switched", { to: "following" });
     const ids = followingLooks(deck, followed).map((look) => look.id);
@@ -296,7 +249,7 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   }
 
   const heading =
-    mode === "lane" ? "More like this" : mode === "creator" ? anchor.creator || "This creator" : mode === "following" ? "Following" : "For you";
+    mode === "creator" ? anchor.creator || "This creator" : mode === "following" ? "Following" : "For you";
 
   return (
     <div className="wide-home">
@@ -311,7 +264,6 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
                 unseen={unseen}
                 onFeed={() => {
                   if (mode !== "feed") track("feed_view_switched", { to: "for_you" });
-                  setTrail([]);
                   setMode("feed");
                   setAnchorId(null);
                   void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
@@ -319,16 +271,14 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
                 onFollowing={openFollowing}
               />
             ) : null}
-            {mode === "lane" || mode === "creator" ? (
+            {mode === "creator" ? (
               <button
                 type="button"
                 className="wide-houses"
                 onClick={() => {
                   track("feed_view_switched", { to: "for_you" });
-                  setTrail([]);
                   setMode("feed");
                   setAnchorId(null);
-                  clearEchoHash();
                 }}
               >
                 For you
@@ -337,14 +287,6 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
           </div>
         </header>
 
-        {mode === "lane" && feedTrailOn ? (
-          <EchoRefine title={anchor.title || "this look"} trail={trail} onTrail={onTrail} />
-        ) : mode === "lane" ? (
-          <p className="echo-live" aria-live="polite">
-            {echoLaneAnnouncement(anchor.title || "")}
-          </p>
-        ) : null}
-
         {mode === "following" ? null : (
           <>
         <DesktopLead
@@ -352,7 +294,6 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
           kicker={echoKicker(anchor)}
           saved={savedIds.includes(anchor.id)}
           onSave={() => save(anchor)}
-          onEcho={() => echo(anchor)}
           follow={feedFollowOn && mode === "feed" ? anchor.userId : ""}
         />
         <TabletLead
@@ -360,16 +301,15 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
           kicker={echoKicker(anchor)}
           saved={savedIds.includes(anchor.id)}
           onSave={() => save(anchor)}
-          onEcho={() => echo(anchor)}
           follow={feedFollowOn && mode === "feed" ? anchor.userId : ""}
         />
           </>
         )}
 
         <FadeLayer stateKey={gridKey}>
-        <div ref={staggerRef} className={cn("wide-grid", (mode === "lane" || showFollowing) && "echo-lane echo-stagger", followWaiting && "is-loading-old")}>
-          {followSkeleton || laneSkeleton ? (
-            <SkeletonGrid count={followSkeleton ? followPlaceholder : 8} lead={!followSkeleton} captions />
+        <div ref={staggerRef} className={cn("wide-grid", showFollowing && "echo-lane echo-stagger", followWaiting && "is-loading-old")}>
+          {followSkeleton ? (
+            <SkeletonGrid count={followPlaceholder} lead={false} captions />
           ) : followError ? (
             <FeedLoadError
               onRetry={() => {
@@ -441,7 +381,6 @@ export function WideHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
                 fresh={dividerAt === index + 1}
                 less={feedSavesOn && mode === "feed"}
                 onLess={setLessIds}
-                lane={mode === "lane"}
               />,
             );
             return nodes;
@@ -489,14 +428,12 @@ function DesktopLead({
   kicker,
   saved,
   onSave,
-  onEcho,
   follow,
 }: {
   look: Look;
   kicker: string;
   saved: boolean;
   onSave: () => void;
-  onEcho: () => void;
   follow: string;
 }) {
   return (
@@ -512,10 +449,10 @@ function DesktopLead({
         <span className="wide-rule" />
         {pieceLine(look) ? <p className="wide-meta">{pieceLine(look)}</p> : null}
         <div className="wide-acts">
-          <button type="button" className="wide-btn wide-btn-ghost" aria-label="Echo" onClick={onEcho}>
+          <Link to="/echo/$lookId" params={{ lookId: look.id }} className="wide-btn wide-btn-ghost" aria-label="Echo" onClick={() => track("echo_used")}>
             <Radio className="size-4" />
             Echo
-          </button>
+          </Link>
           <SaveButton saved={saved} onSave={onSave} ghost />
         </div>
         <p className="wide-hint">Echo pulls more looks like this one.</p>
@@ -529,14 +466,12 @@ function TabletLead({
   kicker,
   saved,
   onSave,
-  onEcho,
   follow,
 }: {
   look: Look;
   kicker: string;
   saved: boolean;
   onSave: () => void;
-  onEcho: () => void;
   follow: string;
 }) {
   return (
@@ -552,9 +487,9 @@ function TabletLead({
         <div className="wide-tile-row">
           <span>{pieceLine(look)}</span>
           <div className="wide-acts">
-            <button type="button" className="wide-btn wide-btn-sq wide-btn-onphoto-sq" aria-label="Echo" onClick={onEcho}>
+            <Link to="/echo/$lookId" params={{ lookId: look.id }} className="wide-btn wide-btn-sq wide-btn-onphoto-sq" aria-label="Echo" onClick={() => track("echo_used")}>
               <Radio className="size-4" />
-            </button>
+            </Link>
             <SaveButton saved={saved} onSave={onSave} onPhoto />
           </div>
         </div>
@@ -573,7 +508,6 @@ function Tile({
   fresh = false,
   less = false,
   onLess,
-  lane = false,
 }: {
   look: Look;
   kicker: string;
@@ -584,11 +518,10 @@ function Tile({
   fresh?: boolean;
   less?: boolean;
   onLess?: (ids: string[]) => void;
-  lane?: boolean;
 }) {
   return (
     <>
-      <article className={cn("wide-tile", lane && "echo-tile")}>
+      <article className="wide-tile">
         <Link to="/looks/$lookId" params={{ lookId: look.id }} className="wide-tile-hit" aria-label={look.title || "Look"}>
           <ImgSlot {...lookPhotoProps(look, { sizes: FEED_GRID_SIZES })} alt="" slotClassName="img-slot-fill" />
         </Link>

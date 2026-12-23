@@ -161,7 +161,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     rule: "spacing-scale",
     at: {
       home: ["desktop-1194", "desktop-1440"],
-      echo: ["phone-390", "desktop-1194", "desktop-1440"],
       look: ["desktop-1194", "desktop-1440"],
       creator: ["tablet-834"],
       "creator-missing": ["tablet-834"],
@@ -173,16 +172,16 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       "houses-off": ["tablet-834"],
     },
     values: [72],
-    // TODO(V04): Container bottom padding 72 / 80 (wide-wrap, native-main, echo-lane-flow). Footer owns the bottom spacing; set to 0.
-    todo: "[also PV11/PV18, profile pass] Container bottom padding 72 / 80 (wide-wrap, native-main, echo-lane-flow). Footer owns the bottom spacing; set to 0.",
+    // TODO(V04): Container bottom padding 72 / 80 (wide-wrap, native-main). Footer owns the bottom spacing; set to 0.
+    todo: "[also PV11/PV18, profile pass] Container bottom padding 72 / 80 (wide-wrap, native-main). Footer owns the bottom spacing; set to 0.",
   },
   {
     id: "V05",
     rule: "gutter",
     at: { home: ["phone-390"] },
     values: [24],
-    // TODO(V05): Phone Home copy at 24, should be 16. src/styles.css:3527, 3864: .echo-bar and .echo-meta padding 16px sides.
-    todo: "Phone Home copy at 24, should be 16. src/styles.css:3527, 3864: .echo-bar and .echo-meta padding 16px sides.",
+    // TODO(V05): Phone Home copy at 24, should be 16. src/styles.css .echo-bar and .echo-meta padding 16px sides.
+    todo: "Phone Home copy at 24, should be 16. src/styles.css .echo-bar and .echo-meta padding 16px sides.",
   },
   {
     id: "V06",
@@ -209,11 +208,10 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     rule: "page-top",
     at: {
       home: ["tablet-834", "desktop-1194", "desktop-1440"],
-      echo: ["tablet-834", "desktop-1194", "desktop-1440"],
     },
     values: [14],
-    // TODO(V08): Home/Echo title 14-15 below the bar, should be 32. src/styles.css:6039-6043 .wide-pagehd height auto; padding 32px 0 24px.
-    todo: "Home/Echo title 14-15 below the bar, should be 32. src/styles.css:6039-6043 .wide-pagehd height auto; padding 32px 0 24px.",
+    // TODO(V08): Home title 14-15 below the bar, should be 32. src/styles.css:6039-6043 .wide-pagehd height auto; padding 32px 0 24px.
+    todo: "Home title 14-15 below the bar, should be 32. src/styles.css:6039-6043 .wide-pagehd height auto; padding 32px 0 24px.",
   },
   {
     id: "V09",
@@ -873,7 +871,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
   {
     id: "L01",
     rule: "colour",
-    at: { home: "all", echo: "all" },
+    at: { home: "all" },
     env: "local",
     values: ["#ececec"],
     // TODO(L01): Local build only: a fresh database has Houses switched on, which adds .wide-beat (#ececec) to Home. Live has Houses off. Goes away with the C01 palette cleanup.
@@ -882,7 +880,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
   {
     id: "L01",
     rule: "spacing-scale",
-    at: { home: "all", echo: "all" },
+    at: { home: "all" },
     env: "local",
     values: [14.4],
     // TODO(L01): Local build only: .style-frame-copy padding 14.4 (Houses on). Move to the --space scale.

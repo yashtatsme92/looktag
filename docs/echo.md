@@ -1,56 +1,30 @@
 # Echo
 
-One engine, one session, one lane. HOME and RESPONSIVE acceptance files are not in this repo. This is the definition the code and tests follow. Locked acceptance docs are not edited here.
+Echo is a dedicated page at `/echo/$lookId`. Home and Look detail open it from the Echo hangtag. Ranking runs on the server.
 
-## Ranking (#91)
+## Route
 
-`reweightLooks` and `rankEcho` are the same function. Home and look detail both call `rankEcho`.
+- `/echo/<id>` server-renders. An unknown or unpublished id is a 404.
+- Legacy `/#echo:<id>` and `/looks/<id>?echo=1` replace to `/echo/<id>`. Bare `#echo` returns to `/`.
+- Back uses in-app history when it exists, otherwise `/looks/<id>`.
+- There are no chips, trail, sort, or `tone` param.
 
-1. Drop the anchor and any look with no image.
-2. Similar means a shared mood or the same creator.
-3. When the anchor has moods and at least one similar look exists, drop the rest. A seed with no moods, or no similar look, keeps the For you order so the lane is not empty (MLT7). This is stricter than the old `reweightLooks`, which reordered the whole deck and broke ties by title.
-4. Sort the remaining looks by shared-mood count, then same creator, then session bias, then For you order. Never by title.
-5. For you order is show-less, then saves tune, then Fresh first. The caller applies it before ranking.
-6. Style-card limits (at most one in eight, never before slot 4) stay on the feed. Ranking does not add a slot and does not move those cards.
-7. Ids already on screen stay in front. The bias never reorders that prefix or what is behind Back.
+## Ranking (`echo-v1`)
 
-## Session
+`getEchoLooks` scores published looks with an image against the source:
 
-`sessionStorage` key `looktag-echo-session`, shape `{ counts, activations, lastActiveAt }`. One tab. Idle longer than 30 minutes resets it. Nothing is stored on the server or the account.
+1. Same piece (normalized shop URL or Style id): 40 each, max 80.
+2. Same brand and garment category: 15 each, max 30. Same brand only: 5, max 10.
+3. Same House (collection label or pin Style): 20.
+4. Moods: 20 × Jaccard.
+5. Same creator: 4, tie-break only. A creator-only look never qualifies.
 
-The bias applies only after 2 activations, and only as a tie-break.
+Keep a candidate when score ≥ 12 and it has at least one non-creator signal. Order is score, then `created_at` desc, then id. At most 3 looks per creator in the top 12. Never pad with For you.
 
-## Copy and controls (#93)
+Each match has a `why` line. Sparse is 1–3 matches. Empty is 0.
 
-The only entry control is the Echo button. Chips exist only inside the lane.
+## Page
 
-| Piece | Copy |
-| --- | --- |
-| Kicker | More like this |
-| Heading | From [look title] |
-| Chips | Darker, Lighter, More tailored, More relaxed |
-| Trail | Plain text, not tappable |
-| Undo | Back one step (last refinement only) |
-| Screen reader | Showing looks like [look title], then each refinement |
+The header keeps a small 3:4 thumbnail of the source look. Tiles show Save only. No prices.
 
-Do not use "More like this look".
-
-Browser or hardware Back leaves the lane and returns to the same look and scroll position. It does not undo a chip. Leaving the lane clears the trail.
-
-If Admin feed Echo trail is off, hide the chips, the trail and Back one step. The lane still ranks.
-
-Reduced motion: no slide and no height animation. The lane appears at once.
-
-## Look detail (#125)
-
-Echo does not navigate Home and does not write `looktag-echo-from`. The URL stays `/looks/$lookId` with `?echo=1` and an optional `trail`.
-
-The lane sits below the photo on phone and tablet, and below the split on desktop. Nothing covers the hero. No sheet.
-
-Columns: 390 and 834 are 2, 1024 to 1279 (including 1194) are 3, 1280 and 1440 are 4.
-
-A reload or `?echo=1` restores the lane. With no in-app history, the in-app Back control goes to Home For you at the top (#94). A tile opens that look; Back returns to the open lane, trail and scroll included.
-
-Echo is guest-safe. Enter or Space opens it, focus moves to the heading, and Escape or Back closes it and returns focus to Echo.
-
-The lane region is labelled "More like this".
+`GET /api/v1/looks/$id/echo` returns `{ source, matches, isSparse, isEmpty, version }`.

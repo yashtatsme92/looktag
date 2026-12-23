@@ -1,7 +1,7 @@
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type UIEvent } from "react";
 import { publicUrl } from "@/lib/site/public-url";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, Layers, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccountSheet } from "@/components/home/account-sheet";
@@ -9,7 +9,6 @@ import { BecausePlate, RunPlate, ShowLess } from "@/components/home/feed-modules
 import { FollowButton } from "@/components/home/follow-button";
 import { FollowingHousePlate } from "@/components/home/following-card";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
-import { EchoRefine } from "@/components/home/echo-refine";
 import { FeedLoadError } from "@/components/ds/feed-error";
 import { FeedTabs } from "@/components/ds/feed-tabs";
 import { useCrossfade, useStaggerIn } from "@/components/ds/fade-layer";
@@ -21,11 +20,10 @@ import { StyleFrame } from "@/components/labels/style-frame";
 import { listFashionCollections, listFashionLabels, listFashionStyles } from "@/lib/labels/api";
 import { pickFeedStyle, type FashionCollection, type FashionLabel, type FashionStyle } from "@/lib/labels/model";
 import { SEED_STYLES } from "@/lib/labels/seed";
-import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, echoLaneAnnouncement, forYouOrder, formatHomeEchoHash, parseHomeEchoHash, recordEchoActivation, echoSnapIndex, echoSwipe, pieceLine } from "@/lib/home/echo";
+import { beatLabel, creatorRun, ECHO_FROM_KEY, echoKicker, forYouOrder, echoSnapIndex, echoSwipe, pieceLine } from "@/lib/home/echo";
 import { shareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
 import { recordPieceSaves } from "@/lib/looks/piece-tracking";
-import { useEchoLane } from "@/lib/home/use-echo-lane";
 import {
   becauseYouSaved,
   freshDivider,
@@ -35,7 +33,6 @@ import {
   mixFollowing,
   parseMoodRun,
   pickWeeklyDrop,
-  refineLane,
   styleCardAfterDrop,
 } from "@/lib/home/engagement";
 import {
@@ -60,11 +57,10 @@ import type { Look } from "@/lib/looks/types";
 import { useSettingsStore } from "@/lib/settings/store";
 import { cn } from "@/lib/utils";
 
-type EchoMode = "feed" | "lane" | "creator" | "following";
+type EchoMode = "feed" | "creator" | "following";
 
 export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initialTab?: "feed" | "following" }) {
   const navigate = useNavigate();
-  const hash = useRouterState({ select: (state) => state.location.hash });
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
   const [mode, setMode] = useState<EchoMode>(initialTab === "following" ? "following" : "feed");
   const [followRetry, setFollowRetry] = useState(0);
@@ -89,22 +85,9 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   const [followed, setFollowed] = useState<string[]>([]);
   const [houseFollows, setHouseFollows] = useState<string[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
-  const [trail, setTrail] = useState<string[]>([]);
   useEffect(() => {
-    if (parseHomeEchoHash(hash)) return;
-    setMode((current) => (current === "lane" ? current : initialTab === "following" ? "following" : "feed"));
-  }, [hash, initialTab]);
-  useEffect(() => {
-    const parsed = parseHomeEchoHash(hash);
-    if (parsed) {
-      setMode("lane");
-      if (parsed.lookId) setAnchorId(parsed.lookId);
-      setTrail(parsed.trail);
-      return;
-    }
-    setMode((current) => (current === "lane" ? (initialTab === "following" ? "following" : "feed") : current));
-    setTrail([]);
-  }, [hash, initialTab]);
+    setMode((current) => (current === "creator" ? current : initialTab === "following" ? "following" : "feed"));
+  }, [initialTab]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -112,7 +95,6 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   const feedDropOn = useSettingsStore((s) => s.feedDrop);
   const feedStyleOn = useSettingsStore((s) => s.feedStyleCards);
   const feedFollowOn = useSettingsStore((s) => s.feedFollow);
-  const feedTrailOn = useSettingsStore((s) => s.feedEchoTrail);
   const feedFreshOn = useSettingsStore((s) => s.feedFresh);
   const feedRunsOn = useSettingsStore((s) => s.feedRuns);
   const feedSavesOn = useSettingsStore((s) => s.feedSaves);
@@ -208,20 +190,12 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
     () => forYouOrder(deck, { lessIds, savedIds, savesOn: feedSavesOn, freshOn: feedFreshOn, now, freshWindow }),
     [deck, feedFreshOn, feedSavesOn, freshWindow, lessIds, now, savedIds],
   );
-  const echoLane = useEchoLane(anchor, deck, tuned, { enabled: mode === "lane", limit: 1 });
-  const laneLoad = useDelayedLoad(
-    () => (mode === "lane" ? settleLoad(echoLane) : Promise.resolve(echoLane)),
-    { cacheKey: mode === "lane" && anchor ? `echo:${anchor.id}:${trail.join("|")}` : "echo:idle" },
-  );
   const plates = useMemo(() => {
     if (!anchor) return [];
     if (mode === "following") return followingLooks(deck, followed);
-    if (mode === "lane") {
-      return trail.reduce((list, chip) => refineLane(list, chip), echoLane);
-    }
     if (mode === "creator") return creatorRun(anchor, deck);
     return tuned;
-  }, [anchor, deck, echoLane, followed, mode, trail, tuned]);
+  }, [anchor, deck, followed, mode, tuned]);
   const houseCards = useMemo(
     () => (mode === "following" ? followingHouseCards(labels, collections, styles, houseFollows) : []),
     [collections, houseFollows, labels, mode, styles],
@@ -311,9 +285,8 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
       return;
     }
     if (!from || !deck.some((look) => look.id === from)) return;
-    setAnchorId(from);
-    setMode("lane");
-  }, [anchor, deck]);
+    void navigate({ to: "/echo/$lookId", params: { lookId: from } });
+  }, [anchor, deck, navigate]);
 
   function save(look: Look) {
     runSettled((sessionUser) => {
@@ -341,32 +314,14 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   }
 
   function openLane(look: Look) {
-    if (deck.every((item) => item.id === look.id)) return;
-    recordEchoActivation(look);
     track("echo_used");
-    setTrail([]);
-    setAnchorId(look.id);
-    setMode("lane");
-    void navigate({ to: "/", hash: formatHomeEchoHash(look.id), resetScroll: false });
+    void navigate({ to: "/echo/$lookId", params: { lookId: look.id } });
   }
 
   function backToFeed() {
     if (mode !== "feed") track("feed_view_switched", { to: "for_you" });
-    setTrail([]);
     setMode("feed");
     setAnchorId(null);
-    if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", resetScroll: false });
-  }
-
-  function onTrail(next: string[]) {
-    setTrail(next);
-    if (!anchor) return;
-    void navigate({
-      to: "/",
-      hash: formatHomeEchoHash(anchor.id, next),
-      replace: true,
-      resetScroll: false,
-    });
   }
 
   function openFollowing() {
@@ -424,7 +379,7 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
     dragRef.current.active = false;
   }
 
-  const staggerKey = `${mode}:${followingLoad.phase}:${laneLoad.phase}`;
+  const staggerKey = `${mode}:${followingLoad.phase}`;
   const staggerRef = useStaggerIn(mode === "feed" ? "feed" : staggerKey);
   const swapRef = useCrossfade(mode);
   const setScrollerNode = useCallback(
@@ -439,7 +394,7 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
 
   if (!anchor) return null;
 
-  const paperBar = mode === "lane" || mode === "creator";
+  const paperBar = mode === "creator";
   const drop = housesOn && feedDropOn && mode === "feed" ? pickWeeklyDrop(labels, collections, styles) : null;
   const feedStyle = housesOn && feedStyleOn && mode === "feed" ? pickFeedStyle(styles, labels) : null;
   const styleAt = feedStyle ? styleCardAfterDrop(plates.length, drop ? 3 : null) : null;
@@ -461,7 +416,6 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
   const followError = mode === "following" && followingLoad.phase === "error";
   const followWaiting = mode === "following" && followingLoad.phase === "waiting";
   const showFollowing = mode === "following" && !followSkeleton && followingLoad.phase !== "error";
-  const laneSkeleton = mode === "lane" && laneLoad.phase === "skeleton";
 
   return (
     <div className={cn("echo-stage", paperBar && "echo-stage-paper")} data-mode={mode}>
@@ -483,7 +437,6 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
             unseen={unseen}
             onFeed={() => {
               if (mode !== "feed") track("feed_view_switched", { to: "for_you" });
-              setTrail([]);
               setMode("feed");
               setAnchorId(null);
               void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
@@ -493,46 +446,14 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
         ) : null}
       </header>
 
-      {mode === "lane" ? (
-        <div className="echo-lane-flow">
-          <p className="echo-lane-kicker">More like this</p>
-          {feedTrailOn ? (
-            <EchoRefine title={anchor.title || "this look"} trail={trail} onTrail={onTrail} />
-          ) : (
-            <p className="echo-live" aria-live="polite">
-              {echoLaneAnnouncement(anchor.title || "")}
-            </p>
-          )}
-          {laneSkeleton ? (
-            <SkeletonGrid count={4} captions />
-          ) : (
-            <div className="echo-lane-grid">
-              {plates.map((item) => (
-                <article key={item.id} className="wide-tile echo-tile" data-look-id={item.id} data-moods={(item.moods ?? []).join(" ")}>
-                  <Link to="/looks/$lookId" params={{ lookId: item.id }} className="wide-tile-hit" aria-label={item.title || "Look"}>
-                    <ImgSlot {...lookPhotoProps(item, { sizes: FEED_PLATE_SIZES })} alt="" slotClassName="img-slot-fill" />
-                  </Link>
-                  <div className="wide-tile-cap">
-                    <p className="wide-kicker">{echoKicker(item)}</p>
-                    <h3>{item.title || "Untitled look"}</h3>
-                    {pieceLine(item) ? <p className="echo-pieces">{pieceLine(item)}</p> : null}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      ) : null}
       {mode === "creator" ? <p className="echo-pill echo-pill-ink">From {anchor.creator || "this creator"}</p> : null}
 
       <div
         ref={setScrollerNode}
         data-scroll-restoration-id="feed"
-        hidden={mode === "lane"}
         className={cn(
           "echo-snap",
-          mode === "lane" && "echo-lane",
-          (mode === "lane" || (showFollowing && !followSkeleton)) && "echo-stagger",
+          showFollowing && !followSkeleton && "echo-stagger",
           followWaiting && "is-loading-old",
         )}
         onScroll={onScroll}
@@ -552,11 +473,7 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
               setFollowRetry((n) => n + 1);
             }}
           />
-        ) : mode === "following" ? null : mode === "lane" && laneSkeleton ? (
-          <div className="echo-skeleton-pad">
-            <SkeletonGrid count={8} captions />
-          </div>
-        ) : plates.flatMap((look, plateIndex) => {
+        ) : mode === "following" ? null : plates.flatMap((look, plateIndex) => {
           const nodes = [];
           if (drop && plateIndex === 2 && mode === "feed") {
             nodes.push(
@@ -601,7 +518,7 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
           }
           const kicker = echoKicker(look);
           nodes.push(
-            <article className={cn("echo-plate", mode === "lane" && "echo-tile")} key={look.id}>
+            <article className="echo-plate" key={look.id}>
               {mode === "feed" && plateIndex === 0 ? <span className="echo-peel" aria-hidden /> : null}
               <Link
                 to="/looks/$lookId"
@@ -650,9 +567,15 @@ export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initia
                   <HangtagIcon className="size-5" filled={savedIds.includes(look.id)} />
                 </button>
                 {mode === "feed" ? (
-                  <button type="button" className="echo-action echo-act-echo" aria-label="Echo" onClick={() => openLane(look)}>
+                  <Link
+                    to="/echo/$lookId"
+                    params={{ lookId: look.id }}
+                    className="echo-action echo-act-echo"
+                    aria-label="Echo"
+                    onClick={() => track("echo_used")}
+                  >
                     <Layers className="size-5" aria-hidden />
-                  </button>
+                  </Link>
                 ) : null}
                 <button type="button" className="echo-action echo-act-share" aria-label="Share" onClick={() => void share(look)}>
                   <Share2 className="size-5" aria-hidden />

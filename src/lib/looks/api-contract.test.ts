@@ -10,6 +10,7 @@ import {
   lookIdSchema,
   looksListIsPaged,
   looksPageLimit,
+  echoResponseSchema,
 } from "./api-contract.ts";
 
 const look = {
@@ -65,5 +66,18 @@ describe("looks API contracts", () => {
       listLooksPageResponseSchema.parse({ items: [look], nextCursor: null }).nextCursor,
       null,
     );
+  });
+
+  it("accepts the Echo response contract without pins or prices", () => {
+    const { tags: _tags, ...card } = look;
+    const payload = {
+      source: card,
+      matches: [{ look: card, score: 40, why: "Same piece", signals: [{ kind: "piece", weight: 40, label: "Same piece" }] }],
+      isSparse: true,
+      isEmpty: false,
+      version: "echo-v1" as const,
+    };
+    assert.equal(echoResponseSchema.parse(payload).version, "echo-v1");
+    assert.equal("tags" in echoResponseSchema.parse(payload).matches[0]!.look, false);
   });
 });

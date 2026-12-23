@@ -18,6 +18,8 @@ export {
   lookImagesSchema,
   lookGallerySlideSchema,
   lookResponseSchema,
+  echoLookCardSchema,
+  echoResponseSchema,
   looksApiErrorSchema,
   looksListIsPaged,
   looksPageLimit,

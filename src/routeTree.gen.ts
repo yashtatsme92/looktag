@@ -74,6 +74,7 @@ import { Route as OutPieceLookIdPieceIdRouteImport } from './routes/out.piece.$l
 import { Route as ApiV1AdminReportsIdRouteImport } from './routes/api/v1/admin.reports.$id'
 import { Route as ApiV1CountsFreshKindIdRouteImport } from './routes/api/v1/counts-fresh.$kind.$id'
 import { Route as ApiV1CountsKindIdRouteImport } from './routes/api/v1/counts.$kind.$id'
+import { Route as ApiV1LooksIdEchoRouteImport } from './routes/api/v1/looks.$id.echo'
 import { Route as ApiV1LooksIdGalleryRouteImport } from './routes/api/v1/looks.$id.gallery'
 import { Route as ApiV1LooksIdImageRouteImport } from './routes/api/v1/looks.$id.image'
 import { Route as ApiV1MeSavesLookIdRouteImport } from './routes/api/v1/me.saves.$lookId'
@@ -408,6 +409,11 @@ const ApiV1CountsKindIdRoute = ApiV1CountsKindIdRouteImport.update({
   path: '/api/v1/counts/$kind/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1LooksIdEchoRoute = ApiV1LooksIdEchoRouteImport.update({
+  id: '/echo',
+  path: '/echo',
+  getParentRoute: () => ApiV1LooksIdRoute,
+} as any)
 const ApiV1LooksIdGalleryRoute = ApiV1LooksIdGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
@@ -502,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/admin/reports/$id': typeof ApiV1AdminReportsIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/echo': typeof ApiV1LooksIdEchoRoute
   '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -574,6 +581,7 @@ export interface FileRoutesByTo {
   '/api/v1/admin/reports/$id': typeof ApiV1AdminReportsIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/echo': typeof ApiV1LooksIdEchoRoute
   '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -647,6 +655,7 @@ export interface FileRoutesById {
   '/api/v1/admin/reports/$id': typeof ApiV1AdminReportsIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/echo': typeof ApiV1LooksIdEchoRoute
   '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -721,6 +730,7 @@ export interface FileRouteTypes {
     | '/api/v1/admin/reports/$id'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/echo'
     | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -793,6 +803,7 @@ export interface FileRouteTypes {
     | '/api/v1/admin/reports/$id'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/echo'
     | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -865,6 +876,7 @@ export interface FileRouteTypes {
     | '/api/v1/admin/reports/$id'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/echo'
     | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -1386,6 +1398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1CountsKindIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/looks/$id/echo': {
+      id: '/api/v1/looks/$id/echo'
+      path: '/echo'
+      fullPath: '/api/v1/looks/$id/echo'
+      preLoaderRoute: typeof ApiV1LooksIdEchoRouteImport
+      parentRoute: typeof ApiV1LooksIdRoute
+    }
     '/api/v1/looks/$id/gallery': {
       id: '/api/v1/looks/$id/gallery'
       path: '/gallery'
@@ -1461,11 +1480,13 @@ const ApiV1HousesRouteWithChildren = ApiV1HousesRoute._addFileChildren(
 )
 
 interface ApiV1LooksIdRouteChildren {
+  ApiV1LooksIdEchoRoute: typeof ApiV1LooksIdEchoRoute
   ApiV1LooksIdGalleryRoute: typeof ApiV1LooksIdGalleryRoute
   ApiV1LooksIdImageRoute: typeof ApiV1LooksIdImageRoute
 }
 
 const ApiV1LooksIdRouteChildren: ApiV1LooksIdRouteChildren = {
+  ApiV1LooksIdEchoRoute: ApiV1LooksIdEchoRoute,
   ApiV1LooksIdGalleryRoute: ApiV1LooksIdGalleryRoute,
   ApiV1LooksIdImageRoute: ApiV1LooksIdImageRoute,
 }

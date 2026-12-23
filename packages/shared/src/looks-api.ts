@@ -119,6 +119,31 @@ export const listLooksResponseSchema = z.array(lookResponseSchema);
 export const getLookResponseSchema = lookResponseSchema;
 export const looksApiErrorSchema = z.object({ error: z.string() });
 
+/** Echo cards never include pins or prices. */
+export const echoLookCardSchema = lookResponseSchema.omit({ tags: true });
+
+export const echoSignalSchema = z.object({
+  kind: z.string(),
+  weight: z.number(),
+  label: z.string(),
+});
+
+export const echoMatchSchema = z.object({
+  look: echoLookCardSchema,
+  score: z.number(),
+  why: z.string(),
+  signals: z.array(echoSignalSchema),
+});
+
+/** GET /api/v1/looks/$id/echo */
+export const echoResponseSchema = z.object({
+  source: echoLookCardSchema,
+  matches: z.array(echoMatchSchema),
+  isSparse: z.boolean(),
+  isEmpty: z.boolean(),
+  version: z.literal("echo-v1"),
+});
+
 /**
  * GET /api/v1/looks.
  *

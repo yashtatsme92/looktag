@@ -64,20 +64,10 @@ export const SURFACES: Surface[] = [
   },
   {
     key: "echo",
-    label: "Echo lane",
-    path: "/",
+    label: "Echo page",
+    path: "/echo/seed-sunday-coat",
     kind: "page",
     layout: "container",
-    open: "echo",
-    skip: {
-      "page-top": {
-        viewports: PHONE,
-        why: "Phone Echo lane is the immersive one-look-per-screen lane",
-      },
-      "title-gap": { viewports: PHONE, why: "Immersive lane" },
-      "footer-gap": { viewports: PHONE, why: "Immersive lane" },
-      "below-footer": { viewports: PHONE, why: "Immersive lane" },
-    },
   },
   {
     key: "look",
