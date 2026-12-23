@@ -1,6 +1,6 @@
 import type { AppSettings } from "./model";
 
-export type FeatureFlagKey = "shopWholeLookPhone";
+export type FeatureFlagKey = "shopWholeLookPhone" | "privacyPlaceholdersHidden";
 
 export type FeatureFlag = {
   key: FeatureFlagKey & keyof AppSettings;
@@ -18,6 +18,13 @@ export const FEATURE_FLAGS: readonly FeatureFlag[] = [
     helper: "Adds a quiet Shop whole look action to the phone Shop sheet. Off by default.",
     scope: "Phone",
     default: false,
+  },
+  {
+    key: "privacyPlaceholdersHidden",
+    label: "Hide placeholder text on Privacy",
+    helper: "Replaces bracketed legal placeholders on /privacy with neutral copy. On by default.",
+    scope: "Privacy",
+    default: true,
   },
 ];
 
