@@ -44,14 +44,8 @@ function ShopsAdmin() {
   const studioHydrated = useSettingsStore((s) => s.hydrated);
   const searchEngine = studioHydrated ? studioEngine : localEngine;
   const searchCountry = studioHydrated ? studioCountry : localCountry;
-  const braveApiKey = useCatalogStore((s) => s.braveApiKey);
-  const googleApiKey = useCatalogStore((s) => s.googleApiKey);
-  const googleCx = useCatalogStore((s) => s.googleCx);
   const setSearchEngine = useCatalogStore((s) => s.setSearchEngine);
   const setSearchCountry = useCatalogStore((s) => s.setSearchCountry);
-  const setBraveApiKey = useCatalogStore((s) => s.setBraveApiKey);
-  const setGoogleApiKey = useCatalogStore((s) => s.setGoogleApiKey);
-  const setGoogleCx = useCatalogStore((s) => s.setGoogleCx);
   const setRetailerEnabled = useCatalogStore((s) => s.setRetailerEnabled);
   const addRetailer = useCatalogStore((s) => s.addRetailer);
   const removeRetailer = useCatalogStore((s) => s.removeRetailer);
@@ -243,44 +237,6 @@ function ShopsAdmin() {
               </label>
             ))}
           </RadioGroup>
-
-          {searchEngine === "brave" ? (
-            <div className="ops-field">
-              <Label htmlFor="brave-key">Brave API key</Label>
-              <Input
-                id="brave-key"
-                type="password"
-                value={braveApiKey}
-                autoComplete="off"
-                placeholder="BSA..."
-                onChange={(event) => setBraveApiKey(event.target.value)}
-              />
-            </div>
-          ) : null}
-
-          {searchEngine === "google" ? (
-            <div className="ops-form">
-              <div className="ops-field">
-                <Label htmlFor="google-key">Google API key</Label>
-                <Input
-                  id="google-key"
-                  type="password"
-                  value={googleApiKey}
-                  autoComplete="off"
-                  onChange={(event) => setGoogleApiKey(event.target.value)}
-                />
-              </div>
-              <div className="ops-field">
-                <Label htmlFor="google-cx">Search engine ID (cx)</Label>
-                <Input
-                  id="google-cx"
-                  value={googleCx}
-                  autoComplete="off"
-                  onChange={(event) => setGoogleCx(event.target.value)}
-                />
-              </div>
-            </div>
-          ) : null}
 
           <div className="ops-field">
             <Label htmlFor="search-country">Shop region</Label>

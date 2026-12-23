@@ -191,7 +191,10 @@ function StudioAdmin() {
           </section>
 
           <section className="ops-block">
-            <h2 className="ops-section">Rank weights</h2>
+            <div className="ops-title-row">
+              <h2 className="ops-section">Rank weights</h2>
+              <span className="ops-badge" data-status="hold">Revisit</span>
+            </div>
             <p className="ops-lead">Points for looks, pins, and compared prices. Applies to creators and houses.</p>
             <div className="ops-form">
               <ScoreField

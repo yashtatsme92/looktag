@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useRouterState } from "@tanstack/react-router";
-import { Download } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronLeft, Download } from "lucide-react";
 import { InstallSheet } from "@/components/layout/install-sheet";
 import { FeedbackHost } from "@/components/feedback/feedback-host";
 import { NativeHeader } from "@/components/layout/native-header";
@@ -171,6 +171,16 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
               <p className="offline-banner" role="status" aria-live="polite">
                 {COPY.offline}
               </p>
+            ) : null}
+            {resolvedBack && chrome !== "phone" ? (
+              <Link
+                to={resolvedBack as "/"}
+                className="wide-back"
+                aria-label={resolvedBack === "/admin" ? "Admin" : "Back"}
+              >
+                <ChevronLeft className="size-5" strokeWidth={1.8} />
+                <span>{resolvedBack === "/admin" ? "Admin" : "Back"}</span>
+              </Link>
             ) : null}
             {children}
             <SiteFooter />

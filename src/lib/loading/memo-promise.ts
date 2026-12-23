@@ -44,3 +44,9 @@ export function primeMemo<T>(key: string, value: T) {
   if (settled.has(key) || inflight.has(key)) return;
   settled.set(key, value);
 }
+
+/** Drop a settled read so the next caller fetches the current record. */
+export function forgetMemo(key: string) {
+  settled.delete(key);
+  inflight.delete(key);
+}

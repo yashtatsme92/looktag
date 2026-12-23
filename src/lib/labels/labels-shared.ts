@@ -50,6 +50,7 @@ export type LabelRow = {
   owner_user_id?: string | null;
   website?: string | null;
   cover_src?: string | null;
+  decline_reason?: string | null;
 };
 
 export type CollectionRow = {
@@ -101,6 +102,7 @@ export function parseLabel(row: LabelRow): FashionLabel {
     createdAt: Number(row.created_at),
     website: row.website ? String(row.website) : "",
     coverSrc: row.cover_src ? String(row.cover_src) : "",
+    declineReason: row.decline_reason ? String(row.decline_reason) : "",
   };
 }
 
@@ -360,7 +362,7 @@ export async function uniqueHandle(sql: Sql, name: string, userId: string): Prom
 
 export async function ownedHouse(sql: Sql, userId: string): Promise<FashionLabel | null> {
   const rows = await sql<LabelRow>`
-    select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
+    select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src, decline_reason
     from fashion_labels
     where owner_user_id = ${userId}
     order by created_at desc
