@@ -55,6 +55,7 @@ export async function loadBraveSearchMode(config: { braveSearchMode?: string | n
 
 export type SearchProbeOptions = {
   trigger?: ShopTrigger;
+  lookup?: (hostname: string) => Promise<string[]>;
 };
 
 type SearchRegionInfo = {
