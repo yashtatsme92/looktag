@@ -1,7 +1,7 @@
 import type { Sql } from "@/lib/db";
 import { DEFAULT_SETTINGS, parseExtrasJson, parseSettings, SETTINGS_ID, type AppSettings } from "@/lib/settings/model";
 import { parseLook, type LookRow } from "./looks-shared";
-import { filterPublicLooks, seedContentSqlClauses } from "./seed-content";
+import { filterPublicLooks, resolveSeedContentEnabled, seedContentSqlClauses } from "./seed-content";
 
 type SettingsRow = {
   signup_email: boolean;
@@ -23,15 +23,18 @@ export async function readPublicSettings(sql: Sql): Promise<AppSettings> {
     limit 1
   `;
   const row = rows[0];
-  if (!row) return DEFAULT_SETTINGS;
+  if (!row) {
+    return { ...DEFAULT_SETTINGS, seedContentEnabled: resolveSeedContentEnabled(DEFAULT_SETTINGS.seedContentEnabled) };
+  }
   const extras = parseExtrasJson(row.extras_json);
-  return parseSettings({
+  const settings = parseSettings({
     signupEmail: Boolean(row.signup_email),
     signupGoogle: Boolean(row.signup_google),
     signupX: Boolean(row.signup_x),
     labelsEnabled: Boolean(row.labels_enabled),
     ...extras,
   });
+  return { ...settings, seedContentEnabled: resolveSeedContentEnabled(settings.seedContentEnabled) };
 }
 
 /** Published looks only. This function never writes. */

@@ -6,6 +6,7 @@ import {
   isDemoLookId,
   isHiddenSeedCreator,
   isPublicDemoLook,
+  resolveSeedContentEnabled,
 } from "./seed-content.ts";
 import type { Look } from "./types.ts";
 
@@ -50,6 +51,20 @@ describe("seed content filters", () => {
       filterPublicLooks([seedLook, houseLook, realLook], true).map((item) => item.id),
       ["seed-sunday-coat", "house-noir-column", "live-look"],
     );
+  });
+
+  it("lets test servers keep the seeded catalog with LOOKTAG_SEED_CONTENT=1", () => {
+    const previous = process.env.LOOKTAG_SEED_CONTENT;
+    try {
+      delete process.env.LOOKTAG_SEED_CONTENT;
+      assert.equal(resolveSeedContentEnabled(false), false);
+      assert.equal(resolveSeedContentEnabled(true), true);
+      process.env.LOOKTAG_SEED_CONTENT = "1";
+      assert.equal(resolveSeedContentEnabled(false), true);
+    } finally {
+      if (previous === undefined) delete process.env.LOOKTAG_SEED_CONTENT;
+      else process.env.LOOKTAG_SEED_CONTENT = previous;
+    }
   });
 
   it("never boots bundled seed or House looks while the flag is off", () => {

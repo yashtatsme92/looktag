@@ -35,6 +35,15 @@ export function filterPublicLooks<T extends Pick<Look, "id" | "userId">>(
   return looks.filter((look) => !isPublicDemoLook(look));
 }
 
+/**
+ * Test servers can keep the seeded catalog visible with LOOKTAG_SEED_CONTENT=1.
+ * Production stays on the stored flag, which defaults off.
+ */
+export function resolveSeedContentEnabled(stored: boolean): boolean {
+  if (typeof process !== "undefined" && process.env.LOOKTAG_SEED_CONTENT === "1") return true;
+  return stored === true;
+}
+
 /** Bundled seed/House looks are a boot fallback only while the flag is on. */
 export function bootLooksForFlag<T>(seedContentEnabled: boolean, bundled: readonly T[]): T[] {
   return seedContentEnabled ? [...bundled] : [];
