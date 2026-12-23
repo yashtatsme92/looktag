@@ -35,7 +35,16 @@ const viewports = [
 ];
 const browser = await chromium.launch({ headless: true });
 
+async function openSettingsAdvanced(page) {
+  const advanced = page.getByTestId("settings-advanced");
+  await advanced.waitFor({ timeout: 10_000 });
+  await advanced.evaluate((node) => {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  });
+}
+
 async function selectSplash(page, label) {
+  await openSettingsAdvanced(page);
   const radio = page.getByRole("radio", { name: label });
   const checked =
     (await radio.getAttribute("data-state")) === "checked" ||
@@ -461,9 +470,7 @@ try {
   }
   await page.setViewportSize(viewports[0]);
   await page.goto(`${origin}/admin/studio`, { waitUntil: "domcontentloaded" });
-  await page.getByTestId("settings-advanced").evaluate((node) => {
-    if (node instanceof HTMLDetailsElement) node.open = true;
-  });
+  await openSettingsAdvanced(page);
 
   for (const [index, design] of designs.entries()) {
     await selectSplash(page, design.label);
@@ -497,6 +504,7 @@ try {
     0,
     "splash replayed after reload",
   );
+  await openSettingsAdvanced(page);
   const tagDraw = page.getByRole("radio", { name: "Tag draw" });
   await tagDraw.waitFor({ timeout: 10_000 });
   assert.ok(
