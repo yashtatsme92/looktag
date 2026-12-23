@@ -62,6 +62,9 @@ type PhoneCreateProps = {
   draftNote?: string | null;
   guest?: boolean;
   onAddPin: () => void;
+  photoReady?: boolean;
+  onPhotoReady?: (ready: boolean) => void;
+  onVisibleCrop?: (crop: CropRect | null) => void;
   onDonePins: () => void;
   onContinueDetails: () => void;
   onPublish: () => void;
@@ -236,6 +239,9 @@ function PinPlate({
   findState = "free",
   findMessage,
   onAddPin,
+  photoReady = false,
+  onPhotoReady,
+  onVisibleCrop,
   onDonePins,
   onLibrary,
   onStep,
@@ -243,12 +249,22 @@ function PinPlate({
 }: PhoneCreateProps) {
   const unavailable = findState === "unavailable";
   // Inert until the AI status call settles, so the button never flips from enabled to disabled.
-  const findInert = unavailable || finding || findState === "checking";
+  const findInert = unavailable || finding || findState === "checking" || !photoReady;
   const selected = look.tags.find((tag) => tag.id === selectedId) ?? null;
-  const hint = finding ? FIND_PIECES_COPY.finding : suggestNote || "Tap the look to place a pin";
+  const hint = !photoReady
+    ? "Loading photo"
+    : finding
+      ? FIND_PIECES_COPY.finding
+      : suggestNote || "Tap the look to place a pin";
 
   return (
-    <div className="create-plate" data-step={step} data-kb-root>
+    <div
+      className="create-plate"
+      data-step={step}
+      data-kb-root
+      data-photo-ready={photoReady ? "true" : "false"}
+      aria-busy={!photoReady ? true : undefined}
+    >
       <header className="create-plate-bar">
         <button
           type="button"
@@ -282,6 +298,8 @@ function PinPlate({
         onAddTag={onAddTag}
         onMoveTag={onMoveTag}
         onPickImage={onLibrary}
+        onPhotoReady={onPhotoReady}
+        onVisibleCrop={onVisibleCrop}
         selectOnTap
       />
       {step === "piece" && selected ? (
@@ -306,8 +324,9 @@ function PinPlate({
                 if (findInert) return;
                 onFind();
               }}
+              disabled={!photoReady}
               aria-disabled={findInert ? "true" : undefined}
-              aria-busy={findState === "checking" || finding ? "true" : undefined}
+              aria-busy={!photoReady || findState === "checking" || finding ? "true" : undefined}
               aria-describedby={unavailable || findMessage ? "create-find-note" : undefined}
             >
               <ScanSearch className="size-4" />
@@ -323,7 +342,12 @@ function PinPlate({
             <button type="button" className="create-btn-ghost create-btn-done" onClick={onDonePins}>
               Done
             </button>
-            <button type="button" className="create-btn-primary create-btn-pin" onClick={onAddPin}>
+            <button
+              type="button"
+              className="create-btn-primary create-btn-pin"
+              onClick={onAddPin}
+              disabled={!photoReady}
+            >
               <Plus className="size-4" />
               Add pin
             </button>

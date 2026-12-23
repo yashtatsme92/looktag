@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { Chip, Field } from "@/components/ds";
@@ -45,7 +45,7 @@ import type { FashionCollection } from "@/lib/labels/model";
 import { formatCreateUploadError, getCreateUploadPresentation } from "@/lib/looks/create-upload";
 import { discardEmptyPin, initialPhoneStep, type PhoneCreateStepId } from "@/lib/looks/create-steps";
 import type { CropRect } from "@/lib/looks/crop";
-import { keepPinInsideCrop, mapCropPercentToImage } from "@/lib/looks/pin-map";
+import { keepPinInsideCrop, mapCropPercentToImage, pinAtVisibleCentre } from "@/lib/looks/pin-map";
 import { useCatalogStore } from "@/lib/looks/catalog";
 import { imageSrcToDataUrl, cropImageDataUrl, validateLookImage } from "@/lib/looks/image";
 import { compressLookPhoto } from "@/lib/looks/compress-photo";
@@ -136,6 +136,10 @@ export function LookEditor({
     ),
   );
   const [cropBase, setCropBase] = useState<CropRect | null>(look.crop ?? null);
+  const [photoReady, setPhotoReady] = useState(false);
+  const [visibleCropWindow, setVisibleCropWindow] = useState<CropRect | null>(null);
+  const visibleCropRef = useRef<CropRect | null>(null);
+  visibleCropRef.current = visibleCropWindow;
   const [cropReady, setCropReady] = useState(false);
   const [cropEditing, setCropEditing] = useState(false);
   const [outsideCropPins, setOutsideCropPins] = useState<number[] | null>(null);
@@ -432,8 +436,21 @@ export function LookEditor({
     if (pins === "move") setPhoneStep("pins");
   }
 
+  const handlePhotoReady = useCallback((ready: boolean) => {
+    setPhotoReady(ready);
+    if (!ready) {
+      visibleCropRef.current = null;
+      setVisibleCropWindow(null);
+    }
+  }, []);
+
+  const handleVisibleCrop = useCallback((crop: CropRect | null) => {
+    visibleCropRef.current = crop;
+    setVisibleCropWindow(crop);
+  }, []);
+
   function addTag(x: number, y: number) {
-    const tag = emptyTag(x, y);
+    const tag = emptyTag(clampPin(x), clampPin(y));
     setSelectedId(tag.id);
     const tags = phoneStep === "piece"
       ? discardEmptyPin(lookRef.current.tags, selectedId)
@@ -706,10 +723,11 @@ export function LookEditor({
   const studio = Boolean(look.imageSrc);
   const shownStep: PhoneCreateStepId = look.imageSrc ? phoneStep : "photo";
 
-  function addPinAtNext() {
-    const n = lookRef.current.tags.length;
-    addTag(42 + (n % 4) * 8, 36 + (n % 5) * 8);
-    setPhoneStep("piece");
+  function addPinAtVisibleCentre() {
+    const visible = visibleCropRef.current;
+    if (!photoReady || !visible) return;
+    const centre = pinAtVisibleCentre(visible);
+    addTag(centre.x, centre.y);
   }
 
   function finishPins() {
@@ -906,7 +924,10 @@ export function LookEditor({
           onTitleErrorClear={() => setTitleError(false)}
           draftNote={draftNote}
           guest={needsAccount()}
-          onAddPin={addPinAtNext}
+          onAddPin={addPinAtVisibleCentre}
+          photoReady={photoReady && Boolean(visibleCropWindow)}
+          onPhotoReady={handlePhotoReady}
+          onVisibleCrop={handleVisibleCrop}
           onDonePins={finishPins}
           onContinueDetails={continueDetails}
           onPublish={requestPublish}

@@ -11,8 +11,11 @@ import {
   keepPinInsideCrop,
   mapCropPercentToImage,
   nudgePinInside,
+  pinAtVisibleCentre,
   pinInCrop,
+  visibleCropCentre,
 } from "./pin-map.ts";
+import { visibleCrop } from "./crop.ts";
 import { centeredCrop } from "./crop.ts";
 
 describe("coverLayout", () => {
@@ -165,5 +168,36 @@ describe("phone crop pin mapping", () => {
     const mapped = mapCropPercentToImage({ x: 48, y: 36 }, { x: 0, y: 0, w: 1, h: 1 });
     assert.equal(mapped.x, 48);
     assert.equal(mapped.y, 36);
+  });
+});
+
+describe("visibleCropCentre", () => {
+  it("returns V's centre in 0–1 coordinates", () => {
+    const visible = { x: 0.1, y: 0.2, w: 0.6, h: 0.5 };
+    assert.deepEqual(visibleCropCentre(visible), { x: 0.4, y: 0.45 });
+  });
+
+  it("centres a 3:4 crop that fills a matching plate", () => {
+    const stored = centeredCrop(900, 1200);
+    const visible = visibleCrop(stored, 900, 1200, 390, 520);
+    const centre = visibleCropCentre(visible);
+    assert.ok(Math.abs(centre.x - 0.5) < 1e-10);
+    assert.ok(Math.abs(centre.y - 0.5) < 1e-10);
+    assert.deepEqual(pinAtVisibleCentre(visible), { x: 50, y: 50 });
+  });
+
+  it("follows an off-centre visible window rather than the stored crop", () => {
+    const stored = { x: 0.2, y: 0.3, w: 0.4, h: 0.4 };
+    const visible = visibleCrop(stored, 1000, 1000, 500, 400);
+    const centre = visibleCropCentre(visible);
+    assert.ok(Math.abs(centre.x - 0.4) < 1e-10);
+    assert.ok(Math.abs(centre.y - 0.5) < 1e-10);
+    const pin = pinAtVisibleCentre(visible);
+    assert.ok(Math.abs(pin.x - 40) < 0.05);
+    assert.ok(Math.abs(pin.y - 50) < 0.05);
+  });
+
+  it("falls back to the photo centre when the window is empty", () => {
+    assert.deepEqual(visibleCropCentre({ x: 0, y: 0, w: 0, h: 0 }), { x: 0.5, y: 0.5 });
   });
 });
