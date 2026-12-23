@@ -411,7 +411,7 @@ describe("creator look claim", { timeout: 180_000 }, () => {
 
   it("discloses the piece analytics cookie and retention on the privacy page", async () => {
     const response = await fetch(`${base}/privacy`);
-    const html = await response.text();
+    const html = (await response.text()).replaceAll("&#x27;", "'").replaceAll("&#39;", "'");
     assert.equal(response.status, 200);
     assert.match(html, /lt_piece_visitor/);
     assert.match(html, /Counts unique views of pinned pieces, only after you allow analytics/);
