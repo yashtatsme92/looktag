@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountDeletionRouteImport } from './routes/account-deletion'
@@ -73,6 +74,11 @@ import { Route as ApiV1MeFollowsHousesLabelIdRouteImport } from './routes/api/v1
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsernameRoute = UsernameRouteImport.update({
+  id: '/$username',
+  path: '/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AtChar123usernameChar125Route =
@@ -378,6 +384,7 @@ const ApiV1MeFollowsHousesLabelIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$username': typeof UsernameRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/account-deletion': typeof AccountDeletionRoute
@@ -440,6 +447,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$username': typeof UsernameRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/account-deletion': typeof AccountDeletionRoute
@@ -503,6 +511,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$username': typeof UsernameRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/about': typeof AboutRoute
   '/account-deletion': typeof AccountDeletionRoute
@@ -567,6 +576,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$username'
     | '/@{$username}'
     | '/about'
     | '/account-deletion'
@@ -629,6 +639,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$username'
     | '/@{$username}'
     | '/about'
     | '/account-deletion'
@@ -691,6 +702,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$username'
     | '/@{$username}'
     | '/about'
     | '/account-deletion'
@@ -754,6 +766,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  UsernameRoute: typeof UsernameRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AboutRoute: typeof AboutRoute
   AccountDeletionRoute: typeof AccountDeletionRoute
@@ -809,6 +822,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$username': {
+      id: '/$username'
+      path: '/$username'
+      fullPath: '/$username'
+      preLoaderRoute: typeof UsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/@{$username}': {
@@ -1324,6 +1344,7 @@ const ApiV1MeRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  UsernameRoute: UsernameRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AboutRoute: AboutRoute,
   AccountDeletionRoute: AccountDeletionRoute,

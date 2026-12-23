@@ -21,6 +21,7 @@ import { useStandaloneDisplay } from "@/lib/pwa/use-display";
 import { useSettingsStore } from "@/lib/settings/store";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
 import { COPY, offlineNow } from "@/lib/errors/copy";
+import { isCreatorHandlePath } from "@/lib/looks/handle";
 
 export type AppShellProps = {
   children: ReactNode;
@@ -65,7 +66,7 @@ function inferTitle(pathname: string) {
   if (/^\/houses\/[^/]+\/[^/]+/.test(pathname)) return "Line";
   if (pathname.startsWith("/houses/")) return "House";
   if (pathname.startsWith("/creators/")) return "You";
-  if (pathname.startsWith("/@")) return "Creator";
+  if (isCreatorHandlePath(pathname)) return "Creator";
   return "Looktag";
 }
 

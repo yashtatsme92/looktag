@@ -3,6 +3,7 @@ import type { Look, ProductTag } from "./looks/types.ts";
 import type { CreatorProfile } from "./looks/looks-shared";
 import { describeHouse, describeLook } from "./geo/describe.ts";
 import { isSharePath } from "./pwa/boot.ts";
+import { isCreatorHandlePath } from "./looks/handle.ts";
 import { serializeJsonLd } from "./serialize-json-ld.ts";
 
 export { isSharePath };
@@ -16,7 +17,7 @@ export type ShareMetaKind = SharePageKind | "style" | "feed" | "houses";
 export function shareKindFromPath(pathname: string): SharePageKind | "app" {
   if (/^\/looks\/[^/]+$/.test(pathname)) return "look";
   if (/^\/creators\/[^/]+$/.test(pathname)) return "creator";
-  if (/^\/@[^/]+$/.test(pathname)) return "creator";
+  if (isCreatorHandlePath(pathname)) return "creator";
   if (/^\/houses\/[^/]+\/[^/]+$/.test(pathname)) return "collection";
   if (/^\/houses\/[^/]+$/.test(pathname)) return "house";
   return "app";
@@ -244,7 +245,7 @@ export function lookShareMeta(look: Look, origin = resolveOrigin()): ShareMeta {
 }
 
 export function creatorShareMeta(creator: CreatorProfile, origin = resolveOrigin(), imageSrc = "", avatar = ""): ShareMeta {
-  const canonical = absoluteUrl(`/@${encodeURIComponent(creator.handle)}`, origin);
+  const canonical = absoluteUrl(`/${encodeURIComponent(creator.handle)}`, origin);
   const title = `${creator.displayName} (@${creator.handle}) on ${APP_NAME}`;
   const description = creator.bio.trim() || `${creator.looks} ${creator.looks === 1 ? "look" : "looks"} on ${APP_NAME}`;
   const publicImage = (src: string) => /^(?:https?:\/\/|\/(?!\/))/i.test(src);

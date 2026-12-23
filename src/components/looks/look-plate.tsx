@@ -2,7 +2,6 @@ import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { describeLook } from "@/lib/geo/describe";
-import { publicUrl } from "@/lib/site/public-url";
 import { createPortal } from "react-dom";
 import { useNavigate, useRouter, Link } from "@tanstack/react-router";
 import { ChevronLeft, Pencil, Radio, Share2, X } from "lucide-react";
@@ -15,6 +14,7 @@ import { LookGallery } from "@/components/looks/look-gallery";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { ShareSheet } from "@/components/looks/share-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
 import { FEED_LESS_KEY, readStoredIds } from "@/lib/home/follows";
@@ -26,7 +26,6 @@ import { shouldUseHistoryBack, markEditOpenedFromLook } from "@/lib/nav/back";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { hostFromUrl, recordOutboundShopClick, recordPinTap, acceptPinTap, type FunnelUserState } from "@/lib/looks/funnel";
-import { shareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
 import { tagOffers, visualShopTarget } from "@/lib/looks/offers";
 import { nudgeCardForPointer, pinCardPointer, placePinCard, type PinPointer } from "@/lib/looks/pin-card";
@@ -37,7 +36,7 @@ import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { useConsentLookDock } from "@/components/consent/consent-ui";
 import { bindLookShop } from "@/lib/consent/look-shop";
 import { firstShopTag, plateShowsBarShop, shopWholeOpensSheet } from "@/lib/looks/shop-whole";
-import { shareOrCopy } from "@/lib/looks/share";
+import { lookShareUrl } from "@/lib/looks/share";
 import { useLooksStore } from "@/lib/looks/store";
 import type { Look, ProductTag } from "@/lib/looks/types";
 import { chromeLayout } from "@/lib/pwa/use-wide-layout";
@@ -96,6 +95,7 @@ export function LookPlate({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [shopSheetOpen, setShopSheetOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [restoreShopFocus, setRestoreShopFocus] = useState(true);
   const feedFollow = useSettingsStore((s) => s.feedFollow);
   const shopWholeLookPhone = useSettingsStore((s) => s.shopWholeLookPhone);
@@ -108,6 +108,7 @@ export function LookPlate({
 
   const swipeRef = useRef<number | null>(null);
   const plateRef = useRef<HTMLDivElement>(null);
+  const shareBtnRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const pinOpenerRef = useRef<HTMLElement | null>(null);
   const pinTapAt = useRef(0);
@@ -251,7 +252,7 @@ export function LookPlate({
     setPointer(nextPointer);
   }, [selectedId, shopSheetOpen, look.tags, plateSize.w, plateSize.h, plateSize.top]);
 
-  useOverlay(Boolean(selectedId) && !sheetOpen && !shopSheetOpen, cardRef, () => setSelectedId(null), {
+  useOverlay(Boolean(selectedId) && !sheetOpen && !shopSheetOpen && !shareOpen, cardRef, () => setSelectedId(null), {
     returnTo: () => {
       const opener = pinOpenerRef.current;
       if (opener?.isConnected) return opener;
@@ -263,7 +264,7 @@ export function LookPlate({
   function onPlateKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (!selectedId) return;
     // React bubbles events out of portals (the account sheet); only keys typed inside the plate's own DOM belong here.
-    if (event.defaultPrevented || sheetOpen || shopSheetOpen) return;
+    if (event.defaultPrevented || sheetOpen || shopSheetOpen || shareOpen) return;
     if (!(event.target instanceof Node) || (!event.currentTarget.contains(event.target) && !cardRef.current?.contains(event.target))) return;
     if (event.key === "Escape") {
       event.stopPropagation();
@@ -283,6 +284,7 @@ export function LookPlate({
   }
 
   function selectPin(id: string | null) {
+    setShareOpen(false);
     setSelectedId(id);
     if (!id) return;
     setRestoreShopFocus(false);
@@ -324,6 +326,7 @@ export function LookPlate({
   function save() {
     runSettled((sessionUser) => {
       if (authEnabled && !sessionUser) {
+        setShareOpen(false);
         setSheetOpen(true);
         return;
       }
@@ -338,19 +341,20 @@ export function LookPlate({
     });
   }
 
-  async function share() {
-    const url = publicUrl(`/looks/${look.id}`);
-    const result = await shareOrCopy({
-      title: look.title,
-      text: look.caption || `${look.title} on Looktag`,
-      url,
-      kind: "look",
-    });
-    track("look_shared", { channel: shareChannel(result) });
-    if (result === "shared") toast.success("Shared");
-    else if (result === "copied") toast.success("Link copied");
-    else toast.message(url);
+  function openShare() {
+    setSelectedId(null);
+    setShopSheetOpen(false);
+    setSheetOpen(false);
+    setShareOpen(true);
   }
+
+  function closeShare() {
+    setShareOpen(false);
+  }
+
+  useEffect(() => {
+    setShareOpen(false);
+  }, [look.id]);
 
   function shop(tag: ProductTag) {
     const target = visualShopTarget(tag);
@@ -389,6 +393,7 @@ export function LookPlate({
 
   /** `Shop this look`: the sheet lists every piece. Tablet keeps the pin card open underneath it. */
   function openShopSheet(keepSelection = false) {
+    setShareOpen(false);
     if (!keepSelection) setSelectedId(null);
     setRestoreShopFocus(true);
     setShopSheetOpen(true);
@@ -561,7 +566,14 @@ export function LookPlate({
           <ChevronLeft className="size-6" />
         </button>
         <div className="flex gap-2">
-          <button type="button" className="look-plate-glass" aria-label="Share" onClick={() => void share()}>
+          <button
+            type="button"
+            className="look-plate-glass"
+            aria-label="Share"
+            aria-expanded={shareOpen}
+            ref={shareBtnRef}
+            onClick={openShare}
+          >
             <Share2 className="size-5" />
           </button>
           {canEdit ? (
@@ -604,7 +616,10 @@ export function LookPlate({
                 creatorId={look.userId}
                 name={look.creator || "this creator"}
                 variant="text-ink"
-                onSheetChange={setFollowOpen}
+                onSheetChange={(open) => {
+                  if (open) setShareOpen(false);
+                  setFollowOpen(open);
+                }}
               />
             ) : null}
           </span>
@@ -654,6 +669,15 @@ export function LookPlate({
           onOpenLook={echo.rememberLaneScroll}
         />
       ) : null}
+
+      <ShareSheet
+        open={shareOpen}
+        onClose={closeShare}
+        title={look.title}
+        text={look.caption || `${look.title} on Looktag`}
+        url={lookShareUrl(look.id)}
+        returnTo={() => shareBtnRef.current}
+      />
 
       <LookShopSheet
         tags={look.tags}

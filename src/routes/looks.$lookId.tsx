@@ -12,6 +12,7 @@ import { track } from "@/lib/analytics/runtime";
 import { parseLookEchoSearch } from "@/lib/home/echo";
 import { funnelUserState } from "@/lib/looks/funnel";
 import { getLookById } from "@/lib/looks/api";
+import { resolveLookPageLook } from "@/lib/looks/look-page";
 import { useLook } from "@/lib/looks/store";
 import { ownsLook } from "@/lib/looks/types";
 import { recordShareView } from "@/lib/share/api";
@@ -52,13 +53,7 @@ function LookPage() {
   const lookFromStore = useLook(lookId);
   const { user } = useCurrentUserState();
   const chrome = useChromeLayout();
-  const look =
-    ssrLook?.id === lookId && (
-      (ssrLook.images?.original && !lookFromStore?.images?.original) ||
-      (ssrLook.creatorHandle && !lookFromStore?.creatorHandle)
-    )
-      ? ssrLook
-      : lookFromStore ?? (ssrLook && ssrLook.id === lookId ? ssrLook : undefined);
+  const look = resolveLookPageLook(lookId, ssrLook, lookFromStore);
 
   useEffect(() => {
     if (!look) return;

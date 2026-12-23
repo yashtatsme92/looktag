@@ -4,6 +4,7 @@ import { deleteLook as deleteLookOnServer, listPublicLooks, saveLook } from "./a
 import { normalizeLookTags } from "./offers";
 import { SEED_LOOKS } from "./seed";
 import { SEED_LABEL_LOOKS } from "@/lib/labels/seed";
+import { applyLooks, looksAfterRefresh } from "./store-sync";
 import type { Look } from "./types";
 
 const FALLBACK_LOOKS: Look[] = [...SEED_LOOKS, ...SEED_LABEL_LOOKS];
@@ -19,14 +20,6 @@ type LooksState = {
   upsertLookLocal: (look: Look) => void;
   removeLookLocal: (id: string) => void;
 };
-
-function applyLooks(looks: Look[], current: Look[]): Look[] {
-  const byId = new Map(looks.map((look) => [look.id, look]));
-  for (const look of current) {
-    if (!byId.has(look.id)) byId.set(look.id, look);
-  }
-  return [...byId.values()].sort((a, b) => b.createdAt - a.createdAt);
-}
 
 export const useLooksStore = create<LooksState>((set, get) => {
   let gen = 0;
@@ -46,10 +39,10 @@ export const useLooksStore = create<LooksState>((set, get) => {
         .then((looks) => {
           if (failSafe) window.clearTimeout(failSafe);
           if (id !== gen) return;
-          set((state) => ({
-            looks: applyLooks(looks, state.looks),
+          set({
+            looks: applyLooks(looks),
             hydrated: true,
-          }));
+          });
         })
         .catch(() => {
           if (failSafe) window.clearTimeout(failSafe);
@@ -62,10 +55,7 @@ export const useLooksStore = create<LooksState>((set, get) => {
       return memoPromise("looks", () => listPublicLooks())
         .then((looks) => {
           if (id !== gen) return;
-          const next = looks.length
-            ? [...looks].sort((a, b) => b.createdAt - a.createdAt)
-            : FALLBACK_LOOKS;
-          set({ looks: next, hydrated: true });
+          set({ looks: looksAfterRefresh(looks, get().looks), hydrated: true });
         })
         .catch(() => {
           if (id !== gen) return;

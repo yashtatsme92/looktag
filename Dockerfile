@@ -9,6 +9,7 @@
 #   APP_URL       Public origin for share / canonical links.
 #   NITRO_PRESET  Override at build time; this image always builds node-server.
 #   OTEL_EXPORTER_OTLP_ENDPOINT  Traces / metrics / logs collector.
+#   OTEL_EXPORTER_OTLP_HEADERS   Collector headers, including Authorization.
 #   VITE_POSTHOG_KEY  Build arg only. Vite inlines it. Leave unset to ship with no key.
 
 FROM node:22-bookworm-slim AS build

@@ -4736,6 +4736,44 @@ html[data-chrome="phone"] .look-plate-canvas {
   }
 }
 
+.share-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.share-sheet-copy,
+.share-sheet-via,
+.share-sheet-cancel {
+  display: inline-flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.share-sheet-copy {
+  border: 0;
+  background: #111111;
+  color: #ffffff;
+}
+
+.share-sheet-via {
+  border: 1px solid #111111;
+  background: transparent;
+  color: #111111;
+}
+
+.share-sheet-cancel {
+  border: 0;
+  background: transparent;
+  color: #111111;
+}
+
 /* Style-linked rows (panel, dock): the quiet 44px outline ghost View Style. */
 .style-view-ghost {
   display: inline-flex;
@@ -9862,6 +9900,8 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
   bottom: 12px;
   z-index: 5;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .look-gallery-count {

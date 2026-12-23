@@ -1,3 +1,5 @@
+import { isCreatorHandlePath } from "../../lib/looks/handle.ts";
+
 /** Consumer chrome. Houses is the 2nd item while the global Houses switch is on. */
 export const APP_NAV = [
   { id: "looks", label: "Looks", to: "/" },
@@ -20,7 +22,7 @@ export function isYouPath(pathname: string) {
   return (
     pathname.startsWith("/login") ||
     pathname.startsWith("/creators/") ||
-    pathname.startsWith("/@") ||
+    isCreatorHandlePath(pathname) ||
     pathname.startsWith("/settings/profile") ||
     pathname.startsWith("/admin")
   );
