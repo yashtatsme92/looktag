@@ -1187,16 +1187,39 @@ html[data-theme="moss"] {
   .create-plate {
     position: absolute;
     inset: 0;
+    display: flex;
+    flex-direction: column;
     background: #111111;
     color: #fff;
   }
 
   .create-plate-canvas {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .create-plate > .create-plate-canvas {
+    height: auto;
+  }
+
+  .create-plate-loading {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    background: #111111;
+    color: rgb(255 255 255 / 0.8);
+    font-size: 0.875rem;
+    pointer-events: none;
   }
 
   .create-plate-bar,
@@ -1209,13 +1232,11 @@ html[data-theme="moss"] {
   }
 
   .create-plate-bar {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
+    position: relative;
     z-index: 40;
+    flex-shrink: 0;
     padding: max(0.35rem, env(safe-area-inset-top)) 0.75rem 0.35rem;
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.4), transparent);
+    background: #111111;
   }
 
   /* The pin mark is z-index 40. Keep Back above the piece card, and the card above the pin. */
@@ -1275,13 +1296,14 @@ html[data-theme="moss"] {
   }
 
   .create-pin-dock {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
     z-index: 30;
-    padding: 4rem 1rem max(1.5rem, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.25), transparent);
+    flex-shrink: 0;
+    padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom));
+    background: #111111;
   }
 
   .create-pin-hint {
@@ -1304,12 +1326,12 @@ html[data-theme="moss"] {
 
   .create-find {
     display: inline-flex;
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     align-items: center;
     gap: 0.4rem;
     padding: 0 0.9rem;
     border: 1px solid rgb(255 255 255 / 0.28);
-    border-radius: 999px;
+    border-radius: 12px;
     background: rgb(255 255 255 / 0.16);
     color: #fff;
     font-size: 0.875rem;
@@ -4716,6 +4738,44 @@ html[data-chrome="phone"] .look-plate-canvas {
   }
 }
 
+.share-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.share-sheet-copy,
+.share-sheet-via,
+.share-sheet-cancel {
+  display: inline-flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.share-sheet-copy {
+  border: 0;
+  background: #111111;
+  color: #ffffff;
+}
+
+.share-sheet-via {
+  border: 1px solid #111111;
+  background: transparent;
+  color: #111111;
+}
+
+.share-sheet-cancel {
+  border: 0;
+  background: transparent;
+  color: #111111;
+}
+
 /* Style-linked rows (panel, dock): the quiet 44px outline ghost View Style. */
 .style-view-ghost {
   display: inline-flex;
@@ -5998,11 +6058,13 @@ input[type="search"]::-webkit-search-decoration {
   }
 
   html:not(.native-app) .create-plate-canvas,
+  html:not(.native-app) .create-plate > .create-plate-canvas,
   html:not(.native-app) .create-details-photo,
   html:not(.native-app) .create-ready-photo {
     position: relative;
     inset: auto;
     grid-column: 1;
+    flex: none;
     height: min(78dvh, 52rem);
     min-height: 24rem;
     overflow: hidden;
@@ -6275,6 +6337,17 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+  /* Pin plate matches the crop stage: controls sit below the photo, max 600. */
+  html[data-chrome="tablet"] .native-main:has(.look-studio[data-step="pins"]),
+  html[data-chrome="tablet"] .native-main:has(.look-studio[data-step="piece"]) {
+    max-width: 37.5rem;
+  }
+
+  html[data-chrome="tablet"] .look-studio[data-step="pins"],
+  html[data-chrome="tablet"] .look-studio[data-step="piece"] {
+    max-width: 37.5rem;
+  }
+
   html[data-chrome="tablet"] .crop-outside-scrim {
     align-items: center;
   }
