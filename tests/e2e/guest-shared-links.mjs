@@ -21,8 +21,8 @@ const HOUSE_PATH = "/houses/label-atelier-noir";
 const LINE_PATH = "/houses/label-atelier-noir/kinkistyles";
 const STYLE_PATH = "/houses/label-atelier-noir/kinkistyles/style-noir-column";
 const MISSING_PATH = "/looks/guest-missing-look";
-const CREATOR_PATH = "/@maya-chen";
-const MISSING_CREATOR_PATH = "/@guest-missing-creator";
+const CREATOR_PATH = "/maya-chen";
+const MISSING_CREATOR_PATH = "/guest-missing-creator";
 const PRICE_RE = /[$€£]\s?\d|\b\d{2,4}[.,]\d{2}\b/;
 const PIN_SIGNAL_RE =
   /looktag\.funnel\.pin_tap|looktag\.funnel\.pin_open|looktag\.funnel\.pin_select|looktag\.ui\.pin|"pin_tap"/;
@@ -498,7 +498,15 @@ async function sharedCreator(page, viewport) {
   const html = await response.text();
   check(`${viewport}.creator.ssr`, response.status() === 200 && html.includes("Maya Chen") &&
     html.includes('property="og:title"') && html.includes(CREATOR_PATH), `status=${response.status()}`);
-  const mixedCase = await page.request.get(`${origin}/@Maya-Chen`, { maxRedirects: 0 });
+  const legacy = await page.request.get(`${origin}/@maya-chen`, { maxRedirects: 0 });
+  check(`${viewport}.creator.at-redirect`,
+    legacy.status() === 301 && legacy.headers().location === CREATOR_PATH,
+    `status=${legacy.status()} location=${legacy.headers().location}`);
+  const mixedAt = await page.request.get(`${origin}/@Maya-Chen?source=feed`, { maxRedirects: 0 });
+  check(`${viewport}.creator.at-query-redirect`,
+    mixedAt.status() === 301 && mixedAt.headers().location === "/Maya-Chen?source=feed",
+    `status=${mixedAt.status()} location=${mixedAt.headers().location}`);
+  const mixedCase = await page.request.get(`${origin}/Maya-Chen`, { maxRedirects: 0 });
   check(`${viewport}.creator.canonical-redirect`,
     mixedCase.status() === 301 && mixedCase.headers().location === CREATOR_PATH,
     `status=${mixedCase.status()} location=${mixedCase.headers().location}`);
@@ -530,7 +538,7 @@ async function sharedCreator(page, viewport) {
   const path = await link.getAttribute("href");
   await link.click();
   await page.waitForURL((url) => url.pathname === path, { timeout: 15_000 });
-  check(`${viewport}.creator.feed-navigation`, Boolean(path?.startsWith("/@")), `path=${path}`);
+  check(`${viewport}.creator.feed-navigation`, Boolean(path && /^\/[a-z0-9][a-z0-9._-]*$/i.test(path)), `path=${path}`);
   await page.goBack({ waitUntil: "domcontentloaded" });
   check(`${viewport}.creator.back`, new URL(page.url()).pathname === "/");
   await page.goForward({ waitUntil: "domcontentloaded" });

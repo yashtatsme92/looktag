@@ -44,7 +44,7 @@ export default function UsernameScreen() {
         textContentType="username"
         value={username}
       />
-      <Text style={styles.hint}>thelooktag.com/@{username}</Text>
+      <Text style={styles.hint}>thelooktag.com/{username}</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Pressable
         accessibilityRole="button"

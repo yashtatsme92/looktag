@@ -95,7 +95,7 @@ export const SURFACES: Surface[] = [
   {
     key: "creator",
     label: "Creator profile",
-    path: "/@elena-vogt",
+    path: "/elena-vogt",
     kind: "page",
     layout: "container",
   },

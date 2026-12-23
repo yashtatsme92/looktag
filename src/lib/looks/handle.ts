@@ -2,7 +2,8 @@ import type { Look } from "./types";
 
 const HANDLE_RE = /^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/;
 
-const RESERVED_HANDLES = new Set([
+/** Punctuation-stripped forms. `account-deletion` reserves `accountdeletion`. */
+export const RESERVED_HANDLE_LIST = [
   "admin",
   "api",
   "create",
@@ -39,7 +40,49 @@ const RESERVED_HANDLES = new Set([
   "studio",
   "support",
   "you",
-]);
+  "accountdeletion",
+  "creators",
+  "design",
+  "impressum",
+  "llms",
+  "preview",
+  "welcome",
+  "favicon",
+  "manifest",
+  "sw",
+  "icons",
+] as const;
+
+const RESERVED_HANDLES = new Set<string>(RESERVED_HANDLE_LIST);
+
+/** Single-segment app routes that must never be treated as a creator profile. */
+export const STATIC_ROOT_PATHS = [
+  "/",
+  "/about",
+  "/account-deletion",
+  "/admin",
+  "/api",
+  "/create",
+  "/creators",
+  "/design",
+  "/house",
+  "/houses",
+  "/impressum",
+  "/login",
+  "/looks",
+  "/preview",
+  "/privacy",
+  "/rank",
+  "/settings",
+  "/terms",
+  "/welcome",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
+  "/favicon.ico",
+] as const;
+
+const STATIC_ROOT = new Set<string>(STATIC_ROOT_PATHS);
 
 export type HandleParse = { ok: true; value: string } | { ok: false; error: string };
 
@@ -62,8 +105,39 @@ export function suggestHandle(name: string): string {
 export function parseHandle(raw: string): HandleParse {
   const handle = raw.trim().replace(/^@/, "").toLowerCase();
   if (handle.length < 3 || handle.length > 24 || !HANDLE_RE.test(handle)) return { ok: false, error: "Can't use that one" };
-  if (RESERVED_HANDLES.has(handle.replace(/[._-]/g, "")) || /(fuck|shit|cunt|nigger|faggot)/.test(handle.replace(/[._-]/g, ""))) return { ok: false, error: "Can't use that one" };
+  const flat = handle.replace(/[._-]/g, "");
+  const head = handle.split(/[._-]/)[0] ?? "";
+  if (RESERVED_HANDLES.has(flat) || RESERVED_HANDLES.has(head) || /(fuck|shit|cunt|nigger|faggot)/.test(flat)) {
+    return { ok: false, error: "Can't use that one" };
+  }
   return { ok: true, value: handle };
+}
+
+function pathOnly(pathname: string): string {
+  const cut = pathname.split(/[?#]/)[0] ?? pathname;
+  if (cut.length > 1 && cut.endsWith("/")) return cut.slice(0, -1);
+  return cut;
+}
+
+/**
+ * True for `/@<slug>` and for a single-segment `/<handle>` that is a valid
+ * non-reserved handle. `editorial` is reserved for sign-up but still a profile path.
+ * Static app routes (`/about`, `/robots.txt`, …) are never creator pages.
+ */
+export function isCreatorHandlePath(pathname: string): boolean {
+  let path = pathOnly(pathname);
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // keep the raw path
+  }
+  if (/^\/@[^/]+$/.test(path)) return true;
+  const match = /^\/([^/]+)$/.exec(path);
+  if (!match) return false;
+  const segment = match[1] ?? "";
+  if (STATIC_ROOT.has(`/${segment.toLowerCase()}`)) return false;
+  if (segment.toLowerCase() === "editorial") return true;
+  return parseHandle(segment).ok;
 }
 
 export function makeHandle(name: string, _userId: string): string {

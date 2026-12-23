@@ -113,7 +113,7 @@ describe("canonical edge (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not se
     "/houses/e2e-missing-house/e2e-missing-line",
     "/houses/e2e-missing-house/e2e-missing-line/e2e-missing-style",
     "/creators/e2e-missing-creator",
-    "/@e2e-missing-creator",
+    "/e2e-missing-creator",
   ]) {
     it(`${path} is HTTP 404 with noindex`, async () => {
       const res = await fetch(`${BASE}${path}`, { headers: { "x-forwarded-proto": "https" } });
@@ -123,6 +123,15 @@ describe("canonical edge (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not se
       assert.match(await res.text(), /<meta name="robots" content="noindex"/);
     });
   }
+
+  it("/@e2e-missing-creator permanently redirects to /e2e-missing-creator", async () => {
+    const res = await fetch(`${BASE}/@e2e-missing-creator?source=feed`, {
+      redirect: "manual",
+      headers: { "x-forwarded-proto": "https" },
+    });
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get("location"), "/e2e-missing-creator?source=feed");
+  });
 
   it("caches seed photos, fonts, splash and og.jpg, and leaves HTML and /api fresh", async () => {
     for (const path of [
