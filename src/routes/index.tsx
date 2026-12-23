@@ -1,5 +1,5 @@
-import { useLayoutEffect } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect } from "react";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { EchoHome } from "@/components/home/echo-home";
 import { WideHome } from "@/components/home/wide-home";
@@ -10,6 +10,7 @@ import { memoPromise } from "@/lib/loading/memo-promise";
 import { useLooksStore } from "@/lib/looks/store";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
 import { BOOT_FEED_READY_EVENT } from "@/lib/pwa/boot";
+import { parseLegacyEchoHash } from "@/lib/home/echo";
 import { feedShareMeta, shareHead } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/")({
@@ -28,6 +29,17 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const loaded = Route.useLoaderData();
+  const navigate = useNavigate();
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  useEffect(() => {
+    const parsed = parseLegacyEchoHash(hash);
+    if (!parsed) return;
+    if (!parsed.lookId) {
+      void navigate({ to: "/", hash: "", replace: true });
+      return;
+    }
+    void navigate({ to: "/echo/$lookId", params: { lookId: parsed.lookId }, replace: true });
+  }, [hash, navigate]);
   const storeLooks = useLooksStore((s) => s.looks);
   const hydrated = useLooksStore((s) => s.hydrated);
   const chrome = useChromeLayout();

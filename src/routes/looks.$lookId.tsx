@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
 import { AppShell } from "@/components/layout/app-shell";
@@ -26,6 +26,11 @@ import {
 export const Route = createFileRoute("/looks/$lookId")({
   ssr: true,
   validateSearch: (search: Record<string, unknown>) => parseLookEchoSearch(search),
+  beforeLoad: ({ search, params }) => {
+    if (parseLookEchoSearch(search).echo) {
+      throw redirect({ to: "/echo/$lookId", params: { lookId: params.lookId }, replace: true });
+    }
+  },
   loader: async ({ params }) => {
     try {
       const look = await getLookById({ data: params.lookId });

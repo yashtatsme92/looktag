@@ -39,6 +39,7 @@ import { Route as AdminUsernamesRouteImport } from './routes/admin_.usernames'
 import { Route as ApiConsentRouteImport } from './routes/api/consent'
 import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as CreatorsUserIdRouteImport } from './routes/creators.$userId'
+import { Route as EchoLookIdRouteImport } from './routes/echo.$lookId'
 import { Route as HousesLabelIdRouteImport } from './routes/houses_.$labelId'
 import { Route as HousesApplyRouteImport } from './routes/houses_.apply'
 import { Route as LooksLookIdRouteImport } from './routes/looks.$lookId'
@@ -62,6 +63,7 @@ import { Route as ApiV1MeUsernameRouteImport } from './routes/api/v1/me.username
 import { Route as HousesLabelIdCollectionIdStyleIdRouteImport } from './routes/houses_.$labelId_.$collectionId_.$styleId'
 import { Route as ApiV1CountsFreshKindIdRouteImport } from './routes/api/v1/counts-fresh.$kind.$id'
 import { Route as ApiV1CountsKindIdRouteImport } from './routes/api/v1/counts.$kind.$id'
+import { Route as ApiV1LooksIdEchoRouteImport } from './routes/api/v1/looks.$id.echo'
 import { Route as ApiV1LooksIdGalleryRouteImport } from './routes/api/v1/looks.$id.gallery'
 import { Route as ApiV1LooksIdImageRouteImport } from './routes/api/v1/looks.$id.image'
 import { Route as ApiV1MeSavesLookIdRouteImport } from './routes/api/v1/me.saves.$lookId'
@@ -219,6 +221,11 @@ const CreatorsUserIdRoute = CreatorsUserIdRouteImport.update({
   path: '/creators/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EchoLookIdRoute = EchoLookIdRouteImport.update({
+  id: '/echo/$lookId',
+  path: '/echo/$lookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HousesLabelIdRoute = HousesLabelIdRouteImport.update({
   id: '/houses_/$labelId',
   path: '/houses/$labelId',
@@ -336,6 +343,11 @@ const ApiV1CountsKindIdRoute = ApiV1CountsKindIdRouteImport.update({
   path: '/api/v1/counts/$kind/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1LooksIdEchoRoute = ApiV1LooksIdEchoRouteImport.update({
+  id: '/echo',
+  path: '/echo',
+  getParentRoute: () => ApiV1LooksIdRoute,
+} as any)
 const ApiV1LooksIdGalleryRoute = ApiV1LooksIdGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
@@ -395,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
+  '/echo/$lookId': typeof EchoLookIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
@@ -418,6 +431,7 @@ export interface FileRoutesByFullPath {
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/echo': typeof ApiV1LooksIdEchoRoute
   '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -455,6 +469,7 @@ export interface FileRoutesByTo {
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
+  '/echo/$lookId': typeof EchoLookIdRoute
   '/houses/$labelId': typeof HousesLabelIdRoute
   '/houses/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
@@ -478,6 +493,7 @@ export interface FileRoutesByTo {
   '/houses/$labelId/$collectionId/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/echo': typeof ApiV1LooksIdEchoRoute
   '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -516,6 +532,7 @@ export interface FileRoutesById {
   '/api/consent': typeof ApiConsentRoute
   '/api/version': typeof ApiVersionRoute
   '/creators/$userId': typeof CreatorsUserIdRoute
+  '/echo/$lookId': typeof EchoLookIdRoute
   '/houses_/$labelId': typeof HousesLabelIdRoute
   '/houses_/apply': typeof HousesApplyRoute
   '/looks/$lookId': typeof LooksLookIdRoute
@@ -539,6 +556,7 @@ export interface FileRoutesById {
   '/houses_/$labelId_/$collectionId_/$styleId': typeof HousesLabelIdCollectionIdStyleIdRoute
   '/api/v1/counts-fresh/$kind/$id': typeof ApiV1CountsFreshKindIdRoute
   '/api/v1/counts/$kind/$id': typeof ApiV1CountsKindIdRoute
+  '/api/v1/looks/$id/echo': typeof ApiV1LooksIdEchoRoute
   '/api/v1/looks/$id/gallery': typeof ApiV1LooksIdGalleryRoute
   '/api/v1/looks/$id/image': typeof ApiV1LooksIdImageRoute
   '/api/v1/me/saves/$lookId': typeof ApiV1MeSavesLookIdRoute
@@ -578,6 +596,7 @@ export interface FileRouteTypes {
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
+    | '/echo/$lookId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
@@ -601,6 +620,7 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/echo'
     | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -638,6 +658,7 @@ export interface FileRouteTypes {
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
+    | '/echo/$lookId'
     | '/houses/$labelId'
     | '/houses/apply'
     | '/looks/$lookId'
@@ -661,6 +682,7 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId/$styleId'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/echo'
     | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -698,6 +720,7 @@ export interface FileRouteTypes {
     | '/api/consent'
     | '/api/version'
     | '/creators/$userId'
+    | '/echo/$lookId'
     | '/houses_/$labelId'
     | '/houses_/apply'
     | '/looks/$lookId'
@@ -721,6 +744,7 @@ export interface FileRouteTypes {
     | '/houses_/$labelId_/$collectionId_/$styleId'
     | '/api/v1/counts-fresh/$kind/$id'
     | '/api/v1/counts/$kind/$id'
+    | '/api/v1/looks/$id/echo'
     | '/api/v1/looks/$id/gallery'
     | '/api/v1/looks/$id/image'
     | '/api/v1/me/saves/$lookId'
@@ -759,6 +783,7 @@ export interface RootRouteChildren {
   ApiConsentRoute: typeof ApiConsentRoute
   ApiVersionRoute: typeof ApiVersionRoute
   CreatorsUserIdRoute: typeof CreatorsUserIdRoute
+  EchoLookIdRoute: typeof EchoLookIdRoute
   HousesLabelIdRoute: typeof HousesLabelIdRoute
   HousesApplyRoute: typeof HousesApplyRoute
   LooksLookIdRoute: typeof LooksLookIdRoute
@@ -989,6 +1014,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreatorsUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/echo/$lookId': {
+      id: '/echo/$lookId'
+      path: '/echo/$lookId'
+      fullPath: '/echo/$lookId'
+      preLoaderRoute: typeof EchoLookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/houses_/$labelId': {
       id: '/houses_/$labelId'
       path: '/houses/$labelId'
@@ -1150,6 +1182,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1CountsKindIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/looks/$id/echo': {
+      id: '/api/v1/looks/$id/echo'
+      path: '/echo'
+      fullPath: '/api/v1/looks/$id/echo'
+      preLoaderRoute: typeof ApiV1LooksIdEchoRouteImport
+      parentRoute: typeof ApiV1LooksIdRoute
+    }
     '/api/v1/looks/$id/gallery': {
       id: '/api/v1/looks/$id/gallery'
       path: '/gallery'
@@ -1213,11 +1252,13 @@ const ApiV1HousesRouteWithChildren = ApiV1HousesRoute._addFileChildren(
 )
 
 interface ApiV1LooksIdRouteChildren {
+  ApiV1LooksIdEchoRoute: typeof ApiV1LooksIdEchoRoute
   ApiV1LooksIdGalleryRoute: typeof ApiV1LooksIdGalleryRoute
   ApiV1LooksIdImageRoute: typeof ApiV1LooksIdImageRoute
 }
 
 const ApiV1LooksIdRouteChildren: ApiV1LooksIdRouteChildren = {
+  ApiV1LooksIdEchoRoute: ApiV1LooksIdEchoRoute,
   ApiV1LooksIdGalleryRoute: ApiV1LooksIdGalleryRoute,
   ApiV1LooksIdImageRoute: ApiV1LooksIdImageRoute,
 }
@@ -1312,6 +1353,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConsentRoute: ApiConsentRoute,
   ApiVersionRoute: ApiVersionRoute,
   CreatorsUserIdRoute: CreatorsUserIdRoute,
+  EchoLookIdRoute: EchoLookIdRoute,
   HousesLabelIdRoute: HousesLabelIdRoute,
   HousesApplyRoute: HousesApplyRoute,
   LooksLookIdRoute: LooksLookIdRoute,
