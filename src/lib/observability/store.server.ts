@@ -13,7 +13,10 @@ import {
   clampSampleRatio,
   mergeConfig,
   nanoToMs,
+  otlpAuthConfigured,
   parseOtlpHeaders,
+  persistableOtlpHeaders,
+  publicOtlpHeaders,
   resolveOtlpUrls,
   shouldSample,
 } from "./model";
@@ -90,6 +93,24 @@ function mergeExtrasJson(raw: unknown, filters: TraceFilter[]): string {
   });
 }
 
+function rowToStoredConfig(row: SettingsRow | undefined): ObservabilityConfig {
+  if (!row) return mergeConfig(null, {});
+  return mergeConfig(
+    {
+      enabled: Boolean(row.enabled),
+      tracesEnabled: Boolean(row.traces_enabled),
+      metricsEnabled: Boolean(row.metrics_enabled),
+      logsEnabled: Boolean(row.logs_enabled),
+      serviceName: row.service_name,
+      otlpEndpoint: row.otlp_endpoint,
+      otlpHeaders: persistableOtlpHeaders(row.otlp_headers),
+      sampleRatio: clampSampleRatio(Number(row.sample_ratio)),
+      filters: parseFiltersJson(row.extras_json),
+    },
+    {},
+  );
+}
+
 function rowToConfig(row: SettingsRow | undefined): ObservabilityConfig {
   if (!row) return mergeConfig(null);
   return mergeConfig({
@@ -99,13 +120,13 @@ function rowToConfig(row: SettingsRow | undefined): ObservabilityConfig {
     logsEnabled: Boolean(row.logs_enabled),
     serviceName: row.service_name,
     otlpEndpoint: row.otlp_endpoint,
-    otlpHeaders: row.otlp_headers,
+    otlpHeaders: persistableOtlpHeaders(row.otlp_headers),
     sampleRatio: clampSampleRatio(Number(row.sample_ratio)),
     filters: parseFiltersJson(row.extras_json),
   });
 }
 
-export async function readConfig(): Promise<ObservabilityConfig> {
+async function readSettingsRow(): Promise<SettingsRow | undefined> {
   const sql = await getSql();
   const rows = await sql<SettingsRow>`
     select id, enabled, traces_enabled, metrics_enabled, logs_enabled,
@@ -114,11 +135,41 @@ export async function readConfig(): Promise<ObservabilityConfig> {
     where id = ${SETTINGS_ID}
     limit 1
   `;
-  return rowToConfig(rows[0]);
+  const row = rows[0];
+  if (!row) return undefined;
+  const cleaned = persistableOtlpHeaders(row.otlp_headers);
+  if (cleaned !== row.otlp_headers) {
+    await sql`
+      update observability_settings
+      set otlp_headers = ${cleaned}
+      where id = ${SETTINGS_ID}
+    `;
+    row.otlp_headers = cleaned;
+  }
+  return row;
+}
+
+export async function readStoredConfig(): Promise<ObservabilityConfig> {
+  return rowToStoredConfig(await readSettingsRow());
+}
+
+export async function readConfig(): Promise<ObservabilityConfig> {
+  return rowToConfig(await readSettingsRow());
 }
 
 export async function writeConfig(patch: Partial<ObservabilityConfig>): Promise<ObservabilityConfig> {
-  const current = await readConfig();
+  const stored = rowToStoredConfig(await readSettingsRow());
+  const current = mergeConfig({
+    enabled: stored.enabled,
+    tracesEnabled: stored.tracesEnabled,
+    metricsEnabled: stored.metricsEnabled,
+    logsEnabled: stored.logsEnabled,
+    serviceName: stored.serviceName,
+    otlpEndpoint: stored.otlpEndpoint,
+    otlpHeaders: stored.otlpHeaders,
+    sampleRatio: stored.sampleRatio,
+    filters: stored.filters,
+  });
   const next: ObservabilityConfig = {
     enabled: patch.enabled ?? current.enabled,
     tracesEnabled: patch.tracesEnabled ?? current.tracesEnabled,
@@ -126,7 +177,9 @@ export async function writeConfig(patch: Partial<ObservabilityConfig>): Promise<
     logsEnabled: patch.logsEnabled ?? current.logsEnabled,
     serviceName: (patch.serviceName ?? current.serviceName).trim() || "looktag",
     otlpEndpoint: (patch.otlpEndpoint ?? current.otlpEndpoint).trim(),
-    otlpHeaders: patch.otlpHeaders === undefined ? current.otlpHeaders : patch.otlpHeaders.trim(),
+    otlpHeaders: persistableOtlpHeaders(
+      patch.otlpHeaders === undefined ? stored.otlpHeaders : patch.otlpHeaders,
+    ),
     sampleRatio: clampSampleRatio(patch.sampleRatio ?? current.sampleRatio),
     filters: patch.filters ?? current.filters,
   };
@@ -156,7 +209,7 @@ export async function writeConfig(patch: Partial<ObservabilityConfig>): Promise<
       extras_json = excluded.extras_json,
       updated_at = excluded.updated_at
   `;
-  return next;
+  return readConfig();
 }
 
 function allows(config: ObservabilityConfig, signal: TelemetrySignal): boolean {
@@ -385,16 +438,14 @@ export async function probeOtlp(config: ObservabilityConfig): Promise<{ ok: bool
   }
 }
 
-export function publicConfig(config: ObservabilityConfig) {
+export function publicConfig(config: ObservabilityConfig, storedHeaders = config.otlpHeaders) {
+  const headers = publicOtlpHeaders(storedHeaders);
   return {
     ...config,
-    otlpHeaders: "",
-    hasHeaders: Boolean(config.otlpHeaders.trim()),
-    headersMasked: config.otlpHeaders.trim()
-      ? Object.keys(parseOtlpHeaders(config.otlpHeaders))
-          .map((key) => `${key}=••••`)
-          .join(", ")
-      : "",
+    otlpHeaders: headers,
+    hasHeaders: Boolean(headers.trim()),
+    headersMasked: headers,
+    authConfigured: otlpAuthConfigured(),
     destination: resolveOtlpUrls(config.otlpEndpoint),
     filters: config.filters,
   };

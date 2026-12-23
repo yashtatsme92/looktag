@@ -133,6 +133,18 @@ export const INTEGRATIONS = [
     fallback: "Signals page only",
   },
   {
+    env: "OTEL_EXPORTER_OTLP_HEADERS",
+    role: "OTLP collector headers, including Authorization. Kept in the server environment, never in Postgres.",
+    required: false,
+    fallback: "no collector auth headers",
+  },
+  {
+    env: "OTEL_EXPORTER_OTLP_AUTHORIZATION",
+    role: "Dedicated OTLP Authorization header value. Overrides Authorization from OTEL_EXPORTER_OTLP_HEADERS.",
+    required: false,
+    fallback: "Authorization from OTEL_EXPORTER_OTLP_HEADERS when set",
+  },
+  {
     env: "LOOKTAG_NATIVE_URL",
     role: "Hosted origin wrapped by the Capacitor shell.",
     required: false,
