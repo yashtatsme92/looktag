@@ -6,6 +6,7 @@ import { rankWeights } from "@/lib/settings/model";
 import { readSettings } from "@/lib/settings/store.server";
 import { adminMiddleware } from "@/lib/auth/middleware";
 import { rankLabels, type HouseStatus } from "./model";
+import { setHouseApplicationStatus } from "./house-application";
 import {
   type AdminHouse,
   type LabelRow,
@@ -26,7 +27,7 @@ export const setLabelScouted = createServerFn({ method: "POST" })
         update fashion_labels set scouted = ${data.scouted} where id = ${data.id}
       `;
       const rows = await sql<LabelRow>`
-        select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
+        select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src, decline_reason
         from fashion_labels where id = ${data.id} limit 1
       `;
       return rows[0] ? parseLabel(rows[0]) : null;
@@ -39,7 +40,7 @@ export const listAdminHouses = createServerFn({ method: "GET" })
   return withSpan("looktag.houses.admin_list", async (span) => {
     const sql = await getSql();
     const rows = await sql<LabelRow>`
-      select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
+      select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src, decline_reason
       from fashion_labels
       order by
         case status when 'pending' then 0 when 'approved' then 1 else 2 end,
@@ -72,25 +73,12 @@ export const listAdminHouses = createServerFn({ method: "GET" })
 
 export const setHouseStatus = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .validator((input: { id: string; status: HouseStatus }) => input)
+  .validator((input: { id: string; status: HouseStatus; reason?: string }) => input)
   .handler(async ({ data }) => {
     return withSpan("looktag.houses.status", async (span) => {
       span.setAttribute("looktag.house.id", data.id);
       span.setAttribute("looktag.house.status", data.status);
       const sql = await getSql();
-      if (data.status !== "approved") {
-        await sql`
-          update fashion_labels set status = ${data.status}, scouted = false where id = ${data.id}
-        `;
-      } else {
-        await sql`
-          update fashion_labels set status = ${data.status} where id = ${data.id}
-        `;
-      }
-      const rows = await sql<LabelRow>`
-        select id, name, handle, bio, city, moods_json, scouted, created_at, status, owner_user_id, website, cover_src
-        from fashion_labels where id = ${data.id} limit 1
-      `;
-      return rows[0] ? parseLabel(rows[0]) : null;
+      return setHouseApplicationStatus(sql, data);
     });
   });
