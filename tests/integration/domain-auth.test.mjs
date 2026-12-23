@@ -163,6 +163,12 @@ describe("canonical edge (#183)", { skip: BASE ? false : "DOMAIN_AUTH_URL not se
     const preloads = links.filter((tag) => /rel="preload"/i.test(tag) && /as="image"/i.test(tag));
     const images = html.match(/<img\b[^>]*>/gi) ?? [];
     const eager = images.filter((tag) => !/loading="lazy"/i.test(tag));
+    // Production PGLite starts empty, and seedContentEnabled defaults off, so
+    // the homepage can be the empty state with no look images.
+    if (images.length === 0) {
+      assert.match(html, /No looks yet/);
+      return;
+    }
     assert.ok(images.length > 10, `seeded feed, got ${images.length} images`);
     assert.ok(preloads.length <= 2, preloads.join("\n"));
     assert.ok(eager.length >= 1 && eager.length <= 2, eager.join("\n"));
