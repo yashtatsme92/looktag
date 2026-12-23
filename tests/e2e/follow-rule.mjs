@@ -215,7 +215,7 @@ export async function assertGuestSurface(page, label, kind) {
     : "missing";
 
   if (kind === "look" || kind === "feed") {
-    const ink = kind === "look" || label.endsWith(".1280");
+    const ink = (kind === "look" && !label.endsWith(".834")) || label.endsWith(".1280");
     check("follow-plain-text", plainText(follow, { ink }), detail);
     if (kind === "feed") {
       const fg = parseColor(follow?.color);
@@ -264,7 +264,7 @@ export async function assertGuestSurface(page, label, kind) {
         JSON.stringify(primary),
       );
     }
-    if (kind === "look" && label.endsWith(".390")) {
+    if (kind === "look" && (label.endsWith(".390") || label.endsWith(".834"))) {
       const shop = await page.evaluate(() => {
         const visible = (el) => {
           if (!el) return false;
@@ -291,14 +291,15 @@ export async function assertGuestSurface(page, label, kind) {
             filledText: shops.map((el) => el.textContent.replace(/\s+/g, " ").trim()).join("|"),
           };
         }
+        const dockBar = document.querySelector(".look-plate-dock");
         const meta = document.querySelector(".look-plate-meta");
-        const button = meta?.querySelector(".look-plate-shop");
-        const row = meta?.querySelector(".echo-kicker-row");
-        if (!meta || !button || !row) return null;
+        const button = dockBar?.querySelector(".look-plate-shop") || meta?.querySelector(".look-plate-shop");
+        const row = dockBar || meta?.querySelector(".echo-kicker-row");
+        if (!button || !row) return null;
         const style = getComputedStyle(button);
         const rect = button.getBoundingClientRect();
         const rowRect = row.getBoundingClientRect();
-        const filled = [...meta.querySelectorAll("button, a")].filter((el) => {
+        const filled = [...(dockBar || meta).querySelectorAll("button, a")].filter((el) => {
           const bg = getComputedStyle(el).backgroundColor;
           const parts = bg.match(/[\d.]+/g)?.map(Number) || [];
           const alpha = parts.length > 3 ? parts[3] : 1;
@@ -333,7 +334,7 @@ export async function assertGuestSurface(page, label, kind) {
         shop ? JSON.stringify(shop) : "missing",
       );
     }
-    if (kind === "look" && !label.endsWith(".390")) {
+    if (kind === "look" && label.endsWith(".1280")) {
       const shops = await page.evaluate(() => {
         const visible = (el) => {
           const style = getComputedStyle(el);
@@ -444,7 +445,7 @@ export async function assertSignedToggle(page, label, kind) {
   if (kind === "profile" || kind === "house") {
     check("following-ghost", ghostProfile(on), on ? `${on.text} h ${on.height} bg ${on.bg} border ${on.borderWidth} ${on.borderColor}` : "missing");
   } else {
-    const ink = kind === "look" || label.endsWith(".1280");
+    const ink = (kind === "look" && !label.endsWith(".834")) || label.endsWith(".1280");
     check("following-text", Boolean(on) && on.text === CHECK && plainText(on, { ink }), on ? on.text : "missing");
   }
   const offButton = page.getByRole("button", { name: CHECK, exact: true }).filter({ visible: true }).first();
@@ -500,8 +501,13 @@ async function main() {
                 });
               });
             }
-            if (kind === "look" && viewport.name !== "390") {
+            if (kind === "look" && viewport.name === "1280") {
               await page.locator(".wide-look .wide-prow").first().waitFor({ timeout: 15_000 });
+            }
+            if (kind === "look" && viewport.name === "834") {
+              await page.locator(".look-plate").waitFor({ timeout: 15_000 });
+              await page.waitForFunction(() => document.documentElement.getAttribute("data-chrome") === "tablet", null, { timeout: 10_000 });
+              await page.locator(".look-plate-meta .follow-text-light").waitFor({ timeout: 10_000 });
             }
             if (kind === "house") {
               await page.getByRole("heading", { name: "Atelier Noir", exact: true }).waitFor({ timeout: 15_000 });

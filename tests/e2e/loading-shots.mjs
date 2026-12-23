@@ -100,7 +100,7 @@ try {
 
         await page.goto(`${origin}/looks/seed-sofia-sun-bleached-linen`, { waitUntil: "domcontentloaded" });
         await page.locator("html.boot-react").waitFor({ timeout: 10_000 });
-        if (viewport.width < 768) {
+        if (viewport.width < 1024) {
           await page.locator(".look-plate-shop").click();
           await page.locator(".look-sheet .skeleton-offer-row").first().waitFor({ timeout: 6_000 });
         } else {

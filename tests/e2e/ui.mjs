@@ -381,26 +381,21 @@ async function flowLookShopSheet(page) {
   record("flow.look.shop-sheet-dismiss", closedByEsc && (await sheet.count()) === 0, `esc=${closedByEsc}`);
 }
 
-/** Tablet details use the wide shop panel rather than the phone Shop sheet. */
+/** Tablet look detail uses the photo plate and a Shop-only bar, not the desktop panel. */
 async function flowLookShopSheetTablet(page) {
   await goto(page, "/looks/seed-sunday-coat");
-  const panel = page.locator(".wide-panel");
-  await panel.waitFor({ timeout: 4_000 });
-  const m = await panel.evaluate((node) => {
-    const r = node.getBoundingClientRect();
-    return { left: r.left, right: r.right, width: r.width, vw: window.innerWidth };
-  });
+  await page.locator(".look-plate").waitFor({ timeout: 4_000 });
+  const shop = page.locator(".look-plate-dock .look-plate-shop, .look-plate-shop").first();
+  await shop.click();
+  const sheet = page.getByRole("dialog", { name: "Shop this look" });
+  await sheet.waitFor({ timeout: 4_000 });
+  const sheetText = await sheet.innerText();
+  record("flow.look.shop-sheet-tablet-no-price-copy", hasNoPriceCopy(sheetText), sheetText.replace(/\s+/g, " "));
   record(
-    "flow.look.shop-panel-tablet-width",
-    m.width > 0 && m.right <= m.vw,
-    JSON.stringify(m),
+    "flow.look.shop-sheet-tablet-plate",
+    (await page.locator(".wide-panel").count()) === 0 && (await page.locator(".look-plate-dock button").count()) === 1,
   );
-  const panelText = await panel.innerText();
-  record("flow.look.shop-panel-tablet-no-price-copy", hasNoPriceCopy(panelText), panelText.replace(/\s+/g, " "));
-  record(
-    "flow.look.shop-panel-tablet-not-modal",
-    (await page.getByRole("dialog", { name: "Shop this look" }).count()) === 0,
-  );
+  await page.keyboard.press("Escape");
 }
 
 async function screenLook(page) {
@@ -498,7 +493,7 @@ async function screenLook(page) {
 async function flowEscAccountSheet(page, label) {
   await goto(page, "/looks/seed-sunday-coat");
   await page.getByRole("heading", { name: "Sunday Coat", exact: true }).waitFor({ timeout: 10_000 });
-  const wide = page.viewportSize().width >= 768;
+  const wide = page.viewportSize().width >= 1024;
   const pin = page.locator(wide ? ".wide-plate-canvas .tag-pin" : ".look-plate .tag-pin").nth(1);
   await pin.click();
   await dismissPinShopSheet(page);
@@ -508,7 +503,8 @@ async function flowEscAccountSheet(page, label) {
     await page.getByRole("button", { name: "Save", exact: true }).click();
   } else {
     await card.waitFor({ timeout: 4_000 });
-    await page.getByRole("button", { name: "Save look" }).click();
+    const tablet = page.viewportSize().width >= 768;
+    await page.getByRole("button", { name: tablet ? "Save" : "Save look", exact: true }).click();
   }
   const sheet = page.locator("[data-vaul-drawer]");
   await sheet.waitFor({ timeout: 5_000 });
@@ -527,7 +523,7 @@ async function flowEscAccountSheet(page, label) {
 async function flowSelectedPinClear(page, label) {
   await goto(page, "/looks/seed-sunday-coat");
   await page.getByRole("heading", { name: "Sunday Coat", exact: true }).waitFor({ timeout: 10_000 });
-  const wide = page.viewportSize().width >= 768;
+  const wide = page.viewportSize().width >= 1024;
   const pinSelector = wide ? ".wide-plate-canvas .tag-pin" : ".look-plate .tag-pin";
   const total = await page.locator(pinSelector).count();
   if (wide) {
@@ -1207,7 +1203,7 @@ async function flowPinCardClear(page) {
 
   async function pinsClear(label) {
     await goto(page, path);
-    const wide = page.viewportSize().width >= 768;
+    const wide = page.viewportSize().width >= 1024;
     if (wide) {
       await page.locator(".wide-prow-hit").first().waitFor({ timeout: 10_000 });
       const selectedRows = [];

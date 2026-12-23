@@ -80,7 +80,7 @@ async function armDelay(page, ms) {
 }
 
 async function shopSurface(page, width) {
-  const phone = width < 768;
+  const phone = width < 1024;
   await page.goto(`${origin}/looks/seed-sofia-sun-bleached-linen`, { waitUntil: "domcontentloaded" });
   await ready(page);
   if (phone) {
@@ -104,7 +104,7 @@ async function shopSurface(page, width) {
 }
 
 async function shopDelayed(page, width) {
-  const phone = width < 768;
+  const phone = width < 1024;
   await page.addInitScript(() => {
     try {
       sessionStorage.setItem("looktag-load-delay", "1600");

@@ -39,6 +39,7 @@ describe("look page server 404", () => {
     assert.match(route, /LookPageView/);
     assert.match(source, /resolveLookPageLook\(lookId, ssrLook, lookFromStore\)/);
     assert.match(source, /Look not found/);
+    assert.match(source, /lookDetailUsesSplit\(chrome\)/);
     assert.doesNotMatch(source, /lookFromStore \?\?/);
   });
 });

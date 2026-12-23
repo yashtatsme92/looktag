@@ -9,6 +9,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { lookViewFrom } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
 import { funnelUserState } from "@/lib/looks/funnel";
+import { lookDetailUsesSplit } from "@/lib/looks/look-detail-layout";
 import { resolveLookPageLook } from "@/lib/looks/look-page";
 import { useLook } from "@/lib/looks/store";
 import { ownsLook } from "@/lib/looks/types";
@@ -48,7 +49,7 @@ export function LookPageView({ lookId, ssrLook }: { lookId: string; ssrLook: Loo
 
   return (
     <AppShell title={look.title} backTo="/" flush header="hidden">
-      {chrome !== "phone" ? (
+      {lookDetailUsesSplit(chrome) ? (
         <WideLook look={look} userState={state} canEdit={mine} />
       ) : (
         <LookPlate look={look} userState={state} canEdit={mine} />
