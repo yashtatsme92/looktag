@@ -81,7 +81,7 @@ describe("isCreatorHandlePath", () => {
     assert.equal(isCreatorHandlePath("/editorial"), true);
     assert.equal(isCreatorHandlePath("/@maya-chen/edit"), false);
     assert.equal(isCreatorHandlePath("/"), false);
-    for (const pathname of ["/", "/about", "/account-deletion", "/admin", "/create", "/creators", "/design", "/house", "/houses", "/impressum", "/login", "/looks", "/preview", "/privacy", "/rank", "/settings", "/terms", "/welcome", "/robots.txt", "/sitemap.xml", "/llms.txt"]) {
+    for (const pathname of ["/", "/about", "/account-deletion", "/admin", "/create", "/creators", "/design", "/echo", "/house", "/houses", "/impressum", "/login", "/looks", "/preview", "/privacy", "/rank", "/settings", "/terms", "/welcome", "/robots.txt", "/sitemap.xml", "/llms.txt"]) {
       assert.equal(isCreatorHandlePath(pathname), false, pathname);
     }
   });

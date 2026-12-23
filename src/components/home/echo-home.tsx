@@ -62,11 +62,11 @@ import { cn } from "@/lib/utils";
 
 type EchoMode = "feed" | "lane" | "creator" | "following";
 
-export function EchoHome({ looks }: { looks: Look[] }) {
+export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initialTab?: "feed" | "following" }) {
   const navigate = useNavigate();
   const hash = useRouterState({ select: (state) => state.location.hash });
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
-  const [mode, setMode] = useState<EchoMode>("feed");
+  const [mode, setMode] = useState<EchoMode>(initialTab === "following" ? "following" : "feed");
   const [followRetry, setFollowRetry] = useState(0);
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -91,6 +91,10 @@ export function EchoHome({ looks }: { looks: Look[] }) {
   const [seen, setSeen] = useState<string[]>([]);
   const [trail, setTrail] = useState<string[]>([]);
   useEffect(() => {
+    if (parseHomeEchoHash(hash)) return;
+    setMode((current) => (current === "lane" ? current : initialTab === "following" ? "following" : "feed"));
+  }, [hash, initialTab]);
+  useEffect(() => {
     const parsed = parseHomeEchoHash(hash);
     if (parsed) {
       setMode("lane");
@@ -98,9 +102,9 @@ export function EchoHome({ looks }: { looks: Look[] }) {
       setTrail(parsed.trail);
       return;
     }
-    setMode((current) => (current === "lane" ? "feed" : current));
+    setMode((current) => (current === "lane" ? (initialTab === "following" ? "following" : "feed") : current));
     setTrail([]);
-  }, [hash]);
+  }, [hash, initialTab]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -373,7 +377,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
     setSeen(next);
     setMode("following");
     setAnchorId(null);
-    if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", replace: true, resetScroll: false });
+    void navigate({ to: "/", search: { tab: "following" }, hash: "", replace: true, resetScroll: false });
   }
 
   function onScroll(event: UIEvent<HTMLDivElement>) {
@@ -482,7 +486,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
               setTrail([]);
               setMode("feed");
               setAnchorId(null);
-              if (parseHomeEchoHash(hash)) void navigate({ to: "/", hash: "", resetScroll: false });
+              void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
             }}
             onFollowing={openFollowing}
           />
@@ -683,6 +687,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
             <button type="button" className="house-ghost" onClick={() => {
               track("feed_view_switched", { to: "for_you" });
               setMode("feed");
+              void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
             }}>
               Back to For you
             </button>

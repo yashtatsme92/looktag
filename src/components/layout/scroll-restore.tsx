@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { applyLookOriginScroll, isLookRestorePending, readLookOrigin } from "@/lib/nav/back";
 
 const positions = new Map<string, number>();
 
@@ -53,6 +54,10 @@ export function ScrollRestore() {
             return;
           }
           restore(next);
+          if (isLookRestorePending() || readLookOrigin()) {
+            const origin = readLookOrigin();
+            if (origin) applyLookOriginScroll(origin);
+          }
           if (performance.now() - started < 1000) requestAnimationFrame(apply);
           else holding = false;
         };

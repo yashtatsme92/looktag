@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { ImgSlot } from "@/components/ds/img-slot";
@@ -45,6 +45,7 @@ type OwnedLooksData = {
 const EMPTY_OWNED_LOOKS: OwnedLooksData = { unpublished: [], published: [] };
 
 export function YouHome({ user, initialPane = "saved" }: { user: AppUser | null; initialPane?: YouPane }) {
+  const navigate = useNavigate();
   const [pane, setPane] = useState<YouPane>(initialPane);
   const [sheetOpen, setSheetOpen] = useState(false);
   const saved = useSavedItems(user?.id ?? null);
@@ -78,7 +79,15 @@ export function YouHome({ user, initialPane = "saved" }: { user: AppUser | null;
             aria-selected={pane === id}
             className="you-switch-item"
             data-on={pane === id ? "true" : "false"}
-            onClick={() => setPane(id)}
+            onClick={() => {
+              setPane(id);
+              void navigate({
+                to: "/login",
+                search: id === "saved" ? {} : { pane: id },
+                replace: true,
+                resetScroll: false,
+              });
+            }}
           >
             {label}
           </button>

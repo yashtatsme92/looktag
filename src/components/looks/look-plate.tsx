@@ -21,7 +21,7 @@ import { useEchoLane } from "@/lib/home/use-echo-lane";
 import { refineLane } from "@/lib/home/engagement";
 import { useDelayedLoad } from "@/lib/loading/delayed-load";
 import { settleLoad } from "@/lib/loading/test-delay";
-import { shouldUseHistoryBack, markEditOpenedFromLook } from "@/lib/nav/back";
+import { leaveLookDetail, markEditOpenedFromLook } from "@/lib/nav/back";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { hostFromUrl, recordOutboundShopClick, recordPinTap, acceptPinTap, type FunnelUserState } from "@/lib/looks/funnel";
@@ -547,19 +547,11 @@ export function LookPlate({
           className="look-plate-glass"
           aria-label="Back"
           onClick={() => {
-            if (echo.open) {
-              if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
-                router.history.back();
-                return;
-              }
-              void navigate({ to: "/", resetScroll: true });
-              return;
-            }
-            if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
-              router.history.back();
-              return;
-            }
-            void navigate({ to: "/" });
+            leaveLookDetail({
+              historyState: typeof window === "undefined" ? null : window.history.state,
+              router,
+              navigate,
+            });
           }}
         >
           <ChevronLeft className="size-6" />
