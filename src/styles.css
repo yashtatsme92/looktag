@@ -114,7 +114,7 @@
   --space-6: 2rem;
   --space-7: 3rem;
   /* Toasts sit below native header (phone) or the sticky masthead (web). */
-  --toast-offset: calc(env(safe-area-inset-top, 0px) + 3.5rem);
+  --toast-offset: calc(env(safe-area-inset-top, 0px) + 4.25rem);
 }
 
 /* Sized like the webfonts so the swap does not move the first screen.
@@ -3762,12 +3762,16 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
 }
 
 .echo-bar-photo {
-  background: none;
+  background: linear-gradient(to bottom, rgb(17 17 17 / 42%) 0%, rgb(17 17 17 / 14%) 65%, transparent 100%);
 }
 
 .echo-bar-photo .echo-wordmark,
 .echo-bar-photo .echo-icon {
   color: white;
+}
+
+.echo-bar-photo .echo-wordmark {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
 }
 
 .echo-bar-paper {
@@ -4061,9 +4065,9 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
   padding: 12rem 1.5rem 92px;
   background: linear-gradient(
     to top,
-    rgb(17 17 17 / 60%) 0%,
-    rgb(17 17 17 / 30%) 40%,
-    rgb(17 17 17 / 10%) 70%,
+    rgb(17 17 17 / 78%) 0%,
+    rgb(17 17 17 / 52%) 38%,
+    rgb(17 17 17 / 18%) 70%,
     transparent 100%
   );
   pointer-events: none;
@@ -4082,6 +4086,7 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
   letter-spacing: 0.12em;
   text-align: left;
   text-transform: uppercase;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
 }
 
 .echo-title {
@@ -4093,6 +4098,7 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
 }
 
 .echo-rule {
@@ -4260,7 +4266,7 @@ html[data-chrome="phone"] .look-plate-canvas {
 .look-plate-meta {
   position: relative;
   z-index: 20;
-  padding: 1.5rem 1.25rem 1.1rem;
+  padding: 1rem 1.25rem 1.1rem;
   background: #ffffff;
   pointer-events: none;
 }
@@ -4307,7 +4313,7 @@ html[data-chrome="phone"] .look-plate-canvas {
   display: block;
   width: 100%;
   height: 1px;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   background: #e0e0e0;
 }
 
@@ -4354,7 +4360,7 @@ html[data-chrome="phone"] .look-plate-canvas {
   width: 100%;
   height: 44px;
   min-height: 44px;
-  margin-top: 0.85rem;
+  margin-top: 0.5rem;
   border: 0;
   border-radius: 12px;
   font-size: 14px;

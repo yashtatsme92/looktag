@@ -29,6 +29,7 @@ import { retailerLabel } from "@/lib/looks/retailers";
 import { toggleLookSave, useSavedLookIds } from "@/lib/account/library";
 import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
@@ -506,6 +507,7 @@ function WidePieceRow({
           <span className="wide-prt">
             {stylePin ? stylePin.houseName : target ? retailerLabel(tag) : "No close match yet"}
           </span>
+          <FitNoteLine note={tag.fitNote} className="wide-prt" />
         </span>
       </button>
       <div className="wide-prow-acts">

@@ -30,3 +30,17 @@ export const isFooterLinkOn = createServerFn({ method: "GET" })
     );
     return { on: Boolean(link?.enabled), contactEmail: contactEmail(process.env) };
   });
+
+/** Server-side privacy page data: contact email, placeholder flag, Impressum footer state. */
+export const getPrivacyPage = createServerFn({ method: "GET" }).handler(async () => {
+  const { readSettings } = await import("@/lib/settings/store.server");
+  const settings = await readSettings();
+  const impressum = resolveFooterLinks({ adminIds: settings.footerLinks, env: process.env }).find(
+    (item) => item.id === "impressum",
+  );
+  return {
+    contactEmail: contactEmail(process.env),
+    privacyPlaceholdersHidden: settings.privacyPlaceholdersHidden,
+    impressumOn: Boolean(impressum?.enabled),
+  };
+});

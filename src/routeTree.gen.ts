@@ -57,6 +57,7 @@ import { Route as OgCreatorHandleRouteImport } from './routes/og/creator.$handle
 import { Route as ApiV1FeedbackOutboxRouteImport } from './routes/api/v1/feedback.outbox'
 import { Route as ApiV1HousesIdRouteImport } from './routes/api/v1/houses.$id'
 import { Route as ApiV1LooksIdRouteImport } from './routes/api/v1/looks.$id'
+import { Route as ApiV1LooksParseLinkRouteImport } from './routes/api/v1/looks.parse-link'
 import { Route as ApiV1MeFollowsRouteImport } from './routes/api/v1/me.follows'
 import { Route as ApiV1MeInsightsRouteImport } from './routes/api/v1/me.insights'
 import { Route as ApiV1MeMergeGuestRouteImport } from './routes/api/v1/me.merge-guest'
@@ -314,6 +315,11 @@ const ApiV1LooksIdRoute = ApiV1LooksIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiV1LooksRoute,
 } as any)
+const ApiV1LooksParseLinkRoute = ApiV1LooksParseLinkRouteImport.update({
+  id: '/parse-link',
+  path: '/parse-link',
+  getParentRoute: () => ApiV1LooksRoute,
+} as any)
 const ApiV1MeFollowsRoute = ApiV1MeFollowsRouteImport.update({
   id: '/follows',
   path: '/follows',
@@ -437,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
+  '/api/v1/looks/parse-link': typeof ApiV1LooksParseLinkRoute
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/insights': typeof ApiV1MeInsightsRoute
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -501,6 +508,7 @@ export interface FileRoutesByTo {
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
+  '/api/v1/looks/parse-link': typeof ApiV1LooksParseLinkRoute
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/insights': typeof ApiV1MeInsightsRoute
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -566,6 +574,7 @@ export interface FileRoutesById {
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
+  '/api/v1/looks/parse-link': typeof ApiV1LooksParseLinkRoute
   '/api/v1/me/follows': typeof ApiV1MeFollowsRouteWithChildren
   '/api/v1/me/insights': typeof ApiV1MeInsightsRoute
   '/api/v1/me/merge-guest': typeof ApiV1MeMergeGuestRoute
@@ -632,6 +641,7 @@ export interface FileRouteTypes {
     | '/api/v1/feedback/outbox'
     | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
+    | '/api/v1/looks/parse-link'
     | '/api/v1/me/follows'
     | '/api/v1/me/insights'
     | '/api/v1/me/merge-guest'
@@ -696,6 +706,7 @@ export interface FileRouteTypes {
     | '/api/v1/feedback/outbox'
     | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
+    | '/api/v1/looks/parse-link'
     | '/api/v1/me/follows'
     | '/api/v1/me/insights'
     | '/api/v1/me/merge-guest'
@@ -760,6 +771,7 @@ export interface FileRouteTypes {
     | '/api/v1/feedback/outbox'
     | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
+    | '/api/v1/looks/parse-link'
     | '/api/v1/me/follows'
     | '/api/v1/me/insights'
     | '/api/v1/me/merge-guest'
@@ -1166,6 +1178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1LooksIdRouteImport
       parentRoute: typeof ApiV1LooksRoute
     }
+    '/api/v1/looks/parse-link': {
+      id: '/api/v1/looks/parse-link'
+      path: '/parse-link'
+      fullPath: '/api/v1/looks/parse-link'
+      preLoaderRoute: typeof ApiV1LooksParseLinkRouteImport
+      parentRoute: typeof ApiV1LooksRoute
+    }
     '/api/v1/me/follows': {
       id: '/api/v1/me/follows'
       path: '/follows'
@@ -1307,10 +1326,12 @@ const ApiV1LooksIdRouteWithChildren = ApiV1LooksIdRoute._addFileChildren(
 
 interface ApiV1LooksRouteChildren {
   ApiV1LooksIdRoute: typeof ApiV1LooksIdRouteWithChildren
+  ApiV1LooksParseLinkRoute: typeof ApiV1LooksParseLinkRoute
 }
 
 const ApiV1LooksRouteChildren: ApiV1LooksRouteChildren = {
   ApiV1LooksIdRoute: ApiV1LooksIdRouteWithChildren,
+  ApiV1LooksParseLinkRoute: ApiV1LooksParseLinkRoute,
 }
 
 const ApiV1LooksRouteWithChildren = ApiV1LooksRoute._addFileChildren(
