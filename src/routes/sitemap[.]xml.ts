@@ -35,7 +35,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             urlEntry(absoluteUrl("/rank", origin), "daily"),
             ...legal.map((path) => urlEntry(absoluteUrl(path, origin), "monthly")),
             ...looks.map((look) => urlEntry(absoluteUrl(`/looks/${look.id}`, origin), "weekly")),
-            ...creators.map((handle) => urlEntry(absoluteUrl(`/@${encodeURIComponent(handle)}`, origin), "weekly")),
+            ...creators.map((handle) => urlEntry(absoluteUrl(`/${encodeURIComponent(handle)}`, origin), "weekly")),
             ...labels.map((label) => urlEntry(absoluteUrl(`/houses/${label.id}`, origin), "weekly")),
             ...collections.map((collection) =>
               urlEntry(absoluteUrl(collectionPath(collection.labelId, collection), origin), "weekly"),

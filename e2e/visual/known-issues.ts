@@ -242,8 +242,8 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     rule: "grid-gap",
     at: { creator: "all" },
     values: [12],
-    // TODO(V11): Creator grid gap 12. src/routes/@{$username}.tsx:77: gap-4 lg:gap-6.
-    todo: "[also PV08, profile pass] Creator grid gap 12. src/routes/@{$username}.tsx:77: gap-4 lg:gap-6.",
+    // TODO(V11): Creator grid gap 12. src/routes/$username.tsx:78: gap-3 md:grid-cols-3.
+    todo: "[also PV08, profile pass] Creator grid gap 12. src/routes/$username.tsx:78: gap-3 md:grid-cols-3.",
   },
   {
     id: "V12",
