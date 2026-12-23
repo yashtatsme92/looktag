@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminDisclosure } from "@/components/admin/admin-disclosure";
+import { AdminGate } from "@/components/admin/admin-gate";
 import { AppShell } from "@/components/layout/app-shell";
-import { ScreenTitle } from "@/components/layout/screen-title";
 import { LookCanvas } from "@/components/looks/look-canvas";
-import { AdminNav } from "@/components/observability/admin-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -39,8 +39,16 @@ export const Route = createFileRoute("/admin_/claims")({
       { name: "robots", content: "noindex, nofollow, noarchive" },
     ],
   }),
-  component: ClaimsPage,
+  component: ClaimsRoute,
 });
+
+function ClaimsRoute() {
+  return (
+    <AdminGate>
+      <ClaimsPage />
+    </AdminGate>
+  );
+}
 
 function ClaimsPage() {
   const initialClaims = Route.useLoaderData();
@@ -192,9 +200,9 @@ function ClaimsPage() {
 
   return (
     <AppShell title="Claims" backTo="/admin">
-      <ScreenTitle kicker="Admin">Creator claims</ScreenTitle>
-      <AdminNav current="claims" />
-      <p className="mb-6 text-sm text-muted-foreground">
+      <div className="ops-stage">
+      <h1 className="ops-title">Claims</h1>
+      <p className="ops-lead">
         Build a private preview for a creator. Claim links are shown only once.
       </p>
       {error ? <p role="alert" className="mb-4 text-sm text-destructive">{error}</p> : null}
@@ -204,7 +212,7 @@ function ClaimsPage() {
           <label htmlFor="claim-link" className="mb-2 block text-sm font-medium">Claim link</label>
           <Input id="claim-link" className="ph-no-capture" readOnly value={claimUrl} onFocus={(event) => event.currentTarget.select()} />
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button type="button" onClick={() => void run(async () => {
+            <Button type="button" variant="outline" onClick={() => void run(async () => {
               await navigator.clipboard.writeText(claimUrl);
               setMessage("Link copied. It will not be shown again after you leave.");
             }, "Could not copy the link. Select and copy it manually.")}>Copy link</Button>
@@ -320,7 +328,7 @@ function ClaimsPage() {
       </form>
 
       <section className="mt-10">
-        <h2 className="mb-4 text-xl font-medium">Claims</h2>
+        <h2 className="mb-4 text-xl font-medium">Claim list</h2>
         {claims.length === 0 ? <p className="text-sm text-muted-foreground">No claims yet.</p> : null}
         <ul className="space-y-3">
           {claims.map((claim) => (
@@ -353,9 +361,8 @@ function ClaimsPage() {
           ))}
         </ul>
       </section>
-      <section className="my-10">
-        <h2 className="mb-2 text-xl font-medium">Cleanup</h2>
-        <p className="mb-3 text-sm text-muted-foreground">Preview unclaimed expired looks eligible for deletion before applying cleanup.</p>
+      <AdminDisclosure title="Cleanup" testId="claims-cleanup">
+        <p className="ops-lead">Preview unclaimed expired looks eligible for deletion before applying cleanup.</p>
         <Button type="button" variant="outline" disabled={busy} onClick={() => void run(async () => {
           const result = await cleanupAdminClaims({ data: { apply: false } });
           setCleanup(result.looks);
@@ -364,7 +371,7 @@ function ClaimsPage() {
           <p className="text-sm">{cleanup.length} eligible {cleanup.length === 1 ? "look" : "looks"}.</p>
           {cleanup.length > 0 ? <>
             <ul className="my-2 break-all text-xs text-muted-foreground">{cleanup.map((item) => <li key={item.claimId}>{item.lookId}</li>)}</ul>
-            <Button type="button" variant="destructive" disabled={busy} onClick={() => void run(async () => {
+            <Button type="button" variant="outline" disabled={busy} onClick={() => void run(async () => {
               if (!window.confirm("Permanently delete eligible unclaimed looks and their photos?")) return;
               const result = await cleanupAdminClaims({ data: { apply: true } });
               setCleanup(null);
@@ -373,7 +380,8 @@ function ClaimsPage() {
             }, "Could not apply cleanup.")}>Delete eligible looks</Button>
           </> : null}
         </div> : null}
-      </section>
+      </AdminDisclosure>
+      </div>
     </AppShell>
   );
 }

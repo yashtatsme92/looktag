@@ -403,6 +403,9 @@ export async function restoreStudioDefaults(page, origin) {
   await fillAdminLogin(page, origin);
   await page.goto(`${origin}/admin/studio`, { waitUntil: "domcontentloaded", timeout: 20_000 });
   await page.locator('[data-hydrated="true"]').waitFor({ timeout: 10_000 });
+  await page.getByTestId("settings-advanced").evaluate((node) => {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  });
   await page.locator("#score-look").waitFor({ timeout: 10_000 });
   const google = page.getByRole("switch", { name: /Google sign-up/i });
   const apple = page.getByRole("switch", { name: /Apple sign-up/i });
@@ -424,14 +427,19 @@ export async function restoreStudioDefaults(page, origin) {
     await page.locator("#score-compared").blur();
     await page.getByText(/Studio updated/i).first().waitFor({ timeout: 4_000 }).catch(() => {});
   }
+  await page.goto(`${origin}/admin/shops`, { waitUntil: "domcontentloaded", timeout: 20_000 });
   const country = page.locator("#search-country");
   if (await country.count()) {
     const value = await country.inputValue();
     if (value.toUpperCase() !== "DE") {
       await country.selectOption("DE");
-      await page.getByText(/Studio updated/i).first().waitFor({ timeout: 4_000 }).catch(() => {});
     }
   }
+  await page.goto(`${origin}/admin/studio`, { waitUntil: "domcontentloaded", timeout: 20_000 });
+  await page.locator('[data-hydrated="true"]').waitFor({ timeout: 10_000 });
+  await page.getByTestId("settings-advanced").evaluate((node) => {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  });
   const tagDraw = page.getByRole("radio", { name: "Tag draw" });
   if (await tagDraw.count()) {
     const on =

@@ -344,7 +344,7 @@ async function main() {
 
     await withPage(browser, async (page) => {
       await page.goto(`${origin}/admin/studio`, { waitUntil: "domcontentloaded", timeout: 20_000 });
-      await page.getByRole("heading", { name: /Sign-up|Studio|Houses/i }).first().waitFor({ timeout: 10_000 }).catch(() => {});
+      await page.getByRole("heading", { name: /Sign up|Settings|Houses/i }).first().waitFor({ timeout: 10_000 }).catch(() => {});
       const text = await page.locator("body").innerText();
       const emailSwitch = page.getByRole("switch", { name: /Email/i });
       const housesSwitch = page.getByRole("switch", { name: /Houses/i });

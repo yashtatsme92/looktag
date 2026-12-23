@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { AppShell } from "@/components/layout/app-shell";
-import { AdminNav } from "@/components/observability/admin-nav";
 
 type AdminReport = {
   id: string;
@@ -33,7 +32,6 @@ function AdminReportsPage() {
   return (
     <AdminGate>
       <AppShell title="Reports" backTo="/admin">
-        <AdminNav current="reports" />
         <ModerationQueue />
       </AppShell>
     </AdminGate>

@@ -38,9 +38,9 @@ export function FooterLinksSection() {
   }
 
   return (
-    <section className="flag-section" aria-labelledby="footer-links-title" data-testid="footer-links">
-      <h2 className="flag-section-title" id="footer-links-title">Footer links</h2>
-      <p className="flag-section-intro">
+    <section className="ops-block" aria-labelledby="footer-links-title" data-testid="footer-links">
+      <h2 className="ops-section" id="footer-links-title">Footer links</h2>
+      <p className="ops-lead">
         The footer is always on. Switch each link on when its page or account is ready. All links start off.
       </p>
       <div className="flag-list">

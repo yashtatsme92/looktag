@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useRouterState } from "@tanstack/react-router";
-import { Download } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronLeft, Download } from "lucide-react";
 import { InstallSheet } from "@/components/layout/install-sheet";
 import { FeedbackHost } from "@/components/feedback/feedback-host";
 import { NativeHeader } from "@/components/layout/native-header";
@@ -56,9 +56,11 @@ function inferTitle(pathname: string) {
   if (pathname === "/login") return "You";
   if (pathname === "/admin") return "Admin";
   if (pathname === "/admin/shops") return "Shops";
-  if (pathname === "/admin/studio") return "Studio";
+  if (pathname === "/admin/studio") return "Settings";
   if (pathname === "/admin/observability") return "Signals";
   if (pathname === "/admin/houses") return "Houses";
+  if (pathname === "/admin/claims") return "Claims";
+  if (pathname === "/admin/reports") return "Reports";
   if (pathname === "/admin/look" || pathname === "/design") return "Look";
   if (pathname.endsWith("/edit")) return "Edit";
   if (pathname.startsWith("/looks/")) return "Look";
@@ -171,6 +173,12 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
               <p className="offline-banner" role="status" aria-live="polite">
                 {COPY.offline}
               </p>
+            ) : null}
+            {resolvedBack === "/admin" && chrome !== "phone" ? (
+              <Link to="/admin" className="wide-back" aria-label="Admin">
+                <ChevronLeft className="size-5" strokeWidth={1.8} />
+                <span>Admin</span>
+              </Link>
             ) : null}
             {children}
             <SiteFooter />
