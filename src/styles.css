@@ -515,6 +515,9 @@ html.overlay-lock {
   .echo-chip-back,
   .wide-btn,
   .look-plate-echo,
+  .look-plate-glass,
+  .look-plate-back,
+  .look-plate-dock .look-plate-shop,
   .echo-snap,
   .upload-progress > span,
   .save-status {
@@ -4184,6 +4187,15 @@ html[data-chrome="phone"] .look-plate-canvas {
   pointer-events: auto;
 }
 
+.look-plate-bar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.look-plate-stage {
+  display: contents;
+}
+
 .look-plate-glass {
   display: inline-flex;
   width: 2.75rem;
@@ -4194,6 +4206,13 @@ html[data-chrome="phone"] .look-plate-canvas {
   background: rgb(0 0 0 / 45%);
   color: white;
   backdrop-filter: blur(12px);
+}
+
+.look-plate-glass:focus-visible,
+.look-plate-back:focus-visible,
+.look-plate-dock .look-plate-shop:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .look-plate-meta {
@@ -5624,10 +5643,10 @@ html[data-houses="off"] .tab-bar ul {
 
   html:not(.native-app) .native-main-flush:has(.echo-stage),
   html:not(.native-app) .native-main-flush:has(.look-plate) {
-    height: calc(100dvh - 4.25rem);
+    height: calc(100dvh - var(--web-header-height, 3.75rem));
     overflow: hidden;
     padding: 0;
-    background: #111111;
+    background: #f4f4f4;
   }
 
   html:not(.native-app) .look-plate {
@@ -5636,6 +5655,143 @@ html[data-houses="off"] .tab-bar ul {
     height: auto;
     max-width: none;
     margin-inline: auto;
+  }
+
+  /* Tablet look detail (L-T1 v8): inset photo, on-photo ghosts, Shop-only bar. */
+  html[data-chrome="tablet"] .look-plate {
+    position: relative;
+    inset: auto;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #f4f4f4;
+    color: #111111;
+    padding: 16px 24px 24px;
+  }
+
+  html[data-chrome="tablet"] .look-plate > .consent-strip {
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 60px;
+    margin: 0 0 12px;
+  }
+
+  html[data-chrome="tablet"] .look-plate-stage {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: visible;
+    border-radius: 16px;
+    background: transparent;
+  }
+
+  html[data-chrome="tablet"] .look-plate .look-gallery,
+  html[data-chrome="tablet"] .look-plate-canvas,
+  html[data-chrome="tablet"] .look-plate .look-photo-cover {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  html[data-chrome="tablet"] .look-plate .look-gallery-stage,
+  html[data-chrome="tablet"] .look-plate .look-gallery-track,
+  html[data-chrome="tablet"] .look-plate .look-gallery-slide,
+  html[data-chrome="tablet"] .look-plate .look-gallery-slide .look-plate-canvas {
+    height: 100%;
+  }
+
+  html[data-chrome="tablet"] .look-plate .look-gallery-img,
+  html[data-chrome="tablet"] .look-plate-canvas img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  html[data-chrome="tablet"] .look-plate-bar {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    z-index: 30;
+  }
+
+  html[data-chrome="tablet"] .look-plate .tag-pin {
+    z-index: 45;
+  }
+
+  html[data-chrome="tablet"] .look-plate-back {
+    width: auto;
+    min-width: 44px;
+    padding: 0 12px 0 8px;
+    gap: 2px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  html[data-chrome="tablet"] .look-plate-bar .look-plate-echo {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    gap: 0;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 0;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  html[data-chrome="tablet"] .look-plate-meta {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    padding: 48px 16px 16px;
+    background: linear-gradient(to top, rgb(17 17 17 / 72%), rgb(17 17 17 / 18%) 70%, transparent);
+    color: #ffffff;
+  }
+
+  html[data-chrome="tablet"] .look-plate-kicker,
+  html[data-chrome="tablet"] .look-plate-title,
+  html[data-chrome="tablet"] .look-plate-pieces {
+    color: #ffffff;
+  }
+
+  html[data-chrome="tablet"] .look-plate-rule,
+  html[data-chrome="tablet"] .look-plate-actions .look-plate-shop {
+    display: none;
+  }
+
+  html[data-chrome="tablet"] .look-plate-dock {
+    display: flex;
+    flex: none;
+    padding-top: 16px;
+  }
+
+  html[data-chrome="tablet"] .look-plate-dock .look-plate-shop-full {
+    margin-top: 0;
+  }
+
+  html[data-chrome="tablet"] .look-plate .look-plate-vignette {
+    left: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    transform: none;
   }
 
   html:not(.native-app) .native-main:has(.look-studio[data-plate="bleed"]) {

@@ -10,6 +10,7 @@ import { AccountSheet } from "@/components/home/account-sheet";
 import { FollowButton } from "@/components/home/follow-button";
 import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
+import { ConsentLookStrip } from "@/components/consent/consent-ui";
 import { LookGallery } from "@/components/looks/look-gallery";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
@@ -39,7 +40,7 @@ import { firstShopTag, plateShowsBarShop, shopWholeOpensSheet } from "@/lib/look
 import { shareOrCopy } from "@/lib/looks/share";
 import { useLooksStore } from "@/lib/looks/store";
 import type { Look, ProductTag } from "@/lib/looks/types";
-import { chromeLayout } from "@/lib/pwa/use-wide-layout";
+import { chromeLayout, useChromeLayout } from "@/lib/pwa/use-wide-layout";
 import { useSettingsStore } from "@/lib/settings/store";
 import { recordPieceSaves, trackPieceTap } from "@/lib/looks/piece-tracking";
 
@@ -99,6 +100,8 @@ export function LookPlate({
   const feedFollow = useSettingsStore((s) => s.feedFollow);
   const shopWholeLookPhone = useSettingsStore((s) => s.shopWholeLookPhone);
   const flagPhone = useFlagPhone();
+  const chrome = useChromeLayout();
+  const tablet = chrome === "tablet";
   const [followOpen, setFollowOpen] = useState(false);
   /** Below 768px the sheet footer shows Shop whole look only when the flag is on. Wider layouts keep the sheet. */
   const showShopWhole = !flagPhone || shopWholeLookPhone;
@@ -413,6 +416,8 @@ export function LookPlate({
       onKeyDown={onPlateKeyDown}
       onPointerDown={onPlatePointerDown}
     >
+      {tablet ? <ConsentLookStrip /> : null}
+      <div className="look-plate-stage">
       <LookGallery
         look={look}
         frame="plate"
@@ -539,7 +544,7 @@ export function LookPlate({
       <header className="look-plate-bar">
         <button
           type="button"
-          className="look-plate-glass"
+          className={tablet ? "look-plate-glass look-plate-back" : "look-plate-glass"}
           aria-label="Back"
           onClick={() => {
             if (echo.open) {
@@ -558,31 +563,72 @@ export function LookPlate({
           }}
         >
           <ChevronLeft className="size-6" />
+          {tablet ? <span>Back</span> : null}
         </button>
-        <div className="flex gap-2">
-          <button type="button" className="look-plate-glass" aria-label="Share" onClick={() => void share()}>
-            <Share2 className="size-5" />
-          </button>
-          {canEdit ? (
-            <Link
-              to="/looks/$lookId/edit"
-              params={{ lookId: look.id }}
-              className="look-plate-glass"
-              aria-label="Edit look"
-              onClick={() => markEditOpenedFromLook(look.id)}
-            >
-              <Pencil className="size-5" />
-            </Link>
-          ) : null}
-          <button
-            type="button"
-            className="look-plate-glass"
-            aria-label={saved ? "Remove saved look" : "Save look"}
-            aria-pressed={saved}
-            onClick={save}
-          >
-            <HangtagIcon className="size-5" filled={saved} />
-          </button>
+        <div className="look-plate-bar-actions">
+          {tablet ? (
+            <>
+              <button
+                type="button"
+                className="look-plate-glass"
+                aria-label={saved ? "Saved" : "Save"}
+                aria-pressed={saved}
+                onClick={save}
+              >
+                <HangtagIcon className="size-5" filled={saved} />
+              </button>
+              <button
+                type="button"
+                className="look-plate-glass look-plate-echo"
+                ref={echo.echoRef}
+                aria-label="Echo"
+                aria-expanded={echo.open}
+                onClick={startEcho}
+              >
+                <Radio className="size-5" />
+              </button>
+              <button type="button" className="look-plate-glass" aria-label="Share" onClick={() => void share()}>
+                <Share2 className="size-5" />
+              </button>
+              {canEdit ? (
+                <Link
+                  to="/looks/$lookId/edit"
+                  params={{ lookId: look.id }}
+                  className="look-plate-glass"
+                  aria-label="Edit look"
+                  onClick={() => markEditOpenedFromLook(look.id)}
+                >
+                  <Pencil className="size-5" />
+                </Link>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <button type="button" className="look-plate-glass" aria-label="Share" onClick={() => void share()}>
+                <Share2 className="size-5" />
+              </button>
+              {canEdit ? (
+                <Link
+                  to="/looks/$lookId/edit"
+                  params={{ lookId: look.id }}
+                  className="look-plate-glass"
+                  aria-label="Edit look"
+                  onClick={() => markEditOpenedFromLook(look.id)}
+                >
+                  <Pencil className="size-5" />
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                className="look-plate-glass"
+                aria-label={saved ? "Remove saved look" : "Save look"}
+                aria-pressed={saved}
+                onClick={save}
+              >
+                <HangtagIcon className="size-5" filled={saved} />
+              </button>
+            </>
+          )}
         </div>
       </header>
       <div className="look-plate-meta">
@@ -602,7 +648,7 @@ export function LookPlate({
               <FollowButton
                 creatorId={look.userId}
                 name={look.creator || "this creator"}
-                variant="text-ink"
+                variant={tablet ? "text-light" : "text-ink"}
                 onSheetChange={setFollowOpen}
               />
             ) : null}
@@ -615,12 +661,14 @@ export function LookPlate({
             {pieceLine(look) ? (
               <p className="look-plate-pieces">{pieceLine(look)}</p>
             ) : null}
-            <button type="button" className="look-plate-echo" ref={echo.echoRef} aria-expanded={echo.open} onClick={startEcho}>
-              <Radio className="size-4" />
-              Echo
-            </button>
+            {tablet ? null : (
+              <button type="button" className="look-plate-echo" ref={echo.echoRef} aria-expanded={echo.open} onClick={startEcho}>
+                <Radio className="size-4" />
+                Echo
+              </button>
+            )}
           </div>
-          {plateShowsBarShop(flagPhone, Boolean(spotlight)) && !consentLookDock ? (
+          {!tablet && plateShowsBarShop(flagPhone, Boolean(spotlight)) && !consentLookDock ? (
             <button
               type="button"
               className="look-plate-shop look-plate-shop-ink look-plate-shop-full"
@@ -630,16 +678,30 @@ export function LookPlate({
             </button>
           ) : null}
         </div>
-        <p className="geo-summary">
-          {describeLook({
-            title: look.title,
-            caption: look.caption,
-            creator: look.creator,
-            pieces: look.tags,
-            categories: look.moods,
-          })}
-        </p>
+        {tablet ? null : (
+          <p className="geo-summary">
+            {describeLook({
+              title: look.title,
+              caption: look.caption,
+              creator: look.creator,
+              pieces: look.tags,
+              categories: look.moods,
+            })}
+          </p>
+        )}
       </div>
+      </div>
+      {tablet && plateShowsBarShop(flagPhone, Boolean(spotlight)) && !consentLookDock ? (
+        <div className="look-plate-dock">
+          <button
+            type="button"
+            className="look-plate-shop look-plate-shop-ink look-plate-shop-full"
+            onClick={() => (look.tags.length ? openShopSheet(Boolean(spotlight) && !flagPhone) : toast.message("No pieces on this look yet"))}
+          >
+            Shop
+          </button>
+        </div>
+      ) : null}
       {echo.open ? (
         <EchoLaneSection
           anchor={look}

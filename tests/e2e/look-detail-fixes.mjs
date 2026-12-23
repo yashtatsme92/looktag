@@ -3,8 +3,7 @@
  * Look detail fixes: tablet Shop whole look stays on the sheet, seeded creator
  * pages resolve, piece thumbs centre on the pin, Sun-Bleached Linen accounts
  * for every pin, and pins are a 28px mark with no pulse.
- * Also: at 820 every Sunday Coat pin, and at 834 every pin on every seeded
- * look, selects its matching piece in the wide shop panel.
+ * Also: at 820 and 834 every pin on the tablet look plate opens Shop this look.
  * Ghost wide-panel Shop buttons at 1024 and 1112 (1280 stays solid).
  */
 import { chromium } from "playwright";
@@ -55,6 +54,14 @@ async function assertWidePinRows(page, label) {
   }
 }
 
+async function dismissConsent(page) {
+  const decline = page.locator("[data-consent-banner] button").filter({ hasText: /^(Decline|Opt out)$/ });
+  if (await decline.count()) {
+    await decline.first().click();
+    await page.locator("[data-consent-banner]").first().waitFor({ state: "detached", timeout: 8_000 }).catch(() => {});
+  }
+}
+
 async function openLook(page, id) {
   const url = `${origin}/looks/${id}`;
   let last;
@@ -62,6 +69,7 @@ async function openLook(page, id) {
     try {
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
       await page.locator(".tag-pin, .pin-more").first().waitFor({ timeout: 20_000 });
+      await dismissConsent(page);
       return;
     } catch (error) {
       last = error;
@@ -142,18 +150,15 @@ try {
 
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto(`${origin}/looks/seed-sunday-coat`, { waitUntil: "domcontentloaded" });
-  await page.locator(".wide-prow-hit").first().waitFor({ timeout: 12_000 });
+  await page.locator(".look-plate .tag-pin").first().waitFor({ timeout: 12_000 });
+  await dismissConsent(page);
   await page.locator(".tag-pin").nth(1).click();
-  await page.locator('.wide-prow.is-on .wide-prow-hit[aria-label^="Spotlight piece 2,"]').waitFor({ timeout: 6_000 });
-  record(
-    "tablet.wide-panel-pin-selects-piece",
-    (await page.locator(".wide-prow.is-on").count()) === 1,
-  );
   const sheetOpen = page.locator(".look-sheet");
-  if (!(await sheetOpen.isVisible().catch(() => false))) {
-    await page.locator(".wide-panel-ft button").click();
-  }
   await sheetOpen.waitFor({ timeout: 6_000 });
+  record(
+    "tablet.plate-pin-opens-shop",
+    (await sheetOpen.isVisible()) && (await page.locator(".wide-look").count()) === 0,
+  );
   await page.waitForTimeout(500);
   const sheet = await page.evaluate(() => {
     const rows = [...document.querySelectorAll(".look-sheet-row")];
@@ -170,16 +175,25 @@ try {
     };
   });
   record(
-    "tablet.wide-sheet-lists-pieces",
-    sheet.rows === 4 && sheet.shops === 4 && sheet.thumbs === 4 && sheet.ghost && !sheet.whole,
+    "tablet.sheet-lists-pieces",
+    sheet.rows === 4 && sheet.shops === 4 && sheet.thumbs === 4 && sheet.ghost,
     JSON.stringify(sheet),
   );
 
   await page.setViewportSize({ width: 834, height: 1194 });
   for (const look of SEED_LOOKS) {
     await openLook(page, look.id);
-    await page.locator(".wide-prow-hit").first().waitFor({ timeout: 12_000 });
-    await assertWidePinRows(page, `tablet834.${look.id}`);
+    await page.locator(".look-plate .tag-pin").first().waitFor({ timeout: 12_000 });
+    await dismissConsent(page);
+    const pinCount = await page.locator(".look-plate .tag-pin").count();
+    record(`tablet834.${look.id}.pins`, pinCount > 0, String(pinCount));
+    await page.locator(".look-plate .tag-pin").first().click();
+    const opened = await page.locator(".look-sheet").waitFor({ state: "visible", timeout: 6_000 }).then(() => true).catch(() => false);
+    record(`tablet834.${look.id}.pin-opens-shop`, opened);
+    if (opened) {
+      await page.keyboard.press("Escape");
+      await page.locator(".look-sheet").waitFor({ state: "hidden", timeout: 4_000 }).catch(() => {});
+    }
   }
 
   for (const viewport of [

@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics/runtime";
 import { parseLookEchoSearch } from "@/lib/home/echo";
 import { funnelUserState } from "@/lib/looks/funnel";
 import { getLookById } from "@/lib/looks/api";
+import { lookDetailUsesSplit } from "@/lib/looks/look-detail-layout";
 import { resolveLookPageLook } from "@/lib/looks/look-page";
 import { useLook } from "@/lib/looks/store";
 import { ownsLook } from "@/lib/looks/types";
@@ -79,7 +80,7 @@ function LookPage() {
 
   return (
     <AppShell title={look.title} backTo="/" flush header="hidden">
-      {chrome !== "phone" ? (
+      {lookDetailUsesSplit(chrome) ? (
         <WideLook look={look} userState={state} canEdit={mine} />
       ) : (
         <LookPlate look={look} userState={state} canEdit={mine} />

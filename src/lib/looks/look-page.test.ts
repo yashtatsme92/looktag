@@ -37,6 +37,7 @@ describe("look page server 404", () => {
     const source = await readFile(new URL("../../routes/looks.$lookId.tsx", import.meta.url), "utf8");
     assert.match(source, /resolveLookPageLook\(lookId, ssrLook, lookFromStore\)/);
     assert.match(source, /Look not found/);
+    assert.match(source, /lookDetailUsesSplit\(chrome\)/);
     assert.doesNotMatch(source, /lookFromStore \?\?/);
   });
 });

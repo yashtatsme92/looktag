@@ -377,11 +377,14 @@ try {
     await view.screenshot({ path: join(shotDir, `look-${label}-slide1.png`) });
     const activePins = () => view.locator('.look-gallery-slide[data-active="true"] .tag-pin').count();
     assert.ok(await activePins() > 0, `pins on slide 1 at ${width}`);
-    if (width >= 768) {
+    if (width >= 1024) {
       await view.getByText("1 pin", { exact: true }).waitFor();
       const shop = view.locator(".wide-prow .wide-btn-primary").first();
       const background = await shop.evaluate((el) => getComputedStyle(el).backgroundColor);
       assert.notEqual(background, "rgba(0, 0, 0, 0)", `shop filled at ${width}`);
+    }
+    if (width >= 768 && width < 1024) {
+      await view.locator(".look-plate-dock .look-plate-shop").waitFor();
     }
     if (width < 768) {
       await swipeGallery(view, { kind: "slow", fraction: 0.7 });
@@ -409,18 +412,18 @@ try {
   assert.equal(await singlePage.locator(".look-gallery").count(), 0);
   for (const width of widths) {
     await singlePage.setViewportSize({ width, height: heightFor(width) });
-    if (width >= 768) {
+    if (width >= 1024) {
       await singlePage.waitForFunction(
-        (chrome) =>
-          document.documentElement.getAttribute("data-chrome") === chrome &&
+        () =>
+          document.documentElement.getAttribute("data-chrome") === "desktop" &&
           Boolean(document.querySelector(".wide-look .wide-plate")),
-        width >= 1024 ? "desktop" : "tablet",
       );
     } else {
       await singlePage.waitForFunction(
-        () =>
-          document.documentElement.getAttribute("data-chrome") === "phone" &&
+        (chrome) =>
+          document.documentElement.getAttribute("data-chrome") === chrome &&
           Boolean(document.querySelector(".look-plate")),
+        width >= 768 ? "tablet" : "phone",
       );
     }
     await singlePage.screenshot({ path: join(shotDir, `look-single-${width}.png`) });
