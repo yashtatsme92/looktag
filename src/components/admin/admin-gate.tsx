@@ -9,7 +9,15 @@ import { FEED_FEATURES, feedModulesNote } from "@/lib/home/engagement";
 import { useSettingsStore } from "@/lib/settings/store";
 
 type HubItem = {
-  to: "/admin/claims" | "/admin/feed" | "/admin/shops" | "/admin/usernames" | "/admin/houses" | "/admin/studio" | "/admin/observability";
+  to:
+    | "/admin/claims"
+    | "/admin/feed"
+    | "/admin/shops"
+    | "/admin/usernames"
+    | "/admin/reports"
+    | "/admin/houses"
+    | "/admin/studio"
+    | "/admin/observability";
   title: string;
   note: string;
 };
@@ -44,6 +52,7 @@ export function AdminHubBody({ linked }: { linked: boolean }) {
     { to: "/admin/feed", title: "Feed & discovery", note: feedModulesNote(feedOn) },
     { to: "/admin/shops", title: "Shops", note: "Catalog · Sources" },
     { to: "/admin/usernames", title: "Usernames", note: "Handles · Moderation" },
+    { to: "/admin/reports", title: "Reports", note: "UGC · Moderation" },
     ...(labelsEnabled ? [{ to: "/admin/houses" as const, title: "Houses", note: "Approve · Scouted" }] : []),
   ];
   const system: HubItem[] = [

@@ -7601,6 +7601,8 @@ html.native-app .house-manage[data-editor="open"] .house-save {
   font-size: 0.875rem;
 }
 
+.house-primary-inline { width: auto; padding-inline: 1.5rem; }
+
 .house-primary:disabled,
 .house-ghost:disabled {
   opacity: 0.45;
@@ -8675,6 +8677,8 @@ html:not([data-chrome="phone"]) .house-profile-info {
 .native-main-flush:has(.house-session) {
   display: flex;
   flex-direction: column;
+  background: #f4f4f4;
+  color: #111111;
 }
 
 .house-session {
@@ -9860,6 +9864,11 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer {
   color: #111111;
 }
 
+html[data-chrome="phone"] .native-main-flush:has(.house-session) > .site-footer {
+  background: #f4f4f4;
+  color: #111111;
+}
+
 html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site-footer-list {
   color: #5f5f5f;
 }
@@ -10391,6 +10400,83 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
   background: #111111 !important;
   color: #ffffff !important;
   border-color: #111111 !important;
+}
+
+.ugc-text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground, #6b6b6b);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.ugc-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: -0.5rem 0 1.25rem;
+}
+
+.ugc-reason-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ugc-reason {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.ugc-submit {
+  width: auto;
+  min-width: 8.5rem;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+}
+
+.ugc-queue {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ugc-queue-item {
+  padding: 1rem 0;
+  border-top: 1px solid rgb(17 17 17 / 10%);
+}
+
+.ugc-queue-kicker {
+  margin: 0;
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ugc-queue-target {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 14px;
+}
+
+.ugc-queue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
