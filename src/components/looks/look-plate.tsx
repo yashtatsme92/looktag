@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { describeLook } from "@/lib/geo/describe";
@@ -13,6 +14,7 @@ import { LookGallery } from "@/components/looks/look-gallery";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
@@ -362,7 +364,7 @@ export function LookPlate({
       return;
     }
     // "noopener" in the features string makes window.open return null even when it worked, so detach the opener by hand.
-    const win = window.open(target.url, "_blank");
+    const win = window.open(shopOutHref(look.id, tag.id, "look_page", target.url) ?? target.url, "_blank");
     if (win) win.opener = null;
     if (!win) {
       toast.message("Allow pop-ups to open the shop");
@@ -517,6 +519,7 @@ export function LookPlate({
                       </span>
                     </>
                   )}
+                  <FitNoteLine note={spotlight.fitNote} className="look-plate-piece-retailer" />
                 </div>
                 <button type="button" className="look-plate-piece-x" aria-label="Dismiss" onClick={dismiss}>
                   <X className="size-4" />

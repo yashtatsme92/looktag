@@ -13,6 +13,7 @@ import { resolveLookPageLook } from "@/lib/looks/look-page";
 import { useLook } from "@/lib/looks/store";
 import { ownsLook } from "@/lib/looks/types";
 import { recordPieceViews } from "@/lib/looks/piece-tracking";
+import { recordLookView } from "@/lib/looks/shop-out";
 import type { Look } from "@/lib/looks/types";
 
 export function LookPageView({ lookId, ssrLook }: { lookId: string; ssrLook: Look | null }) {
@@ -27,6 +28,7 @@ export function LookPageView({ lookId, ssrLook }: { lookId: string; ssrLook: Loo
       typeof document === "undefined" ? "deeplink" : lookViewFrom(document.referrer, window.location.origin);
     track("look_viewed", { look_id: look.id, from });
     recordPieceViews(look);
+    recordLookView(look.id);
   }, [look?.id]);
 
   if (!look) {

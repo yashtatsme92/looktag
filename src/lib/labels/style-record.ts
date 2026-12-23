@@ -52,6 +52,7 @@ export function parseStyle(row: StyleRow): FashionStyle {
 export async function ensureHouseStyleSchema(sql: Sql) {
   await sql.query(`alter table fashion_labels add column if not exists website text not null default ''`);
   await sql.query(`alter table fashion_labels add column if not exists cover_src text not null default ''`);
+  await sql.query(`alter table fashion_labels add column if not exists decline_reason text not null default ''`);
   await sql.query(`
     create table if not exists fashion_styles (
       id text primary key,

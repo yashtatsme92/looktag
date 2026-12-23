@@ -1,6 +1,9 @@
 export {
   cheapestFrom,
   cheapestOffer,
+  FIT_NOTE_MAX_LENGTH,
+  fitNoteIsValid,
+  normalizeFitNote,
   normalizeLookTags,
   removeOffer,
   replaceOffers,

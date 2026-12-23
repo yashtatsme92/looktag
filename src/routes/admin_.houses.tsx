@@ -5,8 +5,15 @@ import { AppShell } from "@/components/layout/app-shell";
 import { SaveStatus } from "@/components/ds/save-status";
 import { InlineLoadError } from "@/components/errors/load-error";
 import { SkeletonAdminRow } from "@/components/ds/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { listAdminHouses, setHouseStatus, setLabelScouted, type AdminHouse } from "@/lib/labels/api";
 import { houseQueueActions, queueStatusLabel, type HouseQueueAction } from "@/lib/labels/model";
+import { userMessage } from "@/lib/errors/user-message";
 import { useDelayedLoad } from "@/lib/loading/delayed-load";
 import { useOptimisticSave } from "@/lib/loading/optimistic";
 import { settleLoad } from "@/lib/loading/test-delay";
@@ -112,6 +119,9 @@ function HouseRow({ house, onPatch }: { house: AdminHouse; onPatch: (house: Admi
       <div className="ops-qhouse">
         <p className="ops-qname">{house.name}</p>
         <p className="ops-qcity">{house.city || "City not set"}</p>
+        {house.status === "rejected" && house.declineReason ? (
+          <p className="ops-qcity house-decline-reason">{house.declineReason}</p>
+        ) : null}
       </div>
       <div className="ops-qbadge">
         <span className="ops-badge" data-status={house.status}>
@@ -140,6 +150,31 @@ function StatusAction({
   onPatch: (house: AdminHouse) => void;
 }) {
   const save = useOptimisticSave();
+  const [declineOpen, setDeclineOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [declineBusy, setDeclineBusy] = useState(false);
+  const [declineError, setDeclineError] = useState("");
+  const reasonReady = reason.trim().length > 0;
+
+  async function confirmDecline() {
+    if (!reasonReady || !action.status) return;
+    setDeclineBusy(true);
+    setDeclineError("");
+    try {
+      const saved = await setHouseStatus({
+        data: { id: house.id, status: action.status, reason: reason.trim() },
+      });
+      if (!saved) throw new Error("Could not update house.");
+      onPatch({ ...house, ...saved });
+      setDeclineOpen(false);
+      setReason("");
+    } catch (error) {
+      setDeclineError(userMessage(error, "Could not decline the house."));
+    } finally {
+      setDeclineBusy(false);
+    }
+  }
+
   return (
     <span className="ops-qaction">
       <button
@@ -148,6 +183,12 @@ function StatusAction({
         aria-label={`${action.label} ${house.name}`}
         onClick={() => {
           if (!action.status) return;
+          if (action.id === "decline") {
+            setReason("");
+            setDeclineError("");
+            setDeclineOpen(true);
+            return;
+          }
           const previous = house;
           void save.run(
             async () => {
@@ -163,6 +204,59 @@ function StatusAction({
         {action.label}
       </button>
       <SaveStatus phase={save.phase} error={save.error} />
+      {action.id === "decline" ? (
+        <Dialog
+          open={declineOpen}
+          onOpenChange={(open) => {
+            if (declineBusy) return;
+            setDeclineOpen(open);
+            if (!open) {
+              setReason("");
+              setDeclineError("");
+            }
+          }}
+        >
+          <DialogContent className="max-w-[480px]">
+            <DialogTitle>Decline this application?</DialogTitle>
+            <DialogDescription>Give a reason the house can act on. They can edit and resubmit.</DialogDescription>
+            <label className="studio-label" htmlFor={`decline-reason-${house.id}`}>
+              Reason
+            </label>
+            <textarea
+              id={`decline-reason-${house.id}`}
+              className="studio-area"
+              rows={3}
+              required
+              maxLength={500}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+            {declineError ? (
+              <p role="alert" className="ops-lead">
+                {declineError}
+              </p>
+            ) : null}
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                className="house-primary"
+                disabled={declineBusy || !reasonReady}
+                onClick={() => void confirmDecline()}
+              >
+                {declineBusy ? "Saving…" : "Decline"}
+              </button>
+              <button
+                type="button"
+                className="house-ghost"
+                disabled={declineBusy}
+                onClick={() => setDeclineOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </span>
   );
 }
