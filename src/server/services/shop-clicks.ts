@@ -106,6 +106,8 @@ export type ShopOutDeps = {
   loadLook: (lookId: string) => Promise<PublishedLookRow | null>;
   recordClick: (row: ShopClickRow) => Promise<void>;
   recordMetric?: (name: string, value: number, attributes: Record<string, string>) => void;
+  /** Rate limit for the DB insert only. Returning false skips the insert; the redirect still happens. */
+  allowRecord?: () => boolean;
   logError?: (message: string, error: unknown) => void;
 };
 
@@ -148,7 +150,13 @@ export async function handleShopOut(
     } catch (error) {
       log("[out/piece] metric failed", error);
     }
+    let allowed = true;
     try {
+      allowed = deps.allowRecord ? deps.allowRecord() : true;
+    } catch {
+      allowed = false;
+    }
+    if (allowed) try {
       // Fire and forget: the redirect never waits on the database.
       void Promise.resolve()
         .then(() =>
@@ -251,6 +259,7 @@ export async function readCreatorInsights(sql: Sql, userId: string): Promise<Cre
   const clicks = await sql<{ look_id: string; piece_id: string; retailer_domain: string | null; clicks: string | number }>`
     select c.look_id, c.piece_id, c.retailer_domain, count(*) as clicks from shop_clicks c
     join looks l on l.id = c.look_id and l.user_id = ${userId} and l.published = true
+    where c.creator_user_id = ${userId}
     group by c.look_id, c.piece_id, c.retailer_domain
   `;
   const viewsByLook = new Map(views.map((row) => [row.look_id, Number(row.views)]));

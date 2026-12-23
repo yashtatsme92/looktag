@@ -138,6 +138,15 @@ describe("handleShopOut", () => {
     await flush();
   });
 
+  it("skips only the DB insert when rate limited and still redirects", async () => {
+    const d = deps([tag()], { allowRecord: () => false });
+    const res = await handleShopOut(req("/out/piece/look1/p1"), { lookId: "look1", pieceId: "p1" }, d.value);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "https://www.cos.com/coat");
+    await flush();
+    assert.equal(d.clicks.length, 0);
+  });
+
   it("skips recording for bots but still redirects", async () => {
     const d = deps([tag()]);
     const res = await handleShopOut(req("/out/piece/look1/p1", { "user-agent": "Googlebot/2.1" }), { lookId: "look1", pieceId: "p1" }, d.value);
