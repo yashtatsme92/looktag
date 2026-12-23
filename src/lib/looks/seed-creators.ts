@@ -43,7 +43,7 @@ export async function ensureSeededCreators(sql: Sql, looks: readonly SeededLookL
       select username_save_seed_profile(${userId}, ${name}, ${handle})
     `;
     // "editorial" is a reserved word, so a fresh seed lands on a default handle.
-    // Keep /@editorial working the same way the 0019 migration path does.
+    // Keep /editorial working the same way the 0019 migration path does.
     if (userId === EDITORIAL_USER_ID) {
       await sql`
         insert into username_redirects (old_handle, user_id, expires_at)

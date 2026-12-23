@@ -109,7 +109,7 @@ export function parseLook(row: LookRow): Look {
     title: row.title,
     caption: row.caption,
     creator: row.creator_name,
-    // House looks link to the House page, not /@<handle> (Houses have no creator profile).
+    // House looks link to the House page, not /<handle> (Houses have no creator profile).
     creatorHandle: row.creator_handle && !isLabelUserId(row.user_id) ? row.creator_handle : undefined,
     imageSrc: row.image_src,
     images: storedImages ? toPublicImages(storedImages) : undefined,
