@@ -3,7 +3,7 @@ import type { Sql } from "../../lib/db.ts";
 import { withSpan } from "../../lib/observability/instrument.ts";
 import { type Look } from "../../lib/looks/types.ts";
 import { lookStats } from "../../lib/looks/rank.ts";
-import { normalizeLookTags } from "../../lib/looks/offers.ts";
+import { fitNoteIsValid, normalizeLookTags } from "../../lib/looks/offers.ts";
 import { assertLookImageSrc } from "../../lib/looks/image-src.ts";
 import { parseStoredLookImages, toPublicImages } from "../../lib/looks/image-variants.ts";
 import { assertUsernameReady } from "./username-gate.ts";
@@ -19,6 +19,7 @@ export async function persistLook(sql: Sql, userId: string, incoming: Look): Pro
     await assertUsernameReady(sql, userId);
     const title = incoming.title.trim();
     if (!title) throw new PublicError("Give the look a name.");
+    assertLookFitNotes(incoming.tags);
     assertLookImageSrc(incoming.imageSrc);
     const existing = await sql<{ user_id: string; image_variants_json: string | null; crop_json: string | null }>`
       select user_id, image_variants_json, crop_json from looks where id = ${incoming.id} limit 1
@@ -149,6 +150,14 @@ export async function deleteOwnedLook(sql: Sql, userId: string, id: string): Pro
     await sql`delete from looks where id = ${id} and user_id = ${userId}`;
     return { id };
   });
+}
+
+function assertLookFitNotes(tags: Look["tags"] | undefined) {
+  for (const tag of tags ?? []) {
+    if (!fitNoteIsValid(tag.fitNote)) {
+      throw new PublicError("Keep the fit note to 120 characters.");
+    }
+  }
 }
 
 function readCrop(raw: string | null): Look["crop"] {

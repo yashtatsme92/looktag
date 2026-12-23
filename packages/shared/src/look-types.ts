@@ -21,4 +21,6 @@ export type ProductTag = {
   wornUrl?: string;
   wornRetailerId?: string;
   styleId?: string;
+  /** Optional fit / sizing note. Absent or null when the creator left it blank. */
+  fitNote?: string | null;
 };
