@@ -69,7 +69,8 @@ export function EchoPageView({ result }: { result: EchoResult }) {
 
   return (
     <div className="echo-page" data-echo-page={source.id}>
-      <header className="echo-page-bar">
+      <div className="echo-page-inner">
+      <div className="echo-page-bar">
         <button type="button" className="echo-page-back" aria-label="Back" onClick={goBack}>
           <ChevronLeft className="size-5" strokeWidth={1.75} />
           <span className="echo-page-back-label">Back</span>
@@ -84,8 +85,7 @@ export function EchoPageView({ result }: { result: EchoResult }) {
         </Link>
         <div className="echo-page-copy">
           <p className="echo-page-kicker">Echoing{source.creatorHandle ? ` · @${source.creatorHandle}` : ""}</p>
-          <h1 className="echo-page-title">
-            <span className="sr-only">More like </span>
+          <h1 className="echo-page-title" aria-label={`More like ${title}`}>
             {title}
           </h1>
           <p className="echo-page-why">{whyThese}</p>
@@ -93,7 +93,7 @@ export function EchoPageView({ result }: { result: EchoResult }) {
         <Link to="/looks/$lookId" params={{ lookId: source.id }} className="house-ghost echo-page-view">
           View look
         </Link>
-      </header>
+      </div>
 
       {isEmpty ? (
         <section className="echo-page-card" aria-live="polite">
@@ -158,6 +158,7 @@ export function EchoPageView({ result }: { result: EchoResult }) {
           ) : null}
         </>
       )}
+      </div>
 
       <AccountSheet
         open={sheetOpen}
@@ -179,8 +180,10 @@ export function EchoPageView({ result }: { result: EchoResult }) {
 export function EchoPageSkeleton() {
   return (
     <div className="echo-page" aria-busy="true">
-      <div className="echo-page-bar" />
-      <SkeletonGrid count={6} captions={false} />
+      <div className="echo-page-inner">
+        <div className="echo-page-bar" />
+        <SkeletonGrid count={6} captions={false} />
+      </div>
     </div>
   );
 }

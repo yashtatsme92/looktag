@@ -161,7 +161,6 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     rule: "spacing-scale",
     at: {
       home: ["desktop-1194", "desktop-1440"],
-      echo: ["phone-390", "desktop-1194", "desktop-1440"],
       look: ["desktop-1194", "desktop-1440"],
       creator: ["tablet-834"],
       "creator-missing": ["tablet-834"],
@@ -872,7 +871,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
   {
     id: "L01",
     rule: "colour",
-    at: { home: "all", echo: "all" },
+    at: { home: "all" },
     env: "local",
     values: ["#ececec"],
     // TODO(L01): Local build only: a fresh database has Houses switched on, which adds .wide-beat (#ececec) to Home. Live has Houses off. Goes away with the C01 palette cleanup.
@@ -881,7 +880,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
   {
     id: "L01",
     rule: "spacing-scale",
-    at: { home: "all", echo: "all" },
+    at: { home: "all" },
     env: "local",
     values: [14.4],
     // TODO(L01): Local build only: .style-frame-copy padding 14.4 (Houses on). Move to the --space scale.
