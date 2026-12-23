@@ -8,6 +8,7 @@ import { readPublicSettings } from "../../lib/looks/public-read.ts";
 import { lookResponseSchema } from "../../lib/looks/api-contract.ts";
 import { encodeLookCursor, type LookCursor } from "../../lib/looks/look-cursor.ts";
 import { parseLook, type LookRow } from "../../lib/looks/looks-shared.ts";
+import { filterPublicLooks, isPublicDemoLook, seedContentSqlClauses } from "../../lib/looks/seed-content.ts";
 import { creatorCounts } from "./follows.ts";
 
 const LOOK_PAGE_COLUMNS =
@@ -18,23 +19,32 @@ export async function readPublicLookList(sql: Sql, viewerUserId?: string | null)
   return withSpan("looktag.looks.list", async (span) => {
     const page = await loadHomeLooks(sql, viewerUserId);
     span.setAttribute("looktag.looks.count", page.looks.length);
+    span.setAttribute("looktag.seed-content.enabled", page.seedContentEnabled);
     return page.looks;
   });
 }
 
 async function queryLookPage(
   sql: Sql,
-  input: { labelsEnabled: boolean; limit: number; cursor: LookCursor | null; viewerUserId?: string | null },
+  input: {
+    labelsEnabled: boolean;
+    seedContentEnabled: boolean;
+    limit: number;
+    cursor: LookCursor | null;
+    viewerUserId?: string | null;
+  },
 ): Promise<LookRow[]> {
   const params: unknown[] = [];
   const clauses = ["l.published = true"];
   if (!input.labelsEnabled) clauses.push("l.user_id not in (select id from fashion_labels)");
+  if (!input.seedContentEnabled) clauses.push(...seedContentSqlClauses("l"));
   if (input.viewerUserId) {
     params.push(input.viewerUserId);
     clauses.push(
       `l.user_id not in (select blocked_user_id from user_blocks where blocker_user_id = $${params.length})`,
     );
   }
+
   if (input.cursor) {
     params.push(input.cursor.createdAt, input.cursor.id);
     const createdAtIdx = params.length - 1;
@@ -71,6 +81,7 @@ export async function readPublicLookPage(
       const need = input.limit - items.length;
       const batch = await queryLookPage(sql, {
         labelsEnabled: settings.labelsEnabled,
+        seedContentEnabled: settings.seedContentEnabled,
         limit: need + 1,
         cursor: after,
         viewerUserId: input.viewerUserId,
@@ -121,9 +132,16 @@ export async function readLookById(sql: Sql, id: string) {
         limit 1
       `;
       const look = rows[0] ? parseLook(rows[0]) : null;
-      if (look && isLabelUserId(look.userId)) {
+      if (look) {
         const settings = await readPublicSettings(sql);
-        if (!settings.labelsEnabled) return null;
+        if (isLabelUserId(look.userId) && !settings.labelsEnabled) {
+          span.setAttribute("looktag.look.found", false);
+          return null;
+        }
+        if (!settings.seedContentEnabled && isPublicDemoLook(look)) {
+          span.setAttribute("looktag.look.found", false);
+          return null;
+        }
       }
       span.setAttribute("looktag.look.found", Boolean(look));
       if (look?.collectionId) span.setAttribute("looktag.look.collection", look.collectionId);
@@ -187,6 +205,8 @@ export async function readRankedCreators(sql: Sql, viewerUserId?: string | null)
         and l.user_id <> ${EDITORIAL_USER_ID}
         and l.user_id not like 'seed-%'
         and l.user_id not in (select id from fashion_labels)
+        and l.id not like 'seed-%'
+        and l.id not like 'house-%'
       group by p.user_id, p.display_name, p.handle
       order by (count(*) * ${settings.scoreLook} + coalesce(sum(l.pin_count), 0) * ${settings.scorePin} + coalesce(sum(l.compared_count), 0) * ${settings.scoreCompared}) desc,
         count(*) desc,

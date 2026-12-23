@@ -49,6 +49,8 @@ jobs:
           export FEEDBACK_CAPTURE=1
           export FEEDBACK_TO=feedback@thelooktag.com
           export VITE_POSTHOG_KEY=phc_ci_consent_not_real
+          # Existing e2e fixtures still open seeded look and creator pages.
+          export LOOKTAG_SEED_CONTENT=1
           npm run dev > /tmp/looktag-e2e-dev.log 2>&1 &
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT

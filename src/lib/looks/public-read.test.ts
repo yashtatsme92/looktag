@@ -69,7 +69,7 @@ describe("public look reads", () => {
     assert.doesNotMatch(readSource, /seedCatalog|seedAndBackfillLooks|ensureFashionLabels|recordRepoSeedLedger/);
     assert.match(serviceSource, /loadHomeLooks/);
     assert.doesNotMatch(serviceSource, /seedCatalog|seedAndBackfillLooks|ensureFashionLabels|recordRepoSeedLedger/);
-    assert.match(homeSource, /listPublicLooks/);
+    assert.match(homeSource, /loadHomeFeed/);
     assert.doesNotMatch(homeSource, /fetch\([`'"]\/api\/v1/);
     assert.match(apiSource, /readPublicLookList/);
 
@@ -89,6 +89,7 @@ describe("public look reads", () => {
       )) as typeof import("./public-read.ts");
       const { loadHomeLooks } = (await vite.ssrLoadModule("/src/lib/home/load-home.ts")) as typeof import("../home/load-home.ts");
       await seedCatalog(sql);
+      await sql`update looktag_settings set extras_json = '{"seedContentEnabled":true}' where id = 'default'`;
       const counted = counting(sql);
       const looks = await loadPublicLooks(counted.sql);
       const home = await loadHomeLooks(counted.sql);
@@ -120,6 +121,7 @@ describe("public look reads", () => {
         "/src/lib/looks/public-read.ts",
       )) as typeof import("./public-read.ts");
       await seedCatalog(sql);
+      await sql`update looktag_settings set extras_json = '{"seedContentEnabled":true}' where id = 'default'`;
       const counted = counting(sql);
       const perCall: number[] = [];
       for (let n = 0; n < 5; n += 1) {
@@ -153,6 +155,7 @@ describe("public look reads", () => {
       )) as typeof import("./public-read.ts");
       const { loadHomeLooks } = (await vite.ssrLoadModule("/src/lib/home/load-home.ts")) as typeof import("../home/load-home.ts");
       await seedCatalog(sql);
+      await sql`update looktag_settings set extras_json = '{"seedContentEnabled":true}' where id = 'default'`;
       const homeStarted = performance.now();
       const home = await loadHomeLooks(sql);
       const homeMs = performance.now() - homeStarted;

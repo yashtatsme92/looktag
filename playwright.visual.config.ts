@@ -90,6 +90,7 @@ export default defineConfig({
           FEEDBACK_CAPTURE: "1",
           FEEDBACK_TO: "feedback@thelooktag.com",
           VITE_POSTHOG_KEY: "phc_ci_consent_not_real",
+          LOOKTAG_SEED_CONTENT: "1",
           // Match live: About, Privacy, Terms and Contact in the footer.
           FOOTER_LINKS_ENABLED: "about,privacy,terms,contact",
         },
