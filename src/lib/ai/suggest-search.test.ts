@@ -55,6 +55,7 @@ describe("fetchProductImage telemetry", () => {
     const img = await fetchProductImage("https://www.zalando.de/wool-coat-123.html", {
       region: "DE",
       trigger: "user",
+      lookup: async () => ["93.184.216.34"],
     });
     await flushSignals();
 
@@ -83,6 +84,7 @@ describe("fetchProductImage telemetry", () => {
       const img = await fetchProductImage("https://www.zara.com/de/en/blazer-p123.html", {
         region: "DE",
         trigger: "canary",
+        lookup: async () => ["93.184.216.34"],
       });
       await flushSignals();
 
@@ -110,6 +112,7 @@ describe("fetchProductImage telemetry", () => {
     const img = await fetchProductImage("https://www.myntra.com/kurtas/item-123/buy", {
       region: "IN",
       trigger: "canary",
+      lookup: async () => ["93.184.216.34"],
     });
     await flushSignals();
 
@@ -151,6 +154,7 @@ describe("suggest-search & suggest-engines telemetry", () => {
 
     const offers = await searchOffers("", "wool trench coat", makeConfig(), [zalandoShop], {
       trigger: "user",
+      lookup: async () => ["93.184.216.34"],
     });
     await flushSignals();
 
