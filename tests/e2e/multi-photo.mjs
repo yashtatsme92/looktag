@@ -282,13 +282,15 @@ try {
     await view.waitForTimeout(80);
   }
 
-  async function cdpSwipe(view, { fraction, kind }) {
+  async function cdpSwipe(view, { fraction, kind, direction = 1 }) {
     const box = await view.locator(".look-gallery-track").boundingBox();
     assert.ok(box, "gallery track box");
     const y = Math.round(box.y + box.height * 0.55);
-    const startX = Math.round(box.x + box.width * 0.82);
+    const startX = direction > 0
+      ? Math.round(box.x + box.width * 0.82)
+      : Math.round(box.x + box.width * 0.18);
     const distance = Math.round(box.width * fraction);
-    const endX = startX - distance;
+    const endX = direction > 0 ? startX - distance : startX + distance;
     const steps = kind === "flick" ? 4 : kind === "short" ? 10 : 16;
     const pause = kind === "flick" ? 8 : kind === "short" ? 18 : 28;
     const client = await view.context().newCDPSession(view);
@@ -633,6 +635,151 @@ try {
   await runPhoneSwipeSuite(`${base}/looks/${lookSix.id}`, 6, "look");
   await runPhoneSwipeSuite(previewFourUrl, 4, "preview");
   await runPhoneSwipeSuite(previewSixUrl, 6, "preview");
+
+  async function slideImageLoading(view) {
+    return view.evaluate(() =>
+      [...document.querySelectorAll(".look-gallery-slide img")].map((img) => ({
+        gallery: img.classList.contains("look-gallery-img"),
+        loading: img.getAttribute("loading"),
+      })),
+    );
+  }
+
+  async function slide1PinCount(view, photoCount) {
+    return view.locator(`.look-gallery-slide[aria-label="Photo 1 of ${photoCount}"] .tag-pin`).count();
+  }
+
+  async function watchSlideLoading(view) {
+    await view.evaluate(() => {
+      const images = [...document.querySelectorAll(".look-gallery-slide img")];
+      const state = {
+        initial: images.map((img) => ({
+          gallery: img.classList.contains("look-gallery-img"),
+          loading: img.getAttribute("loading"),
+        })),
+        mutations: [],
+      };
+      window.__galleryLoading = state;
+      const observer = new MutationObserver((records) => {
+        for (const record of records) {
+          if (record.type === "attributes" && record.attributeName === "loading") {
+            state.mutations.push({
+              from: record.oldValue,
+              to: record.target.getAttribute("loading"),
+            });
+          }
+        }
+      });
+      for (const img of images) {
+        observer.observe(img, { attributes: true, attributeFilter: ["loading"], attributeOldValue: true });
+      }
+    });
+  }
+
+  async function assertSlideLoadingStable(view, label) {
+    const current = await slideImageLoading(view);
+    const state = await view.evaluate(() => window.__galleryLoading);
+    assert.ok(current.length > 0, `${label}: gallery slide images`);
+    assert.ok(
+      current.filter((entry) => entry.gallery).every((entry) => entry.loading === "eager"),
+      `${label}: slide img loading ${JSON.stringify(current)}`,
+    );
+    assert.deepEqual(current, state?.initial ?? current, `${label}: slide img loading snapshot changed`);
+    assert.equal((state?.mutations || []).length, 0, `${label}: slide img loading mutated ${JSON.stringify(state?.mutations)}`);
+  }
+
+  async function assertPhoneCounterLayer(view, photoCount, index, label) {
+    const pill = await view.evaluate(() => {
+      const phone = document.querySelector(".look-gallery-phone");
+      const count = document.querySelector(".look-gallery-count");
+      if (!(phone instanceof HTMLElement) || !(count instanceof HTMLElement)) return null;
+      const style = getComputedStyle(phone);
+      return {
+        text: count.textContent?.trim() ?? "",
+        display: style.display,
+        transform: style.transform,
+        willChange: style.willChange,
+        visible: style.display !== "none" && count.getBoundingClientRect().width > 0,
+      };
+    });
+    assert.ok(pill, `${label}: phone counter`);
+    assert.equal(pill.text, `${index + 1} / ${photoCount}`, `${label}: counter text`);
+    assert.equal(pill.visible, true, `${label}: counter visible`);
+    assert.notEqual(pill.transform, "none", `${label}: counter layer transform`);
+    assert.match(pill.willChange, /transform/, `${label}: counter will-change`);
+  }
+
+  async function stepGallery(view, width, direction) {
+    if (width < 768) {
+      await view.evaluate(() => {
+        if (!window.__galleryScroll) return;
+        window.__galleryScroll.calls = [];
+        window.__galleryScroll.samples = [];
+        window.__galleryScroll.scrollEndAt = 0;
+      });
+      const before = await currentSlide(view);
+      await cdpSwipe(view, { kind: "slow", fraction: 0.7, direction });
+      await waitForScrollEnd(view);
+      const after = await currentSlide(view);
+      const probe = await view.evaluate(() => window.__galleryScroll);
+      const startAt = probe?.touchStartAt || 0;
+      const endAt = probe?.scrollEndAt || Number.POSITIVE_INFINITY;
+      const during = (probe?.calls || []).filter((call) => call.at >= startAt && call.at <= endAt + 1);
+      assert.equal(during.length, 0, `${width} swipe: scrollTo during swipe ${JSON.stringify(during)}`);
+      const delta = after.index - before.index;
+      assert.equal(delta, direction, `${width} swipe: ${before.label} -> ${after.label}`);
+      assert.ok(Math.abs(after.scrollLeft - after.index * after.width) <= 3, `${width} swipe: settled at ${after.scrollLeft}`);
+      if (direction > 0) {
+        const maxLeft = Math.max(before.scrollLeft, ...(probe?.samples || []).map((sample) => sample.left), after.scrollLeft);
+        assert.ok(maxLeft <= (before.index + 1) * before.width + 8, `${width} swipe: bounced or overshot to ${maxLeft}`);
+      } else {
+        const minLeft = Math.min(before.scrollLeft, ...(probe?.samples || []).map((sample) => sample.left), after.scrollLeft);
+        assert.ok(minLeft >= (before.index - 1) * before.width - 8, `${width} swipe: bounced or overshot to ${minLeft}`);
+      }
+      return after;
+    }
+    const name = direction > 0 ? "Next photo" : "Previous photo";
+    await view.getByRole("button", { name }).evaluate((button) => button.click());
+    return currentSlide(view);
+  }
+
+  async function runGalleryStepSuite(width) {
+    const ctx = await contextFor(width);
+    await ctx.addCookies(await session.cookies());
+    const view = await ctx.newPage();
+    view.setDefaultTimeout(20_000);
+    await view.goto(`${base}/looks/${look.id}`, { waitUntil: "domcontentloaded" });
+    await clientReady(view);
+    await galleryReady(view);
+    await slideShows(view, "Photo 1 of 4");
+    const pinsOnCover = await slide1PinCount(view, 4);
+    assert.ok(pinsOnCover > 0, `slide 1 pins mounted at ${width}`);
+    await watchSlideLoading(view);
+    if (width < 768) {
+      await instrumentTrack(view);
+      await assertPhoneCounterLayer(view, 4, 0, `${width} photo 1`);
+    }
+    await assertSlideLoadingStable(view, `${width} photo 1`);
+
+    for (const photo of [2, 3, 4]) {
+      await stepGallery(view, width, 1);
+      await slideShows(view, `Photo ${photo} of 4`);
+      assert.equal(await slide1PinCount(view, 4), pinsOnCover, `slide 1 pins stay mounted at ${width} on photo ${photo}`);
+      await assertSlideLoadingStable(view, `${width} forward photo ${photo}`);
+      if (width < 768) await assertPhoneCounterLayer(view, 4, photo - 1, `${width} photo ${photo}`);
+    }
+    for (const photo of [3, 2, 1]) {
+      await stepGallery(view, width, -1);
+      await slideShows(view, `Photo ${photo} of 4`);
+      assert.equal(await slide1PinCount(view, 4), pinsOnCover, `slide 1 pins stay mounted at ${width} returning to photo ${photo}`);
+      await assertSlideLoadingStable(view, `${width} back photo ${photo}`);
+      if (width < 768) await assertPhoneCounterLayer(view, 4, photo - 1, `${width} back photo ${photo}`);
+    }
+    assert.ok(await slide1PinCount(view, 4) > 0, `slide 1 pins remounted after return at ${width}`);
+    await ctx.close();
+  }
+
+  for (const width of widths) await runGalleryStepSuite(width);
 
   const desktop = await contextFor(1440);
   await desktop.addCookies(await session.cookies());

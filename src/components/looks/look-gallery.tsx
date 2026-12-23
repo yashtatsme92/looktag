@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { memo, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { LookCanvas } from "@/components/looks/look-canvas";
 import { galleryGesture } from "@/lib/looks/gallery";
 import { formatSrcSet, type LookImages } from "@/lib/looks/image-variants";
@@ -23,18 +23,16 @@ function slideAlt(title: string) {
   return title ? `${title} detail` : "Look detail";
 }
 
-function SlidePicture({
+const SlidePicture = memo(function SlidePicture({
   imageSrc,
   images,
   alt,
   sizes,
-  eager,
 }: {
   imageSrc: string;
   images?: LookImages;
   alt: string;
   sizes: string;
-  eager: boolean;
 }) {
   const avif = images ? formatSrcSet(images, "avif") : "";
   const webp = images ? formatSrcSet(images, "webp") : "";
@@ -48,13 +46,13 @@ function SlidePicture({
         srcSet={jpeg || undefined}
         sizes={jpeg ? sizes : undefined}
         alt={alt}
-        loading={eager ? "eager" : "lazy"}
+        loading="eager"
         draggable={false}
         className="look-gallery-img"
       />
     </picture>
   );
-}
+});
 
 export function LookGallery({
   look,
@@ -340,7 +338,7 @@ function Gallery({
             onSelect={onSelect}
             onHiddenPieces={onHiddenPieces}
             fit={fit}
-            showTags={index === 0}
+            showTags={true}
             className={frame === "plain" ? "look-gallery-canvas" : className}
           />
         </div>
@@ -358,7 +356,6 @@ function Gallery({
                 images={slide.images}
                 alt={slideAlt(look.title)}
                 sizes={sizes}
-                eager={position === index || position === index + 1}
               />
             </div>
           );
