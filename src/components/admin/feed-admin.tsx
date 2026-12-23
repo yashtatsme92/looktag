@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AdminDisclosure } from "@/components/admin/admin-disclosure";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { SaveStatus } from "@/components/ds/save-status";
@@ -314,17 +315,13 @@ export function FeedAdmin() {
                 <span className="feed-module-audit">
                   {changed ? `Last changed by ${changed.by} · ${berlinStamp(changed.at)}` : "Not changed yet · default"}
                 </span>
-                {feature.settings ? (
-                  <button type="button" className="house-ghost" onClick={() => openSettings(feature.key)}>
-                    Settings
-                  </button>
-                ) : null}
               </div>
             </article>
           );
         })
         )}
       </div>
+      <AdminDisclosure title="Advanced" testId="feed-advanced">
       <section className="ops-row">
         <div className="ops-switch-copy">
           <span className="ops-row-title">Interleave preview</span>
@@ -335,6 +332,24 @@ export function FeedAdmin() {
             </span>
           ))}
         </div>
+      </section>
+      <section className="ops-block">
+        <h2 className="ops-section">Cadence settings</h2>
+        <p className="ops-lead">Slot, frequency, and freshness for modules that use them.</p>
+        <div className="ops-actions">
+          {FEED_FEATURES.filter((feature) => feature.settings && feature.key !== "feedRuns").map((feature) => (
+            <button key={feature.key} type="button" className="house-ghost" onClick={() => openSettings(feature.key)}>
+              {feature.label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="ops-block">
+        <h2 className="ops-section">Mood run curation</h2>
+        <p className="ops-lead">Pick the run title and 5 or 6 looks.</p>
+        <button type="button" className="house-ghost" onClick={() => openSettings("feedRuns")}>
+          Edit mood run
+        </button>
       </section>
       {editing && draft ? (
         <section className="feed-settings" aria-label="Feed settings">
@@ -414,6 +429,7 @@ export function FeedAdmin() {
           {dirty ? <p className="feed-dock">Preview · unsaved changes</p> : null}
         </section>
       ) : null}
+      </AdminDisclosure>
       <Dialog open={pending !== null} onOpenChange={(open) => { if (!open) setPending(null); }}>
         <DialogContent className="max-w-[480px]">
           <DialogTitle>{copy?.title}</DialogTitle>

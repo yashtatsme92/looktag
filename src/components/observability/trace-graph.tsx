@@ -58,7 +58,7 @@ export function OperationMap({
                 <button
                   type="button"
                   onClick={() => onSelect(node.id)}
-                  className="flex size-full flex-col justify-center px-2 text-left"
+                  className="flex size-full min-h-11 flex-col justify-center px-2 text-left"
                   aria-pressed={active}
                 >
                   <span className="truncate text-caption font-medium text-foreground">{shortName(node.name)}</span>
@@ -120,7 +120,7 @@ export function TraceDag({
                 <button
                   type="button"
                   onClick={() => onSelect(node.id)}
-                  className="flex size-full flex-col justify-center px-2 text-left"
+                  className="flex size-full min-h-11 flex-col justify-center px-2 text-left"
                   aria-pressed={active}
                 >
                   <span className="truncate text-caption font-medium text-foreground">{shortName(node.name)}</span>
