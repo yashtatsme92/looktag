@@ -1,5 +1,9 @@
 /** Neutral retention line used when Privacy placeholders are hidden. */
-export const PRIVACY_RETENTION_HIDDEN = "for as long as needed to run the service, then deleted";
+export const PRIVACY_RETENTION_HIDDEN = "for as long as needed to run the service, then deleted.";
+
+/** Required visitor-cookie disclosure. Shown in both placeholder flag states. */
+export const PRIVACY_VISITOR_COOKIE_RETENTION =
+  "lt_piece_visitor: set only if you allow analytics. It holds a random, signed ID so we count each piece view once per person per day. It expires after 30 days and isn't renewed. We store a scrambled version of the ID for 30 days, then delete it. The view, save and click totals we show creators don't identify anyone and are kept for up to 25 months.";
 
 export const PRIVACY_PLACEHOLDER_TOKENS = [
   "[PUBLISH DATE]",
@@ -17,7 +21,6 @@ export type PrivacyCopyInput = {
 
 export type PrivacyLegalCopy = {
   showLastUpdated: boolean;
-  whoIsRunBy: boolean;
   legalName: string;
   showPostalAddress: boolean;
   postalAddress: string;
@@ -38,7 +41,6 @@ export function privacyLegalCopy({ hidden, impressumOn }: PrivacyCopyInput): Pri
   if (!hidden) {
     return {
       showLastUpdated: true,
-      whoIsRunBy: true,
       legalName: "[LEGAL NAME]",
       showPostalAddress: true,
       postalAddress: "[POSTAL ADDRESS]",
@@ -56,12 +58,11 @@ export function privacyLegalCopy({ hidden, impressumOn }: PrivacyCopyInput): Pri
   }
   return {
     showLastUpdated: false,
-    whoIsRunBy: true,
     legalName: "Looktag",
     showPostalAddress: false,
     postalAddress: "",
     processorWhere: "",
-    retentionSuffix: PRIVACY_RETENTION_HIDDEN,
+    retentionSuffix: "",
     backups: PRIVACY_RETENTION_HIDDEN,
     emails: PRIVACY_RETENTION_HIDDEN,
     childrenAge: false,
@@ -78,7 +79,7 @@ export function privacyLegalPlainText(input: PrivacyCopyInput): string {
   const copy = privacyLegalCopy(input);
   return [
     copy.showLastUpdated ? "Last updated: [PUBLISH DATE]" : "",
-    copy.whoIsRunBy ? `is run by ${copy.legalName}` : "",
+    `is run by ${copy.legalName}`,
     copy.showPostalAddress ? copy.postalAddress : "",
     copy.processorWhere,
     copy.processorWhere,
@@ -91,5 +92,6 @@ export function privacyLegalPlainText(input: PrivacyCopyInput): string {
     copy.contactLegalName,
     copy.showContactPostalAddress ? "[POSTAL ADDRESS]" : "",
     copy.showImpressumNote ? "The Impressum has our full legal details" : "",
+    PRIVACY_VISITOR_COOKIE_RETENTION,
   ].join("\n");
 }

@@ -84,7 +84,7 @@ export function UsernameField({
           ))}
         </div>
       ) : null}
-      <p className="text-sm text-muted-foreground">thelooktag.com/@{value.toLowerCase()}</p>
+      <p className="text-sm text-muted-foreground">thelooktag.com/{value.toLowerCase()}</p>
     </Field>
   );
 }
@@ -198,7 +198,7 @@ export function UsernameNotice() {
     <>
       {notice ? (
         <div className="mb-4 rounded-xl bg-card p-4 shadow-[var(--shadow-border)]" role="status">
-          <p>Your Looktag link changed to /@{notice.username}. Want a different one?</p>
+          <p>Your Looktag link changed to /{notice.username}. Want a different one?</p>
           <div className="mt-3 flex gap-2">
             <Button type="button" disabled={busy} onClick={() => void dismiss(true)}>Change</Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => void dismiss(false)}>Dismiss</Button>

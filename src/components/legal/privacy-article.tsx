@@ -1,5 +1,5 @@
 import { useConsent } from "@/components/consent/consent-ui";
-import { privacyLegalCopy } from "@/components/legal/privacy-copy";
+import { PRIVACY_VISITOR_COOKIE_RETENTION, privacyLegalCopy } from "@/components/legal/privacy-copy";
 
 function Ph({ children }: { children: string }) {
   return <span className="privacy-ph">{children}</span>;
@@ -53,17 +53,9 @@ export function PrivacyArticle({
 
       <h2 id="who">Who we are</h2>
       <p>
-        {copy.whoIsRunBy ? (
-          <>
-            Looktag (thelooktag.com) is run by <Mark>{copy.legalName}</Mark>
-            {copy.showPostalAddress ? <>, <Mark>{copy.postalAddress}</Mark></> : null}
-            . We decide how your data is used, so we are the controller under GDPR and the UK GDPR, and the Data Fiduciary under India's DPDP Act.
-          </>
-        ) : (
-          <>
-            Looktag (thelooktag.com) decides how your data is used, so we are the controller under GDPR and the UK GDPR, and the Data Fiduciary under India's DPDP Act.
-          </>
-        )}
+        Looktag (thelooktag.com) is run by <Mark>{copy.legalName}</Mark>
+        {copy.showPostalAddress ? <>, <Mark>{copy.postalAddress}</Mark></> : null}
+        . We decide how your data is used, so we are the controller under GDPR and the UK GDPR, and the Data Fiduciary under India's DPDP Act.
       </p>
       <p>
         Contact: <a href={`mailto:${email}`}>{email}</a>. We don't have a data protection officer because we're not required to.
@@ -94,7 +86,7 @@ export function PrivacyArticle({
       <p>Analytics, only with your choice</p>
       <ul>
         <li>If analytics is on, PostHog records the pages and looks you open; taps like Save, Follow, Shop and Share; steps in Create; device type, browser, screen size and page speed; and errors the app runs into. If you're signed in, events carry your Looktag account ID, never your name or email.</li>
-        <li>We also keep daily totals of views, saves and clicks for each pinned piece; visitor identifiers used to deduplicate views are deleted after 30 days when tracking activity occurs, while the aggregate totals are kept until the look is deleted.</li>
+        <li>{PRIVACY_VISITOR_COOKIE_RETENTION}</li>
         <li>We don't use session recording, ad trackers or advertising profiles.</li>
       </ul>
 
@@ -147,13 +139,14 @@ export function PrivacyArticle({
           <tr><td>lt_piece_visitor</td><td>Counts unique views of pinned pieces, only after you allow analytics</td><td>30 days</td></tr>
         </tbody>
       </table>
+      <p>{PRIVACY_VISITOR_COOKIE_RETENTION}</p>
 
       <h2 id="retention">How long we keep it</h2>
       <ul>
         <li>Account and looks: until you delete them or ask us to delete your account.</li>
-        <li>Sessions: until they expire or you sign out. <Mark>{copy.retentionSuffix}</Mark></li>
-        <li>Server traces: 14 days on the current Grafana Cloud plan. <Mark>{copy.retentionSuffix}</Mark></li>
-        <li>Analytics events: 1 year on the current PostHog Cloud EU plan. <Mark>{copy.retentionSuffix}</Mark></li>
+        <li>Sessions: until they expire or you sign out.{copy.retentionSuffix ? <> <Mark>{copy.retentionSuffix}</Mark></> : null}</li>
+        <li>Server traces: 14 days on the current Grafana Cloud plan.{copy.retentionSuffix ? <> <Mark>{copy.retentionSuffix}</Mark></> : null}</li>
+        <li>Analytics events: 1 year on the current PostHog Cloud EU plan.{copy.retentionSuffix ? <> <Mark>{copy.retentionSuffix}</Mark></> : null}</li>
         <li>Backups: <Mark>{copy.backups}</Mark></li>
         <li>Emails to us: <Mark>{copy.emails}</Mark></li>
       </ul>

@@ -415,8 +415,9 @@ describe("creator look claim", { timeout: 180_000 }, () => {
     assert.equal(response.status, 200);
     assert.match(html, /lt_piece_visitor/);
     assert.match(html, /Counts unique views of pinned pieces, only after you allow analytics/);
-    assert.match(html, /visitor identifiers used to deduplicate views are deleted after 30 days/);
-    assert.match(html, /aggregate totals are kept until the look is deleted/);
+    assert.match(html, /expires after 30 days and isn't renewed/);
+    assert.match(html, /scrambled version of the ID for 30 days/);
+    assert.match(html, /kept for up to 25 months/);
   });
 
   it("cleans placeholder looks only 30 days after their link expires", async () => {

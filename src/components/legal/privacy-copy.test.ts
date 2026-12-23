@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   PRIVACY_PLACEHOLDER_TOKENS,
   PRIVACY_RETENTION_HIDDEN,
+  PRIVACY_VISITOR_COOKIE_RETENTION,
   privacyLegalCopy,
   privacyLegalPlainText,
 } from "./privacy-copy.ts";
@@ -21,12 +22,14 @@ describe("privacy placeholders", () => {
     assert.equal(copy.legalName, "Looktag");
     assert.equal(copy.showPostalAddress, false);
     assert.equal(copy.processorWhere, "");
-    assert.equal(copy.retentionSuffix, PRIVACY_RETENTION_HIDDEN);
+    assert.equal(copy.retentionSuffix, "");
     assert.equal(copy.backups, PRIVACY_RETENTION_HIDDEN);
     assert.equal(copy.emails, PRIVACY_RETENTION_HIDDEN);
     assert.equal(copy.childrenAge, false);
     assert.equal(copy.minimumAge, "Looktag isn't meant for children.");
     assert.equal(copy.showImpressumNote, false);
+    assert.match(text, /25 months/);
+    assert.equal(text.includes(PRIVACY_VISITOR_COOKIE_RETENTION), true);
   });
 
   it("keeps the original placeholder copy when the flag is off", () => {
@@ -47,5 +50,6 @@ describe("privacy placeholders", () => {
     assert.equal(copy.showImpressumNote, true);
     assert.match(text, /Last updated/);
     assert.match(text, /The Impressum has our full legal details/);
+    assert.equal(text.includes(PRIVACY_VISITOR_COOKIE_RETENTION), true);
   });
 });
