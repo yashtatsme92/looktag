@@ -14,6 +14,7 @@ import { LookGallery } from "@/components/looks/look-gallery";
 import { EchoLaneSection } from "@/components/looks/echo-lane-section";
 import { escapeClosesLane, useLookEcho } from "@/components/looks/use-look-echo";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, forYouOrder, pieceLine, recordEchoActivation } from "@/lib/home/echo";
@@ -518,6 +519,7 @@ export function LookPlate({
                       </span>
                     </>
                   )}
+                  <FitNoteLine note={spotlight.fitNote} className="look-plate-piece-retailer" />
                 </div>
                 <button type="button" className="look-plate-piece-x" aria-label="Dismiss" onClick={dismiss}>
                   <X className="size-4" />
