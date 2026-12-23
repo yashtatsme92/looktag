@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { FollowButton } from "@/components/home/follow-button";
+import { ProfileSafetyActions } from "@/components/ugc/profile-safety-actions";
 import { ProfileStats } from "@/components/profile/profile-stats";
 import { useUsernamePicker } from "@/components/looks/username-picker";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -125,6 +126,7 @@ function CreatorSummary({ creator, avatar, mine, onShare }: {
         {mine ? <Link to="/settings/profile" className="house-ghost">Edit profile</Link> : <FollowButton creatorId={creator.userId} name={creator.displayName} variant="profile" onFollowCountChange={onFollowCountChange} />}
         <button type="button" className="house-ghost" onClick={onShare}>Share</button>
       </div>
+      {mine ? null : <ProfileSafetyActions userId={creator.userId} name={creator.displayName} />}
     </>
   );
 }
