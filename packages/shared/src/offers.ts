@@ -1,6 +1,26 @@
 import { parsePrice } from "./price.ts";
 import type { ProductOffer, ProductTag } from "./look-types.ts";
 
+/** Longest fit / sizing note a creator can save on one pin. */
+export const FIT_NOTE_MAX_LENGTH = 120;
+
+/**
+ * Trim a pin fit note. Blank, missing, or non-text values become null so
+ * older pins without the field stay compatible.
+ */
+export function normalizeFitNote(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** True when a note is missing, blank, or within the 120-character limit. */
+export function fitNoteIsValid(value: unknown): boolean {
+  if (value == null) return true;
+  if (typeof value !== "string") return false;
+  return value.trim().length <= FIT_NOTE_MAX_LENGTH;
+}
+
 export function tagOffers(tag: ProductTag): ProductOffer[] {
   if (tag.offers && tag.offers.length > 0) return tag.offers;
   return [];
@@ -73,7 +93,8 @@ export function syncTag(tag: ProductTag): ProductTag {
   const wornUrl = (tag.wornUrl || "").trim() || (offers.length === 0 ? tag.url : "");
   const wornRetailerId = tag.wornRetailerId || (wornUrl ? tag.retailerId : "");
   const cheap = cheapestFrom(offers);
-  return {
+  const fitNote = normalizeFitNote(tag.fitNote);
+  const next: ProductTag = {
     ...tag,
     offers,
     wornUrl,
@@ -83,6 +104,9 @@ export function syncTag(tag: ProductTag): ProductTag {
     currency: cheap?.currency ?? "EUR",
     retailerId: cheap?.retailerId || wornRetailerId || "",
   };
+  if (fitNote) next.fitNote = fitNote;
+  else delete next.fitNote;
+  return next;
 }
 
 export function normalizeLookTags<T extends { tags: ProductTag[] }>(look: T): T {

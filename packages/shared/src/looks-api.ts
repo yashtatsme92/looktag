@@ -41,6 +41,21 @@ const productTagSchema = z.object({
   wornUrl: z.string().optional(),
   wornRetailerId: z.string().optional(),
   styleId: z.string().optional(),
+  /**
+   * Optional fit / sizing note. Trimmed; blank becomes omitted.
+   * Longer than 120 characters after trim is rejected.
+   */
+  fitNote: z
+    .union([z.string(), z.null()])
+    .optional()
+    .transform((value) => {
+      if (value == null) return undefined;
+      const trimmed = value.trim();
+      return trimmed ? trimmed : undefined;
+    })
+    .refine((value) => value === undefined || value.length <= 120, {
+      message: "Fit note must be 120 characters or fewer.",
+    }),
 });
 
 export const lookImagesSchema = z.object({

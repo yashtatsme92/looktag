@@ -32,6 +32,8 @@ export type ProductTag = {
   wornRetailerId?: string;
   /** Optional House Style this pin points at. Absent means a plain pin. */
   styleId?: string;
+  /** Optional fit / sizing note. Absent or null when the creator left it blank. */
+  fitNote?: string | null;
 };
 
 export type Look = {
