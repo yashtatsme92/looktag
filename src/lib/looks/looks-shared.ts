@@ -309,14 +309,24 @@ export async function loadAccount(sql: Sql, userId: string): Promise<AccountDeta
   };
 }
 
-export async function creatorPayload(sql: Sql, userId: string, weights: RankWeights) {
+export async function creatorPayload(sql: Sql, userId: string, weights: RankWeights, viewerUserId?: string | null) {
   if (!userId) return null;
   const profiles = await sql<{ user_id: string; display_name: string; handle: string; city: string; bio: string }>`
     select user_id, display_name, handle, city, bio from profiles where user_id = ${userId} limit 1
   `;
   const profile = profiles[0];
   if (!profile) return null;
-  const lookRows = await sql<LookRow>`
+  const viewer = viewerUserId?.trim() || null;
+  const blocked = viewer
+    ? await sql<{ blocked_user_id: string }>`
+        select blocked_user_id from user_blocks
+        where blocker_user_id = ${viewer} and blocked_user_id = ${userId}
+        limit 1
+      `
+    : [];
+  const lookRows = blocked[0]
+    ? []
+    : await sql<LookRow>`
     select id, user_id, title, caption, creator_name, image_src, image_variants_json, moods_json, tags_json,
            created_at, updated_at, collection_id, crop_json, credit_text, gallery_json
     from looks

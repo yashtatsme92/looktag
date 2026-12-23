@@ -15,6 +15,9 @@ import { feedShareMeta, shareHead } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/")({
   ssr: true,
+  validateSearch: (search: Record<string, unknown>): { tab?: "following" } => ({
+    tab: search.tab === "following" ? "following" : undefined,
+  }),
   loader: async () => {
     try {
       return { looks: await memoPromise("looks", () => listPublicLooks()) };
@@ -29,6 +32,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const loaded = Route.useLoaderData();
+  const { tab } = Route.useSearch();
   const navigate = useNavigate();
   const hash = useRouterState({ select: (state) => state.location.hash });
   useEffect(() => {
@@ -44,6 +48,7 @@ function Home() {
   const hydrated = useLooksStore((s) => s.hydrated);
   const chrome = useChromeLayout();
   const looks = hydrated ? storeLooks : loaded.looks.length > 0 ? loaded.looks : storeLooks;
+  const initialTab = tab === "following" ? "following" : "feed";
 
   useLayoutEffect(() => {
     document.documentElement.dataset.feedReady = "true";
@@ -59,7 +64,7 @@ function Home() {
   return (
     <AppShell title="Looks" largeTitle flush header={looks.length > 0 ? "hidden" : "bar"}>
       {looks.length > 0 ? (
-        chrome === "phone" ? <EchoHome looks={looks} /> : <WideHome looks={looks} />
+        chrome === "phone" ? <EchoHome looks={looks} initialTab={initialTab} /> : <WideHome looks={looks} initialTab={initialTab} />
       ) : (
         <div className="look-feed-empty flex h-full flex-col items-start justify-end gap-4 px-5 pb-8">
           <p className="look-feed-empty-title font-display text-4xl">No looks yet</p>

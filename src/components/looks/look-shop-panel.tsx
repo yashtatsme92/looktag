@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { ProductList } from "@/components/looks/product-list";
@@ -40,7 +41,7 @@ function shopLook(tags: ProductTag[], context?: { lookId?: string; userState?: F
   let opened = 0;
   for (const row of unique) {
     // "noopener" in the features string makes window.open return null even when it worked, so detach the opener by hand.
-    const win = window.open(row.url, "_blank");
+    const win = window.open(shopOutHref(context?.lookId, row.tagId, "drawer", row.url) ?? row.url, "_blank");
     if (win) win.opener = null;
     if (win) {
       opened += 1;

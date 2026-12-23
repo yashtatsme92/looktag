@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { describeLook } from "@/lib/geo/describe";
@@ -12,7 +13,7 @@ import { LookGallery } from "@/components/looks/look-gallery";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { echoKicker, pieceLine } from "@/lib/home/echo";
-import { markEditOpenedFromLook, shouldUseHistoryBack } from "@/lib/nav/back";
+import { leaveLookDetail, markEditOpenedFromLook } from "@/lib/nav/back";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { FollowButton } from "@/components/home/follow-button";
 import { hostFromUrl, recordOutboundShopClick, recordPinTap, acceptPinTap, type FunnelUserState } from "@/lib/looks/funnel";
@@ -23,7 +24,9 @@ import { retailerLabel } from "@/lib/looks/retailers";
 import { toggleLookSave, useSavedLookIds } from "@/lib/account/library";
 import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
+import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
 import { copyShareUrl, lookShareUrl, shareUsesSheet } from "@/lib/looks/share";
@@ -141,7 +144,7 @@ export function WideLook({
     const target = visualShopTarget(tag);
     if (!target?.url) return false;
     // "noopener" in the features string makes window.open return null even when it worked, so detach the opener by hand.
-    const win = window.open(target.url, "_blank");
+    const win = window.open(shopOutHref(look.id, tag.id, "look_page", target.url) ?? target.url, "_blank");
     if (win) win.opener = null;
     if (!win) return false;
     recordOutboundShopClick({
@@ -215,11 +218,11 @@ export function WideLook({
             className="wide-btn wide-btn-ghost"
             aria-label="Back"
             onClick={() => {
-              if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
-                router.history.back();
-                return;
-              }
-              void navigate({ to: "/" });
+              leaveLookDetail({
+                historyState: typeof window === "undefined" ? null : window.history.state,
+                router,
+                navigate,
+              });
             }}
           >
             <ChevronLeft className="size-4" />
@@ -363,6 +366,7 @@ export function WideLook({
                   categories: look.moods,
                 })}
               </p>
+              <LookReportAction look={look} />
             </div>
             <div className="wide-panel-ft">
               <button type="button" className="wide-btn wide-btn-ghost wide-btn-block" onClick={() => (look.tags.length ? openShopSheet() : toast.message("No pieces on this look yet"))}>
@@ -440,6 +444,7 @@ function WidePieceRow({
           <span className="wide-prt">
             {stylePin ? stylePin.houseName : target ? retailerLabel(tag) : "No close match yet"}
           </span>
+          <FitNoteLine note={tag.fitNote} className="wide-prt" />
         </span>
       </button>
       <div className="wide-prow-acts">

@@ -71,19 +71,29 @@ describe("creatorShareMeta", () => {
     const meta = creatorShareMeta(creator, "https://looktag.example", "/looks/maya.jpg");
     assert.equal(meta.title, "Maya Chen (@maya-chen) on Looktag");
     assert.equal(meta.canonical, "https://looktag.example/maya-chen");
-    assert.equal(meta.image, "https://looktag.example/looks/maya.jpg");
+    assert.equal(meta.image, "https://looktag.example/og/creator/maya-chen.png");
+    assert.equal(meta.imageWidth, 1200);
+    assert.equal(meta.imageHeight, 630);
+    assert.equal(meta.imageAlt, "Maya Chen (@maya-chen) on Looktag");
     const head = shareHead(meta);
     assert.ok(head.meta.some((row) => "property" in row && row.property === "og:type" && row.content === "profile"));
+    assert.equal(head.meta.find((row) => "property" in row && row.property === "og:image")?.content, meta.image);
+    assert.equal(head.meta.find((row) => "property" in row && row.property === "og:image:width")?.content, "1200");
+    assert.equal(head.meta.find((row) => "property" in row && row.property === "og:image:height")?.content, "630");
+    assert.equal(
+      head.meta.find((row) => "property" in row && row.property === "og:image:alt")?.content,
+      "Maya Chen (@maya-chen) on Looktag",
+    );
     assert.ok(!head.scripts[0].children.includes("</script>"));
     assert.equal(JSON.parse(head.scripts[0].children).description, creator.bio);
     assert.equal(creatorShareMeta({ ...creator, bio: "" }, "https://looktag.example").description, "1 look on Looktag");
     assert.equal(
       creatorShareMeta(creator, "https://looktag.example", "data:image/jpeg;base64,AAAA").image,
-      "https://looktag.example/og.jpg",
+      "https://looktag.example/og/creator/maya-chen.png",
     );
     assert.equal(
       creatorShareMeta(creator, "https://looktag.example", "data:image/jpeg;base64,AAAA", "/avatar.jpg").image,
-      "https://looktag.example/avatar.jpg",
+      "https://looktag.example/og/creator/maya-chen.png",
     );
   });
 });

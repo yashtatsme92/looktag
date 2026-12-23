@@ -1,3 +1,4 @@
+import { shopOutHref } from "@/lib/looks/shop-out";
 import { CreatorLink } from "@/components/looks/creator-link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { describeLook } from "@/lib/geo/describe";
@@ -11,10 +12,12 @@ import { HangtagIcon } from "@/components/home/hangtag-icon";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { LookGallery } from "@/components/looks/look-gallery";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
+import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, pieceLine } from "@/lib/home/echo";
-import { shouldUseHistoryBack, markEditOpenedFromLook } from "@/lib/nav/back";
+import { leaveLookDetail, markEditOpenedFromLook } from "@/lib/nav/back";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState, useSettledSessionAction } from "@/lib/auth/use-current-user";
 import { hostFromUrl, recordOutboundShopClick, recordPinTap, acceptPinTap, type FunnelUserState } from "@/lib/looks/funnel";
@@ -317,7 +320,7 @@ export function LookPlate({
       return;
     }
     // "noopener" in the features string makes window.open return null even when it worked, so detach the opener by hand.
-    const win = window.open(target.url, "_blank");
+    const win = window.open(shopOutHref(look.id, tag.id, "look_page", target.url) ?? target.url, "_blank");
     if (win) win.opener = null;
     if (!win) {
       toast.message("Allow pop-ups to open the shop");
@@ -472,6 +475,7 @@ export function LookPlate({
                       </span>
                     </>
                   )}
+                  <FitNoteLine note={spotlight.fitNote} className="look-plate-piece-retailer" />
                 </div>
                 <button type="button" className="look-plate-piece-x" aria-label="Dismiss" onClick={dismiss}>
                   <X className="size-4" />
@@ -502,11 +506,11 @@ export function LookPlate({
           className="look-plate-glass"
           aria-label="Back"
           onClick={() => {
-            if (typeof window !== "undefined" && shouldUseHistoryBack(window.history.state)) {
-              router.history.back();
-              return;
-            }
-            void navigate({ to: "/" });
+            leaveLookDetail({
+              historyState: typeof window === "undefined" ? null : window.history.state,
+              router,
+              navigate,
+            });
           }}
         >
           <ChevronLeft className="size-6" />
@@ -601,6 +605,7 @@ export function LookPlate({
             categories: look.moods,
           })}
         </p>
+        <LookReportAction look={look} />
       </div>
       <ShareSheet
         open={shareOpen}

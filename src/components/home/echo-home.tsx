@@ -59,10 +59,10 @@ import { cn } from "@/lib/utils";
 
 type EchoMode = "feed" | "creator" | "following";
 
-export function EchoHome({ looks }: { looks: Look[] }) {
+export function EchoHome({ looks, initialTab = "feed" }: { looks: Look[]; initialTab?: "feed" | "following" }) {
   const navigate = useNavigate();
   const deck = useMemo(() => looks.filter((look) => look.imageSrc), [looks]);
-  const [mode, setMode] = useState<EchoMode>("feed");
+  const [mode, setMode] = useState<EchoMode>(initialTab === "following" ? "following" : "feed");
   const [followRetry, setFollowRetry] = useState(0);
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -85,6 +85,9 @@ export function EchoHome({ looks }: { looks: Look[] }) {
   const [followed, setFollowed] = useState<string[]>([]);
   const [houseFollows, setHouseFollows] = useState<string[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
+  useEffect(() => {
+    setMode((current) => (current === "creator" ? current : initialTab === "following" ? "following" : "feed"));
+  }, [initialTab]);
   const [lessIds, setLessIds] = useState<string[]>([]);
   const [returning, setReturning] = useState(false);
   const [now] = useState(() => Date.now());
@@ -329,6 +332,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
     setSeen(next);
     setMode("following");
     setAnchorId(null);
+    void navigate({ to: "/", search: { tab: "following" }, hash: "", replace: true, resetScroll: false });
   }
 
   function onScroll(event: UIEvent<HTMLDivElement>) {
@@ -435,6 +439,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
               if (mode !== "feed") track("feed_view_switched", { to: "for_you" });
               setMode("feed");
               setAnchorId(null);
+              void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
             }}
             onFollowing={openFollowing}
           />
@@ -605,6 +610,7 @@ export function EchoHome({ looks }: { looks: Look[] }) {
             <button type="button" className="house-ghost" onClick={() => {
               track("feed_view_switched", { to: "for_you" });
               setMode("feed");
+              void navigate({ to: "/", search: {}, hash: "", replace: true, resetScroll: false });
             }}>
               Back to For you
             </button>

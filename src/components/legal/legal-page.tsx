@@ -24,11 +24,25 @@ function Body({ kind, email }: { kind: LegalKind; email: string }) {
   return <p>Looktag is a place for shoppable looks: pin the pieces, tap to shop them. Say hello: {mail}.</p>;
 }
 
-export function LegalPage({ kind, email }: { kind: LegalKind; email: string }) {
+export function LegalPage({
+  kind,
+  email,
+  privacyPlaceholdersHidden = true,
+  impressumOn = false,
+}: {
+  kind: LegalKind;
+  email: string;
+  privacyPlaceholdersHidden?: boolean;
+  impressumOn?: boolean;
+}) {
   if (kind === "privacy") {
     return (
       <AppShell title={TITLES.privacy} backTo="/">
-        <PrivacyArticle email={email} />
+        <PrivacyArticle
+          email={email}
+          placeholdersHidden={privacyPlaceholdersHidden}
+          impressumOn={impressumOn}
+        />
       </AppShell>
     );
   }
