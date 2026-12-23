@@ -37,6 +37,7 @@ export type AppSettings = {
   feedDrop: boolean;
   feedStyleCards: boolean;
   shopWholeLookPhone: boolean;
+  seedContentEnabled: boolean;
   feedDropSlot: FeedCadence["dropSlot"];
   feedStyleEvery: FeedCadence["styleEvery"];
   feedBecauseEvery: FeedCadence["becauseEvery"];
@@ -76,6 +77,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   feedDrop: true,
   feedStyleCards: true,
   shopWholeLookPhone: false,
+  seedContentEnabled: false,
   feedDropSlot: 3,
   feedStyleEvery: 12,
   feedBecauseEvery: 20,
@@ -239,6 +241,7 @@ export function parseSettings(raw: unknown): AppSettings {
     feedDrop: asBoolean(extras.feedDrop ?? row.feedDrop, true),
     feedStyleCards: asBoolean(extras.feedStyleCards ?? row.feedStyleCards, true),
     shopWholeLookPhone: asBoolean(extras.shopWholeLookPhone ?? row.shopWholeLookPhone, false),
+    seedContentEnabled: asBoolean(extras.seedContentEnabled ?? row.seedContentEnabled, false),
     ...(() => {
       const cadence = asCadence({ ...row, ...extras });
       return {
@@ -278,6 +281,7 @@ export function extrasFromSettings(settings: AppSettings): Record<string, unknow
     feedDrop: settings.feedDrop,
     feedStyleCards: settings.feedStyleCards,
     shopWholeLookPhone: settings.shopWholeLookPhone,
+    seedContentEnabled: settings.seedContentEnabled,
     feedDropSlot: settings.feedDropSlot,
     feedStyleEvery: settings.feedStyleEvery,
     feedBecauseEvery: settings.feedBecauseEvery,
@@ -310,6 +314,7 @@ export const EXTRAS_KEYS = [
   "feedDrop",
   "feedStyleCards",
   "shopWholeLookPhone",
+  "seedContentEnabled",
   "feedDropSlot",
   "feedStyleEvery",
   "feedBecauseEvery",

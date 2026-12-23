@@ -14,6 +14,7 @@ import { AnalyticsBridge } from "@/lib/analytics/bridge";
 import { ConsentProvider } from "@/components/consent/consent-ui";
 import { readBootFromDocument, type ConsentBoot } from "@/lib/consent/client";
 import { housesDataAttr, readHousesFromDocument } from "@/lib/settings/houses-chrome";
+import { readSeedContentFromDocument, seedContentDataAttr } from "@/lib/looks/seed-content";
 import { TelemetryProvider } from "@/lib/observability/client";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { BootSplash, StaticBootSplash } from "@/components/layout/boot-splash";
@@ -117,7 +118,12 @@ const fetchSessionUser = createServerFn({ method: "GET" }).handler(async () => {
 const fetchChrome = createServerFn({ method: "GET" }).handler(async () => {
   const { readSettings } = await import("@/lib/settings/store.server");
   const settings = await readSettings();
-  return { splashId: settings.splashId, themeId: settings.themeId, labelsEnabled: settings.labelsEnabled };
+  return {
+    splashId: settings.splashId,
+    themeId: settings.themeId,
+    labelsEnabled: settings.labelsEnabled,
+    seedContentEnabled: settings.seedContentEnabled,
+  };
 });
 
 const CONSENT_BOOT_FALLBACK: ConsentBoot = {
@@ -170,6 +176,7 @@ export const Route = createRootRoute({
         themeId: readStoredTheme(),
         consentBoot: readBootFromDocument(),
         labelsEnabled: readHousesFromDocument(),
+        seedContentEnabled: readSeedContentFromDocument(),
       };
     }
     const sessionUser = await withTimeout(fetchSessionUser(), 2000, null);
@@ -178,6 +185,7 @@ export const Route = createRootRoute({
       splashId: DEFAULT_SPLASH,
       themeId: DEFAULT_THEME,
       labelsEnabled: undefined as boolean | undefined,
+      seedContentEnabled: false,
     });
     const consentBoot = await withTimeout(fetchConsentBoot(), 800, CONSENT_BOOT_FALLBACK);
     return {
@@ -186,6 +194,7 @@ export const Route = createRootRoute({
       themeId: parseThemeId(chrome?.themeId),
       consentBoot: consentBoot ?? CONSENT_BOOT_FALLBACK,
       labelsEnabled: typeof chrome?.labelsEnabled === "boolean" ? chrome.labelsEnabled : undefined,
+      seedContentEnabled: chrome?.seedContentEnabled === true,
     };
   },
   head: ({ match, matches }) => {
@@ -284,6 +293,7 @@ function RootDocument() {
   const splashId = parseSplashId(ctx.splashId);
   const themeId = parseThemeId(ctx.themeId);
   const housesAttr = housesDataAttr(ctx.labelsEnabled);
+  const seedContentAttr = seedContentDataAttr(ctx.seedContentEnabled);
   return (
     <html
       lang="en"
@@ -291,6 +301,7 @@ function RootDocument() {
       data-splash={splashId}
       data-theme={themeId}
       data-houses={housesAttr}
+      data-seed-content={seedContentAttr}
       data-lt-region={ctx.consentBoot?.region ?? "eu"}
       data-lt-gpc={ctx.consentBoot?.gpc ? "1" : "0"}
       suppressHydrationWarning

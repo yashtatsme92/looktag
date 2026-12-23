@@ -5,7 +5,7 @@ import { EchoHome } from "@/components/home/echo-home";
 import { WideHome } from "@/components/home/wide-home";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import { listPublicLooks } from "@/lib/looks/api";
+import { loadHomeFeed } from "@/lib/looks/looks-read";
 import { memoPromise } from "@/lib/loading/memo-promise";
 import { useLooksStore } from "@/lib/looks/store";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
@@ -16,9 +16,9 @@ export const Route = createFileRoute("/")({
   ssr: true,
   loader: async () => {
     try {
-      return { looks: await memoPromise("looks", () => listPublicLooks()) };
+      return await memoPromise("home-feed", () => loadHomeFeed());
     } catch {
-      return { looks: [] };
+      return { looks: [], seedContentEnabled: false };
     }
   },
   staleTime: 30_000,
@@ -31,18 +31,17 @@ function Home() {
   const storeLooks = useLooksStore((s) => s.looks);
   const hydrated = useLooksStore((s) => s.hydrated);
   const chrome = useChromeLayout();
-  const looks = hydrated ? storeLooks : loaded.looks.length > 0 ? loaded.looks : storeLooks;
+  const looks = hydrated ? storeLooks : loaded.looks;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.feedReady = "true";
     window.dispatchEvent(new Event(BOOT_FEED_READY_EVENT));
-    if (loaded.looks.length > 0) {
-      useLooksStore.setState({ looks: loaded.looks, hydrated: true });
-    }
+    useLooksStore.getState().applySeedContentFlag(loaded.seedContentEnabled);
+    useLooksStore.setState({ looks: loaded.looks, hydrated: true, seedContentEnabled: loaded.seedContentEnabled });
     return () => {
       delete document.documentElement.dataset.feedReady;
     };
-  }, [loaded.looks]);
+  }, [loaded.looks, loaded.seedContentEnabled]);
 
   return (
     <AppShell title="Looks" largeTitle flush header={looks.length > 0 ? "hidden" : "bar"}>

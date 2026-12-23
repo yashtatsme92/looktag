@@ -1,6 +1,7 @@
 import type { Sql } from "@/lib/db";
 import { DEFAULT_SETTINGS, parseExtrasJson, parseSettings, SETTINGS_ID, type AppSettings } from "@/lib/settings/model";
 import { parseLook, type LookRow } from "./looks-shared";
+import { filterPublicLooks, seedContentSqlClauses } from "./seed-content";
 
 type SettingsRow = {
   signup_email: boolean;
@@ -9,6 +10,9 @@ type SettingsRow = {
   labels_enabled: boolean;
   extras_json: string | null;
 };
+
+const PUBLIC_LOOK_COLUMNS =
+  "l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json, l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json";
 
 /** Settings for a public read. A missing row uses defaults and does not insert. */
 export async function readPublicSettings(sql: Sql): Promise<AppSettings> {
@@ -33,21 +37,14 @@ export async function readPublicSettings(sql: Sql): Promise<AppSettings> {
 /** Published looks only. This function never writes. */
 export async function loadPublicLooks(sql: Sql) {
   const settings = await readPublicSettings(sql);
-  const rows = settings.labelsEnabled
-    ? await sql<LookRow>`
-        select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
-               l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json
-        from looks l left join profiles p on p.user_id = l.user_id
-        where l.published = true
-        order by l.created_at desc, l.id desc
-      `
-    : await sql<LookRow>`
-        select l.id, l.user_id, l.title, l.caption, l.creator_name, p.handle as creator_handle, l.image_src, l.image_variants_json, l.moods_json, l.tags_json,
-               l.created_at, l.updated_at, l.collection_id, l.crop_json, l.credit_text, l.gallery_json
-        from looks l left join profiles p on p.user_id = l.user_id
-        where l.published = true
-          and l.user_id not in (select id from fashion_labels)
-        order by l.created_at desc, l.id desc
-      `;
-  return rows.map(parseLook);
+  const clauses = ["l.published = true"];
+  if (!settings.labelsEnabled) clauses.push("l.user_id not in (select id from fashion_labels)");
+  if (!settings.seedContentEnabled) clauses.push(...seedContentSqlClauses("l"));
+  const rows = await sql.query<LookRow>(
+    `select ${PUBLIC_LOOK_COLUMNS}
+     from looks l left join profiles p on p.user_id = l.user_id
+     where ${clauses.join(" and ")}
+     order by l.created_at desc, l.id desc`,
+  );
+  return filterPublicLooks(rows.map(parseLook), settings.seedContentEnabled);
 }

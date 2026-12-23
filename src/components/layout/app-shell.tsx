@@ -13,6 +13,7 @@ import { WebHeader } from "@/components/layout/web-header";
 import { Button } from "@/components/ui/button";
 import { useCatalogStore } from "@/lib/looks/catalog";
 import { useLooksStore } from "@/lib/looks/store";
+import { getRouteApi } from "@tanstack/react-router";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { mergeDeviceIntoAccount, useAccountLibrary } from "@/lib/account/library";
@@ -36,6 +37,7 @@ export type AppShellProps = {
 };
 
 const TAB_ROOTS = new Set(["/", "/create", "/rank", "/login", "/houses", "/welcome"]);
+const rootRouteApi = getRouteApi("__root__");
 
 function isTabRoot(pathname: string) {
   if (TAB_ROOTS.has(pathname)) return true;
@@ -92,8 +94,10 @@ function inferBackTo(pathname: string) {
 export function AppShell({ children, title, backTo, onBack, trailing, largeTitle, flush, header = "bar" }: AppShellProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hydrateLooks = useLooksStore((s) => s.hydrate);
+  const applySeedContentFlag = useLooksStore((s) => s.applySeedContentFlag);
   const hydrateCatalog = useCatalogStore((s) => s.hydrate);
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
+  const seedContentEnabled = rootRouteApi.useRouteContext({ select: (ctx) => ctx.seedContentEnabled });
   const { user } = useCurrentUserState();
   const standalone = useStandaloneDisplay();
   const chrome = useChromeLayout();
@@ -106,11 +110,12 @@ export function AppShell({ children, title, backTo, onBack, trailing, largeTitle
   }, []);
 
   useEffect(() => {
+    applySeedContentFlag(seedContentEnabled === true);
     hydrateLooks();
     hydrateCatalog();
     hydrateSettings();
     startInstallCapture();
-  }, [hydrateLooks, hydrateCatalog, hydrateSettings]);
+  }, [applySeedContentFlag, hydrateLooks, hydrateCatalog, hydrateSettings, seedContentEnabled]);
 
   useEffect(() => {
     if (!authEnabled) return;

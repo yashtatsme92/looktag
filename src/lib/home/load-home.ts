@@ -1,7 +1,11 @@
 import type { Sql } from "@/lib/db";
-import { loadPublicLooks } from "@/lib/looks/public-read";
+import { loadPublicLooks, readPublicSettings } from "@/lib/looks/public-read";
 
 /** Home loader payload. Reads only. */
 export async function loadHomeLooks(sql: Sql) {
-  return { looks: await loadPublicLooks(sql) };
+  const settings = await readPublicSettings(sql);
+  return {
+    looks: await loadPublicLooks(sql),
+    seedContentEnabled: settings.seedContentEnabled === true,
+  };
 }

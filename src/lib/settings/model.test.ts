@@ -92,6 +92,16 @@ describe("shopWholeLookPhone", () => {
   });
 });
 
+describe("seedContentEnabled", () => {
+  it("defaults off and survives the extras round-trip", () => {
+    assert.equal(parseSettings({}).seedContentEnabled, false);
+    assert.equal(DEFAULT_SETTINGS.seedContentEnabled, false);
+    const extras = extrasFromSettings({ ...DEFAULT_SETTINGS, seedContentEnabled: true });
+    assert.equal(parseSettings(parseExtrasJson(JSON.stringify(extras))).seedContentEnabled, true);
+    assert.equal(pickSettingsPatch({ seedContentEnabled: true }).seedContentEnabled, true);
+  });
+});
+
 describe("extras json", () => {
   it("round-trips configurable knobs", () => {
     const extras = extrasFromSettings({
