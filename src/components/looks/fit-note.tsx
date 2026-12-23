@@ -11,8 +11,9 @@ export function FitNoteLine({
   return (
     <span
       className={
-        className ??
-        "mt-0.5 block text-caption leading-snug text-muted-foreground [overflow-wrap:anywhere]"
+        className
+          ? `${className} [overflow-wrap:anywhere]`
+          : "mt-0.5 block text-caption leading-snug text-muted-foreground [overflow-wrap:anywhere]"
       }
     >
       {text}
