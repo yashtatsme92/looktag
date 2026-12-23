@@ -184,7 +184,30 @@ async function readChrome(page) {
         text: (el.textContent || "").trim(),
       })),
       tab: point(tab),
-      barH: document.querySelector(".wide-lookbar")?.getBoundingClientRect().height ?? null,
+      // Tablet look detail (#127): no .wide-lookbar any more. The consent strip sits
+      // above the inset photo, on-photo controls are 44px, and the bottom bar is Shop only.
+      tabletLook: (() => {
+        const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+        const strip = document.querySelector('[data-consent-banner="strip"]');
+        const stage = rect(".look-plate-stage");
+        const dock = document.querySelector(".look-plate-dock");
+        const dockButtons = dock ? [...dock.querySelectorAll("button")] : [];
+        const controls = [...document.querySelectorAll(".look-plate-bar button, .look-plate-bar a")].map((el) => {
+          const b = el.getBoundingClientRect();
+          return { label: el.getAttribute("aria-label"), h: b.height, top: b.top, bottom: b.bottom };
+        });
+        const stripBox = strip ? strip.getBoundingClientRect() : null;
+        return {
+          wideLookbar: Boolean(document.querySelector(".wide-lookbar")),
+          stripInPlate: Boolean(strip && strip.parentElement?.classList.contains("look-plate")),
+          stripAbovePhoto: Boolean(stripBox && stage && stripBox.bottom <= stage.top + 0.5),
+          controls,
+          controlsBelowStrip: Boolean(stripBox) && controls.length > 0 && controls.every((c) => c.top >= stripBox.bottom - 0.5),
+          dockCount: dockButtons.length,
+          dockText: dockButtons.map((b) => (b.textContent || "").trim()).join("|"),
+          dockShopH: dockButtons.length === 1 ? dockButtons[0].getBoundingClientRect().height : null,
+        };
+      })(),
       chrome: document.documentElement.dataset.chrome || "",
     };
   });
@@ -332,7 +355,21 @@ async function layoutAndCopy(browser) {
     check("tablet look has no card", (await look.locator('[data-consent-banner="card"]').count()) === 0);
     const strip = await readChrome(look);
     check("tablet strip 60", strip.box && Math.abs(strip.box.h - 60) < 1.5, JSON.stringify(strip.box));
-    check("tablet look bar 64", strip.barH != null && Math.abs(strip.barH - 64) < 1.5, String(strip.barH));
+    const tabletLook = strip.tabletLook;
+    const controls44 = tabletLook.controls.length >= 4 && tabletLook.controls.every((c) => Math.abs(c.h - 44) < 1.5);
+    check(
+      "tablet look detail: strip above photo, 44px on-photo controls, Shop-only bar",
+      !tabletLook.wideLookbar &&
+        tabletLook.stripInPlate &&
+        tabletLook.stripAbovePhoto &&
+        controls44 &&
+        tabletLook.controlsBelowStrip &&
+        tabletLook.dockCount === 1 &&
+        tabletLook.dockText === "Shop" &&
+        tabletLook.dockShopH != null &&
+        Math.abs(tabletLook.dockShopH - 44) < 1.5,
+      JSON.stringify(tabletLook),
+    );
     const shopCovered = strip.shops.some((shop) => shop.covered);
     check("tablet shop not covered", strip.shops.length > 0 && !shopCovered, JSON.stringify(strip.shops));
     check("tablet pins not covered", strip.pins.length > 0 && strip.pins.every((pin) => !pin.covered), `pins ${strip.pins.length}`);
