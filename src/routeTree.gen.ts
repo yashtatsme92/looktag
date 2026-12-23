@@ -53,6 +53,7 @@ import { Route as ApiV1MeRouteImport } from './routes/api/v1/me'
 import { Route as ApiV1PieceEventsRouteImport } from './routes/api/v1/piece-events'
 import { Route as HousesLabelIdCollectionIdRouteImport } from './routes/houses_.$labelId_.$collectionId'
 import { Route as LooksLookIdEditRouteImport } from './routes/looks.$lookId_.edit'
+import { Route as OgCreatorHandleRouteImport } from './routes/og/creator.$handle'
 import { Route as ApiV1FeedbackOutboxRouteImport } from './routes/api/v1/feedback.outbox'
 import { Route as ApiV1HousesIdRouteImport } from './routes/api/v1/houses.$id'
 import { Route as ApiV1LooksIdRouteImport } from './routes/api/v1/looks.$id'
@@ -294,6 +295,11 @@ const LooksLookIdEditRoute = LooksLookIdEditRouteImport.update({
   path: '/looks/$lookId/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgCreatorHandleRoute = OgCreatorHandleRouteImport.update({
+  id: '/og/creator/$handle',
+  path: '/og/creator/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1FeedbackOutboxRoute = ApiV1FeedbackOutboxRouteImport.update({
   id: '/outbox',
   path: '/outbox',
@@ -433,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
+  '/og/creator/$handle': typeof OgCreatorHandleRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
@@ -497,6 +504,7 @@ export interface FileRoutesByTo {
   '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
+  '/og/creator/$handle': typeof OgCreatorHandleRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
@@ -562,6 +570,7 @@ export interface FileRoutesById {
   '/api/v1/piece-events': typeof ApiV1PieceEventsRoute
   '/houses_/$labelId_/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId_/edit': typeof LooksLookIdEditRoute
+  '/og/creator/$handle': typeof OgCreatorHandleRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
   '/api/v1/houses/$id': typeof ApiV1HousesIdRoute
   '/api/v1/looks/$id': typeof ApiV1LooksIdRouteWithChildren
@@ -628,6 +637,7 @@ export interface FileRouteTypes {
     | '/api/v1/piece-events'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
+    | '/og/creator/$handle'
     | '/api/v1/feedback/outbox'
     | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
@@ -692,6 +702,7 @@ export interface FileRouteTypes {
     | '/api/v1/piece-events'
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
+    | '/og/creator/$handle'
     | '/api/v1/feedback/outbox'
     | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
@@ -756,6 +767,7 @@ export interface FileRouteTypes {
     | '/api/v1/piece-events'
     | '/houses_/$labelId_/$collectionId'
     | '/looks/$lookId_/edit'
+    | '/og/creator/$handle'
     | '/api/v1/feedback/outbox'
     | '/api/v1/houses/$id'
     | '/api/v1/looks/$id'
@@ -821,6 +833,7 @@ export interface RootRouteChildren {
   ApiV1PieceEventsRoute: typeof ApiV1PieceEventsRoute
   HousesLabelIdCollectionIdRoute: typeof HousesLabelIdCollectionIdRoute
   LooksLookIdEditRoute: typeof LooksLookIdEditRoute
+  OgCreatorHandleRoute: typeof OgCreatorHandleRoute
   HousesLabelIdCollectionIdStyleIdRoute: typeof HousesLabelIdCollectionIdStyleIdRoute
   OutPieceLookIdPieceIdRoute: typeof OutPieceLookIdPieceIdRoute
   ApiV1CountsFreshKindIdRoute: typeof ApiV1CountsFreshKindIdRoute
@@ -1137,6 +1150,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LooksLookIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/creator/$handle': {
+      id: '/og/creator/$handle'
+      path: '/og/creator/$handle'
+      fullPath: '/og/creator/$handle'
+      preLoaderRoute: typeof OgCreatorHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/feedback/outbox': {
       id: '/api/v1/feedback/outbox'
       path: '/outbox'
@@ -1408,6 +1428,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1PieceEventsRoute: ApiV1PieceEventsRoute,
   HousesLabelIdCollectionIdRoute: HousesLabelIdCollectionIdRoute,
   LooksLookIdEditRoute: LooksLookIdEditRoute,
+  OgCreatorHandleRoute: OgCreatorHandleRoute,
   HousesLabelIdCollectionIdStyleIdRoute: HousesLabelIdCollectionIdStyleIdRoute,
   OutPieceLookIdPieceIdRoute: OutPieceLookIdPieceIdRoute,
   ApiV1CountsFreshKindIdRoute: ApiV1CountsFreshKindIdRoute,
