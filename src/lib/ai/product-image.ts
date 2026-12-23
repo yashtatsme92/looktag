@@ -1,12 +1,13 @@
 /** Pull a product still from a shop page so search rows are not blank. */
 
+import { SafeFetchError, safeFetchHtml, type SafeFetchOptions } from "../net/safe-fetch.ts";
 import { isTimeoutError, recordShopProbe, type ShopTrigger } from "./shop-telemetry.ts";
-
-const FETCH_MS = 2_400;
 
 export type ProductImageProbeOptions = {
   region?: string;
   trigger?: ShopTrigger;
+  fetch?: SafeFetchOptions["fetch"];
+  lookup?: SafeFetchOptions["lookup"];
 };
 
 export function extractOgImage(html: string, pageUrl: string): string | undefined {
@@ -77,23 +78,17 @@ export async function fetchProductImage(
   let imageUrl: string | undefined;
 
   try {
-    const response = await fetch(pageUrl, {
-      signal: AbortSignal.timeout(FETCH_MS),
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-        Accept: "text/html",
-      },
-      redirect: "follow",
+    const fetched = await safeFetchHtml(pageUrl, {
+      fetch: options?.fetch,
+      lookup: options?.lookup,
     });
-    status = response.status;
-    if (!response.ok) return undefined;
-    const html = await response.text();
-    imageUrl = extractOgImage(html.slice(0, 80_000), pageUrl);
+    status = fetched.status;
+    imageUrl = extractOgImage(fetched.html.slice(0, 80_000), fetched.url || pageUrl);
     return imageUrl;
   } catch (error) {
     caughtError = error;
-    timedOut = isTimeoutError(error);
+    timedOut = isTimeoutError(error) || (error instanceof SafeFetchError && error.code === "timeout");
+    if (error instanceof SafeFetchError && typeof error.status === "number") status = error.status;
     return undefined;
   } finally {
     recordShopProbe({

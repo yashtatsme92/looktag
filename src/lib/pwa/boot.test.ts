@@ -19,6 +19,7 @@ describe("isSharePath", () => {
     assert.equal(isSharePath("/houses/label-atelier-noir"), true);
     assert.equal(isSharePath("/houses/label-atelier-noir/kinkistyles"), true);
     assert.equal(isSharePath("/maya-chen"), true);
+    assert.equal(isSharePath("/design.x"), true);
     assert.equal(isSharePath("/@maya-chen"), true);
     assert.equal(isSharePath("/editorial"), true);
   });
@@ -44,6 +45,10 @@ describe("isSharePath", () => {
       "/houses/label-atelier-noir",
       "/houses/label-atelier-noir/kinkistyles",
       "/maya-chen",
+      "/design.x",
+      "/me.x",
+      "/wp-login.php",
+      "/does-not-exist-visual-test",
       "/@maya-chen",
       "/editorial",
       "/",

@@ -18,6 +18,7 @@ export const RESERVED_HANDLE_LIST = [
   "logout",
   "signup",
   "privacy",
+  "out",
   "terms",
   "about",
   "share",
@@ -27,6 +28,7 @@ export const RESERVED_HANDLE_LIST = [
   "assets",
   "static",
   "looktag",
+  "og",
   "thelooktag",
   "official",
   "team",
@@ -70,6 +72,7 @@ export const STATIC_ROOT_PATHS = [
   "/impressum",
   "/login",
   "/looks",
+  "/og",
   "/preview",
   "/privacy",
   "/rank",
@@ -105,12 +108,40 @@ export function suggestHandle(name: string): string {
 export function parseHandle(raw: string): HandleParse {
   const handle = raw.trim().replace(/^@/, "").toLowerCase();
   if (handle.length < 3 || handle.length > 24 || !HANDLE_RE.test(handle)) return { ok: false, error: "Can't use that one" };
+  if (handle.includes(".php")) return { ok: false, error: "Can't use that one" };
   const flat = handle.replace(/[._-]/g, "");
-  const head = handle.split(/[._-]/)[0] ?? "";
-  if (RESERVED_HANDLES.has(flat) || RESERVED_HANDLES.has(head) || /(fuck|shit|cunt|nigger|faggot)/.test(flat)) {
+  // Exact reserved names and punctuation-stripped impersonation stay blocked.
+  // A reserved first segment alone does not block dotted handles such as design.x.
+  if (
+    RESERVED_HANDLES.has(handle) ||
+    RESERVED_HANDLES.has(flat) ||
+    STATIC_ROOT.has(`/${handle}`) ||
+    /(fuck|shit|cunt|nigger|faggot)/.test(flat)
+  ) {
     return { ok: false, error: "Can't use that one" };
   }
   return { ok: true, value: handle };
+}
+
+function decodeHandleParam(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/** True when an `/<handle>` param can be a creator lookup rather than a generic 404. */
+export function canLookupPublicCreatorHandle(raw: string): boolean {
+  const segment = decodeHandleParam(raw).trim();
+  if (!segment || /[\\/]/.test(segment) || /\.php/i.test(segment)) return false;
+  return isCreatorHandlePath(`/${segment}`);
+}
+
+/** `/ @` aliases must not carry a slash or backslash into the redirect target. */
+export function isUnsafeAtHandleParam(raw: string): boolean {
+  const decoded = decodeHandleParam(raw);
+  return /[\\/]/.test(raw) || /[\\/]/.test(decoded) || /%(?:2f|5c)/i.test(raw);
 }
 
 function pathOnly(pathname: string): string {

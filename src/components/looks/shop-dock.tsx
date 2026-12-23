@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronUp, ExternalLink } from "lucide-react";
+import { FitNoteLine } from "@/components/looks/fit-note";
 import { ProductList } from "@/components/looks/product-list";
 import { StyleViewLink, useStylePin } from "@/components/labels/style-pin-note";
 import { Button } from "@/components/ui/button";
@@ -104,6 +105,7 @@ export function ShopDock({
             {selected ? <span className="shop-dock-index">{selectedIndex + 1}</span> : null}
             <span className="min-w-0 flex-1">
               <span className="shop-dock-name [overflow-wrap:anywhere] whitespace-normal">{pieceName}</span>
+              {selected ? <FitNoteLine note={selected.fitNote} /> : null}
             </span>
             <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
           </button>
@@ -171,6 +173,7 @@ export function ShopDock({
                     {pieceName}
                   </span>
                   {stylePin ? <span className="style-pin-house block">{stylePin.houseName}</span> : null}
+                  {selected ? <FitNoteLine note={selected.fitNote} /> : null}
                   {target?.url || stylePin ? (
                     <span className="mt-2 flex flex-wrap items-center gap-2">
                       {target?.url ? (
