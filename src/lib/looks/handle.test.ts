@@ -32,6 +32,7 @@ describe("parseHandle", () => {
   it("rejects reserved names", () => {
     assert.equal(parseHandle("login").ok, false);
     assert.equal(parseHandle("you").ok, false);
+    assert.equal(parseHandle("og").ok, false);
   });
 
   it("enforces symbols, length and impersonation rules", () => {
@@ -55,6 +56,7 @@ describe("parseHandle", () => {
     assert.ok(segments.has("llms.txt"));
     assert.ok(segments.has("robots.txt"));
     assert.ok(segments.has("creators"));
+    assert.ok(segments.has("og"));
     for (const segment of segments) {
       assert.equal(parseHandle(segment).ok, false, segment);
       assert.equal(isCreatorHandlePath(`/${segment}`), false, segment);
@@ -81,7 +83,7 @@ describe("isCreatorHandlePath", () => {
     assert.equal(isCreatorHandlePath("/editorial"), true);
     assert.equal(isCreatorHandlePath("/@maya-chen/edit"), false);
     assert.equal(isCreatorHandlePath("/"), false);
-    for (const pathname of ["/", "/about", "/account-deletion", "/admin", "/create", "/creators", "/design", "/house", "/houses", "/impressum", "/login", "/looks", "/preview", "/privacy", "/rank", "/settings", "/terms", "/welcome", "/robots.txt", "/sitemap.xml", "/llms.txt"]) {
+    for (const pathname of ["/", "/about", "/account-deletion", "/admin", "/create", "/creators", "/design", "/house", "/houses", "/impressum", "/login", "/looks", "/og", "/preview", "/privacy", "/rank", "/settings", "/terms", "/welcome", "/robots.txt", "/sitemap.xml", "/llms.txt"]) {
       assert.equal(isCreatorHandlePath(pathname), false, pathname);
     }
   });
