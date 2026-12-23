@@ -136,7 +136,12 @@ function Gallery({
   const count = slides.length + 1;
   const [index, setIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
-  const lock = useRef(false);
+  const programmatic = useRef(false);
+  const holding = useRef(false);
+  const gesturing = useRef(false);
+  const idleTimer = useRef(0);
+  const indexRef = useRef(0);
+  indexRef.current = index;
   function pinWord(count: number) {
     return count === 1 ? "1 pin" : `${count} pins`;
   }
@@ -148,61 +153,137 @@ function Gallery({
     onSlide?.(next);
   }
 
+  function nearestIndex(el: HTMLDivElement) {
+    let next = 0;
+    let best = Infinity;
+    for (let i = 0; i < el.children.length; i += 1) {
+      const child = el.children.item(i) as HTMLElement | null;
+      if (!child) continue;
+      const dist = Math.abs(child.offsetLeft - el.scrollLeft);
+      if (dist < best) {
+        best = dist;
+        next = i;
+      }
+    }
+    return next;
+  }
+
+  function slideLeft(el: HTMLDivElement, slideIndex: number) {
+    return (el.children.item(slideIndex) as HTMLElement | null)?.offsetLeft ?? 0;
+  }
+
+  function idleNow() {
+    return !holding.current && !gesturing.current;
+  }
+
+  function clearIdleTimer() {
+    window.clearTimeout(idleTimer.current);
+    idleTimer.current = 0;
+  }
+
+  function markIdle() {
+    if (holding.current) return;
+    gesturing.current = false;
+    programmatic.current = false;
+    clearIdleTimer();
+  }
+
+  function armIdleFallback() {
+    clearIdleTimer();
+    const wait = typeof window !== "undefined" && "onscrollend" in window ? 480 : 140;
+    idleTimer.current = window.setTimeout(() => {
+      if (holding.current) return;
+      markIdle();
+    }, wait);
+  }
+
+  function beginGesture() {
+    holding.current = true;
+    gesturing.current = true;
+    clearIdleTimer();
+  }
+
+  function endGesture() {
+    holding.current = false;
+    armIdleFallback();
+  }
+
+  function scrollTrackTo(el: HTMLDivElement, left: number) {
+    programmatic.current = true;
+    el.scrollTo({ left, behavior: "auto" });
+    armIdleFallback();
+  }
+
   useEffect(() => {
     if (!selectedId) return;
+    if (indexRef.current === 0) {
+      const el = trackRef.current;
+      if (el && el.clientWidth > 0 && Math.abs(el.scrollLeft) > 2) scrollTrackTo(el, 0);
+      onSlide?.(0);
+      return;
+    }
+    programmatic.current = true;
     setIndex(0);
     onSlide?.(0);
   }, [selectedId, onSlide]);
 
   useEffect(() => {
+    if (!programmatic.current) return;
     const el = trackRef.current;
-    if (!el) return;
-    let settled = true;
-    let timer = 0;
-    let finish = () => {};
-    const align = () => {
-      const now = trackRef.current;
-      if (!now || now.clientWidth === 0) return;
-      const slide = now.children.item(index) as HTMLElement | null;
-      if (!slide) return;
-      const target = slide.offsetLeft;
-      if (Math.abs(now.scrollLeft - target) <= 2) {
-        lock.current = false;
-        return;
-      }
-      if (!settled) return;
-      settled = false;
-      lock.current = true;
-      now.removeEventListener("scrollend", finish);
-      finish = () => {
-        if (settled) return;
-        settled = true;
-        const live = trackRef.current;
-        const want = (live?.children.item(index) as HTMLElement | null)?.offsetLeft ?? target;
-        if (live && Math.abs(live.scrollLeft - want) > 2) live.scrollTo({ left: want, behavior: "auto" });
-        lock.current = false;
-      };
-      now.scrollTo({ left: target, behavior: "auto" });
-      now.addEventListener("scrollend", finish, { once: true });
-      window.clearTimeout(timer);
-      timer = window.setTimeout(finish, 50);
+    if (!el || el.clientWidth === 0) {
+      programmatic.current = false;
+      return;
+    }
+    const target = slideLeft(el, index);
+    if (Math.abs(el.scrollLeft - target) <= 2) {
+      programmatic.current = false;
+      return;
+    }
+    const finish = () => {
+      programmatic.current = false;
     };
-    align();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => align());
-    observer?.observe(el);
+    scrollTrackTo(el, target);
+    el.addEventListener("scrollend", finish, { once: true });
     return () => {
-      settled = true;
-      window.clearTimeout(timer);
       el.removeEventListener("scrollend", finish);
-      observer?.disconnect();
-      lock.current = false;
     };
   }, [index, count]);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const onScrollEnd = () => {
+      if (holding.current) return;
+      markIdle();
+    };
+    el.addEventListener("scrollend", onScrollEnd);
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (!idleNow()) return;
+            const now = trackRef.current;
+            if (!now || now.clientWidth === 0) return;
+            const target = slideLeft(now, indexRef.current);
+            if (Math.abs(now.scrollLeft - target) <= 2) return;
+            scrollTrackTo(now, target);
+          });
+    observer?.observe(el);
+    return () => {
+      el.removeEventListener("scrollend", onScrollEnd);
+      observer?.disconnect();
+      clearIdleTimer();
+      holding.current = false;
+      gesturing.current = false;
+      programmatic.current = false;
+    };
+  }, [count]);
 
   function go(next: number) {
     const clamped = Math.max(0, Math.min(count - 1, next));
     if (clamped === index) return;
     if (index === 0 && clamped !== 0) onSelect?.(null);
+    programmatic.current = true;
     commit(clamped);
   }
 
@@ -223,19 +304,11 @@ function Gallery({
 
   function onScroll() {
     const el = trackRef.current;
-    if (!el || lock.current || el.clientWidth === 0) return;
+    if (!el || el.clientWidth === 0) return;
+    if (!holding.current) armIdleFallback();
+    if (programmatic.current) return;
     if (el.scrollWidth - el.clientWidth <= 1) return;
-    let next = 0;
-    let best = Infinity;
-    for (let i = 0; i < el.children.length; i += 1) {
-      const child = el.children.item(i) as HTMLElement | null;
-      if (!child) continue;
-      const dist = Math.abs(child.offsetLeft - el.scrollLeft);
-      if (dist < best) {
-        best = dist;
-        next = i;
-      }
-    }
+    const next = nearestIndex(el);
     if (next === index) return;
     if (index === 0 && next !== 0) onSelect?.(null);
     commit(next);
@@ -243,7 +316,17 @@ function Gallery({
 
   const stage = (
     <div className="look-gallery-stage">
-      <div className="look-gallery-track" ref={trackRef} onScroll={onScroll}>
+      <div
+        className="look-gallery-track"
+        ref={trackRef}
+        onScroll={onScroll}
+        onPointerDown={beginGesture}
+        onPointerUp={endGesture}
+        onPointerCancel={endGesture}
+        onTouchStart={beginGesture}
+        onTouchEnd={endGesture}
+        onTouchCancel={endGesture}
+      >
         <div className="look-gallery-slide" data-active={index === 0} aria-label={`Photo 1 of ${count}`}>
           <LookCanvas
             imageSrc={look.imageSrc}
