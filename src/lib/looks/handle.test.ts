@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { emptySelfProfile, makeHandle, parseHandle, suggestHandle } from "./handle.ts";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { emptySelfProfile, isCreatorHandlePath, makeHandle, parseHandle, suggestHandle } from "./handle.ts";
 
 describe("makeHandle", () => {
   it("builds a readable handle without embedding an id", () => {
@@ -38,6 +40,49 @@ describe("parseHandle", () => {
     }
     for (const handle of ["ada.looks", "ada_looks", "ada-looks"]) {
       assert.equal(parseHandle(handle).ok, true, handle);
+    }
+  });
+
+  it("blocks every top-level static route segment", () => {
+    const routesDir = path.join(import.meta.dirname, "../../routes");
+    const segments = new Set<string>();
+    for (const entry of readdirSync(routesDir, { withFileTypes: true })) {
+      const segment = topRouteSegment(entry.name);
+      if (segment) segments.add(segment);
+    }
+    assert.ok(segments.has("about"));
+    assert.ok(segments.has("account-deletion"));
+    assert.ok(segments.has("llms.txt"));
+    assert.ok(segments.has("robots.txt"));
+    assert.ok(segments.has("creators"));
+    for (const segment of segments) {
+      assert.equal(parseHandle(segment).ok, false, segment);
+      assert.equal(isCreatorHandlePath(`/${segment}`), false, segment);
+    }
+  });
+});
+
+function topRouteSegment(name: string): string | null {
+  if (name === "__root.tsx" || name === "index.tsx" || name.endsWith(".css")) return null;
+  if (!name.includes(".")) return name.startsWith("$") || name.startsWith("@") ? null : name;
+  if (name.startsWith("@") || name.startsWith("$")) return null;
+  const noExt = name.replace(/\.(tsx|ts)$/, "");
+  const literalDots = noExt.replace(/\[\.\]/g, "\u0000");
+  const head = literalDots.split(/[._]/)[0]?.replace(/\u0000/g, ".") ?? "";
+  if (!head || head.includes("$") || head.includes("{")) return null;
+  return head;
+}
+
+describe("isCreatorHandlePath", () => {
+  it("accepts root handles and the @ alias, not static routes", () => {
+    assert.equal(isCreatorHandlePath("/maya-chen"), true);
+    assert.equal(isCreatorHandlePath("/@maya-chen"), true);
+    assert.equal(isCreatorHandlePath("/@maya-chen?source=feed"), true);
+    assert.equal(isCreatorHandlePath("/editorial"), true);
+    assert.equal(isCreatorHandlePath("/@maya-chen/edit"), false);
+    assert.equal(isCreatorHandlePath("/"), false);
+    for (const pathname of ["/", "/about", "/account-deletion", "/admin", "/create", "/creators", "/design", "/house", "/houses", "/impressum", "/login", "/looks", "/preview", "/privacy", "/rank", "/settings", "/terms", "/welcome", "/robots.txt", "/sitemap.xml", "/llms.txt"]) {
+      assert.equal(isCreatorHandlePath(pathname), false, pathname);
     }
   });
 });

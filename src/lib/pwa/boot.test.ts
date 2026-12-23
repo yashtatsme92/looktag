@@ -8,6 +8,7 @@ import {
   BOOT_ROUTE_READY_EVENT,
   BOOT_SKIP_KEY,
   BOOT_STATIC_FINISH_EVENT,
+  earlySharePathExpression,
   isSharePath,
 } from "./boot.ts";
 
@@ -17,6 +18,9 @@ describe("isSharePath", () => {
     assert.equal(isSharePath("/creators/seed-maya-chen"), true);
     assert.equal(isSharePath("/houses/label-atelier-noir"), true);
     assert.equal(isSharePath("/houses/label-atelier-noir/kinkistyles"), true);
+    assert.equal(isSharePath("/maya-chen"), true);
+    assert.equal(isSharePath("/@maya-chen"), true);
+    assert.equal(isSharePath("/editorial"), true);
   });
 
   it("plays the splash on app chrome routes", () => {
@@ -27,6 +31,36 @@ describe("isSharePath", () => {
     assert.equal(isSharePath("/houses"), false);
     assert.equal(isSharePath("/looks"), false);
     assert.equal(isSharePath("/admin/studio"), false);
+    assert.equal(isSharePath("/about"), false);
+    assert.equal(isSharePath("/robots.txt"), false);
+    assert.equal(isSharePath("/@maya-chen/edit"), false);
+  });
+
+  it("the pre-hydration splash check matches isSharePath", () => {
+    const matches = new Function("p", `return ${earlySharePathExpression()};`) as (pathname: string) => boolean;
+    for (const pathname of [
+      "/looks/seed-sunday-coat",
+      "/creators/seed-maya-chen",
+      "/houses/label-atelier-noir",
+      "/houses/label-atelier-noir/kinkistyles",
+      "/maya-chen",
+      "/@maya-chen",
+      "/editorial",
+      "/",
+      "/create",
+      "/login",
+      "/about",
+      "/account-deletion",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt",
+      "/admin/studio",
+      "/@maya-chen/edit",
+      "/maya-chen?source=feed",
+      "/looks/seed-sunday-coat?x=1",
+    ]) {
+      assert.equal(matches(pathname), isSharePath(pathname), pathname);
+    }
   });
 });
 
