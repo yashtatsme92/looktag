@@ -49,7 +49,7 @@ export const Route = createFileRoute("/$username")({
     <AppShell title="Creator" backTo="/">
       <meta name="robots" content="noindex" />
       <h1 className="font-display text-4xl">Creator not found</h1>
-      <Link to="/" className="house-primary mt-6 inline-block">Browse looks</Link>
+      <Link to="/" className="house-primary house-primary-inline mt-6">Browse looks</Link>
     </AppShell>
   ),
   component: PublicCreator,
@@ -73,7 +73,7 @@ function PublicCreator() {
   return (
     <AppShell title={creator.displayName} backTo="/">
       <div className="creator-profile">
-        <CreatorSummary key={creator.userId} creator={creator} avatar={avatar} mine={mine} onShare={() => void share()} />
+        <CreatorSummary key={creator.userId} creator={creator} avatar={avatar} mine={mine} lookCount={Math.max(creator.lookCount ?? 0, looks.length)} onShare={() => void share()} />
       </div>
       {looks.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {looks.map((look) => <Link key={look.id} to="/looks/$lookId" params={{ lookId: look.id }} aria-label={look.title || "Untitled look"}>
@@ -86,10 +86,11 @@ function PublicCreator() {
   );
 }
 
-function CreatorSummary({ creator, avatar, mine, onShare }: {
+function CreatorSummary({ creator, avatar, mine, lookCount, onShare }: {
   creator: CreatorProfile;
   avatar: string;
   mine: boolean;
+  lookCount: number;
   onShare: () => void;
 }) {
   const [baseline, setBaseline] = useState(creator);
@@ -109,7 +110,7 @@ function CreatorSummary({ creator, avatar, mine, onShare }: {
         <div className="min-w-0">
           <h1 className="break-words font-display text-4xl">{creator.displayName}</h1>
           <p className="break-words text-muted-foreground">@{creator.handle}</p>
-          <ProfileStats count={creator.lookCount} followerCount={creator.followerCount === undefined ? undefined : Math.max(0, creator.followerCount + changes.committed + changes.pending)} label="look" />
+          <ProfileStats count={lookCount} followerCount={creator.followerCount === undefined ? undefined : Math.max(0, creator.followerCount + changes.committed + changes.pending)} label="look" />
         </div>
       </div>
       {creator.bio ? <p className="mb-4 whitespace-pre-wrap text-sm">{creator.bio}</p> : null}
