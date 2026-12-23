@@ -41,7 +41,7 @@ export const Route = createFileRoute("/$username")({
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Creator not found — Looktag" }, { name: "robots", content: "noindex" }] };
     const { profile, origin } = loaderData;
-    const head = shareHead(creatorShareMeta(profile.creator, origin, profile.looks[0]?.images?.card || profile.looks[0]?.imageSrc, profile.avatar));
+    const head = shareHead(creatorShareMeta(profile.creator, origin));
     if (!profile.looks.length) head.meta = head.meta.map((tag) => "name" in tag && tag.name === "robots" ? { name: "robots", content: "noindex" } : tag);
     return head;
   },
