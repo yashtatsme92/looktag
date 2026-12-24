@@ -316,6 +316,28 @@ export function LookPlate({
     setShareOpen(false);
   }, [look.id]);
 
+  /**
+   * Pins render in the server HTML before hydration, so a tap in that gap never reaches React.
+   * Mark the plate ready and replay a pin tap the early listener in the root document remembered.
+   */
+  const selectPinRef = useRef(selectPin);
+  selectPinRef.current = selectPin;
+  const tagsRef = useRef(look.tags);
+  tagsRef.current = look.tags;
+  useEffect(() => {
+    const plate = plateRef.current;
+    plate?.setAttribute("data-pins-ready", "true");
+    const earlyWindow = window as Window & { __looktagEarlyPinTap?: { id: string; path: string } };
+    const early = earlyWindow.__looktagEarlyPinTap;
+    if (early) {
+      delete earlyWindow.__looktagEarlyPinTap;
+      if (early.path === window.location.pathname && tagsRef.current.some((tag) => tag.id === early.id)) {
+        selectPinRef.current(early.id);
+      }
+    }
+    return () => plate?.removeAttribute("data-pins-ready");
+  }, [look.id]);
+
   function shop(tag: ProductTag) {
     const target = visualShopTarget(tag);
     if (!target?.url) {
