@@ -196,6 +196,42 @@ try {
     }
   }
 
+  // Regression: a pin tapped before React hydrates must still open Shop this look.
+  // After the consent choice is stored, later full loads in the same tab (Look A -> Look B,
+  // or a look opened earlier) paint the pins before hydration, and that early tap was lost.
+  {
+    const fresh = await browser.newContext({ viewport: { width: 834, height: 1194 } });
+    await prime(fresh);
+    const tab = await fresh.newPage();
+    const ids = SEED_LOOKS.map((look) => look.id);
+    const lookA = ids[0];
+    const lookB = ids[1];
+    const sequence = [
+      ["first-look", lookA],
+      ["second-look", lookB],
+      ["first-look-again", lookA],
+      ["second-look-again", lookB],
+    ];
+    for (const [step, id] of sequence) {
+      await openLook(tab, id);
+      await tab.locator(".look-plate .tag-pin").first().waitFor({ timeout: 12_000 });
+      await dismissConsent(tab);
+      // Tap straight away, as a visitor can, without waiting for hydration.
+      await tab.locator(".look-plate .tag-pin").first().click();
+      const opened = await tab
+        .locator(".look-sheet")
+        .waitFor({ state: "visible", timeout: 6_000 })
+        .then(() => true)
+        .catch(() => false);
+      record(`tablet834.same-tab.${step}.pin-opens-shop`, opened, id);
+      if (opened) {
+        await tab.keyboard.press("Escape");
+        await tab.locator(".look-sheet").waitFor({ state: "hidden", timeout: 4_000 }).catch(() => {});
+      }
+    }
+    await fresh.close();
+  }
+
   for (const viewport of [
     { name: "wide1024", width: 1024, height: 768 },
     { name: "wide1112", width: 1112, height: 834 },

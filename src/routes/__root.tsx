@@ -316,6 +316,15 @@ function RootDocument() {
             __html: `(function(){try{var r=document.documentElement;if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone){r.classList.add("standalone")}var wide=window.matchMedia("(min-width: 768px)");var desk=window.matchMedia("(min-width: 1024px)");function layout(){if(r.classList.contains("native-app")){r.classList.remove("layout-web");r.setAttribute("data-chrome","phone");return}var w=wide.matches;r.classList.toggle("layout-web",w);r.setAttribute("data-chrome",w?(desk.matches?"desktop":"tablet"):"phone")}layout();if(wide.addEventListener){wide.addEventListener("change",layout);desk.addEventListener("change",layout)}var k="looktag-boot-v1";function go(){if(r.classList.contains("boot-done"))return;if(r.classList.contains("boot-react")){window.dispatchEvent(new Event("${BOOT_STATIC_FINISH_EVENT}"));return}r.classList.add("boot-done");try{sessionStorage.setItem(k,"done")}catch(e){}}if(sessionStorage.getItem(k)==="done"){go();return}var p=location.pathname;if(${earlySharePathExpression()}){go();return}document.addEventListener("pointerdown",function(e){var t=e.target;if(t&&t.closest&&t.closest(".boot-splash"))go()},true);setTimeout(go,${BOOT_MAX_WAIT_MS})}catch(e){}})();`,
           }}
         />
+        {/*
+          Pins are in the server HTML before React hydrates. A tap that lands in that gap
+          would be lost, so remember the pin and replay it once the look plate is interactive.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){document.addEventListener("click",function(e){try{var t=e.target;var pin=t&&t.closest?t.closest(".look-plate .tag-pin[data-tag-id]"):null;if(!pin)return;var plate=pin.closest(".look-plate");if(!plate||plate.getAttribute("data-pins-ready")==="true")return;var id=pin.getAttribute("data-tag-id");if(id)window.__looktagEarlyPinTap={id:id,path:location.pathname}}catch(x){}},true)})();`,
+          }}
+        />
         <StaticBootSplash variant={splashId} />
         <PreviewHostBridge />
         <AuthProvider>
