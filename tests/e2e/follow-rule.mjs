@@ -233,7 +233,7 @@ export async function assertGuestSurface(page, label, kind) {
           return style.display !== "none" && style.visibility !== "hidden" && rect.width > 20 && rect.height > 20;
         });
         if (!lead) return { found: false, count: 0 };
-        const echo = [...lead.querySelectorAll("button")].filter((node) => {
+        const echo = [...lead.querySelectorAll("button, a")].filter((node) => {
           if (!visible(node)) return false;
           const name = node.getAttribute("aria-label") || node.textContent || "";
           return name.replace(/\s+/g, " ").trim() === "Echo";

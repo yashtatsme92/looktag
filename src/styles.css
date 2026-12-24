@@ -5830,6 +5830,12 @@ html[data-houses="off"] .tab-bar ul {
     justify-content: center;
   }
 
+  /* The track is the horizontal scroller. Centering it pushes earlier slides to
+     negative offsets on multi-photo looks, so slide 1 starts off-screen. */
+  html[data-chrome="tablet"] .look-plate .look-gallery-track {
+    justify-content: flex-start;
+  }
+
   html[data-chrome="tablet"] .look-plate .look-gallery-img,
   html[data-chrome="tablet"] .look-plate-canvas img {
     width: 100%;
@@ -10674,6 +10680,13 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
 .echo-page {
   width: 100%;
   background: #f4f4f4;
+}
+
+/* Phone Echo scrolls inside #native-main. AppShell flush sets overflow: hidden,
+   and the phone .native-screen is fixed, so nothing scrolled on /echo/$lookId. */
+html[data-chrome="phone"] .native-main-flush:has(.echo-page) {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .echo-page-inner {
