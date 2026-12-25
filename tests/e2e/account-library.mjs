@@ -69,7 +69,8 @@ function saveButton(page) {
 }
 
 function unsaveButton(page) {
-  return page.getByRole("button", { name: "Remove saved look" });
+  // Tablet look detail labels the saved hangtag "Saved" since #326; phone and desktop keep "Remove saved look".
+  return page.getByRole("button", { name: /^(Remove saved look|Saved)$/ }).filter({ visible: true });
 }
 
 async function sundayCoatVisible(page) {

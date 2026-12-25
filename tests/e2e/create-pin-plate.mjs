@@ -105,6 +105,11 @@ async function waitForPhoto(page) {
     );
   });
   await page.waitForFunction(() => {
+    // The piece card makes the plate taller and changes data-visible-crop. Right after
+    // Done, data-step is already "pins" while the card is still closing, so a stable
+    // height alone can still be the piece-step layout. Wait until the card is gone.
+    if (document.querySelector(".look-studio")?.getAttribute("data-step") !== "pins") return false;
+    if (document.querySelector(".create-piece")) return false;
     const canvas = document.querySelector(".create-plate-canvas");
     const height = canvas?.getBoundingClientRect().height ?? 0;
     const previous = Number(canvas?.dataset.e2eHeight || 0);
