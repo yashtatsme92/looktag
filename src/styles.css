@@ -1392,12 +1392,6 @@ html[data-theme="moss"] {
     background: #f4f4f4;
   }
 
-  @media (max-height: 700px) {
-    .create-details-photo {
-      height: 12rem;
-    }
-  }
-
   .create-ready-summary {
     display: none;
   }
@@ -2105,6 +2099,13 @@ html[data-theme="moss"] {
   .create-details-photo {
     height: 17.5rem;
     flex-shrink: 0;
+  }
+
+  /* Short viewports (iPhone SE 375×667): 17.5rem leaves the caption under the sticky Continue. */
+  @media (max-height: 700px) {
+    .create-details-photo {
+      height: 12rem;
+    }
   }
 
   .create-ready-photo {
