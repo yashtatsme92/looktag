@@ -22,6 +22,7 @@ export const RESERVED_HANDLE_LIST = [
   "terms",
   "about",
   "share",
+  "story",
   "storage",
   "sitemap",
   "robots",

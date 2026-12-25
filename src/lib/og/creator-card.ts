@@ -9,8 +9,8 @@ export const CREATOR_OG_SURFACE = "#FFFFFF";
 export const CREATOR_OG_SURFACE_MUTED = "#F4F4F4";
 export const CREATOR_OG_INK = "#111111";
 
-const DISPLAY_FONT = "Liberation Serif, Georgia, 'Times New Roman', serif";
-const SANS_FONT = "Liberation Sans, Inter, Arial, Helvetica, sans-serif";
+const DISPLAY_FONT = "Playfair Display";
+const SANS_FONT = "Figtree";
 
 export type CreatorOgLook = {
   imageSrc: string;
@@ -91,6 +91,7 @@ export function creatorOgSvg(
   input: CreatorOgCardInput,
   photoCount: number,
   kind: CreatorOgLayoutKind = creatorOgLayoutKind(input.lookCount),
+  options?: { omitText?: boolean },
 ): string {
   const name = escapeXml(truncateOgText(input.displayName || "Creator", kind === "strip" ? 42 : 28));
   const handle = escapeXml(`@${input.handle}`);
@@ -102,14 +103,22 @@ export function creatorOgSvg(
         `<rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="8" fill="${CREATOR_OG_SURFACE_MUTED}"/>`,
     )
     .join("");
+  const type = options?.omitText
+    ? ""
+    : kind === "strip"
+      ? `<text x="48" y="58" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="18" font-weight="600" letter-spacing="3.2">LOOKTAG</text>
+  <text x="1152" y="58" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="18" text-anchor="end">${handle}</text>
+  <text x="48" y="118" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="44">${name}</text>`
+      : `<text x="56" y="72" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="18" font-weight="600" letter-spacing="3.2">LOOKTAG</text>
+  <text x="56" y="268" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="64">${name}</text>
+  <text x="56" y="324" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="26">${handle}</text>
+  <text x="56" y="368" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="20">${count}</text>`;
 
   if (kind === "strip") {
     return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${CREATOR_OG_WIDTH}" height="${CREATOR_OG_HEIGHT}" viewBox="0 0 ${CREATOR_OG_WIDTH} ${CREATOR_OG_HEIGHT}">
   <rect width="${CREATOR_OG_WIDTH}" height="${CREATOR_OG_HEIGHT}" fill="${CREATOR_OG_SURFACE}"/>
-  <text x="48" y="58" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="18" font-weight="600" letter-spacing="3.2">LOOKTAG</text>
-  <text x="1152" y="58" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="18" text-anchor="end">${handle}</text>
-  <text x="48" y="118" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="44">${name}</text>
+  ${type}
   ${wells}
 </svg>`;
   }
@@ -118,10 +127,7 @@ export function creatorOgSvg(
 <svg xmlns="http://www.w3.org/2000/svg" width="${CREATOR_OG_WIDTH}" height="${CREATOR_OG_HEIGHT}" viewBox="0 0 ${CREATOR_OG_WIDTH} ${CREATOR_OG_HEIGHT}">
   <rect width="${CREATOR_OG_WIDTH}" height="${CREATOR_OG_HEIGHT}" fill="${CREATOR_OG_SURFACE}"/>
   <rect x="0" y="0" width="16" height="${CREATOR_OG_HEIGHT}" fill="${CREATOR_OG_SURFACE_MUTED}"/>
-  <text x="56" y="72" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="18" font-weight="600" letter-spacing="3.2">LOOKTAG</text>
-  <text x="56" y="268" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="64">${name}</text>
-  <text x="56" y="324" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="26">${handle}</text>
-  <text x="56" y="368" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="20">${count}</text>
+  ${type}
   ${wells}
 </svg>`;
 }

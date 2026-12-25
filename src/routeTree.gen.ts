@@ -58,6 +58,8 @@ import { Route as ApiV1ReportsRouteImport } from './routes/api/v1/reports'
 import { Route as HousesLabelIdCollectionIdRouteImport } from './routes/houses_.$labelId_.$collectionId'
 import { Route as LooksLookIdEditRouteImport } from './routes/looks.$lookId_.edit'
 import { Route as OgCreatorHandleRouteImport } from './routes/og/creator.$handle'
+import { Route as StoryCreatorHandleRouteImport } from './routes/story/creator.$handle'
+import { Route as StoryLookIdRouteImport } from './routes/story/look.$id'
 import { Route as ApiV1AdminReportsRouteImport } from './routes/api/v1/admin.reports'
 import { Route as ApiV1BlocksUserIdRouteImport } from './routes/api/v1/blocks.$userId'
 import { Route as ApiV1FeedbackOutboxRouteImport } from './routes/api/v1/feedback.outbox'
@@ -328,6 +330,16 @@ const OgCreatorHandleRoute = OgCreatorHandleRouteImport.update({
   path: '/og/creator/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoryCreatorHandleRoute = StoryCreatorHandleRouteImport.update({
+  id: '/story/creator/$handle',
+  path: '/story/creator/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoryLookIdRoute = StoryLookIdRouteImport.update({
+  id: '/story/look/$id',
+  path: '/story/look/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1AdminReportsRoute = ApiV1AdminReportsRouteImport.update({
   id: '/api/v1/admin/reports',
   path: '/api/v1/admin/reports',
@@ -492,6 +504,8 @@ export interface FileRoutesByFullPath {
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/og/creator/$handle': typeof OgCreatorHandleRoute
+  '/story/creator/$handle': typeof StoryCreatorHandleRoute
+  '/story/look/$id': typeof StoryLookIdRoute
   '/api/v1/admin/reports': typeof ApiV1AdminReportsRouteWithChildren
   '/api/v1/blocks/$userId': typeof ApiV1BlocksUserIdRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
@@ -565,6 +579,8 @@ export interface FileRoutesByTo {
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/og/creator/$handle': typeof OgCreatorHandleRoute
+  '/story/creator/$handle': typeof StoryCreatorHandleRoute
+  '/story/look/$id': typeof StoryLookIdRoute
   '/api/v1/admin/reports': typeof ApiV1AdminReportsRouteWithChildren
   '/api/v1/blocks/$userId': typeof ApiV1BlocksUserIdRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
@@ -639,6 +655,8 @@ export interface FileRoutesById {
   '/houses_/$labelId_/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId_/edit': typeof LooksLookIdEditRoute
   '/og/creator/$handle': typeof OgCreatorHandleRoute
+  '/story/creator/$handle': typeof StoryCreatorHandleRoute
+  '/story/look/$id': typeof StoryLookIdRoute
   '/api/v1/admin/reports': typeof ApiV1AdminReportsRouteWithChildren
   '/api/v1/blocks/$userId': typeof ApiV1BlocksUserIdRoute
   '/api/v1/feedback/outbox': typeof ApiV1FeedbackOutboxRoute
@@ -714,6 +732,8 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/og/creator/$handle'
+    | '/story/creator/$handle'
+    | '/story/look/$id'
     | '/api/v1/admin/reports'
     | '/api/v1/blocks/$userId'
     | '/api/v1/feedback/outbox'
@@ -787,6 +807,8 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/og/creator/$handle'
+    | '/story/creator/$handle'
+    | '/story/look/$id'
     | '/api/v1/admin/reports'
     | '/api/v1/blocks/$userId'
     | '/api/v1/feedback/outbox'
@@ -860,6 +882,8 @@ export interface FileRouteTypes {
     | '/houses_/$labelId_/$collectionId'
     | '/looks/$lookId_/edit'
     | '/og/creator/$handle'
+    | '/story/creator/$handle'
+    | '/story/look/$id'
     | '/api/v1/admin/reports'
     | '/api/v1/blocks/$userId'
     | '/api/v1/feedback/outbox'
@@ -934,6 +958,8 @@ export interface RootRouteChildren {
   HousesLabelIdCollectionIdRoute: typeof HousesLabelIdCollectionIdRoute
   LooksLookIdEditRoute: typeof LooksLookIdEditRoute
   OgCreatorHandleRoute: typeof OgCreatorHandleRoute
+  StoryCreatorHandleRoute: typeof StoryCreatorHandleRoute
+  StoryLookIdRoute: typeof StoryLookIdRoute
   ApiV1AdminReportsRoute: typeof ApiV1AdminReportsRouteWithChildren
   HousesLabelIdCollectionIdStyleIdRoute: typeof HousesLabelIdCollectionIdStyleIdRoute
   OutPieceLookIdPieceIdRoute: typeof OutPieceLookIdPieceIdRoute
@@ -1286,6 +1312,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgCreatorHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/story/creator/$handle': {
+      id: '/story/creator/$handle'
+      path: '/story/creator/$handle'
+      fullPath: '/story/creator/$handle'
+      preLoaderRoute: typeof StoryCreatorHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/story/look/$id': {
+      id: '/story/look/$id'
+      path: '/story/look/$id'
+      fullPath: '/story/look/$id'
+      preLoaderRoute: typeof StoryLookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/admin/reports': {
       id: '/api/v1/admin/reports'
       path: '/api/v1/admin/reports'
@@ -1615,6 +1655,8 @@ const rootRouteChildren: RootRouteChildren = {
   HousesLabelIdCollectionIdRoute: HousesLabelIdCollectionIdRoute,
   LooksLookIdEditRoute: LooksLookIdEditRoute,
   OgCreatorHandleRoute: OgCreatorHandleRoute,
+  StoryCreatorHandleRoute: StoryCreatorHandleRoute,
+  StoryLookIdRoute: StoryLookIdRoute,
   ApiV1AdminReportsRoute: ApiV1AdminReportsRouteWithChildren,
   HousesLabelIdCollectionIdStyleIdRoute: HousesLabelIdCollectionIdStyleIdRoute,
   OutPieceLookIdPieceIdRoute: OutPieceLookIdPieceIdRoute,

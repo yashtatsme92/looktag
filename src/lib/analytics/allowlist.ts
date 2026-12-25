@@ -11,6 +11,8 @@ const ENUMS = {
   to: new Set(["for_you", "following"]),
   surface: new Set(["phone", "tablet", "desktop", "pwa"]),
   type: new Set(["idea", "problem", "other"]),
+  story_surface: new Set(["look", "profile"]),
+  story_method: new Set(["web_share", "download"]),
 } as const;
 
 const FEED_KEYS = new Set<string>(FEED_FEATURES.map((feature) => feature.key));

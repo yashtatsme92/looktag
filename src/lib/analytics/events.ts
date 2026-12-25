@@ -25,6 +25,7 @@ export const ANALYTICS_EVENTS = [
   "echo_used",
   "look_shared",
   "profile_shared",
+  "story_card_exported",
   "profile_viewed",
   "house_viewed",
   "style_card_tapped",
