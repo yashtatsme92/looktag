@@ -292,7 +292,7 @@ export function readErrorParts(error: unknown): AuthParts {
   return { message: "", code: "" };
 }
 
-export type FieldName = "name" | "handle" | "email" | "city" | "bio" | "password" | "form";
+export type FieldName = "name" | "handle" | "email" | "city" | "bio" | "link" | "instagram" | "password" | "form";
 
 /** Which on-screen field a validation or sign-in sentence belongs beside. */
 export function messageField(message: string): FieldName {
@@ -301,6 +301,8 @@ export function messageField(message: string): FieldName {
   if (key.includes("email or password") || key.includes("password")) return "password";
   if (key.includes("email")) return "email";
   if (key.includes("city")) return "city";
+  if (key.includes("instagram")) return "instagram";
+  if (key.includes("https") || key.includes("link")) return "link";
   if (key.includes("about") || key.includes("bio")) return "bio";
   if (key === "give your name" || key.includes("keep the name")) return "name";
   return "form";

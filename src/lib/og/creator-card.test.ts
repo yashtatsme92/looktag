@@ -8,47 +8,48 @@ import {
   creatorOgLayoutKind,
   creatorOgPhotoSlots,
   creatorOgSvg,
+  resolveCreatorOgLayout,
 } from "./creator-card.ts";
 import { renderCreatorOgCard } from "./creator-card.server.ts";
 
 describe("creator OG card layout", () => {
-  it("uses a 3-up strip at 3+ looks and an editorial fallback below that", () => {
-    assert.equal(creatorOgLayoutKind(0), "fallback");
-    assert.equal(creatorOgLayoutKind(2), "fallback");
-    assert.equal(creatorOgLayoutKind(3), "strip");
-    const strip = creatorOgPhotoSlots("strip", 3);
+  it("uses a staggered 3-up at 3+ looks and drops empty frames", () => {
+    assert.equal(creatorOgLayoutKind(0), "zero");
+    assert.equal(creatorOgLayoutKind(1), "one");
+    assert.equal(creatorOgLayoutKind(2), "two");
+    assert.equal(creatorOgLayoutKind(3), "three");
+    assert.equal(resolveCreatorOgLayout(3, 1), "one");
+    assert.equal(resolveCreatorOgLayout(0, 2), "zero");
+    const strip = creatorOgPhotoSlots("three");
     assert.equal(strip.length, 3);
-    for (const slot of strip) {
-      assert.equal(slot.w * 4, slot.h * 3);
-    }
-    assert.equal(creatorOgPhotoSlots("fallback", 0).length, 0);
-    assert.equal(creatorOgPhotoSlots("fallback", 2).length, 2);
+    assert.ok(strip[1]!.y < strip[0]!.y, "middle frame is raised");
+    for (const slot of strip) assert.equal(slot.w * 4, slot.h * 3);
+    assert.equal(creatorOgPhotoSlots("zero").length, 0);
+    assert.equal(creatorOgPhotoSlots("two").length, 2);
+    assert.equal(creatorOgPhotoSlots("one")[0]?.w, 338);
   });
 
   it("draws Looktag type on white with no prices", () => {
-    const svg = creatorOgSvg(
-      {
-        displayName: "Maya Chen",
-        handle: "maya-chen",
-        lookCount: 4,
-        looks: [],
-      },
-      3,
-    );
-    assert.match(svg, /LOOKTAG/);
+    const svg = creatorOgSvg({
+      displayName: "Maya Chen",
+      handle: "maya-chen",
+      lookCount: 4,
+      looks: [],
+    });
+    assert.match(svg, /Looktag/);
     assert.match(svg, /Maya Chen/);
     assert.match(svg, /@maya-chen/);
+    assert.match(svg, /Shop the looks/);
+    assert.match(svg, /thelooktag.com\/maya-chen/);
     assert.match(svg, /#FFFFFF/);
     assert.match(svg, /#F4F4F4/);
     assert.match(svg, /#111111/);
-    assert.doesNotMatch(svg, /€|EUR|\$[0-9]|price/i);
-    const fallback = creatorOgSvg(
-      { displayName: "Ada", handle: "ada-looks", lookCount: 1, looks: [] },
-      1,
-      "fallback",
-    );
-    assert.match(fallback, /1 look/);
-    assert.doesNotMatch(fallback, /€|EUR|price/i);
+    assert.doesNotMatch(svg, /€|EUR|\$[0-9]|follower|price/i);
+    const one = creatorOgSvg({ displayName: "Ada", handle: "ada-looks", lookCount: 1, looks: [] }, "one");
+    assert.match(one, /1 look/);
+    const none = creatorOgSvg({ displayName: "Ada Lovelace", handle: "ada-looks", lookCount: 0, looks: [] }, "zero");
+    assert.match(none, /AL/);
+    assert.doesNotMatch(none, /Shop the looks|follower|€|\$[0-9]/);
   });
 });
 
