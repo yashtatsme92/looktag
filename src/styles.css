@@ -10262,6 +10262,15 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
   scroll-snap-stop: always;
 }
 
+/* Static layer promotion: iOS Safari composites each slide once instead of
+   re-promoting layers mid-swipe, which showed as a flicker. */
+.look-gallery-slide,
+.look-gallery-slide img {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 .look-gallery-slide .look-plate-canvas,
 .look-gallery-slide .look-gallery-canvas {
   width: 100%;
@@ -10328,6 +10337,21 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
   font-size: 12px;
   line-height: 16px;
   backdrop-filter: blur(8px);
+}
+
+/* Phone: backdrop-filter over the scrolling gallery forces iOS Safari to
+   re-sample the blurred backdrop every swipe frame (flicker). Drop the blur
+   and darken the fill slightly so the overlays stay legible on bright photos. */
+html[data-chrome="phone"] .look-gallery-count {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(17 17 17 / 84%);
+}
+
+html[data-chrome="phone"] .look-plate:has(.look-gallery) .look-plate-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(0 0 0 / 62%);
 }
 
 .look-gallery-dashes {
