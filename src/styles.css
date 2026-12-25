@@ -4790,15 +4790,21 @@ html[data-chrome="phone"] .look-plate-canvas {
   margin-top: 1rem;
 }
 
+.share-sheet {
+  border-radius: 12px 12px 0 0;
+}
+
 .share-sheet-copy,
 .share-sheet-via,
+.share-sheet-story,
 .share-sheet-cancel {
   display: inline-flex;
   width: 100%;
   min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
+  gap: 0.5rem;
+  border-radius: 12px;
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -4809,7 +4815,8 @@ html[data-chrome="phone"] .look-plate-canvas {
   color: #ffffff;
 }
 
-.share-sheet-via {
+.share-sheet-via,
+.share-sheet-story {
   border: 1px solid #111111;
   background: transparent;
   color: #111111;
@@ -4819,6 +4826,116 @@ html[data-chrome="phone"] .look-plate-canvas {
   border: 0;
   background: transparent;
   color: #111111;
+}
+
+.story-preview-sheet {
+  max-height: min(92dvh, 920px);
+}
+
+.story-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.story-preview-head .look-sheet-title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+}
+
+.story-icon-btn {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #111111;
+  border-radius: 12px;
+  background: transparent;
+  color: #111111;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.story-icon-spacer {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+}
+
+.story-preview-frame {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f4f4f4;
+}
+
+.story-preview-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: min(46vh, 420px);
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.story-card-hint,
+.story-card-error {
+  margin: 0.75rem 0 0;
+  color: rgb(17 17 17 / 60%);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.story-card-error {
+  color: #111111;
+}
+
+.story-card-pair {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.story-card-pair > button {
+  width: auto;
+  flex: 1;
+}
+
+.story-card-modal-host {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+}
+
+.story-card-modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(17 17 17 / 36%);
+}
+
+.story-card-modal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(92dvh, 860px);
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+}
+
+.story-card-modal .story-preview-frame img {
+  height: min(520px, 58vh);
 }
 
 /* Style-linked rows (panel, dock): the quiet 44px outline ghost View Style. */
@@ -7818,6 +7935,16 @@ html.native-app .house-manage[data-editor="open"] .house-save {
   border-color: #111111;
 }
 
+@media (max-width: 767px) {
+  .creator-profile-actions .house-ghost,
+  .creator-profile-actions .follow-profile {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  }
+}
+
 .native-screen:has(.creator-profile) .native-header {
   grid-template-columns: minmax(4.5rem, 1fr) minmax(0, auto) minmax(4.5rem, 1fr);
 }
@@ -7931,6 +8058,16 @@ html.native-app .house-manage[data-editor="open"] .house-save {
   border-color: #111111;
   background: var(--color-paper);
   color: #111111;
+}
+
+/* Story card adds a third action: on phones let the row share the width (visual rule: min-width 0, 8px inline padding). */
+@media (max-width: 767px) {
+  .storefront-actions > .house-ghost,
+  .storefront-actions > .house-primary,
+  .storefront-actions > .follow-profile {
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
 }
 
 .storefront-rule {

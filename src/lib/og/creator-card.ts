@@ -9,8 +9,8 @@ export const CREATOR_OG_SURFACE = "#FFFFFF";
 export const CREATOR_OG_SURFACE_MUTED = "#F4F4F4";
 export const CREATOR_OG_INK = "#111111";
 
-const DISPLAY_FONT = "Liberation Serif, Georgia, 'Times New Roman', serif";
-const SANS_FONT = "Liberation Sans, Inter, Arial, Helvetica, sans-serif";
+const DISPLAY_FONT = "Playfair Display";
+const SANS_FONT = "Figtree";
 
 export type CreatorOgLook = {
   imageSrc: string;
@@ -155,7 +155,12 @@ function textBlock(lines: string[], x: number, y: number, size: number, family: 
 }
 
 /** SVG text and chrome. Photos are composited separately so type stays sharp. */
-export function creatorOgSvg(input: CreatorOgCardInput, kind: CreatorOgLayoutKind = creatorOgLayoutKind(input.lookCount)): string {
+export function creatorOgSvg(
+  input: CreatorOgCardInput,
+  kind: CreatorOgLayoutKind = creatorOgLayoutKind(input.lookCount),
+  options?: { omitText?: boolean },
+): string {
+  const omit = options?.omitText === true;
   const muted = "rgba(17,17,17,0.6)";
   const url = `thelooktag.com/${input.handle}`;
   const slots = creatorOgPhotoSlots(kind);
@@ -172,11 +177,11 @@ export function creatorOgSvg(input: CreatorOgCardInput, kind: CreatorOgLayoutKin
   <rect width="${CREATOR_OG_WIDTH}" height="${CREATOR_OG_HEIGHT}" fill="${CREATOR_OG_SURFACE}"/>
   <rect x="28" y="28" width="${CREATOR_OG_WIDTH - 56}" height="${CREATOR_OG_HEIGHT - 56}" rx="12" fill="none" stroke="${CREATOR_OG_INK}" stroke-opacity="0.12"/>
   <rect x="${tileX}" y="${tileY}" width="${tile}" height="${tile}" rx="12" fill="${CREATOR_OG_SURFACE_MUTED}"/>
-  <text x="${CREATOR_OG_WIDTH / 2}" y="${tileY + 82}" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="52" text-anchor="middle">${escapeXml(mark)}</text>
+  ${omit ? "" : `<text x="${CREATOR_OG_WIDTH / 2}" y="${tileY + 82}" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="52" text-anchor="middle">${escapeXml(mark)}</text>
   ${textBlock(name.lines, CREATOR_OG_WIDTH / 2, nameY, nameSize, DISPLAY_FONT, CREATOR_OG_INK, "middle")}
   <text x="${CREATOR_OG_WIDTH / 2}" y="${nameY + name.lines.length * Math.round(nameSize * 1.05) + 16}" fill="${muted}" font-family="${SANS_FONT}" font-size="28" text-anchor="middle">${escapeXml(`@${input.handle}`)}</text>
   <text x="72" y="568" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="30">Looktag</text>
-  <text x="1128" y="568" fill="${muted}" font-family="${SANS_FONT}" font-size="20" text-anchor="end">${escapeXml(url)}</text>
+  <text x="1128" y="568" fill="${muted}" font-family="${SANS_FONT}" font-size="20" text-anchor="end">${escapeXml(url)}</text>`}
 </svg>`;
   }
 
@@ -193,12 +198,12 @@ export function creatorOgSvg(input: CreatorOgCardInput, kind: CreatorOgLayoutKin
   <rect width="${CREATOR_OG_WIDTH}" height="${CREATOR_OG_HEIGHT}" fill="${CREATOR_OG_SURFACE}"/>
   <rect x="${column}" y="0" width="${CREATOR_OG_WIDTH - column}" height="${CREATOR_OG_HEIGHT}" fill="${CREATOR_OG_SURFACE_MUTED}"/>
   <line x1="${column}" y1="0" x2="${column}" y2="${CREATOR_OG_HEIGHT}" stroke="${CREATOR_OG_INK}" stroke-opacity="0.1"/>
-  <text x="72" y="72" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="30">Looktag</text>
+  ${omit ? "" : `<text x="72" y="72" fill="${CREATOR_OG_INK}" font-family="${DISPLAY_FONT}" font-size="30">Looktag</text>
   ${textBlock(name.lines, 72, nameY, name.size, DISPLAY_FONT, CREATOR_OG_INK)}
-  <text x="72" y="${afterName}" fill="${muted}" font-family="${SANS_FONT}" font-size="28">${escapeXml(`@${input.handle}`)}</text>
+  <text x="72" y="${afterName}" fill="${muted}" font-family="${SANS_FONT}" font-size="28">${escapeXml(`@${input.handle}`)}</text>`}
   <line x1="72" y1="${afterName + 24}" x2="${Math.max(180, column - 36)}" y2="${afterName + 24}" stroke="${CREATOR_OG_INK}" stroke-opacity="0.12"/>
-  <text x="72" y="${afterName + 60}" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="24">${escapeXml(shop)}</text>
-  <text x="72" y="586" fill="${muted}" font-family="${SANS_FONT}" font-size="20">${escapeXml(url)}</text>
+  ${omit ? "" : `<text x="72" y="${afterName + 60}" fill="${CREATOR_OG_INK}" font-family="${SANS_FONT}" font-size="24">${escapeXml(shop)}</text>
+  <text x="72" y="586" fill="${muted}" font-family="${SANS_FONT}" font-size="20">${escapeXml(url)}</text>`}
   ${wells}
 </svg>`;
 }

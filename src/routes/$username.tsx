@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { FollowButton } from "@/components/home/follow-button";
@@ -10,7 +10,9 @@ import { track } from "@/lib/analytics/runtime";
 import { getPublicCreator } from "@/lib/looks/looks-read";
 import { canLookupPublicCreatorHandle } from "@/lib/looks/handle";
 import type { Look } from "@/lib/looks/types";
-import { shareOrCopy } from "@/lib/looks/share";
+import { ShareSheet } from "@/components/looks/share-sheet";
+import { StoryCardModal, creatorStoryTarget } from "@/components/looks/story-card-preview";
+import { shareOrCopy, shareUsesSheet } from "@/lib/looks/share";
 import { recordShareView } from "@/lib/share/api";
 import { absoluteUrl, creatorShareMeta, shareHead } from "@/lib/share-meta";
 import { instagramHref, profileLinkLabel } from "@/lib/profile/link";
@@ -70,9 +72,20 @@ function PublicCreator() {
   const mine = user?.id === creator.userId;
   const { requestUsername, usernamePicker } = useUsernamePicker();
   const [copied, setCopied] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [storyHandle, setStoryHandle] = useState(creator.handle);
+  const [useSheet, setUseSheet] = useState(true);
   useEffect(() => {
     track("profile_viewed", { from: lookViewFrom(document.referrer, window.location.origin) });
   }, [creator.userId]);
+  useLayoutEffect(() => {
+    const sync = () => {
+      setUseSheet(shareUsesSheet(window.innerWidth, document.documentElement.classList.contains("native-app")));
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
   async function share() {
     const username = mine ? await requestUsername(user?.displayName || creator.displayName) : creator.handle;
     if (!username) return;
@@ -83,6 +96,13 @@ function PublicCreator() {
       window.setTimeout(() => setCopied(false), 2000);
     }
   }
+  async function openStory() {
+    const username = mine ? await requestUsername(user?.displayName || creator.displayName) : creator.handle;
+    if (!username) return;
+    setStoryHandle(username);
+    setStoryOpen(true);
+  }
+  const story = creatorStoryTarget(storyHandle);
   const lookCount = Math.max(creator.lookCount ?? 0, looks.length);
   const shareFilled = mine && looks.length > 0;
   return (
@@ -110,6 +130,7 @@ function PublicCreator() {
             >
               {copied ? "Link copied" : "Share"}
             </button>
+            <button type="button" className="house-ghost" onClick={() => void openStory()}>Story card</button>
           </div>
         </header>
         {mine ? null : <ProfileSafetyActions userId={creator.userId} name={creator.displayName} />}
@@ -118,6 +139,19 @@ function PublicCreator() {
         {looks.length ? <LookGrid looks={looks} /> : <EmptyStorefront mine={mine} name={creator.displayName} />}
       </article>
       {usernamePicker}
+      {useSheet ? (
+        <ShareSheet
+          open={storyOpen}
+          onClose={() => setStoryOpen(false)}
+          title={creator.displayName}
+          url={story.linkUrl}
+          kind="creator"
+          story={story}
+          initialStep="story"
+        />
+      ) : (
+        <StoryCardModal open={storyOpen} onClose={() => setStoryOpen(false)} story={story} />
+      )}
     </AppShell>
   );
 }

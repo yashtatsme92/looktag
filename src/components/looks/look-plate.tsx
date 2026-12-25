@@ -15,6 +15,7 @@ import { LookGallery } from "@/components/looks/look-gallery";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
 import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
+import { lookStoryTarget } from "@/components/looks/story-card-preview";
 import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { echoKicker, pieceLine } from "@/lib/home/echo";
@@ -703,6 +704,7 @@ export function LookPlate({
         title={look.title}
         text={look.caption || `${look.title} on Looktag`}
         url={lookShareUrl(look.id)}
+        story={lookStoryTarget(look)}
         returnTo={() => shareBtnRef.current}
       />
 

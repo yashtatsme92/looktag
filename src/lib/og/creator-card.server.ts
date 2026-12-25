@@ -1,3 +1,4 @@
+import { installBundledFonts } from "./install-fonts.ts";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
@@ -16,6 +17,8 @@ import {
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 4000;
+
+installBundledFonts();
 
 export type RenderedCreatorOg = {
   body: Buffer;
@@ -126,7 +129,10 @@ export async function readCreatorOgFallback(): Promise<RenderedCreatorOg> {
   return { body, contentType: "image/jpeg", etag: etagFor(body), fallback: true };
 }
 
-export async function renderCreatorOgCard(input: CreatorOgCardInput): Promise<RenderedCreatorOg> {
+export async function renderCreatorOgCard(
+  input: CreatorOgCardInput,
+  options?: { omitText?: boolean },
+): Promise<RenderedCreatorOg> {
   const preferred = creatorOgLayoutKind(input.lookCount);
   const take = preferred === "three" ? 3 : preferred === "two" ? 2 : preferred === "one" ? 1 : 0;
   const loaded: Buffer[] = [];
@@ -137,7 +143,7 @@ export async function renderCreatorOgCard(input: CreatorOgCardInput): Promise<Re
   const layout = resolveCreatorOgLayout(input.lookCount, loaded.length);
   const photos = loaded.slice(0, layout === "three" ? 3 : layout === "two" ? 2 : layout === "one" ? 1 : 0);
   const slots = creatorOgPhotoSlots(layout);
-  const overlay = creatorOgSvg(input, layout);
+  const overlay = creatorOgSvg(input, layout, options);
   const composites: OverlayOptions[] = [];
   for (let index = 0; index < photos.length; index += 1) {
     const slot = slots[index];
