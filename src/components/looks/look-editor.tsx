@@ -5,7 +5,7 @@ import { Chip, Field } from "@/components/ds";
 import { AccountSheet } from "@/components/home/account-sheet";
 import { LookCanvas } from "@/components/looks/look-canvas";
 import { PhotoStrip } from "@/components/looks/photo-strip";
-import { MAX_GALLERY_SLIDES } from "@/lib/looks/gallery";
+import { MAX_GALLERY_SLIDES, MAX_LOOK_PHOTOS } from "@/lib/looks/gallery";
 import { syncLookGallery, type DraftPhoto, type GalleryDraft } from "@/lib/looks/gallery-client";
 import { PhoneCreate } from "@/components/looks/phone-create";
 import { SuggestDialog } from "@/components/looks/suggest-dialog";
@@ -32,6 +32,7 @@ import {
 import { authEnabled } from "@/lib/auth/client";
 import { resumeSource } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/runtime";
+import { surfaceFrom } from "@/lib/analytics/context";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { isUnauthorized } from "@/lib/looks/api";
 import { funnelUserState, recordPinAdded, recordShopResultShown } from "@/lib/looks/funnel";
@@ -44,6 +45,18 @@ import { getMyHouse, listMyCollections } from "@/lib/labels/api";
 import type { FashionCollection } from "@/lib/labels/model";
 import { formatCreateUploadError, getCreateUploadPresentation } from "@/lib/looks/create-upload";
 import { discardEmptyPin, initialPhoneStep, type PhoneCreateStepId } from "@/lib/looks/create-steps";
+import { parseInstagramCaption } from "@/lib/looks/caption-parse";
+import {
+  chipKey,
+  clearIgImport,
+  emptyIgSession,
+  linkChip,
+  loadIgImport,
+  prefillEmpty,
+  saveIgImport,
+  sessionFromParse,
+  type IgImportSession,
+} from "@/lib/looks/ig-import";
 import type { CropRect } from "@/lib/looks/crop";
 import { keepPinInsideCrop, mapCropPercentToImage, pinAtVisibleCentre } from "@/lib/looks/pin-map";
 import { useCatalogStore } from "@/lib/looks/catalog";
@@ -103,6 +116,7 @@ export function LookEditor({
 }: LookEditorProps) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
+  const igInputRef = useRef<HTMLInputElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
   const focusTimer = useRef(0);
   const pendingUploadsRef = useRef(0);
@@ -158,6 +172,13 @@ export function LookEditor({
   const cropOriginalRef = useRef<CropRect | undefined>(undefined);
   const cropReturnStepRef = useRef<PhoneCreateStepId>("publish");
   const [suggestNote, setSuggestNote] = useState<string | null>(null);
+  const [ig, setIg] = useState<IgImportSession | null>(null);
+  const [igPaste, setIgPaste] = useState("");
+  const igRef = useRef<IgImportSession | null>(null);
+  const igPasteRef = useRef("");
+  const igParseSig = useRef("");
+  igRef.current = ig;
+  igPasteRef.current = igPaste;
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountIntent, setAccountIntent] = useState<CreateResumeIntent>("publish");
   const [aiOn, setAiOn] = useState<boolean | null>(null);
@@ -175,7 +196,16 @@ export function LookEditor({
 
   useEffect(() => {
     setHydrated(true);
-  }, []);
+    if (mode !== "create") return;
+    const saved = loadIgImport();
+    if (!saved?.active || !lookRef.current.imageSrc) {
+      if (saved && !lookRef.current.imageSrc) clearIgImport();
+      return;
+    }
+    igRef.current = saved;
+    setIg(saved);
+    if (saved.stage === "caption") setPhoneStep("caption");
+  }, [mode]);
 
   useEffect(() => {
     if (!galleryRef) return;
@@ -291,11 +321,39 @@ export function LookEditor({
     onChange({ ...lookRef.current, ...partial, updatedAt: Date.now() });
   }
 
-  async function handleFile(file: File) {
+  function commitIg(next: IgImportSession | null) {
+    igRef.current = next;
+    setIg(next);
+    if (next?.active) saveIgImport(next);
+    else clearIgImport();
+  }
+
+  function runIgParse(trackIt: boolean) {
+    const session = igRef.current;
+    if (!session?.active) return;
+    const text = igPasteRef.current;
+    if (!text.trim()) {
+      if (trackIt) {
+        commitIg({ ...session, title: "", cleanedCaption: "", suggestions: [], links: [], armedId: null });
+      }
+      return;
+    }
+    const result = parseInstagramCaption(text);
+    if (trackIt) {
+      const sig = `${text.trim().length}:${result.suggestions.length}:${result.links.length}:${result.title.length}`;
+      if (igParseSig.current !== sig) {
+        igParseSig.current = sig;
+        track("ig_caption_parsed", { result: result.suggestions.length ? "ok" : "empty", source: "create" });
+      }
+    }
+    commitIg(sessionFromParse(igRef.current ?? session, result));
+  }
+
+  async function handleFile(file: File): Promise<boolean> {
     if (offlineNow()) {
       setPhotoError(COPY.offline);
       toast.error(COPY.offline);
-      return;
+      return false;
     }
     const token = uploadTokenRef.current + 1;
     uploadTokenRef.current = token;
@@ -316,7 +374,7 @@ export function LookEditor({
       const imageSrc = await compressLookPhoto(file, (percent) => {
         if (uploadTokenRef.current === token) setUploadProgress(percent);
       });
-      if (uploadTokenRef.current !== token) return;
+      if (uploadTokenRef.current !== token) return false;
       setUploadProgress(100);
       patch({ imageSrc, crop: undefined });
       setCropBase(null);
@@ -327,12 +385,14 @@ export function LookEditor({
       window.setTimeout(() => {
         if (uploadTokenRef.current === token) setUploadProgress(null);
       }, 150);
+      return true;
     } catch (error) {
-      if (uploadTokenRef.current !== token) return;
+      if (uploadTokenRef.current !== token) return false;
       const message = userMessage(error, COPY.photoUpload);
       setPhotoError(message);
       setUploadProgress(null);
       toast.error(message);
+      return false;
     } finally {
       window.clearTimeout(timeout);
       if (uploadTokenRef.current === token) {
@@ -348,15 +408,49 @@ export function LookEditor({
     await handleFile(file);
   }
 
-  async function handleExtraFiles(files: FileList | null) {
+  async function handleIgFiles(files: FileList | File[] | null) {
     if (!files?.length) return;
-    const room = MAX_GALLERY_SLIDES - extras.length;
+    const all = Array.from(files);
+    const chosen = all.slice(0, MAX_LOOK_PHOTOS);
+    if (all.length > MAX_LOOK_PHOTOS) toast.error("A look can have 6 photos.");
+    const cover = chosen[0];
+    if (!cover) return;
+    const ok = await handleFile(cover);
+    if (!ok) return;
+    commitIg(emptyIgSession());
+    setIgPaste("");
+    igParseSig.current = "";
+    if (chosen.length > 1) await handleExtraFiles(chosen.slice(1), { replace: true });
+    else {
+      galleryDirty.current = true;
+      setExtras([]);
+    }
+  }
+
+  function startIgImport() {
+    const width = window.innerWidth;
+    const standalone = window.matchMedia("(display-mode: standalone)").matches;
+    track("ig_import_started", {
+      surface: surfaceFrom({ width, standalone }),
+      signed_in: Boolean(user),
+    });
+    igInputRef.current?.click();
+  }
+
+  async function handleExtraFiles(files: FileList | File[] | null, opts?: { replace?: boolean }) {
+    if (!files?.length) {
+      if (opts?.replace) setExtras([]);
+      return;
+    }
+    const room = opts?.replace ? MAX_GALLERY_SLIDES : MAX_GALLERY_SLIDES - extras.length;
     if (room <= 0) {
       toast.error("A look can have 6 photos.");
       return;
     }
     const chosen = Array.from(files).slice(0, room);
     if (files.length > room) toast.error("A look can have 6 photos.");
+    const added: DraftPhoto[] = [];
+    if (opts?.replace) setExtras([]);
     for (const file of chosen) {
       const key = crypto.randomUUID();
       setExtraProgress((current) => ({ ...current, [key]: 0 }));
@@ -366,13 +460,15 @@ export function LookEditor({
           setExtraProgress((current) => ({ ...current, [key]: percent }));
         });
         galleryDirty.current = true;
-        setExtras((current) => [...current, { key, imageSrc }]);
+        if (opts?.replace) added.push({ key, imageSrc });
+        else setExtras((current) => [...current, { key, imageSrc }]);
       } catch (error) {
         toast.error(userMessage(error, COPY.photoUpload));
       } finally {
         setExtraProgress((current) => ({ ...current, [key]: null }));
       }
     }
+    if (opts?.replace) setExtras(added);
   }
 
   function removeExtra(key: string) {
@@ -450,12 +546,24 @@ export function LookEditor({
   }, []);
 
   function addTag(x: number, y: number) {
-    const tag = emptyTag(clampPin(x), clampPin(y));
+    const session = igRef.current;
+    const chip = session?.armedId ? session.suggestions.find((item) => item.id === session.armedId) : undefined;
+    let tag = emptyTag(clampPin(x), clampPin(y));
+    if (chip) tag = prefillEmpty(tag, chip);
     setSelectedId(tag.id);
     const tags = phoneStep === "piece"
       ? discardEmptyPin(lookRef.current.tags, selectedId)
       : lookRef.current.tags;
     patch({ tags: [...tags, tag] });
+    if (chip && session) {
+      const key = chipKey(chip);
+      commitIg({
+        ...session,
+        suggestions: session.suggestions.filter((item) => item.id !== chip.id),
+        dismissed: session.dismissed.includes(key) ? session.dismissed : [...session.dismissed, key],
+        armedId: null,
+      });
+    }
     // A new pin opens its piece card (right pane on desktop) instead of stacking silently (#203).
     setSuggestNote(null);
     setPhoneStep("piece");
@@ -801,11 +909,20 @@ export function LookEditor({
     setOutsideCropPins(null);
   }
 
+  function finishCropToPins() {
+    const session = igRef.current;
+    if (session?.active && session.stage === "caption") {
+      setPhoneStep("caption");
+      return;
+    }
+    setPhoneStep("pins");
+  }
+
   function usePhoto() {
     if (lookRef.current.crop ?? cropBase) patch({ crop: lookRef.current.crop ?? cropBase ?? undefined });
     setCropEditing(false);
     setSuggestNote(null);
-    setPhoneStep("pins");
+    finishCropToPins();
   }
 
   function skipCrop() {
@@ -813,6 +930,16 @@ export function LookEditor({
     patch({ crop: cropBase });
     setCropEditing(false);
     setSuggestNote(null);
+    finishCropToPins();
+  }
+
+  function reachPins(source: "caption" | "skipped") {
+    const session = igRef.current ?? emptyIgSession();
+    if (!session.draftTracked) track("ig_import_draft_created", { source });
+    const next: IgImportSession = source === "skipped"
+      ? { ...emptyIgSession(), active: true, stage: "pins", draftTracked: true }
+      : { ...session, active: true, stage: "pins", draftTracked: true };
+    commitIg(next);
     setPhoneStep("pins");
   }
 
@@ -924,7 +1051,15 @@ export function LookEditor({
           onTitleErrorClear={() => setTitleError(false)}
           draftNote={draftNote}
           guest={needsAccount()}
-          onAddPin={addPinAtVisibleCentre}
+          onAddPin={() => {
+            if (igRef.current?.armedId) {
+              const visible = visibleCropRef.current;
+              const centre = visible ? pinAtVisibleCentre(visible) : { x: 50, y: 50 };
+              addTag(centre.x, centre.y);
+              return;
+            }
+            addPinAtVisibleCentre();
+          }}
           photoReady={photoReady && Boolean(visibleCropWindow)}
           onPhotoReady={handlePhotoReady}
           onVisibleCrop={handleVisibleCrop}
@@ -933,11 +1068,76 @@ export function LookEditor({
           onPublish={requestPublish}
           onSaveDraft={requestDraft}
           onCancel={onCancel}
-          onReset={onReset}
+          onReset={() => {
+            commitIg(null);
+            setIgPaste("");
+            onReset?.();
+          }}
           onDragOver={setDragOver}
           onFiles={handleFiles}
           onCamera={() => cameraRef.current?.click()}
           onLibrary={() => libraryRef.current?.click()}
+          igActive={Boolean(ig?.active)}
+          igPaste={igPaste}
+          igTitle={ig?.title ?? ""}
+          igCaption={ig?.cleanedCaption ?? ""}
+          igSuggestions={ig?.suggestions ?? []}
+          igLinks={ig?.links ?? []}
+          igArmedId={ig?.armedId ?? null}
+          onImportInstagram={mode === "create" ? startIgImport : undefined}
+          onIgPaste={setIgPaste}
+          onIgParse={() => runIgParse(false)}
+          onIgCommit={() => runIgParse(true)}
+          onIgSkip={() => reachPins("skipped")}
+          onIgContinue={() => {
+            runIgParse(true);
+            reachPins("caption");
+          }}
+          onIgUseTitle={() => {
+            const title = igRef.current?.title ?? "";
+            if (!title || lookRef.current.title.trim()) return;
+            patch({ title });
+          }}
+          onIgUseCaption={() => {
+            const caption = igRef.current?.cleanedCaption ?? "";
+            if (!caption || lookRef.current.caption.trim()) return;
+            patch({ caption });
+          }}
+          onIgArm={(id) => {
+            const session = igRef.current;
+            if (!session) return;
+            commitIg({ ...session, armedId: id });
+          }}
+          onIgDismiss={(id) => {
+            const session = igRef.current;
+            if (!session) return;
+            const chip = session.suggestions.find((item) => item.id === id);
+            if (!chip) return;
+            const key = chipKey(chip);
+            commitIg({
+              ...session,
+              suggestions: session.suggestions.filter((item) => item.id !== id),
+              dismissed: session.dismissed.includes(key) ? session.dismissed : [...session.dismissed, key],
+              armedId: session.armedId === id ? null : session.armedId,
+            });
+          }}
+          onIgPlace={() => {
+            const visible = visibleCropRef.current;
+            const centre = visible ? pinAtVisibleCentre(visible) : { x: 50, y: 50 };
+            addTag(centre.x, centre.y);
+          }}
+          onIgUseLink={(url) => {
+            const session = igRef.current;
+            if (!session) return;
+            const chip = linkChip(url, session.suggestions);
+            if (!chip) return;
+            commitIg({ ...session, suggestions: [...session.suggestions, chip].slice(0, 8) });
+          }}
+          onIgBack={() => {
+            const session = igRef.current;
+            if (session) commitIg({ ...session, stage: "caption" });
+            setPhoneStep("caption");
+          }}
           extras={extras}
           extraProgress={extraProgress}
           onExtraFiles={(files) => void handleExtraFiles(files)}
@@ -1192,6 +1392,19 @@ export function LookEditor({
         className="hidden"
         onChange={(event) => {
           void handleFiles(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={igInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={(event) => {
+          void handleIgFiles(event.target.files);
           event.target.value = "";
         }}
       />

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Camera, ChevronLeft, ImagePlus, Plus, ScanSearch, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, ChevronLeft, ImagePlus, Images, Plus, ScanSearch, X } from "lucide-react";
 import { LookCanvas } from "@/components/looks/look-canvas";
 import { PhotoStrip } from "@/components/looks/photo-strip";
 import type { DraftPhoto } from "@/lib/looks/gallery-client";
@@ -16,6 +16,7 @@ import type { CropRect } from "@/lib/looks/crop";
 import type { Look, ProductTag } from "@/lib/looks/types";
 import { FIT_NOTE_MAX_LENGTH } from "@/lib/looks/offers";
 import { useKeyboardDock } from "@/components/looks/use-keyboard-dock";
+import { chipLabel, type IgChip } from "@/lib/looks/ig-import";
 import { cn } from "@/lib/utils";
 
 type PhoneCreateProps = {
@@ -82,6 +83,26 @@ type PhoneCreateProps = {
   onRemoveExtra?: (key: string) => void;
   onMoveExtra?: (from: number, to: number) => void;
   onSetCover?: (key: string, pins: "move" | "clear") => void;
+  igActive?: boolean;
+  igPaste?: string;
+  igTitle?: string;
+  igCaption?: string;
+  igSuggestions?: IgChip[];
+  igLinks?: string[];
+  igArmedId?: string | null;
+  onImportInstagram?: () => void;
+  onIgPaste?: (value: string) => void;
+  onIgParse?: () => void;
+  onIgCommit?: () => void;
+  onIgSkip?: () => void;
+  onIgContinue?: () => void;
+  onIgUseTitle?: () => void;
+  onIgUseCaption?: () => void;
+  onIgArm?: (id: string) => void;
+  onIgDismiss?: (id: string) => void;
+  onIgPlace?: () => void;
+  onIgUseLink?: (url: string) => void;
+  onIgBack?: () => void;
 };
 
 export function PhoneCreate(props: PhoneCreateProps) {
@@ -95,6 +116,7 @@ export function PhoneCreate(props: PhoneCreateProps) {
     <>
       {step === "photo" ? <PhotoEntry {...props} /> : null}
       {step === "crop" ? <CropStep {...props} look={editorLook} /> : null}
+      {step === "caption" ? <CaptionStep {...props} /> : null}
       {step === "pins" || step === "piece" ? <PinPlate {...props} look={editorLook} /> : null}
       {step === "details" ? <DetailsStep {...props} look={editorLook} /> : null}
       {step === "publish" || step === "name" ? <ReadyStep {...props} look={editorLook} /> : null}
@@ -114,6 +136,7 @@ function PhotoEntry({
   onLibrary,
   onCancel,
   onReset,
+  onImportInstagram,
 }: PhoneCreateProps) {
   const [touch, setTouch] = useState(false);
   useEffect(() => {
@@ -180,6 +203,16 @@ function PhotoEntry({
               </button>
             ) : null}
           </div>
+          {onImportInstagram ? (
+            <div className="create-ig">
+              <p className="create-ig-or"><span>or</span></p>
+              <button type="button" className="create-ig-import" aria-label="Import from Instagram" onClick={onImportInstagram} disabled={readingPhoto}>
+                <Images className="size-4" strokeWidth={1.75} />
+                Import from Instagram
+              </button>
+              <p className="create-ig-help">Pick up to 6 photos you saved, then paste the caption.</p>
+            </div>
+          ) : null}
         </div>
       </div>
       {discardAsk ? (
@@ -247,12 +280,22 @@ function PinPlate({
   onLibrary,
   onStep,
   mode,
+  igActive = false,
+  igSuggestions = [],
+  igArmedId = null,
+  onIgArm,
+  onIgDismiss,
+  onIgPlace,
+  onIgBack,
 }: PhoneCreateProps) {
   const unavailable = findState === "unavailable";
   // Inert until the AI status call settles, so the button never flips from enabled to disabled.
   const findInert = unavailable || finding || findState === "checking" || !photoReady;
   const selected = look.tags.find((tag) => tag.id === selectedId) ?? null;
-  const hint = !photoReady
+  const armed = igSuggestions.find((chip) => chip.id === igArmedId) ?? null;
+  const hint = armed
+    ? `Tap the photo to place ${armed.brand || armed.name}`
+    : !photoReady
     ? "Loading photo"
     : finding
       ? FIND_PIECES_COPY.finding
@@ -274,6 +317,10 @@ function PinPlate({
           onClick={() => {
             if (step === "piece") {
               onStep("pins");
+              return;
+            }
+            if (mode !== "edit" && igActive) {
+              onIgBack?.();
               return;
             }
             onStep(mode === "edit" ? "publish" : "crop");
@@ -313,6 +360,48 @@ function PinPlate({
         />
       ) : (
         <div className="create-pin-dock">
+          {step !== "piece" && igSuggestions.length > 0 ? (
+            <div className="ig-caption-row">
+              <div className="ig-caption-meta">
+                <p className="ig-caption-kicker">From caption</p>
+                <p className="ig-caption-count">{look.tags.length} pinned · {igSuggestions.length} to place</p>
+              </div>
+              <div className="ig-chip-scroller" role="group" aria-label="From caption">
+                {igSuggestions.map((chip) => {
+                  const pressed = chip.id === igArmedId;
+                  const label = chipLabel(chip);
+                  return (
+                    <div key={chip.id} className={cn("ig-chip", pressed && "ig-chip-armed")}>
+                      <button
+                        type="button"
+                        className="ig-chip-main"
+                        aria-pressed={pressed}
+                        aria-label={label}
+                        onClick={() => onIgArm?.(chip.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && pressed) {
+                            event.preventDefault();
+                            onIgPlace?.();
+                          }
+                        }}
+                      >
+                        <strong>{chip.brand || chip.name}</strong>
+                        {chip.brand && chip.name ? <span>{chip.name}</span> : null}
+                      </button>
+                      <button
+                        type="button"
+                        className="ig-chip-dismiss"
+                        aria-label={`Dismiss ${label}`}
+                        onClick={() => onIgDismiss?.(chip.id)}
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <p className="create-pin-hint">{hint}</p>
           {suggestNote && !finding ? (
             <p className="create-pin-hint create-pin-hint-quiet">Keep, nudge, or delete — same piece cards</p>
@@ -355,6 +444,96 @@ function PinPlate({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function CaptionStep({
+  look,
+  igPaste = "",
+  igTitle = "",
+  igCaption = "",
+  igSuggestions = [],
+  igLinks = [],
+  onStep,
+  onIgPaste,
+  onIgParse,
+  onIgCommit,
+  onIgSkip,
+  onIgContinue,
+  onIgUseTitle,
+  onIgUseCaption,
+  onIgUseLink,
+}: PhoneCreateProps) {
+  const parseRef = useRef(onIgParse);
+  parseRef.current = onIgParse;
+  useEffect(() => {
+    if (!igPaste.trim()) return;
+    const id = window.setTimeout(() => parseRef.current?.(), 300);
+    return () => window.clearTimeout(id);
+  }, [igPaste]);
+  const parsed = Boolean(igTitle || igCaption || igSuggestions.length || igLinks.length);
+  const nothing = igPaste.trim().length > 0 && parsed && igSuggestions.length === 0 && igLinks.length === 0 && !igTitle;
+  return (
+    <div className="create-paper" data-step="caption">
+      <header className="create-paper-bar">
+        <button type="button" className="create-paper-back" aria-label="Back" onClick={() => onStep("crop")}>
+          <ChevronLeft className="size-[18px]" strokeWidth={1.75} />
+        </button>
+        <h1 className="create-paper-title">From Instagram</h1>
+        <span className="w-11" />
+      </header>
+      <div className="create-ig-caption">
+        {look.imageSrc ? (
+          <img className="create-ig-thumb" src={look.imageSrc} alt="" />
+        ) : null}
+        <p className="create-kicker">From Instagram</p>
+        <label className="create-ig-label" htmlFor="ig-caption">
+          Paste Instagram caption
+          <span className="create-kicker-optional"> · optional</span>
+        </label>
+        <textarea
+          id="ig-caption"
+          className="create-field create-caption create-ig-text"
+          maxLength={4000}
+          placeholder="Paste the caption from your post"
+          value={igPaste}
+          onChange={(event) => onIgPaste?.(event.target.value.slice(0, 4000))}
+          onBlur={() => onIgCommit?.()}
+        />
+        <p className="create-ig-count">{igPaste.length} / 4000</p>
+        {igSuggestions.length > 0 ? (
+          <p className="create-ig-found" role="status">
+            {igSuggestions.length} {igSuggestions.length === 1 ? "piece" : "pieces"} found — you’ll place them next.
+          </p>
+        ) : null}
+        {nothing ? (
+          <p className="create-ig-found" role="status">No brands found in that caption — pin your pieces as usual.</p>
+        ) : null}
+        <div className="create-ig-suggest">
+          {igTitle && !look.title.trim() ? (
+            <button type="button" className="ig-suggest" onClick={onIgUseTitle}>Use “{igTitle}” as title</button>
+          ) : null}
+          {igCaption && !look.caption.trim() ? (
+            <button type="button" className="ig-suggest" onClick={onIgUseCaption}>Use cleaned caption</button>
+          ) : null}
+          {igLinks.map((url) => {
+            let host = url;
+            try { host = new URL(url).hostname.replace(/^www\./, ""); } catch { /* keep */ }
+            return (
+              <div key={url} className="ig-link-row">
+                <span>Link · {host}</span>
+                <button type="button" className="ig-suggest" onClick={() => onIgUseLink?.(url)}>Use for a piece</button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="create-paper-dock">
+        <button type="button" className="create-btn-ghost" onClick={onIgSkip}>Skip</button>
+        <button type="button" className="create-btn-primary" onClick={onIgContinue}>Continue to pin</button>
+        <p className="create-ig-publish">Nothing is published until you tap Publish look.</p>
+      </div>
     </div>
   );
 }

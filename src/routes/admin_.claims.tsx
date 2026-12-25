@@ -11,11 +11,16 @@ import {
   checkAdminClaims,
   cleanupAdminClaims,
   createAdminClaim,
+  createAdminProfileLink,
   listAdminClaims,
   reissueAdminClaim,
   revokeAdminClaim,
 } from "@/lib/claims/admin-api";
+import { profileLinkDecision } from "@/lib/claims/batch";
+import { track } from "@/lib/analytics/runtime";
 import { userMessage } from "@/lib/errors/user-message";
+import { parseInstagramCaption, type CaptionParseResult } from "@/lib/looks/caption-parse";
+import { chipLabel } from "@/lib/looks/ig-import";
 import { compressLookPhoto } from "@/lib/looks/compress-photo";
 import { validateLookImage } from "@/lib/looks/image";
 import { PhotoStrip } from "@/components/looks/photo-strip";
@@ -68,6 +73,10 @@ function ClaimsPage() {
   const [pieces, setPieces] = useState<ProductTag[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [claimUrl, setClaimUrl] = useState("");
+  const [profileUrl, setProfileUrl] = useState("");
+  const [igPaste, setIgPaste] = useState("");
+  const [igParsed, setIgParsed] = useState<CaptionParseResult | null>(null);
+  const [igDismissed, setIgDismissed] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -184,6 +193,9 @@ function ClaimsPage() {
       setShots([]);
       setTitle("");
       setCaption("");
+      setIgPaste("");
+      setIgParsed(null);
+      setIgDismissed([]);
       setHandle("");
       setEmail("");
       setOpenClaim(false);
@@ -207,6 +219,23 @@ function ClaimsPage() {
       </p>
       {error ? <p role="alert" className="mb-4 text-sm text-destructive">{error}</p> : null}
       {message ? <p role="status" className="mb-4 text-sm">{message}</p> : null}
+      {profileUrl ? (
+        <section className="mb-6 rounded-xl border border-border p-4">
+          <label htmlFor="profile-link" className="mb-2 block text-sm font-medium">Profile link</label>
+          <Input id="profile-link" className="ph-no-capture" readOnly value={profileUrl} onFocus={(event) => event.currentTarget.select()} />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={() => void run(async () => {
+              await navigator.clipboard.writeText(profileUrl);
+              setMessage("Link copied. It will not be shown again after you leave.");
+            }, "Could not copy the link. Select and copy it manually.")}>Copy link</Button>
+            <Button type="button" variant="outline" onClick={() => void run(async () => {
+              await navigator.clipboard.writeText(`Your Looktag is ready — claim it: ${profileUrl}`);
+              setMessage("Message copied.");
+            }, "Could not copy the message. Select and copy it manually.")}>Copy message</Button>
+            <Button type="button" variant="outline" onClick={() => setProfileUrl("")}>Dismiss</Button>
+          </div>
+        </section>
+      ) : null}
       {claimUrl ? (
         <section className="mb-6 rounded-xl border border-border p-4">
           <label htmlFor="claim-link" className="mb-2 block text-sm font-medium">Claim link</label>
@@ -303,6 +332,55 @@ function ClaimsPage() {
         ))}
         <label className="block space-y-1 text-sm">Title<Input required value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Caption<Textarea value={caption} onChange={(event) => setCaption(event.target.value)} /></label>
+        <label className="block space-y-1 text-sm">Paste Instagram caption
+          <Textarea
+            value={igPaste}
+            maxLength={4000}
+            placeholder="Paste the caption from your post"
+            onChange={(event) => setIgPaste(event.target.value.slice(0, 4000))}
+            onBlur={() => {
+              const result = parseInstagramCaption(igPaste);
+              setIgParsed(igPaste.trim() ? result : null);
+              if (igPaste.trim()) {
+                track("ig_caption_parsed", { result: result.suggestions.length ? "ok" : "empty", source: "admin" });
+              }
+            }}
+          />
+        </label>
+        {igParsed ? (
+          <div className="space-y-2" aria-label="From caption">
+            {igParsed.suggestions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No brands found in that caption — pin your pieces as usual.</p>
+            ) : null}
+            {igParsed.title && !title.trim() ? (
+              <button type="button" className="ig-suggest" onClick={() => setTitle(igParsed.title)}>Use “{igParsed.title}” as title</button>
+            ) : null}
+            {igParsed.cleanedCaption && !caption.trim() ? (
+              <button type="button" className="ig-suggest" onClick={() => setCaption(igParsed.cleanedCaption)}>Use cleaned caption</button>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              {igParsed.suggestions.filter((item) => !igDismissed.includes(`${item.brand}|${item.name}`)).map((item) => (
+                <button
+                  key={`${item.brand}|${item.name}|${item.source}`}
+                  type="button"
+                  className="ig-suggest"
+                  onClick={() => {
+                    const piece = emptyTag(50, 50);
+                    piece.name = item.name;
+                    piece.brand = item.brand;
+                    if (item.retailerId) piece.retailerId = item.retailerId;
+                    if (item.url) piece.url = item.url;
+                    setPieces((current) => [...current, piece]);
+                    setSelected(piece.id);
+                    setIgDismissed((current) => [...current, `${item.brand}|${item.name}`]);
+                  }}
+                >
+                  {chipLabel(item)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <fieldset>
           <legend className="mb-2 text-sm">Moods</legend>
           <div className="flex flex-wrap gap-4">
@@ -322,6 +400,7 @@ function ClaimsPage() {
         <label className="block space-y-1 text-sm">Source post URL<Input required type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Photo credit<Input value={credit} onChange={(event) => setCredit(event.target.value)} /></label>
         <label className="block space-y-1 text-sm">Consent note<Textarea value={consentNote} onChange={(event) => setConsentNote(event.target.value)} /></label>
+        <p className="text-sm text-muted-foreground">Only use photos the creator owns or approved.</p>
         <Button type="submit" disabled={busy || Object.values(shotProgress).some((value) => typeof value === "number") || Boolean(claimUrl)}>Create claim</Button>
         {claimUrl ? <p className="text-sm text-muted-foreground">Copy and dismiss the current link before creating another claim.</p> : null}
         </fieldset>
@@ -330,35 +409,80 @@ function ClaimsPage() {
       <section className="mt-10">
         <h2 className="mb-4 text-xl font-medium">Claim list</h2>
         {claims.length === 0 ? <p className="text-sm text-muted-foreground">No claims yet.</p> : null}
-        <ul className="space-y-3">
-          {claims.map((claim) => (
-            <li key={claim.id} className="rounded-xl border border-border p-4">
-              <p className="font-medium">@{claim.target_handle} · {claim.status}</p>
-              <p className="break-all text-sm text-muted-foreground">{claim.target_email ?? "Open claim"} · Look {claim.look_id}</p>
-              <p className="text-sm text-muted-foreground">
-                Created {new Date(claim.created_at).toISOString().slice(0, 10)} · Expires {new Date(claim.expires_at).toISOString().slice(0, 10)}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {claim.status === "valid" || claim.status === "expired" ? <Button type="button" variant="outline" disabled={busy}
-                  onClick={() => void run(async () => {
-                    if (!window.confirm("Revoke this claim link?")) return;
-                    await revokeAdminClaim({ data: { claimId: claim.id } });
-                    setCleanup(null);
-                    await refresh();
-                    setMessage("Claim revoked.");
-                  }, "Could not revoke claim.")}>Revoke</Button> : null}
-                {claim.status !== "used" ? <Button type="button" variant="outline" disabled={busy || Boolean(claimUrl)}
-                  onClick={() => void run(async () => {
-                    if (!window.confirm("Reissue this claim? Any previous link will stop working.")) return;
-                    const result = await reissueAdminClaim({ data: { claimId: claim.id } });
-                    setClaimUrl(result.claimUrl);
-                    setCleanup(null);
-                    setMessage("Copy the new link now; it will not be shown again.");
-                    await refresh();
-                  }, "Could not reissue claim.")}>Reissue</Button> : null}
-              </div>
-            </li>
-          ))}
+        <ul className="space-y-6">
+          {[...claims.reduce((groups, claim) => {
+            const key = claim.target_handle || "";
+            const rows = groups.get(key) ?? [];
+            rows.push(claim);
+            groups.set(key, rows);
+            return groups;
+          }, new Map<string, typeof claims>())].map(([handle, rows]) => {
+            const decision = profileLinkDecision(rows.map((claim) => ({
+              id: claim.id,
+              target_handle: claim.target_handle,
+              target_email: claim.target_email,
+              status: claim.status,
+              batch_id: claim.batch_id ?? null,
+            })));
+            const statuses = [...rows.reduce((counts, claim) => {
+              counts.set(claim.status, (counts.get(claim.status) ?? 0) + 1);
+              return counts;
+            }, new Map<string, number>())].map(([status, count]) => `${count} ${status}`).join(", ");
+            return (
+              <li key={handle || "none"}>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-base font-medium">@{handle || "unknown"} · {rows.length} {rows.length === 1 ? "look" : "looks"} · {statuses}</h3>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy || !decision.enabled || Boolean(profileUrl)}
+                    onClick={() => void run(async () => {
+                      const result = await createAdminProfileLink({ data: { claimIds: decision.claimIds } });
+                      setProfileUrl(result.profileUrl);
+                      setClaimUrl("");
+                      setMessage("Profile link created. Copy it now; it will not be shown again.");
+                      await refresh();
+                    }, "Could not create a profile link.")}
+                  >
+                    Create profile link
+                  </Button>
+                </div>
+                {!decision.enabled ? <p className="mb-3 text-sm text-muted-foreground">{decision.reason}</p> : null}
+                <ul className="space-y-3">
+                  {rows.map((claim) => (
+                    <li key={claim.id} className="rounded-xl border border-border p-4">
+                      <p className="font-medium">@{claim.target_handle} · {claim.status}</p>
+                      <p className="break-all text-sm text-muted-foreground">{claim.target_email ?? "Open claim"} · Look {claim.look_id}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Created {new Date(claim.created_at).toISOString().slice(0, 10)} · Expires {new Date(claim.expires_at).toISOString().slice(0, 10)}
+                        {claim.batch_id ? " · On a profile link" : ""}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {claim.status === "valid" || claim.status === "expired" ? <Button type="button" variant="outline" disabled={busy}
+                          onClick={() => void run(async () => {
+                            if (!window.confirm("Revoke this claim link?")) return;
+                            await revokeAdminClaim({ data: { claimId: claim.id } });
+                            setCleanup(null);
+                            await refresh();
+                            setMessage("Claim revoked.");
+                          }, "Could not revoke claim.")}>Revoke</Button> : null}
+                        {claim.status !== "used" ? <Button type="button" variant="outline" disabled={busy || Boolean(claimUrl) || Boolean(profileUrl)}
+                          onClick={() => void run(async () => {
+                            if (!window.confirm("Reissue this claim? Any previous link will stop working.")) return;
+                            const result = await reissueAdminClaim({ data: { claimId: claim.id } });
+                            setClaimUrl(result.claimUrl);
+                            setProfileUrl("");
+                            setCleanup(null);
+                            setMessage("Copy the new link now; it will not be shown again.");
+                            await refresh();
+                          }, "Could not reissue claim.")}>Reissue</Button> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </section>
       <AdminDisclosure title="Cleanup" testId="claims-cleanup">

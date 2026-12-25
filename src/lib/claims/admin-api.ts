@@ -1,7 +1,7 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { notFound } from "@tanstack/react-router";
 import { PublicError } from "@/lib/errors/public-error";
-import { parseAdminClaimId, parseCleanupInput, adminClaimUrl } from "./admin-input";
+import { parseAdminClaimId, parseCleanupInput, parseProfileLinkInput, adminClaimUrl, adminProfileUrl } from "./admin-input";
 
 export type { AdminClaimInput } from "./admin-input";
 
@@ -99,6 +99,27 @@ export const reissueAdminClaim = createServerFn({ method: "POST" })
       throw new PublicError("Unable to reissue this claim.");
     }
     return { claimUrl: adminClaimUrl(token, process.env.APP_URL) };
+  });
+
+export const createAdminProfileLink = createServerFn({ method: "POST" })
+  .middleware([claimsAdminMiddleware])
+  .validator((data: { claimIds: string[] }) => parseProfileLinkInput(data))
+  .handler(async ({ data, context }) => {
+    await limitWrite(context.userId);
+    adminProfileUrl("placeholder", process.env.APP_URL);
+    const [{ getSql }, { createProfileBatch }] = await Promise.all([
+      import("@/lib/db"), import("@/server/services/claims-admin"),
+    ]);
+    try {
+      const result = await createProfileBatch(await getSql(), data.claimIds);
+      return { profileUrl: adminProfileUrl(result.token, process.env.APP_URL), count: result.count };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (/^Need |^A profile |^Looks must |^These looks |^That handle|^A profile link needs/.test(message)) {
+        throw new PublicError(message);
+      }
+      throw new PublicError("Could not create a profile link.");
+    }
   });
 
 export const cleanupAdminClaims = createServerFn({ method: "POST" })

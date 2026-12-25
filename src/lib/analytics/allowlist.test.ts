@@ -65,6 +65,32 @@ describe("analytics property allowlist", () => {
     assert.deepEqual(allowProps({ retailer_domain: "ada.example.com" }), {});
   });
 
+  it("keeps closed Instagram import props and drops caption, handle, and URL", () => {
+    assert.deepEqual(
+      allowProps({
+        surface: "phone",
+        signed_in: false,
+        source: "create",
+        result: "ok",
+      }),
+      { surface: "phone", signed_in: false, source: "create", result: "ok" },
+    );
+    assert.deepEqual(allowProps({ source: "admin", result: "empty" }), { source: "admin", result: "empty" });
+    assert.deepEqual(allowProps({ source: "caption" }), { source: "caption" });
+    assert.deepEqual(allowProps({ source: "skipped", surface: "desktop" }), { source: "skipped", surface: "desktop" });
+    assert.deepEqual(
+      allowProps({
+        source: "create",
+        result: "ok",
+        caption: "Coat: @toteme https://shop.example/coat",
+        handle: "@toteme",
+        url: "https://instagram.com/p/abc",
+        brand: "Toteme",
+      }),
+      { source: "create", result: "ok" },
+    );
+  });
+
   it("identify sends the user id only", () => {
     const ids: string[] = [];
     bindAnalytics({
