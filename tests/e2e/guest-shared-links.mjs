@@ -529,6 +529,33 @@ async function sharedCreator(page, viewport) {
     page.getByRole("heading", { name: "Maya Chen" }).waitFor({ timeout: 12_000 }),
   );
   await assertShareMeta(page, viewport, "creator", "Maya Chen", CREATOR_PATH);
+  const storefront = (await page.locator(".storefront").innerText()).replace(/\s+/g, " ");
+  check(
+    `${viewport}.creator.no-followers`,
+    !/follower/i.test(storefront) && !PRICE_RE.test(storefront),
+    storefront.slice(0, 180),
+  );
+  check(`${viewport}.creator.share`, await page.locator(".storefront-share").isVisible());
+  const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  const ogWidth = await page.locator('meta[property="og:image:width"]').first().getAttribute("content");
+  const ogHeight = await page.locator('meta[property="og:image:height"]').first().getAttribute("content");
+  check(
+    `${viewport}.creator.og-card`,
+    Boolean(ogImage?.endsWith("/og/creator/maya-chen.png") && ogWidth === "1200" && ogHeight === "630"),
+    `${ogImage} ${ogWidth}x${ogHeight}`,
+  );
+  if (viewport === "phone") {
+    const card = await page.request.get(`${origin}/og/creator/maya-chen.png`);
+    const bytes = Buffer.from(await card.body());
+    const pngWidth = bytes.length > 24 ? bytes.readUInt32BE(16) : 0;
+    const pngHeight = bytes.length > 24 ? bytes.readUInt32BE(20) : 0;
+    const type = card.headers()["content-type"] || "";
+    check(
+      "phone.creator.og-png",
+      card.status() === 200 && type.includes("image/png") && pngWidth === 1200 && pngHeight === 630,
+      `${card.status()} ${type} ${pngWidth}x${pngHeight}`,
+    );
+  }
   await page.reload({ waitUntil: "domcontentloaded" });
   check(`${viewport}.creator.reload`, await page.getByRole("heading", { name: "Maya Chen" }).isVisible());
 

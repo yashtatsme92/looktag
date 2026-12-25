@@ -48,6 +48,8 @@ export const updateMyProfile = createServerFn({ method: "POST" })
       handle: string;
       city?: string;
       bio?: string;
+      link?: string;
+      instagram?: string;
       currentPassword?: string;
       newPassword?: string;
     }) => input,
@@ -60,6 +62,8 @@ export const updateMyProfile = createServerFn({ method: "POST" })
         handle: data.handle,
         city: data.city,
         bio: data.bio,
+        link: data.link,
+        instagram: data.instagram,
         newPassword: data.newPassword,
       });
       if (!parsed.ok) throw new PublicError(parsed.error);
@@ -127,6 +131,8 @@ export const updateMyProfile = createServerFn({ method: "POST" })
         handle: parsed.value.handle,
         city: parsed.value.city,
         bio: parsed.value.bio,
+        linkUrl: parsed.value.link,
+        instagramHandle: parsed.value.instagram,
       });
       await sql`
         update looks set creator_name = ${parsed.value.name} where user_id = ${context.userId}

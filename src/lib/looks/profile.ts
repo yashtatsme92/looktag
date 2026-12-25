@@ -1,4 +1,5 @@
 import { parseHandle } from "./handle.ts";
+import { parseInstagramHandle, parseProfileLink } from "../profile/link.ts";
 import { DEFAULT_ADMIN_EMAIL } from "../admin/access.ts";
 import { COPY } from "../errors/copy.ts";
 
@@ -8,6 +9,8 @@ export type ProfileFields = {
   handle: string;
   city: string;
   bio: string;
+  link: string;
+  instagram: string;
   newPassword: string;
 };
 
@@ -23,6 +26,8 @@ export function parseProfileFields(input: {
   handle?: string;
   city?: string;
   bio?: string;
+  link?: string;
+  instagram?: string;
   newPassword?: string;
 }): ProfileParse {
   const name = (input.name ?? "").trim();
@@ -38,29 +43,29 @@ export function parseProfileFields(input: {
   const bio = (input.bio ?? "").trim();
   if (bio.length > 280) return { ok: false, error: "Keep the about under 280 characters." };
 
+  const link = parseProfileLink(input.link ?? "");
+  if (!link.ok) return link;
+  const instagram = parseInstagramHandle(input.instagram ?? "");
+  if (!instagram.ok) return instagram;
+
   const email = (input.email ?? "").trim().toLowerCase();
+  const fields = {
+    name,
+    handle: parsedHandle.value,
+    city,
+    bio,
+    link: link.value,
+    instagram: instagram.value,
+    newPassword: (input.newPassword ?? "").trim(),
+  };
   if (email === "admin") {
-    return {
-      ok: true,
-      value: {
-        name,
-        email: DEFAULT_ADMIN_EMAIL,
-        handle: parsedHandle.value,
-        city,
-        bio,
-        newPassword: (input.newPassword ?? "").trim(),
-      },
-    };
+    return { ok: true, value: { ...fields, email: DEFAULT_ADMIN_EMAIL, newPassword: fields.newPassword } };
   }
   if (!EMAIL_RE.test(email)) return { ok: false, error: COPY.validEmail };
 
-  const newPassword = (input.newPassword ?? "").trim();
-  if (newPassword && newPassword.length < 8) {
+  if (fields.newPassword && fields.newPassword.length < 8) {
     return { ok: false, error: "New password needs at least 8 characters." };
   }
 
-  return {
-    ok: true,
-    value: { name, email, handle: parsedHandle.value, city, bio, newPassword },
-  };
+  return { ok: true, value: { ...fields, email } };
 }

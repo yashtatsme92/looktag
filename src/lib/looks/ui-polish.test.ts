@@ -24,8 +24,9 @@ describe("live UI polish", () => {
 
   it("never undercounts published looks in the creator header", () => {
     const route = readFileSync("src/routes/$username.tsx", "utf8");
-    assert.match(route, /lookCount=\{Math\.max\(creator\.lookCount \?\? 0, looks\.length\)\}/);
-    assert.match(route, /<ProfileStats count=\{lookCount\}/);
+    assert.match(route, /Math\.max\(creator\.lookCount \?\? 0, looks\.length\)/);
+    assert.match(route, /Looks ·/);
+    assert.doesNotMatch(route, /ProfileStats|follower/);
   });
 
   it("keeps the phone You privacy link off the tab bar", () => {
