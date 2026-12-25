@@ -83,7 +83,8 @@ describe("story card render", () => {
       { displayName: "Maya Chen", handle: "maya", lookCount: 3, looks: [] },
       { omitText: true },
     );
-    const ogRegion = { left: 40, top: 36, width: 180, height: 32 };
+    // No photos loaded resolves to the zero-look card, whose "Looktag" wordmark sits bottom-left.
+    const ogRegion = { left: 64, top: 536, width: 120, height: 40 };
     const ogInk = await darkPixels(og.body, ogRegion);
     const ogEmpty = await darkPixels(ogBlank.body, ogRegion);
     assert.ok(ogInk > ogEmpty + 20, `expected OG wordmark ink ${ogInk} to beat blank ${ogEmpty}`);

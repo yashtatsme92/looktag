@@ -63,6 +63,8 @@ describe("creatorShareMeta", () => {
       bio: "</script><script>alert(1)</script>",
       looks: 1,
       lookCount: 1,
+      linkUrl: "",
+      instagramHandle: "",
       followerCount: 0,
       pins: 0,
       compared: 0,
