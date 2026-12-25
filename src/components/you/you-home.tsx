@@ -14,6 +14,7 @@ import { signOut } from "@/lib/auth/client";
 import type { AppUser } from "@/lib/auth/use-current-user";
 import { useAdminStatus } from "@/lib/admin/admin-status";
 import { getMyLooks, publishMyLook, unpublishMyLook } from "@/lib/claims/owner-api";
+import { getMyAccount } from "@/lib/looks/api";
 import { lookVisibilityCopy, type LookVisibilityAction } from "@/lib/looks/look-visibility";
 import { useOverlay } from "@/lib/overlay/use-overlay";
 import { useChromeLayout } from "@/lib/pwa/use-wide-layout";
@@ -583,6 +584,7 @@ function ProfilePane({ user, onSignIn }: { user: AppUser | null; onSignIn: () =>
       </span>
       <p className="you-profile-name">{name}</p>
       {user.primaryEmail ? <p className="you-profile-mail">{user.primaryEmail}</p> : null}
+      <InstagramNudge />
       <Link to="/settings/profile" className="house-ghost">Edit profile</Link>
       {isAdmin ? (
         <Link to="/admin" className="you-admin">
@@ -598,6 +600,28 @@ function ProfilePane({ user, onSignIn }: { user: AppUser | null; onSignIn: () =>
       </button>
       <ResetFeedTuning />
     </div>
+  );
+}
+
+function InstagramNudge() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let cancel = false;
+    void getMyAccount()
+      .then((account) => {
+        if (cancel || !account) return;
+        setShow(account.publishedLookCount < 3 && !account.instagramHandle.trim());
+      })
+      .catch(() => undefined);
+    return () => {
+      cancel = true;
+    };
+  }, []);
+  if (!show) return null;
+  return (
+    <Link to="/settings/profile" className="you-ig-nudge">
+      Connect Instagram
+    </Link>
   );
 }
 

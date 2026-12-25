@@ -19,7 +19,7 @@ export function FollowButton({
   creatorId: string;
   name: string;
   /** text-light: white on a photo. text-ink: ink on paper. profile: filled, then a ghost once following. */
-  variant?: "text-light" | "text-ink" | "profile";
+  variant?: "text-light" | "text-ink" | "profile" | "storefront";
   onSheetChange?: (open: boolean) => void;
   onFollowCountChange?: FollowCountChange;
 }) {
@@ -80,8 +80,8 @@ export function FollowButton({
   const on = authEnabled && user ? accountCreators.includes(creatorId) : ids.includes(creatorId);
   const label = on ? "Following ✓" : "Follow";
   const className =
-    variant === "profile"
-      ? on
+    variant === "profile" || variant === "storefront"
+      ? on || variant === "storefront"
         ? "follow-profile follow-profile-ghost"
         : "follow-profile follow-profile-filled"
       : variant === "text-light"

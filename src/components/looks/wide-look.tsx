@@ -26,6 +26,7 @@ import { useResumePendingSave } from "@/lib/looks/use-pending-save";
 import { LookShopSheet } from "@/components/looks/look-shop-sheet";
 import { FitNoteLine } from "@/components/looks/fit-note";
 import { ShareSheet } from "@/components/looks/share-sheet";
+import { StoryCardModal, lookStoryTarget } from "@/components/looks/story-card-preview";
 import { LookReportAction } from "@/components/ugc/look-report-action";
 import { PieceThumb } from "@/components/looks/piece-thumb";
 import { SkeletonOfferRow } from "@/components/ds/skeleton";
@@ -58,6 +59,7 @@ export function WideLook({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [slide, setSlide] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [followOpen, setFollowOpen] = useState(false);
   const [shareSheet, setShareSheet] = useState(() =>
@@ -323,6 +325,16 @@ export function WideLook({
                       <button type="button" className="wide-btn wide-btn-primary wide-btn-block" onClick={() => void share()}>
                         Copy link
                       </button>
+                      <button
+                        type="button"
+                        className="wide-btn wide-btn-ghost wide-btn-block"
+                        onClick={() => {
+                          setShareOpen(false);
+                          setStoryOpen(true);
+                        }}
+                      >
+                        Story card
+                      </button>
                       <button type="button" className="wide-btn wide-btn-ghost wide-btn-block" onClick={() => setShareOpen(false)}>
                         Close
                       </button>
@@ -382,6 +394,13 @@ export function WideLook({
           title={look.title}
           text={look.caption || `${look.title} on Looktag`}
           url={lookShareUrl(look.id)}
+          story={lookStoryTarget(look)}
+          returnTo={() => shareBtnRef.current}
+        />
+        <StoryCardModal
+          open={storyOpen && !shareSheet}
+          onClose={() => setStoryOpen(false)}
+          story={lookStoryTarget(look)}
           returnTo={() => shareBtnRef.current}
         />
 

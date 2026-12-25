@@ -3,9 +3,11 @@
  * Sitewide Follow rule (2.5.52).
  *
  * Beside a name, Follow is plain 14px text (no fill, no border), right-aligned,
- * with a 44px hit area. "Following ✓" once followed. Creator and House profiles
- * are the filled #111 primary, then a 44px ink ghost. Feed text is white on the
- * photo at 390 and 834, and ink in the desktop copy column at 1280.
+ * with a 44px hit area. "Following ✓" once followed. House profiles are the
+ * filled #111 primary, then a 44px ink ghost. A visitor creator storefront
+ * (/<handle>) keeps Follow as that same 44px ink ghost, so the page has no
+ * filled primary. Feed text is white on the photo at 390 and 834, and ink in
+ * the desktop copy column at 1280.
  *
  * Importing this module does not launch a browser.
  */
@@ -140,8 +142,8 @@ function filledProfile(follow) {
   );
 }
 
-function ghostProfile(follow) {
-  if (!follow || follow.text !== CHECK) return false;
+function ghostProfile(follow, text = CHECK) {
+  if (!follow || follow.text !== text) return false;
   const bg = parseColor(follow.bg);
   const fg = parseColor(follow.color);
   const border = parseColor(follow.borderColor);
@@ -357,6 +359,22 @@ export async function assertGuestSurface(page, label, kind) {
         JSON.stringify(shops),
       );
     }
+  } else if (kind === "profile") {
+    // Visitor /<handle> Follow is a ghost. Share is a ghost too, so nothing is filled.
+    check("profile-ghost", ghostProfile(follow, "Follow"), detail);
+    const filled = await page.evaluate(() => {
+      const root = document.querySelector("#native-main") || document.body;
+      return [...root.querySelectorAll("button, a")].filter((el) => {
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        if (style.display === "none" || rect.width < 2 || rect.height < 2) return false;
+        const parts = style.backgroundColor.match(/[\d.]+/g)?.map(Number) || [];
+        const alpha = parts.length > 3 ? parts[3] : 1;
+        const fg = style.color.match(/[\d.]+/g)?.map(Number) || [];
+        return alpha > 0.85 && parts[0] < 40 && parts[1] < 40 && parts[2] < 40 && (fg[0] ?? 0) > 200;
+      }).length;
+    });
+    check("one-filled-primary", filled === 0, String(filled));
   } else {
     check("profile-filled", filledProfile(follow), detail);
     const filled = await page.evaluate(() => {

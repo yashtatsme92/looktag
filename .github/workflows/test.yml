@@ -92,6 +92,7 @@ jobs:
           npm run test:e2e:admin-claims
           npm run test:e2e:detail
           npm run test:e2e:share
+          npm run test:e2e:story
           npm run test:e2e:echo
           BASE_URL=http://127.0.0.1:8080 npm run test:e2e:back
           npm run test:e2e:auth-methods

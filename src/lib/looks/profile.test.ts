@@ -40,6 +40,29 @@ describe("parseProfileFields", () => {
     assert.equal(parseProfileFields({ name: "Ada", email: "ada@x.co", handle: "Ada Looks!" }).ok, false);
   });
 
+  it("keeps an optional site and Instagram handle", () => {
+    const parsed = parseProfileFields({
+      name: "Maya",
+      email: "maya@looktag.test",
+      handle: "maya",
+      link: "mayaverma.studio",
+      instagram: "https://instagram.com/Maya.Verma",
+    });
+    assert.equal(parsed.ok, true);
+    if (parsed.ok) {
+      assert.equal(parsed.value.link, "https://mayaverma.studio/");
+      assert.equal(parsed.value.instagram, "maya.verma");
+    }
+    assert.equal(
+      parseProfileFields({ name: "Maya", email: "maya@looktag.test", handle: "maya", link: "javascript:alert(1)" }).ok,
+      false,
+    );
+    assert.equal(
+      parseProfileFields({ name: "Maya", email: "maya@looktag.test", handle: "maya", instagram: "https://instagram.com/p/abc" }).ok,
+      false,
+    );
+  });
+
   it("requires eight characters when a new password is set", () => {
     assert.equal(
       parseProfileFields({ name: "Ada", email: "ada@x.co", handle: "ada", newPassword: "short" }).ok,

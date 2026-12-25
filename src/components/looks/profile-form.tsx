@@ -24,6 +24,9 @@ export function ProfileForm({
           handle: seed.handle,
           city: seed.city ?? "",
           bio: seed.bio ?? "",
+          linkUrl: seed.linkUrl ?? "",
+          instagramHandle: seed.instagramHandle ?? "",
+          publishedLookCount: seed.publishedLookCount ?? 0,
           hasPassword: seed.hasPassword ?? true,
           emailLocked: seed.emailLocked ?? false,
         }
@@ -35,12 +38,14 @@ export function ProfileForm({
   const [email, setEmail] = useState(seed?.email ?? "");
   const [city, setCity] = useState(seed?.city ?? "");
   const [bio, setBio] = useState(seed?.bio ?? "");
+  const [link, setLink] = useState(seed?.linkUrl ?? "");
+  const [instagram, setInstagram] = useState(seed?.instagramHandle ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "handle" | "email" | "city" | "bio" | "password", string>>>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "handle" | "email" | "city" | "bio" | "link" | "instagram" | "password", string>>>({});
 
   useEffect(() => {
     let alive = true;
@@ -55,6 +60,8 @@ export function ProfileForm({
         setEmail(row.email);
         setCity(row.city);
         setBio(row.bio);
+        setLink(row.linkUrl);
+        setInstagram(row.instagramHandle);
       })
       .catch(() => {
         if (alive) {
@@ -108,6 +115,8 @@ export function ProfileForm({
           email,
           city,
           bio,
+          link,
+          instagram,
           currentPassword: currentPassword || undefined,
           newPassword: newPassword || undefined,
         },
@@ -119,6 +128,8 @@ export function ProfileForm({
       setEmail(saved.email);
       setCity(saved.city);
       setBio(saved.bio);
+      setLink(saved.linkUrl);
+      setInstagram(saved.instagramHandle);
       setCurrentPassword("");
       setNewPassword("");
       onSaved?.(saved);
@@ -190,6 +201,28 @@ export function ProfileForm({
             rows={3}
             placeholder="Tailoring, film stills, Sunday coats."
             onChange={(event) => setBio(event.target.value)}
+          />
+        </Field>
+        <Field label="Link" htmlFor="profile-link" hint="Optional. Your site, shown as the domain." error={fieldErrors.link}>
+          <Input
+            id="profile-link"
+            value={link}
+            maxLength={200}
+            inputMode="url"
+            placeholder="https://mayaverma.studio"
+            onChange={(event) => setLink(event.target.value)}
+          />
+        </Field>
+        <Field label="Instagram" htmlFor="profile-instagram" hint="Optional. A username, not a login." error={fieldErrors.instagram}>
+          <Input
+            id="profile-instagram"
+            value={instagram}
+            maxLength={30}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="@maya"
+            onChange={(event) => setInstagram(event.target.value)}
           />
         </Field>
         {account.hasPassword ? (

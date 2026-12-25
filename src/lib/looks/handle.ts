@@ -22,6 +22,7 @@ export const RESERVED_HANDLE_LIST = [
   "terms",
   "about",
   "share",
+  "story",
   "storage",
   "sitemap",
   "robots",
@@ -191,6 +192,8 @@ export function emptySelfProfile(input: {
     handle: string;
     city: string;
     bio: string;
+    linkUrl: string;
+    instagramHandle: string;
     looks: number;
     lookCount: number;
     followerCount: number;
@@ -208,6 +211,8 @@ export function emptySelfProfile(input: {
       handle: input.handle?.trim() || makeHandle(displayName, input.userId),
       city: input.city?.trim() || "",
       bio: input.bio?.trim() || "",
+      linkUrl: "",
+      instagramHandle: "",
       looks: 0,
       lookCount: 0,
       followerCount: 0,

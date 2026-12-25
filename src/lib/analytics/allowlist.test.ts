@@ -91,6 +91,23 @@ describe("analytics property allowlist", () => {
     );
   });
 
+  it("keeps story card export props and drops reserved surface and method names", () => {
+    assert.deepEqual(
+      allowProps({
+        story_surface: "look",
+        story_method: "web_share",
+        surface: "look",
+        method: "web_share",
+      }),
+      { story_surface: "look", story_method: "web_share" },
+    );
+    assert.deepEqual(allowProps({ story_surface: "profile", story_method: "download" }), {
+      story_surface: "profile",
+      story_method: "download",
+    });
+    assert.deepEqual(allowProps({ story_surface: "phone", story_method: "google" }), {});
+  });
+
   it("identify sends the user id only", () => {
     const ids: string[] = [];
     bindAnalytics({

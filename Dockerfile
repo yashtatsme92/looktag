@@ -35,6 +35,7 @@ ENV PORT=8080
 ENV NITRO_HOST=0.0.0.0
 ENV NITRO_PORT=8080
 COPY --from=build /app/.output /app/.output
+COPY --from=build /app/fonts /app/fonts
 COPY --from=build /app/package.json /app/package.json
 EXPOSE 8080
 CMD ["node", ".output/server/index.mjs"]

@@ -107,3 +107,42 @@ export async function shareOrCopy(input: SharePayload): Promise<"shared" | "copi
   recordShare(result, input.kind);
   return result;
 }
+
+export function canShareStoryFile(file: File): boolean {
+  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
+  try {
+    return navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+/** System share of the PNG. `AbortError` stays on the preview. */
+export async function shareStoryFile(file: File): Promise<"shared" | "aborted" | "unavailable"> {
+  if (!canShareStoryFile(file) || typeof navigator.share !== "function") return "unavailable";
+  try {
+    await navigator.share({ files: [file] });
+    return "shared";
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return "aborted";
+    return "unavailable";
+  }
+}
+
+export function downloadStoryFile(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/** iOS Safari often ignores `<a download>` and opens the image instead. */
+export function iosPressHoldSave(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent);
+}

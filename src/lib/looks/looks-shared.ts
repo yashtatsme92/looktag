@@ -22,6 +22,8 @@ export type CreatorProfile = {
   handle: string;
   city: string;
   bio: string;
+  linkUrl: string;
+  instagramHandle: string;
   looks: number;
   lookCount: number;
   followerCount: number;
@@ -38,6 +40,9 @@ export type AccountDetails = {
   handle: string;
   city: string;
   bio: string;
+  linkUrl: string;
+  instagramHandle: string;
+  publishedLookCount: number;
   hasPassword: boolean;
   emailLocked: boolean;
 };
@@ -251,6 +256,8 @@ export type ProfileExtras = {
   handle?: string;
   city?: string;
   bio?: string;
+  linkUrl?: string;
+  instagramHandle?: string;
 };
 
 export async function claimHandle(sql: Sql, userId: string, preferred: string): Promise<string> {
@@ -271,6 +278,14 @@ export async function upsertProfile(sql: Sql, userId: string, displayName: strin
   const handle = extras?.handle?.trim() ? await claimHandle(sql, userId, extras.handle) : null;
   try {
     await sql`select username_save_profile(${userId}, ${name}, ${handle}, ${extras?.city?.trim() ?? null}, ${extras?.bio?.trim() ?? null})`;
+    if (extras?.linkUrl !== undefined || extras?.instagramHandle !== undefined) {
+      await sql`
+        update profiles
+        set link_url = coalesce(${extras.linkUrl ?? null}, link_url),
+            instagram_handle = coalesce(${extras.instagramHandle ?? null}, instagram_handle)
+        where user_id = ${userId}
+      `;
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message.includes("username_required")) throw new PublicError("Pick a username first.", { status: 403 });
@@ -288,14 +303,17 @@ export async function loadAccount(sql: Sql, userId: string): Promise<AccountDeta
   `;
   const user = users[0];
   if (!user) return null;
-  const profiles = await sql<{ display_name: string; handle: string; city: string; bio: string }>`
-    select display_name, handle, city, bio from profiles where user_id = ${userId} limit 1
+  const profiles = await sql<{ display_name: string; handle: string; city: string; bio: string; link_url: string; instagram_handle: string }>`
+    select display_name, handle, city, bio, link_url, instagram_handle from profiles where user_id = ${userId} limit 1
   `;
   const profile = profiles[0];
   const accounts = await sql<{ id: string }>`
     select id from "account"
     where "userId" = ${userId} and "providerId" = 'credential'
     limit 1
+  `;
+  const published = await sql<{ count: number }>`
+    select count(*)::int as count from looks where user_id = ${userId} and published = true
   `;
   const email = user.email;
   return {
@@ -304,6 +322,9 @@ export async function loadAccount(sql: Sql, userId: string): Promise<AccountDeta
     handle: profile?.handle || makeHandle(user.name, userId),
     city: profile?.city ?? "",
     bio: profile?.bio ?? "",
+    linkUrl: profile?.link_url ?? "",
+    instagramHandle: profile?.instagram_handle ?? "",
+    publishedLookCount: Number(published[0]?.count ?? 0),
     hasPassword: Boolean(accounts[0]),
     emailLocked: userId === ADMIN_USER_ID || isAdminEmail(email),
   };
@@ -311,8 +332,16 @@ export async function loadAccount(sql: Sql, userId: string): Promise<AccountDeta
 
 export async function creatorPayload(sql: Sql, userId: string, weights: RankWeights, viewerUserId?: string | null) {
   if (!userId) return null;
-  const profiles = await sql<{ user_id: string; display_name: string; handle: string; city: string; bio: string }>`
-    select user_id, display_name, handle, city, bio from profiles where user_id = ${userId} limit 1
+  const profiles = await sql<{
+    user_id: string;
+    display_name: string;
+    handle: string;
+    city: string;
+    bio: string;
+    link_url: string;
+    instagram_handle: string;
+  }>`
+    select user_id, display_name, handle, city, bio, link_url, instagram_handle from profiles where user_id = ${userId} limit 1
   `;
   const profile = profiles[0];
   if (!profile) return null;
@@ -347,6 +376,8 @@ export async function creatorPayload(sql: Sql, userId: string, weights: RankWeig
     handle: profile.handle,
     city: profile.city ?? "",
     bio: profile.bio ?? "",
+    linkUrl: profile.link_url ?? "",
+    instagramHandle: profile.instagram_handle ?? "",
     looks: looks.length,
     ...counts,
     pins,

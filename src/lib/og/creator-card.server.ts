@@ -1,3 +1,4 @@
+import { installBundledFonts } from "./install-fonts.ts";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
@@ -10,11 +11,14 @@ import {
   creatorOgLayoutKind,
   creatorOgPhotoSlots,
   creatorOgSvg,
+  resolveCreatorOgLayout,
   type CreatorOgCardInput,
 } from "./creator-card.ts";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 4000;
+
+installBundledFonts();
 
 export type RenderedCreatorOg = {
   body: Buffer;
@@ -97,9 +101,14 @@ export async function loadCreatorOgImageBytes(src: string): Promise<Buffer | nul
 
 async function coverCrop(bytes: Buffer, width: number, height: number): Promise<Buffer | null> {
   try {
+    const mask = Buffer.from(
+      `<svg width="${width}" height="${height}"><rect width="${width}" height="${height}" rx="12" fill="#fff"/></svg>`,
+    );
     return await sharp(bytes, { failOn: "none" })
       .rotate()
       .resize(width, height, { fit: "cover", position: "centre" })
+      .ensureAlpha()
+      .composite([{ input: mask, blend: "dest-in" }])
       .png()
       .toBuffer();
   } catch {
@@ -120,18 +129,21 @@ export async function readCreatorOgFallback(): Promise<RenderedCreatorOg> {
   return { body, contentType: "image/jpeg", etag: etagFor(body), fallback: true };
 }
 
-export async function renderCreatorOgCard(input: CreatorOgCardInput): Promise<RenderedCreatorOg> {
+export async function renderCreatorOgCard(
+  input: CreatorOgCardInput,
+  options?: { omitText?: boolean },
+): Promise<RenderedCreatorOg> {
   const preferred = creatorOgLayoutKind(input.lookCount);
-  const wanted = preferred === "strip" ? input.looks.slice(0, 3) : input.looks.slice(0, 2);
+  const take = preferred === "three" ? 3 : preferred === "two" ? 2 : preferred === "one" ? 1 : 0;
   const loaded: Buffer[] = [];
-  for (const look of wanted) {
+  for (const look of input.looks.slice(0, take)) {
     const bytes = await loadCreatorOgImageBytes(look.imageSrc);
     if (bytes) loaded.push(bytes);
   }
-  const layout = preferred === "strip" && loaded.length >= 3 ? "strip" : "fallback";
-  const photos = layout === "strip" ? loaded.slice(0, 3) : loaded.slice(0, 2);
-  const slots = creatorOgPhotoSlots(layout, photos.length);
-  const overlay = creatorOgSvg(input, photos.length, layout);
+  const layout = resolveCreatorOgLayout(input.lookCount, loaded.length);
+  const photos = loaded.slice(0, layout === "three" ? 3 : layout === "two" ? 2 : layout === "one" ? 1 : 0);
+  const slots = creatorOgPhotoSlots(layout);
+  const overlay = creatorOgSvg(input, layout, options);
   const composites: OverlayOptions[] = [];
   for (let index = 0; index < photos.length; index += 1) {
     const slot = slots[index];

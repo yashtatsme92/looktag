@@ -33,6 +33,7 @@ describe("parseHandle", () => {
     assert.equal(parseHandle("login").ok, false);
     assert.equal(parseHandle("you").ok, false);
     assert.equal(parseHandle("og").ok, false);
+    assert.equal(parseHandle("story").ok, false);
   });
 
   it("enforces symbols, length and impersonation rules", () => {
