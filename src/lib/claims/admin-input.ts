@@ -56,3 +56,17 @@ export function adminClaimUrl(token: string, appUrl: string | undefined): string
   if (base.protocol !== "http:" && base.protocol !== "https:") throw new Error("APP_URL must use HTTP or HTTPS");
   return new URL(`/preview/${encodeURIComponent(token)}`, base).toString();
 }
+
+export function adminProfileUrl(token: string, appUrl: string | undefined): string {
+  const base = new URL(appUrl?.trim() || "https://thelooktag.com");
+  if (base.protocol !== "http:" && base.protocol !== "https:") throw new Error("APP_URL must use HTTP or HTTPS");
+  return new URL(`/preview/profile/${encodeURIComponent(token)}`, base).toString();
+}
+
+export function parseProfileLinkInput(raw: unknown): { claimIds: string[] } {
+  const result = z.object({
+    claimIds: z.array(lookIdSchema).min(2).max(5),
+  }).strict().safeParse(raw);
+  if (!result.success) throw new PublicError("A profile link needs 2 to 5 claims.");
+  return { claimIds: [...new Set(result.data.claimIds)] };
+}

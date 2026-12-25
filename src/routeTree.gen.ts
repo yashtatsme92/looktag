@@ -58,6 +58,7 @@ import { Route as ApiV1ReportsRouteImport } from './routes/api/v1/reports'
 import { Route as HousesLabelIdCollectionIdRouteImport } from './routes/houses_.$labelId_.$collectionId'
 import { Route as LooksLookIdEditRouteImport } from './routes/looks.$lookId_.edit'
 import { Route as OgCreatorHandleRouteImport } from './routes/og/creator.$handle'
+import { Route as PreviewProfileBatchTokenRouteImport } from './routes/preview.profile.$batchToken'
 import { Route as StoryCreatorHandleRouteImport } from './routes/story/creator.$handle'
 import { Route as StoryLookIdRouteImport } from './routes/story/look.$id'
 import { Route as ApiV1AdminReportsRouteImport } from './routes/api/v1/admin.reports'
@@ -330,6 +331,12 @@ const OgCreatorHandleRoute = OgCreatorHandleRouteImport.update({
   path: '/og/creator/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreviewProfileBatchTokenRoute =
+  PreviewProfileBatchTokenRouteImport.update({
+    id: '/preview/profile/$batchToken',
+    path: '/preview/profile/$batchToken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const StoryCreatorHandleRoute = StoryCreatorHandleRouteImport.update({
   id: '/story/creator/$handle',
   path: '/story/creator/$handle',
@@ -504,6 +511,7 @@ export interface FileRoutesByFullPath {
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/og/creator/$handle': typeof OgCreatorHandleRoute
+  '/preview/profile/$batchToken': typeof PreviewProfileBatchTokenRoute
   '/story/creator/$handle': typeof StoryCreatorHandleRoute
   '/story/look/$id': typeof StoryLookIdRoute
   '/api/v1/admin/reports': typeof ApiV1AdminReportsRouteWithChildren
@@ -579,6 +587,7 @@ export interface FileRoutesByTo {
   '/houses/$labelId/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId/edit': typeof LooksLookIdEditRoute
   '/og/creator/$handle': typeof OgCreatorHandleRoute
+  '/preview/profile/$batchToken': typeof PreviewProfileBatchTokenRoute
   '/story/creator/$handle': typeof StoryCreatorHandleRoute
   '/story/look/$id': typeof StoryLookIdRoute
   '/api/v1/admin/reports': typeof ApiV1AdminReportsRouteWithChildren
@@ -655,6 +664,7 @@ export interface FileRoutesById {
   '/houses_/$labelId_/$collectionId': typeof HousesLabelIdCollectionIdRoute
   '/looks/$lookId_/edit': typeof LooksLookIdEditRoute
   '/og/creator/$handle': typeof OgCreatorHandleRoute
+  '/preview/profile/$batchToken': typeof PreviewProfileBatchTokenRoute
   '/story/creator/$handle': typeof StoryCreatorHandleRoute
   '/story/look/$id': typeof StoryLookIdRoute
   '/api/v1/admin/reports': typeof ApiV1AdminReportsRouteWithChildren
@@ -732,6 +742,7 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/og/creator/$handle'
+    | '/preview/profile/$batchToken'
     | '/story/creator/$handle'
     | '/story/look/$id'
     | '/api/v1/admin/reports'
@@ -807,6 +818,7 @@ export interface FileRouteTypes {
     | '/houses/$labelId/$collectionId'
     | '/looks/$lookId/edit'
     | '/og/creator/$handle'
+    | '/preview/profile/$batchToken'
     | '/story/creator/$handle'
     | '/story/look/$id'
     | '/api/v1/admin/reports'
@@ -882,6 +894,7 @@ export interface FileRouteTypes {
     | '/houses_/$labelId_/$collectionId'
     | '/looks/$lookId_/edit'
     | '/og/creator/$handle'
+    | '/preview/profile/$batchToken'
     | '/story/creator/$handle'
     | '/story/look/$id'
     | '/api/v1/admin/reports'
@@ -958,6 +971,7 @@ export interface RootRouteChildren {
   HousesLabelIdCollectionIdRoute: typeof HousesLabelIdCollectionIdRoute
   LooksLookIdEditRoute: typeof LooksLookIdEditRoute
   OgCreatorHandleRoute: typeof OgCreatorHandleRoute
+  PreviewProfileBatchTokenRoute: typeof PreviewProfileBatchTokenRoute
   StoryCreatorHandleRoute: typeof StoryCreatorHandleRoute
   StoryLookIdRoute: typeof StoryLookIdRoute
   ApiV1AdminReportsRoute: typeof ApiV1AdminReportsRouteWithChildren
@@ -1312,6 +1326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgCreatorHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preview/profile/$batchToken': {
+      id: '/preview/profile/$batchToken'
+      path: '/preview/profile/$batchToken'
+      fullPath: '/preview/profile/$batchToken'
+      preLoaderRoute: typeof PreviewProfileBatchTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/story/creator/$handle': {
       id: '/story/creator/$handle'
       path: '/story/creator/$handle'
@@ -1655,6 +1676,7 @@ const rootRouteChildren: RootRouteChildren = {
   HousesLabelIdCollectionIdRoute: HousesLabelIdCollectionIdRoute,
   LooksLookIdEditRoute: LooksLookIdEditRoute,
   OgCreatorHandleRoute: OgCreatorHandleRoute,
+  PreviewProfileBatchTokenRoute: PreviewProfileBatchTokenRoute,
   StoryCreatorHandleRoute: StoryCreatorHandleRoute,
   StoryLookIdRoute: StoryLookIdRoute,
   ApiV1AdminReportsRoute: ApiV1AdminReportsRouteWithChildren,

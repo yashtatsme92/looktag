@@ -17,6 +17,7 @@ import {
   isValidEmail,
   newClaimToken,
 } from "../../lib/claims/model.ts";
+import { profileLinkDecision, type BatchClaimRow } from "../../lib/claims/batch.ts";
 
 export type CreateClaimInput = {
   photo: Uint8Array;
@@ -148,16 +149,75 @@ export async function listClaims(sql: Sql, now = Date.now()) {
   const rows = await sql<{
     id: string; look_id: string; target_handle: string; target_email: string | null; expires_at: Date | string;
     used_at: Date | string | null; revoked_at: Date | string | null; used_by: string | null; created_at: Date | string;
+    batch_id: string | null;
   }>`
-    select id, look_id, target_handle, target_email, expires_at, used_at, revoked_at, used_by, created_at
+    select id, look_id, target_handle, target_email, expires_at, used_at, revoked_at, used_by, created_at, batch_id
     from look_claims order by created_at desc
   `;
-  return rows.map((row) => ({ ...row, status: claimStatus(row, now) }));
+  return rows.map((row) => ({ ...row, batch_id: row.batch_id ?? null, status: claimStatus(row, now) }));
+}
+
+const CLAIM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+
+/** One profile link for 2–5 valid unbatched claims. The raw token is returned once. */
+export async function createProfileBatch(sql: Sql, claimIds: string[], now = Date.now()) {
+  const ids = [...new Set(claimIds.map((id) => id.trim()))];
+  if (ids.length < 2 || ids.length > 5 || ids.some((id) => !CLAIM_ID_RE.test(id) || id.length > 128)) {
+    throw new Error("A profile link needs 2 to 5 claims.");
+  }
+  const rows = await sql.query<{
+    id: string; target_handle: string; target_email: string | null; expires_at: Date | string;
+    used_at: Date | string | null; revoked_at: Date | string | null; batch_id: string | null;
+  }>(
+    `select id, target_handle, target_email, expires_at, used_at, revoked_at, batch_id
+     from look_claims where id in (${ids.map((_, index) => `$${index + 1}`).join(", ")})
+     for update`,
+    ids,
+  );
+  if (rows.length !== ids.length) throw new Error("Need 2–5 valid unbatched looks.");
+  const decision = profileLinkDecision(rows.map((row): BatchClaimRow => ({
+    id: row.id,
+    target_handle: row.target_handle,
+    target_email: row.target_email,
+    status: claimStatus(row, now),
+    batch_id: row.batch_id ?? null,
+  })));
+  if (!decision.enabled) throw new Error(decision.reason || "Need 2–5 valid unbatched looks.");
+  const handle = decision.handle;
+  const house = await sql<{ id: string }>`select id from fashion_labels where lower(handle) = ${handle} limit 1`;
+  if (house[0]) throw new Error("That handle is a House. Pre-built looks are for personal creators only.");
+  const expiresAt = rows.reduce((min, row) => Math.min(min, new Date(row.expires_at).getTime()), Number.POSITIVE_INFINITY);
+  const token = newClaimToken();
+  const batchId = randomUUID();
+  await sql`
+    insert into look_claim_batches (id, token_hash, target_handle, target_email, expires_at)
+    values (${batchId}, ${hashClaimToken(token)}, ${handle}, ${decision.email}, ${new Date(expiresAt).toISOString()})
+  `;
+  const selected = decision.claimIds;
+  const updated = await sql.query<{ id: string }>(
+    `update look_claims set batch_id = $${selected.length + 1}
+     where id in (${selected.map((_, index) => `$${index + 1}`).join(", ")})
+       and batch_id is null and used_at is null and revoked_at is null and expires_at > now()
+     returning id`,
+    [...selected, batchId],
+  );
+  if (updated.length !== decision.claimIds.length) {
+    await sql`update look_claims set batch_id = null where batch_id = ${batchId}`;
+    await sql`delete from look_claim_batches where id = ${batchId}`;
+    throw new Error("Need 2–5 valid unbatched looks.");
+  }
+  await sql`
+    insert into look_claim_events (claim_id, event, actor, detail)
+    values (${batchId}, 'batch_create', 'admin', ${String(updated.length)})
+  `;
+  return { batchId, token, handle, count: updated.length };
 }
 
 /**
  * Unclaimed looks whose link expired 30+ days ago: delete the look and its
- * photos. Dry run unless apply is true.
+ * photos, including looks that belong to a profile batch. A batch id is not
+ * a reason to keep an expired unclaimed look. Dry run unless apply is true.
+ * Individual links keep working until that look is claimed or this cleanup runs.
  */
 export async function cleanupClaims(sql: Sql, opts: { apply: boolean; deletePhotos: DeletePhotos; now?: number }) {
   const cutoff = new Date((opts.now ?? Date.now()) - CLAIM_CLEANUP_AFTER_MS).toISOString();

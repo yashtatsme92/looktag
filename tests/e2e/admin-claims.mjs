@@ -148,7 +148,7 @@ try {
   await page.getByLabel("Brand").fill("Zalando");
   await page.getByLabel("Retailer").fill("zalando");
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Caption").fill("A private preview with a shop-ready pin.");
+  await page.getByLabel("Caption", { exact: true }).fill("A private preview with a shop-ready pin.");
   await page.getByLabel("Creator handle").fill(handle);
   await page.getByLabel("Creator email").fill(creatorEmail);
   await page.getByLabel("Source post URL").fill("https://social.example/admin-claims-e2e");
