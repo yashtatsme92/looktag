@@ -1678,8 +1678,9 @@ html[data-theme="moss"] {
     display: flex;
     width: 100%;
     max-width: 17.5rem;
+    min-width: 0;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     margin-top: 8px;
   }
 
@@ -1703,9 +1704,12 @@ html[data-theme="moss"] {
 
   .create-ig-import {
     display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
     min-height: 44px;
     align-items: center;
     justify-content: center;
+    align-self: center;
     gap: 8px;
     border: 0;
     background: transparent;
@@ -1726,10 +1730,14 @@ html[data-theme="moss"] {
   .create-ig-publish,
   .create-ig-count,
   .create-ig-found {
+    max-width: 100%;
+    min-width: 0;
     margin: 4px 0 0;
+    overflow-wrap: anywhere;
     color: #6b6b6b;
     font-size: 0.8125rem;
     line-height: 1.4;
+    text-align: center;
   }
 
   .create-ig-caption {
@@ -6393,6 +6401,15 @@ html[data-houses="off"] .tab-bar ul {
 
   html[data-session="split"]:not(.native-app) .native-main:has(.ops-stage) {
     max-width: 32rem;
+  }
+}
+
+/* Tablet Create entry shrink-wraps. The import caption's max-content would
+   widen that column from the known 20rem (left edge 257 at 834). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  html:not(.native-app) .look-studio[data-plate="paper"]:has(.create-ig) {
+    width: 20rem;
+    max-width: 20rem;
   }
 }
 
