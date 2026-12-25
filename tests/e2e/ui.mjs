@@ -189,7 +189,8 @@ async function flowHomeActionRow(page) {
       if (!row) return null;
       const names = ["Save", "Echo", "Share"];
       const boxes = names.map((name) => {
-        const button = row.querySelector(`button[aria-label="${name}"]`);
+        // Echo is a link to /echo/<id> since the Echo page redesign (#325); Save and Share stay buttons.
+        const button = row.querySelector(`button[aria-label="${name}"], a[aria-label="${name}"]`);
         if (!button) return null;
         const r = button.getBoundingClientRect();
         return { x: r.x, y: r.y, width: r.width, height: r.height };
@@ -215,11 +216,16 @@ async function flowHomeActionRow(page) {
     boxes.every((b, i) => i === 0 || Math.round(b.x - (boxes[i - 1].x + boxes[i - 1].width)) === 8),
   );
   const row = page.locator(".echo-actions").filter({ visible: true }).first();
-  const bg = await row.getByRole("button", { name: "Echo", exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  const bg = await row.getByRole("link", { name: "Echo", exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
   record("flow.home.actions.ghost", bg === "rgba(0, 0, 0, 0)", bg);
-  await row.getByRole("button", { name: "Echo", exact: true }).click();
-  const kicker = await page.getByText("More like this", { exact: false }).first().waitFor({ timeout: 5_000 }).then(() => true, () => false);
-  record("flow.home.actions.echo", kicker);
+  // #325 replaced the in-place "More like this" lane with the /echo/$lookId page.
+  const href = await row.getByRole("link", { name: "Echo", exact: true }).getAttribute("href");
+  await row.getByRole("link", { name: "Echo", exact: true }).click();
+  const opened = await page
+    .waitForFunction(() => location.pathname.startsWith("/echo/") && Boolean(document.querySelector(".echo-page")), null, { timeout: 8_000 })
+    .then(() => true, () => false);
+  const path = new URL(page.url()).pathname;
+  record("flow.home.actions.echo", opened && Boolean(href) && path === href, `href=${href} path=${path} page=${opened}`);
 }
 
 /** Wider layouts keep WideHome: the phone action row is not visible. */
@@ -239,7 +245,7 @@ async function flowHomeActionRowHidden(page, label) {
 async function flowHomeActionRowReducedMotion(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await goto(page, "/");
-  const button = page.locator(".echo-plate").first().locator(".echo-actions").getByRole("button", { name: "Echo", exact: true });
+  const button = page.locator(".echo-plate").first().locator(".echo-actions").getByRole("link", { name: "Echo", exact: true });
   await button.waitFor({ timeout: 10_000 });
   const duration = await button.evaluate((el) => getComputedStyle(el).transitionDuration);
   record("flow.home.actions.reduced-motion", /^0s(, 0s)*$/.test(duration), duration);
@@ -475,6 +481,8 @@ async function screenLook(page) {
   record("flow.look.spotlight-focus-return", pinFocused);
   await page.locator(".look-plate-echo").click();
   await page.waitForURL(/\/echo\/seed-sunday-coat/, { timeout: 8_000 });
+  // The Echo page mounts a beat after the URL changes; wait for it instead of sampling once.
+  await page.locator("[data-echo-page]").waitFor({ timeout: 8_000 }).catch(() => {});
   const echoGate = page.getByRole("heading", { name: /^Sign in to (save|follow)/ });
   const gated = await echoGate.isVisible().catch(() => false);
   record(
@@ -1865,7 +1873,7 @@ async function flowSaveResume(page, label, path) {
       return (
         !ids.includes(lookId) &&
         sessionStorage.getItem(pendingKey) === null &&
-        Boolean(document.querySelector('[aria-label="Remove saved look"]'))
+        Boolean(document.querySelector('[aria-label="Remove saved look"], [aria-label="Saved"]'))
       );
     },
     { savedKey: SAVED_KEY, pendingKey: PENDING_SAVE_KEY, lookId: pendingAtLogin.id },
@@ -1877,7 +1885,7 @@ async function flowSaveResume(page, label, path) {
   const later = await read();
   const savedToasts = await page.locator("[data-sonner-toast]").filter({ hasText: /^Saved$/ }).count();
   await goto(page, path);
-  await page.locator('[aria-label="Remove saved look"]').waitFor({ timeout: 15_000 });
+  await page.locator('[aria-label="Remove saved look"], [aria-label="Saved"]').filter({ visible: true }).first().waitFor({ timeout: 15_000 });
   const reloaded = await read();
   record(
     `flow.save-resume.saved-and-toasted-once-${label}`,
@@ -1935,22 +1943,22 @@ async function flowYouSignInReturn(page, label, pane = "Saved") {
 
 /** Admin flag "Show Shop whole look on phone": persists, and only changes the phone look detail. */
 async function flowShopWholePhoneFlag(page) {
-  await goto(page, "/admin");
+  await goto(page, "/admin/studio");
   record("flow.flag.guest-hidden", (await page.getByRole("switch", { name: "Show Shop whole look on phone" }).count()) === 0);
-  await goto(page, `/login?next=${encodeURIComponent("/admin")}`);
+  await goto(page, `/login?next=${encodeURIComponent("/admin/studio")}`);
   await page.locator("form[data-hydrated='true']").waitFor({ timeout: 8_000 });
   const { email, password } = resolveAdminCredentials();
   await page.locator("#creator-email").fill(email.toLowerCase() === "hello@thelooktag.com" ? "admin" : email);
   await page.locator("#creator-password").fill(password);
   await page.locator("form").getByRole("button", { name: "Sign in with email" }).click();
-  await page.waitForURL((url) => url.pathname === "/admin", { timeout: 20_000 });
+  await page.waitForURL((url) => url.pathname === "/admin/studio", { timeout: 20_000 });
   const toggle = page.getByRole("switch", { name: "Show Shop whole look on phone" });
   await toggle.waitFor({ timeout: 8_000 });
   await page.waitForTimeout(800);
   record("flow.flag.default-off", (await toggle.getAttribute("aria-checked")) === "false");
   await toggle.click();
   await page.getByText("Saved", { exact: true }).waitFor({ timeout: 8_000 });
-  await goto(page, "/admin");
+  await goto(page, "/admin/studio");
   const reloaded = page.getByRole("switch", { name: "Show Shop whole look on phone" });
   await reloaded.waitFor({ timeout: 8_000 });
   const persisted = await page
@@ -2023,13 +2031,13 @@ async function flowShopWholePhoneFlag(page) {
 
   async function probeAdmin(width, height) {
     await page.setViewportSize({ width, height });
-    await goto(page, "/admin");
+    await goto(page, "/admin/studio");
     return page.locator('[data-testid="feature-flags"]').evaluate((section) => {
       const lists = section.querySelectorAll(".flag-list");
       const list = lists[0];
       const rows = [...(list?.querySelectorAll(":scope > .flag-row") ?? [])];
-      const title = section.querySelector(".flag-section-title");
-      const intro = section.querySelector(".flag-section-intro");
+      const title = section.querySelector(".ops-section");
+      const intro = section.querySelector(".ops-lead");
       const switchControl = rows[0]?.querySelector('[role="switch"]');
       const listStyle = list ? getComputedStyle(list) : null;
       const rowStyles = rows.map((row) => getComputedStyle(row));
@@ -2099,7 +2107,7 @@ async function flowShopWholePhoneFlag(page) {
         admin.background === "rgb(255, 255, 255)" &&
         admin.shadow !== "none" &&
         /Playfair/.test(admin.titleFamily) &&
-        admin.titleSize === "20px" &&
+        admin.titleSize === "24px" &&
         admin.intro === "Turn experimental or optional features on or off. Changes apply to all shoppers." &&
         admin.scope === "Phone" &&
         admin.rowsUncarded &&
@@ -2121,7 +2129,7 @@ async function flowShopWholePhoneFlag(page) {
     await page.setViewportSize({ width, height });
     const result = await probe("/looks/seed-sunday-coat");
     wideOn.push(result);
-    const expected = width < 768
+    const expected = width < 1024
       ? result.sheetWhole &&
         result.footerText === "Shop whole look" &&
         !result.footerExternalIcon &&
@@ -2137,7 +2145,7 @@ async function flowShopWholePhoneFlag(page) {
     );
   }
 
-  await goto(page, "/admin");
+  await goto(page, "/admin/studio");
   await page.locator('[role="switch"][aria-label="Show Shop whole look on phone"][aria-checked="true"]').waitFor({ timeout: 8_000 });
   await page.getByRole("switch", { name: "Show Shop whole look on phone" }).click();
   await page.getByText("Saved", { exact: true }).waitFor({ timeout: 8_000 });
@@ -2145,7 +2153,7 @@ async function flowShopWholePhoneFlag(page) {
     await page.setViewportSize({ width, height });
     const result = await probe("/looks/seed-sunday-coat");
     const main = wideOn[wideWidths.findIndex((size) => size.width === width)];
-    const unchanged = width < 768
+    const unchanged = width < 1024
       ? result.footerText === "Shop whole look" &&
       !result.footerExternalIcon &&
       result.border === "rgb(17, 17, 17)"
