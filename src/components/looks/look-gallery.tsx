@@ -138,6 +138,11 @@ function Gallery({
   const holding = useRef(false);
   const gesturing = useRef(false);
   const idleTimer = useRef(0);
+  const settleTimer = useRef(0);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const onSlideRef = useRef(onSlide);
+  onSlideRef.current = onSlide;
   const indexRef = useRef(0);
   indexRef.current = index;
   function pinWord(count: number) {
@@ -149,6 +154,36 @@ function Gallery({
   function commit(next: number) {
     setIndex(next);
     onSlide?.(next);
+  }
+
+  function clearSettleTimer() {
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = 0;
+  }
+
+  // Swipe settle: publish the active index (counter, dashes, thumbs) only once
+  // the track has stopped, so React does not repaint mid-snap on iOS Safari.
+  function commitSettled() {
+    clearSettleTimer();
+    const el = trackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    if (programmatic.current) return;
+    if (el.scrollWidth - el.clientWidth <= 1) return;
+    const next = nearestIndex(el);
+    const current = indexRef.current;
+    if (next === current) return;
+    if (current === 0 && next !== 0) onSelectRef.current?.(null);
+    indexRef.current = next;
+    setIndex(next);
+    onSlideRef.current?.(next);
+  }
+
+  function armSettleFallback() {
+    clearSettleTimer();
+    settleTimer.current = window.setTimeout(() => {
+      settleTimer.current = 0;
+      commitSettled();
+    }, 140);
   }
 
   function nearestIndex(el: HTMLDivElement) {
@@ -221,6 +256,7 @@ function Gallery({
       return;
     }
     programmatic.current = true;
+    clearSettleTimer();
     setIndex(0);
     onSlide?.(0);
   }, [selectedId, onSlide]);
@@ -251,6 +287,7 @@ function Gallery({
     const el = trackRef.current;
     if (!el) return;
     const onScrollEnd = () => {
+      commitSettled();
       if (holding.current) return;
       markIdle();
     };
@@ -271,6 +308,7 @@ function Gallery({
       el.removeEventListener("scrollend", onScrollEnd);
       observer?.disconnect();
       clearIdleTimer();
+      clearSettleTimer();
       holding.current = false;
       gesturing.current = false;
       programmatic.current = false;
@@ -279,6 +317,7 @@ function Gallery({
 
   function go(next: number) {
     const clamped = Math.max(0, Math.min(count - 1, next));
+    clearSettleTimer();
     if (clamped === index) return;
     if (index === 0 && clamped !== 0) onSelect?.(null);
     programmatic.current = true;
@@ -307,9 +346,11 @@ function Gallery({
     if (programmatic.current) return;
     if (el.scrollWidth - el.clientWidth <= 1) return;
     const next = nearestIndex(el);
-    if (next === index) return;
-    if (index === 0 && next !== 0) onSelect?.(null);
-    commit(next);
+    if (next === indexRef.current) {
+      clearSettleTimer();
+      return;
+    }
+    armSettleFallback();
   }
 
   const stage = (
