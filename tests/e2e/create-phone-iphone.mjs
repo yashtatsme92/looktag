@@ -15,6 +15,7 @@ import {
   clearUploadedDrafts,
   deleteUploadedLook,
   fillAdminLogin,
+  finishPublish,
   resolveOrigin,
 } from "./helpers.mjs";
 
@@ -329,7 +330,8 @@ try {
   console.log("ok  iphone.crop details and ready visible crops agree");
   if (signedIn) {
     await page.getByRole("button", { name: "Publish", exact: true }).click();
-    await page.waitForURL(/\/looks\/[^/]+$/, { timeout: 60_000 });
+    // A fresh admin has no profile yet, so the first publish asks for a username.
+    await finishPublish(page, 60_000);
     publishedId = new URL(page.url()).pathname.split("/").pop();
     assert.ok(publishedId && !publishedId.startsWith("seed-"));
     const result = await page.evaluate(async (id) => {

@@ -1,4 +1,5 @@
 import { lookResponseSchema } from "@looktag/shared/looks-api";
+import { getBearerToken } from "@/lib/auth/client";
 import type { CropRect } from "./crop";
 import type { LookImages } from "./image-variants";
 import type { Look } from "./types";
@@ -13,6 +14,19 @@ export type DraftPhoto = {
 
 export type GalleryDraft = { slides: DraftPhoto[]; dirty: boolean };
 
+/**
+ * Email sign-in keeps the session token in sessionStorage (`captureSessionToken`),
+ * and server functions forward it as a bearer. Playwright WebKit on http://127.0.0.1
+ * drops the Secure `__Host-` session cookie, so a cookie-only gallery PUT came back
+ * 401 and publish bounced to /login. Send the same bearer the server functions use.
+ */
+function galleryHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" };
+  const bearer = getBearerToken();
+  if (bearer) headers.authorization = `Bearer ${bearer}`;
+  return headers;
+}
+
 type PutSlide = { id?: string; imageSrc?: string; crop?: CropRect };
 
 async function putGallery(
@@ -22,7 +36,7 @@ async function putGallery(
   const response = await fetch(`/api/v1/looks/${encodeURIComponent(lookId)}/gallery`, {
     method: "PUT",
     credentials: "same-origin",
-    headers: { "content-type": "application/json", accept: "application/json" },
+    headers: galleryHeaders(),
     body: JSON.stringify(body),
   });
   const payload = (await response.json().catch(() => ({}))) as { error?: string };
