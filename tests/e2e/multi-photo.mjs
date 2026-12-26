@@ -442,7 +442,7 @@ try {
   ];
   await createPage.goto(`${base}/create`, { waitUntil: "domcontentloaded" });
   await clientReady(createPage);
-  await createPage.locator('input[accept="image/jpeg,image/png,image/webp,image/gif"]').setInputFiles(coverFile);
+  await createPage.locator('input[data-picker="library"]').setInputFiles(coverFile);
   await createPage.locator(".crop-use").click();
   await createPage.locator(".create-plate-canvas").click({ position: { x: 80, y: 120 } });
   const piece = createPage.getByRole("dialog", { name: "Edit piece" });

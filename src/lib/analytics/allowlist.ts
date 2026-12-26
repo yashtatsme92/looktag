@@ -3,7 +3,7 @@ import { AI_REFERRAL_HOSTS } from "./ai-referrer.ts";
 import { RETAILERS } from "@looktag/shared/retailers";
 
 const ENUMS = {
-  source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin", "footer", "create", "caption", "skipped"]),
+  source: new Set(["save", "publish", "save_draft", "follow", "you", "find_pieces", "admin", "footer"]),
   method: new Set(["google", "email"]),
   from: new Set(["feed", "house", "share", "deeplink", "profile"]),
   result: new Set(["ok", "gated", "unavailable", "quota", "empty"]),
