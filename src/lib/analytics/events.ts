@@ -33,9 +33,7 @@ export const ANALYTICS_EVENTS = [
   "feedback_opened",
   "feedback_sent",
   "ai_referral",
-  "ig_import_started",
   "ig_caption_parsed",
-  "ig_import_draft_created",
   "claim_batch_claimed",
 ] as const;
 
