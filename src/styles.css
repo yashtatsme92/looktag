@@ -1668,103 +1668,6 @@ html[data-theme="moss"] {
     gap: 0.75rem;
   }
 
-  .create-ig {
-    display: flex;
-    width: 100%;
-    max-width: 17.5rem;
-    min-width: 0;
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: 8px;
-  }
-
-  .create-ig-or {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 12px;
-    margin: 8px 0;
-    color: #6b6b6b;
-    font-size: 0.75rem;
-  }
-
-  .create-ig-or::before,
-  .create-ig-or::after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: #dfdfdf;
-  }
-
-  .create-ig-import {
-    display: inline-flex;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    gap: 8px;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    padding: 0 4px;
-    color: #111111;
-    font-size: 0.9375rem;
-    line-height: 1;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .create-ig-import:disabled {
-    opacity: 0.5;
-  }
-
-  .create-ig-help,
-  .create-ig-publish,
-  .create-ig-count,
-  .create-ig-found {
-    max-width: 100%;
-    min-width: 0;
-    margin: 4px 0 0;
-    overflow-wrap: anywhere;
-    color: #6b6b6b;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    text-align: center;
-  }
-
-  .create-ig-caption {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.65rem;
-    overflow-y: auto;
-    padding: 0.75rem 1rem 1rem;
-  }
-
-  .create-ig-thumb {
-    width: 4.5rem;
-    height: 6rem;
-    border-radius: 12px;
-    object-fit: cover;
-    background: #ececec;
-  }
-
-  .create-ig-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .create-ig-text {
-    width: 100%;
-    border-radius: 12px;
-    border: 1px solid #e0e0e0;
-    padding: 0.75rem;
-  }
-
-  .create-ig-suggest,
   .ig-suggest {
     display: flex;
     flex-wrap: wrap;
@@ -1795,79 +1698,6 @@ html[data-theme="moss"] {
     gap: 0.75rem;
     color: #6b6b6b;
     font-size: 0.8125rem;
-  }
-
-  .ig-caption-row {
-    margin-bottom: 0.75rem;
-  }
-
-  .ig-caption-meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .ig-caption-kicker {
-    margin: 0;
-    color: rgb(255 255 255 / 0.62);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .ig-caption-count {
-    margin: 0;
-    color: rgb(255 255 255 / 0.62);
-    font-size: 0.75rem;
-  }
-
-  .ig-chip-scroller {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding-bottom: 0.15rem;
-  }
-
-  .ig-chip {
-    display: flex;
-    height: 44px;
-    flex: 0 0 auto;
-    align-items: stretch;
-    border-radius: 12px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: transparent;
-    color: #fff;
-  }
-
-  .ig-chip-armed {
-    border-width: 2px;
-    border-color: #fff;
-  }
-
-  .ig-chip-main,
-  .ig-chip-dismiss {
-    display: inline-flex;
-    align-items: center;
-    background: transparent;
-    color: inherit;
-  }
-
-  .ig-chip-main {
-    gap: 0.4rem;
-    padding: 0 0.15rem 0 0.75rem;
-    font-size: 0.8125rem;
-  }
-
-  .ig-chip-main span {
-    color: rgb(255 255 255 / 0.7);
-  }
-
-  .ig-chip-dismiss {
-    width: 44px;
-    justify-content: center;
   }
 
   .claim-profile {
@@ -4011,9 +3841,6 @@ html[data-chrome="phone"] .native-main:has(.look-studio[data-plate]) {
   background: #f4f4f4;
 }
 
-/* Import sits under Choose photo. Keep the whole quiet action inside the phone
-   viewport: the plate scrolls if a short screen clips it, and the stack is
-   tightened only when the import block is present. */
 html[data-chrome="phone"] .look-studio[data-plate="paper"] {
   min-height: 0;
   height: 100%;
@@ -4024,17 +3851,6 @@ html[data-chrome="phone"] .look-studio[data-plate="paper"] > .create-paper {
   min-height: 0;
   height: 100%;
   overflow: hidden;
-}
-
-html[data-chrome="phone"] .create-entry-plate:has(.create-ig) {
-  justify-content: safe center;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 16px 24px 12px;
-}
-
-html[data-chrome="phone"] .create-entry-plate:has(.create-ig) .create-entry-body {
-  margin-bottom: 16px;
 }
 
 html[data-chrome="phone"] .native-main:has(.look-studio[data-plate="bleed"]) {
@@ -6519,15 +6335,6 @@ html[data-houses="off"] .tab-bar ul {
 
   html[data-session="split"]:not(.native-app) .native-main:has(.ops-stage) {
     max-width: 32rem;
-  }
-}
-
-/* Tablet Create entry shrink-wraps. The import caption's max-content would
-   widen that column from the known 20rem (left edge 257 at 834). */
-@media (min-width: 768px) and (max-width: 1023px) {
-  html:not(.native-app) .look-studio[data-plate="paper"]:has(.create-ig) {
-    width: 20rem;
-    max-width: 20rem;
   }
 }
 

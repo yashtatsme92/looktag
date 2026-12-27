@@ -11,7 +11,6 @@ import { funnelUserState, recordLookCreated } from "@/lib/looks/funnel";
 import { useLooksStore } from "@/lib/looks/store";
 import { syncLookGallery, type GalleryDraft } from "@/lib/looks/gallery-client";
 import { CREATE_DRAFT_KEY, persistCreateDraft } from "@/lib/looks/create-draft";
-import { IG_IMPORT_KEY } from "@/lib/looks/ig-import";
 import { emptyLook, type Look } from "@/lib/looks/types";
 import { userMessage } from "@/lib/errors/user-message";
 import { useUsernamePicker } from "@/components/looks/username-picker";
@@ -44,7 +43,6 @@ function saveDraft(look: Look) {
 function clearDraft() {
   try {
     sessionStorage.removeItem(DRAFT_KEY);
-    sessionStorage.removeItem(IG_IMPORT_KEY);
   } catch {
     // private mode
   }

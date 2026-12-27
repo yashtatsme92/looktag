@@ -9,8 +9,7 @@ export const PHONE_CREATE_STEPS = [
 export type PhoneCreateStepId =
   | (typeof PHONE_CREATE_STEPS)[number]["id"]
   | "piece"
-  | "details"
-  | "caption";
+  | "details";
 
 export function discardEmptyPin<T extends {
   id: string;
