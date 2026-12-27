@@ -15,6 +15,7 @@ import { detectRetailer, getRetailer, RETAILERS } from "@/lib/looks/retailers";
 import type { CropRect } from "@/lib/looks/crop";
 import type { Look, ProductTag } from "@/lib/looks/types";
 import { FIT_NOTE_MAX_LENGTH } from "@/lib/looks/offers";
+import { editPieceShopLink, pieceOfferPills, pieceShopLink, selectPieceOffer } from "@/lib/looks/piece-offers";
 import { useKeyboardDock } from "@/components/looks/use-keyboard-dock";
 import { cn } from "@/lib/utils";
 
@@ -84,6 +85,9 @@ type PhoneCreateProps = {
   onRemoveExtra?: (key: string) => void;
   onMoveExtra?: (from: number, to: number) => void;
   onSetCover?: (key: string, pins: "move" | "clear") => void;
+  /** Per-piece "Find links" on the piece card. */
+  onSearchPin?: (tag: ProductTag) => void;
+  searchingId?: string | null;
   /** Editing a look that is not published yet: Ready keeps Save draft + Publish. */
   unpublishedDraft?: boolean;
 };
@@ -241,6 +245,8 @@ function PinPlate({
   onUpdateTag,
   onRemoveTag,
   onFind,
+  onSearchPin,
+  searchingId = null,
   findState = "free",
   findMessage,
   onAddPin,
@@ -316,6 +322,8 @@ function PinPlate({
           onChange={onUpdateTag}
           onRemove={() => onRemoveTag(selected.id)}
           onDone={() => onStep("pins")}
+          onSearch={onSearchPin ? () => onSearchPin(selected) : undefined}
+          searching={searchingId === selected.id}
         />
       ) : (
         <div className="create-pin-dock">
@@ -371,14 +379,21 @@ function PieceChip({
   onChange,
   onRemove,
   onDone,
+  onSearch,
+  searching = false,
 }: {
   look: Look;
   tag: ProductTag;
   onChange: (tag: ProductTag) => void;
   onRemove: () => void;
   onDone: () => void;
+  onSearch?: () => void;
+  searching?: boolean;
 }) {
   const retailer = getRetailer(tag.retailerId)?.name || tag.brand;
+  const offerPills = pieceOfferPills(tag);
+  const shopLink = pieceShopLink(tag);
+  const shopLinkId = "piece-shop-link-" + tag.id;
   return (
     <div className="create-piece" role="dialog" aria-label="Edit piece" onKeyDown={(event) => {
       if (event.key === "Escape") {
@@ -386,6 +401,62 @@ function PieceChip({
         onDone();
       }
     }}>
+      <div className="create-piece-shop-head">
+        <label className="create-kicker" htmlFor={shopLinkId}>
+          Shop link
+        </label>
+        {onSearch ? (
+          <button
+            type="button"
+            className="create-piece-find-links"
+            onClick={onSearch}
+            disabled={searching}
+            aria-busy={searching ? "true" : undefined}
+          >
+            {searching ? "Finding links…" : "Find links"}
+          </button>
+        ) : null}
+      </div>
+      <input
+        id={shopLinkId}
+        className="create-piece-link"
+        aria-label="Shop link"
+        placeholder="Link (optional)"
+        inputMode="url"
+        enterKeyHint="done"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        autoComplete="off"
+        value={shopLink}
+        onChange={(event) => {
+          const url = event.target.value;
+          const detected = detectRetailer(url);
+          onChange(editPieceShopLink(tag, url, detected?.id));
+        }}
+      />
+      <div className="create-piece-offers" data-offer-count={offerPills.length}>
+        {offerPills.length > 0 ? (
+          <div className="create-piece-offer-list" role="group" aria-label="Recommended shop links">
+            {offerPills.map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                className="create-piece-offer"
+                aria-pressed={pill.selected}
+                onClick={() => onChange(selectPieceOffer(tag, pill))}
+              >
+                <span className="create-piece-offer-label">{pill.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {searching ? (
+          <p className="create-piece-offer-status" role="status">
+            Looking for shop links…
+          </p>
+        ) : null}
+      </div>
       <div className="create-piece-row">
         <PieceThumb lookSrc={look.imageSrc} x={tag.x} y={tag.y} alt="" size="sm" />
         <div className="create-piece-fields">
@@ -404,9 +475,9 @@ function PieceChip({
           />
           <input
             className="create-piece-retailer"
-            aria-label="Retailer"
+            aria-label="Brand"
             value={retailer}
-            placeholder="Retailer"
+            placeholder="Brand"
             autoComplete="off"
             inputMode="text"
             enterKeyHint="next"
@@ -414,27 +485,6 @@ function PieceChip({
           />
         </div>
       </div>
-      <input
-        className="create-piece-link"
-        aria-label="Link"
-        placeholder="Link (optional)"
-        inputMode="url"
-        enterKeyHint="done"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        autoComplete="off"
-        value={tag.url}
-        onChange={(event) => {
-          const url = event.target.value;
-          const detected = detectRetailer(url);
-          onChange({
-            ...tag,
-            url,
-            retailerId: detected?.id || tag.retailerId,
-          });
-        }}
-      />
       <input
         className="create-piece-link"
         aria-label="Fit / sizing note"

@@ -297,7 +297,7 @@ try {
     for (const selector of [
       ".create-piece-name",
       ".create-piece-retailer",
-      '.create-piece-link[aria-label="Link"]',
+      'input[aria-label="Shop link"]',
     ]) {
       await keyboardField(selector, top);
     }
