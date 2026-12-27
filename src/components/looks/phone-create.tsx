@@ -88,6 +88,8 @@ type PhoneCreateProps = {
   /** Per-piece "Find links" on the piece card. */
   onSearchPin?: (tag: ProductTag) => void;
   searchingId?: string | null;
+  /** Editing a look that is not published yet: Ready keeps Save draft + Publish. */
+  unpublishedDraft?: boolean;
 };
 
 export function PhoneCreate(props: PhoneCreateProps) {
@@ -635,20 +637,28 @@ function ReadyStep({
   onEditCrop,
   draftNote,
   guest,
+  unpublishedDraft = false,
 }: PhoneCreateProps) {
   const pieces = pieceLine(look);
   const who = look.creator?.trim() ?? "";
   const kicker = pieces && who ? `${pieces} · ${who}` : pieces || who || "No pieces yet";
   const editing = mode === "edit";
+  // Save draft shows for new looks and unpublished drafts; a published look only gets Save changes.
+  const showDraft = !editing || unpublishedDraft;
+  const editCrop = (
+    <button type="button" className="create-ready-crop" onClick={onEditCrop}>
+      Edit crop
+    </button>
+  );
   return (
-    <div className="create-paper">
+    <div className="create-paper" data-ready-draft={showDraft ? "true" : "false"}>
       <header className="create-paper-bar">
         <button type="button" className="create-paper-back" onClick={() => (editing ? onCancel() : onStep("details"))}>
           <ChevronLeft className="size-[18px]" strokeWidth={1.75} />
           Back
         </button>
         <h1 className="create-paper-title">{editing ? "Edit look" : "Ready"}</h1>
-        <span className="w-14" />
+        <span className="create-ready-bar-crop">{editCrop}</span>
       </header>
       <div className="create-ready-photo">
         <LookCanvas
@@ -670,17 +680,17 @@ function ReadyStep({
           <p className="create-kicker">{kicker}</p>
           <p className="create-ready-title">{look.title.trim() || "Untitled"}</p>
         </div>
-        <button type="button" className="create-btn-ghost create-ready-crop" onClick={onEditCrop}>
-          Edit crop
-        </button>
-        <button type="button" className="create-btn-primary" onClick={onPublish} disabled={saving}>
-          {saving ? "Saving…" : editing ? saveLabel : "Publish"}
-        </button>
-        {editing ? null : (
-          <button type="button" className="create-btn-ghost create-btn-draft" onClick={onSaveDraft}>
-            Save draft
+        <div className="create-ready-crop-desktop">{editCrop}</div>
+        <div className="create-ready-actions">
+          {showDraft ? (
+            <button type="button" className="create-btn-ghost create-btn-draft" onClick={onSaveDraft} disabled={saving}>
+              Save draft
+            </button>
+          ) : null}
+          <button type="button" className="create-btn-primary" onClick={onPublish} disabled={saving}>
+            {saving ? "Saving…" : showDraft ? "Publish" : saveLabel}
           </button>
-        )}
+        </div>
         {!editing && guest ? (
           <p className="create-ready-note">Publishing and saving need an account — your look stays here.</p>
         ) : null}

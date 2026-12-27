@@ -7,7 +7,7 @@ import { LookEditor } from "@/components/looks/look-editor";
 import { Button } from "@/components/ui/button";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { isUnauthorized } from "@/lib/looks/api";
-import { getMyUnpublishedLook } from "@/lib/claims/owner-api";
+import { getMyUnpublishedLook, publishMyLook } from "@/lib/claims/owner-api";
 import { leaveEditMode } from "@/lib/nav/back";
 import { ownsLook, type Look } from "@/lib/looks/types";
 import { useLook, useLooksStore } from "@/lib/looks/store";
@@ -144,6 +144,31 @@ function EditLook() {
         onChange={setLook}
         galleryRef={galleryRef}
         saveLabel="Save changes"
+        unpublishedDraft={Boolean(unpublishedOwnerUserId)}
+        onPublishDraft={
+          unpublishedOwnerUserId
+            ? async () => {
+                try {
+                  await replaceLook({ ...look, userId: user.id, updatedAt: Date.now() });
+                  const draft = galleryRef.current;
+                  if (draft?.dirty) {
+                    const withPhotos = await syncLookGallery(look.id, draft.slides);
+                    upsertLookLocal(withPhotos);
+                  }
+                  const published = await publishMyLook({ data: look.id });
+                  upsertLookLocal(published);
+                  toast.success("Look published");
+                  void navigate({ to: "/looks/$lookId", params: { lookId }, replace: true });
+                } catch (error) {
+                  if (isUnauthorized(error)) {
+                    toast.error("Sign in to edit this look.");
+                    return;
+                  }
+                  toast.error(userMessage(error, "Could not publish this look."));
+                }
+              }
+            : undefined
+        }
         onCancel={leaveLook}
         onSave={async () => {
           try {
