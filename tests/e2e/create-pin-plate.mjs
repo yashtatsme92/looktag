@@ -110,11 +110,61 @@ async function waitForPhoto(page) {
     // height alone can still be the piece-step layout. Wait until the card is gone.
     if (document.querySelector(".look-studio")?.getAttribute("data-step") !== "pins") return false;
     if (document.querySelector(".create-piece")) return false;
+    // Mirrors visibleCrop() in src/lib/looks/crop.ts for the plate's current box.
+    function cropMatchesBox(canvas) {
+      const img = canvas.querySelector("img");
+      const rect = canvas.getBoundingClientRect();
+      const raw = canvas.dataset.visibleCrop;
+      if (!img || !img.naturalWidth || !img.naturalHeight || !raw || raw === "null") return false;
+      if (!(rect.width > 0 && rect.height > 0)) return false;
+      let stored = { x: 0, y: 0, w: 1, h: 1 };
+      try {
+        if (canvas.dataset.crop) stored = JSON.parse(canvas.dataset.crop);
+      } catch {
+        return false;
+      }
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const ratio = (rect.width / rect.height) * (ih / iw);
+      let w = stored.h * ratio;
+      let h = stored.h;
+      if (w > 1) {
+        w = 1;
+        h = w / ratio;
+      }
+      if (h > 1) {
+        h = 1;
+        w = h * ratio;
+      }
+      w = Math.min(1, Math.max(Number.EPSILON, w));
+      h = Math.min(1, Math.max(Number.EPSILON, h));
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const x = clamp(stored.x + stored.w / 2 - w / 2, 0, 1 - w);
+      const y = clamp(stored.y + stored.h / 2 - h / 2, 0, 1 - h);
+      let published;
+      try {
+        published = JSON.parse(raw);
+      } catch {
+        return false;
+      }
+      const eps = 1e-4;
+      return (
+        Math.abs(published.x - x) < eps &&
+        Math.abs(published.y - y) < eps &&
+        Math.abs(published.w - w) < eps &&
+        Math.abs(published.h - h) < eps
+      );
+    }
     const canvas = document.querySelector(".create-plate-canvas");
     const height = canvas?.getBoundingClientRect().height ?? 0;
     const previous = Number(canvas?.dataset.e2eHeight || 0);
     if (canvas) canvas.dataset.e2eHeight = String(height);
-    return height > 0 && previous > 0 && Math.abs(previous - height) < 0.5;
+    if (!(height > 0 && previous > 0 && Math.abs(previous - height) < 0.5)) return false;
+    // data-visible-crop is recomputed from the plate size after ResizeObserver fires, so it
+    // can still describe the taller piece-step plate for a frame or two after the card closes
+    // and the height has settled. Only treat the plate as settled once the published crop
+    // matches the crop for the plate's current box.
+    return Boolean(canvas) && cropMatchesBox(canvas);
   });
 }
 
