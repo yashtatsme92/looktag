@@ -399,9 +399,22 @@ function PieceChip({
         onDone();
       }
     }}>
-      <label className="create-kicker" htmlFor={shopLinkId}>
-        Shop link
-      </label>
+      <div className="create-piece-shop-head">
+        <label className="create-kicker" htmlFor={shopLinkId}>
+          Shop link
+        </label>
+        {onSearch ? (
+          <button
+            type="button"
+            className="create-piece-find-links"
+            onClick={onSearch}
+            disabled={searching}
+            aria-busy={searching ? "true" : undefined}
+          >
+            {searching ? "Finding links…" : "Find links"}
+          </button>
+        ) : null}
+      </div>
       <input
         id={shopLinkId}
         className="create-piece-link"
@@ -435,17 +448,6 @@ function PieceChip({
               </button>
             ))}
           </div>
-        ) : null}
-        {onSearch ? (
-          <button
-            type="button"
-            className="create-piece-find-links"
-            onClick={onSearch}
-            disabled={searching}
-            aria-busy={searching ? "true" : undefined}
-          >
-            {searching ? "Finding links…" : "Find links"}
-          </button>
         ) : null}
         {searching ? (
           <p className="create-piece-offer-status" role="status">

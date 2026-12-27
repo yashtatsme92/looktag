@@ -1560,19 +1560,42 @@ html[data-theme="moss"] {
     min-width: 0;
   }
 
-  .create-piece-offers[data-offer-count="0"]:not(:has(.create-piece-find-links)) {
+  .create-piece-offers[data-offer-count="0"]:not(:has(.create-piece-offer-status)) {
     display: none;
   }
 
+  .create-piece-shop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 1.25rem;
+  }
+
+  .create-piece-shop-head .create-kicker {
+    margin-bottom: 0;
+  }
+
+  /* One scrollable row keeps the phone sheet compact so the photo stays visible above it. */
   .create-piece-offer-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
+    width: 100%;
     max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px;
+    margin: -2px;
+  }
+
+  .create-piece-offer-list::-webkit-scrollbar {
+    display: none;
   }
 
   .create-piece-offer {
     display: inline-flex;
+    flex: 0 0 auto;
     max-width: 100%;
     min-height: 2.75rem;
     align-items: center;
@@ -1610,6 +1633,7 @@ html[data-theme="moss"] {
   .create-piece-find-links {
     display: inline-flex;
     min-height: 2.75rem;
+    margin-block: -0.75rem;
     align-items: center;
     padding: 0;
     border: 0;
@@ -1633,18 +1657,14 @@ html[data-theme="moss"] {
     font-size: 0.8125rem;
   }
 
-  /* Phone/tablet sheet: let the card grow for the shop-link pills, and keep Done pinned while the fields scroll. */
+  /* Phone/tablet sheet: at most 54% of the plate, so the card top stays below 45% of the plate
+     (ui.mjs piece-footer) and the photo stays visible. Tighter gaps fit every field plus Done and
+     Remove on 390x844; shorter phones scroll inside the sheet. */
   .create-piece:has(.create-piece-offers) {
-    max-height: min(36rem, calc(100% - 3.5rem));
+    max-height: 54%;
+    gap: 0.5rem;
   }
 
-  .create-piece:has(.create-piece-offers) .create-piece-dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    padding-top: 0.25rem;
-    background: #ffffff;
-  }
 
   .create-paper {
     display: flex;
@@ -2136,6 +2156,10 @@ html[data-theme="moss"] {
   /* Phone keyboard: the taller card (Shop link first, pills, Find links) cannot lift past the top bar,
      so drop the offer pills and Find links while typing to keep Done above the accessory bar. */
   html[data-chrome="phone"] [data-kb="open"] .create-piece .create-piece-offers {
+    display: none;
+  }
+
+  html[data-chrome="phone"] [data-kb="open"] .create-piece .create-piece-find-links {
     display: none;
   }
 
@@ -6782,9 +6806,6 @@ input[type="search"]::-webkit-search-decoration {
     max-height: none;
   }
 
-  html:not(.native-app) .create-piece:has(.create-piece-offers) .create-piece-dock {
-    position: static;
-  }
 
   /* Desktop: the pin dock is a white card, so Done is the standard ghost on white (same hairline and Ink text as Back),
      and it matches Add pin in width. */
