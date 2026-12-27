@@ -139,7 +139,10 @@ try {
   await page.locator("#claim-code").fill(code);
   await page.getByRole("button", { name: "Verify code" }).click();
   await page.waitForURL(/\/looks\/.+\/edit$/);
-  await page.getByText("Save changes").waitFor();
+  // A claimed look is an unpublished draft: Ready offers Save draft + Publish, not Save changes.
+  await page.getByRole("button", { name: "Save draft", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Publish", exact: true }).waitFor();
+  assert.equal(await page.getByText("Save changes").count(), 0, "unpublished draft edit should not show Save changes");
   await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
 
   // Claimed look appears in You → Drafts (not on Edit Profile) and can be published & unpublished.
