@@ -75,6 +75,10 @@ type LookEditorProps = {
   mode?: "create" | "edit";
   showCreatorField?: boolean;
   galleryRef?: { current: GalleryDraft | null };
+  /** Edit mode on a look that is not published yet (You tab "Not published"). */
+  unpublishedDraft?: boolean;
+  /** Publish an unpublished draft being edited (saves first). Falls back to onSave. */
+  onPublishDraft?: () => void | Promise<void>;
 };
 
 function alignSuggestedPins(
@@ -100,6 +104,8 @@ export function LookEditor({
   mode = "create",
   showCreatorField,
   galleryRef,
+  unpublishedDraft = false,
+  onPublishDraft,
 }: LookEditorProps) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
@@ -115,6 +121,7 @@ export function LookEditor({
   const [findingPieces, setFindingPieces] = useState(false);
   const [searchingId, setSearchingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const publishDraft = useRef(false);
   const [suggestions, setSuggestions] = useState<SuggestedPiece[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -153,6 +160,8 @@ export function LookEditor({
       images: slide.images,
     })),
   );
+  // Latest extras, so async adds merge onto edits (removes, reorders, cover swaps) made while photos compress.
+  const extrasRef = useRef<DraftPhoto[]>(extras);
   const [extraProgress, setExtraProgress] = useState<Record<string, number | null>>({});
   const galleryDirty = useRef(false);
   const [discardCropAsk, setDiscardCropAsk] = useState(false);
@@ -311,6 +320,7 @@ export function LookEditor({
 
   function rememberExtras(next: DraftPhoto[]) {
     galleryDirty.current = true;
+    extrasRef.current = next;
     setExtras(next);
     patch({ gallery: galleryFrom(next) });
   }
@@ -392,7 +402,7 @@ export function LookEditor({
       if (opts?.replace) rememberExtras([]);
       return;
     }
-    const room = opts?.replace ? MAX_GALLERY_SLIDES : MAX_GALLERY_SLIDES - extras.length;
+    const room = opts?.replace ? MAX_GALLERY_SLIDES : MAX_GALLERY_SLIDES - extrasRef.current.length;
     if (room <= 0) {
       toast.error("A look can have 6 photos.");
       return;
@@ -400,7 +410,10 @@ export function LookEditor({
     const chosen = Array.from(files).slice(0, room);
     if (files.length > room) toast.error("A look can have 6 photos.");
     const added: DraftPhoto[] = [];
-    if (opts?.replace) setExtras([]);
+    if (opts?.replace) {
+      extrasRef.current = [];
+      setExtras([]);
+    }
     for (const file of chosen) {
       const key = crypto.randomUUID();
       setExtraProgress((current) => ({ ...current, [key]: 0 }));
@@ -418,15 +431,22 @@ export function LookEditor({
       }
     }
     if (opts?.replace) rememberExtras(added);
-    else if (added.length) rememberExtras([...extras, ...added]);
+    else if (added.length) {
+      // Read the latest list after the awaits: a photo removed meanwhile must not come back,
+      // and a concurrent add must not be dropped.
+      const current = extrasRef.current;
+      const free = Math.max(0, MAX_GALLERY_SLIDES - current.length);
+      if (added.length > free) toast.error("A look can have 6 photos.");
+      if (free > 0) rememberExtras([...current, ...added.slice(0, free)]);
+    }
   }
 
   function removeExtra(key: string) {
-    rememberExtras(extras.filter((slide) => slide.key !== key));
+    rememberExtras(extrasRef.current.filter((slide) => slide.key !== key));
   }
 
   function moveExtra(from: number, to: number) {
-    const next = extras.slice();
+    const next = extrasRef.current.slice();
     const [item] = next.splice(from, 1);
     if (!item) return;
     next.splice(to, 0, item);
@@ -446,6 +466,13 @@ export function LookEditor({
         const next = await syncLookGallery(current.id, slides, { heroSlideId: slideId, pins });
         galleryDirty.current = false;
         onChange(next);
+        extrasRef.current = (next.gallery ?? []).map((slide) => ({
+          key: slide.id,
+          id: slide.id,
+          imageSrc: slide.imageSrc,
+          crop: slide.crop,
+          images: slide.images,
+        }));
         setExtras(
           (next.gallery ?? []).map((slide) => ({
             key: slide.id,
@@ -455,7 +482,8 @@ export function LookEditor({
             images: slide.images,
           })),
         );
-        if (pins === "move") setPhoneStep("pins");
+        // With no pins there is nothing to move: stay on Details.
+        if (pins === "move" && next.tags.length > 0) setPhoneStep("pins");
       } catch (error) {
         toast.error(userMessage(error, "Could not set the cover."));
       }
@@ -467,6 +495,7 @@ export function LookEditor({
         ? { key: crypto.randomUUID(), imageSrc: current.imageSrc, crop: current.crop, images: current.images }
         : slide
     ));
+    extrasRef.current = swapped;
     setExtras(swapped);
     onChange({
       ...current,
@@ -477,7 +506,7 @@ export function LookEditor({
       gallery: galleryFrom(swapped),
       updatedAt: Date.now(),
     });
-    if (pins === "move") setPhoneStep("pins");
+    if (pins === "move" && current.tags.length > 0) setPhoneStep("pins");
   }
 
   const handlePhotoReady = useCallback((ready: boolean) => {
@@ -724,7 +753,16 @@ export function LookEditor({
     pinSuggestions(pieces);
   }
 
-  async function handleSave() {
+  async function handleSave(intent: "save" | "publish-draft" = "save") {
+    publishDraft.current = intent === "publish-draft" && unpublishedDraft && Boolean(onPublishDraft);
+    try {
+      await runSave();
+    } finally {
+      publishDraft.current = false;
+    }
+  }
+
+  async function runSave() {
     if (!look.imageSrc) {
       toast.error("Add a photo before saving.");
       return;
@@ -758,7 +796,8 @@ export function LookEditor({
     }
     setSaving(true);
     try {
-      await onSave();
+      if (publishDraft.current && onPublishDraft) await onPublishDraft();
+      else await onSave();
     } finally {
       setSaving(false);
     }
@@ -884,7 +923,7 @@ export function LookEditor({
       openAccount("publish");
       return;
     }
-    void handleSave();
+    void handleSave("publish-draft");
   }
 
   function requestDraft() {
@@ -979,7 +1018,7 @@ export function LookEditor({
           onDonePins={finishPins}
           onContinueDetails={continueDetails}
           onPublish={requestPublish}
-          onSaveDraft={requestDraft}
+          onSaveDraft={unpublishedDraft ? () => void handleSave() : requestDraft}
           onCancel={onCancel}
           onReset={onReset}
           onDragOver={setDragOver}
@@ -993,6 +1032,7 @@ export function LookEditor({
           onRemoveExtra={removeExtra}
           onMoveExtra={moveExtra}
           onSetCover={(key, pins) => void setCover(key, pins)}
+          unpublishedDraft={unpublishedDraft}
         />
       ) : studio ? (
         <div className="look-studio-body mt-1">
