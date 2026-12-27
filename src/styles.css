@@ -1547,6 +1547,105 @@ html[data-theme="moss"] {
     font-size: 0.8125rem;
   }
 
+  /* Piece card: recommended shop links (piece + retailer only, never a price) and the per-piece Find links trigger. */
+  .create-piece > .create-kicker {
+    margin-bottom: -0.5rem;
+  }
+
+  .create-piece-offers {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .create-piece-offers[data-offer-count="0"]:not(:has(.create-piece-find-links)) {
+    display: none;
+  }
+
+  .create-piece-offer-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+
+  .create-piece-offer {
+    display: inline-flex;
+    max-width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid rgb(17 17 17 / 16%);
+    border-radius: 999px;
+    background: #ffffff;
+    color: #111111;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .create-piece-offer-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .create-piece-offer[aria-pressed="true"] {
+    border-color: #111111;
+    background: #111111;
+    color: #ffffff;
+  }
+
+  .create-piece-offer:focus-visible,
+  .create-piece-find-links:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  .create-piece-find-links {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #111111;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .create-piece-find-links:disabled {
+    color: #6b6b6b;
+    cursor: default;
+  }
+
+  .create-piece-offer-status {
+    margin: 0;
+    color: #6b6b6b;
+    font-size: 0.8125rem;
+  }
+
+  /* Phone/tablet sheet: let the card grow for the shop-link pills, and keep Done pinned while the fields scroll. */
+  .create-piece:has(.create-piece-offers) {
+    max-height: min(36rem, calc(100% - 3.5rem));
+  }
+
+  .create-piece:has(.create-piece-offers) .create-piece-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-top: 0.25rem;
+    background: #ffffff;
+  }
+
   .create-paper {
     display: flex;
     min-height: 100%;
@@ -2032,6 +2131,12 @@ html[data-theme="moss"] {
     max-height: calc(100% - 3.5rem);
     overflow: hidden;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  /* Phone keyboard: the taller card (Shop link first, pills, Find links) cannot lift past the top bar,
+     so drop the offer pills and Find links while typing to keep Done above the accessory bar. */
+  html[data-chrome="phone"] [data-kb="open"] .create-piece .create-piece-offers {
+    display: none;
   }
 
   /* Done stays in the card. The shared dock would pull it out and leave a gap. */
@@ -6670,6 +6775,15 @@ input[type="search"]::-webkit-search-decoration {
     background: #ffffff;
     color: #111111;
     border-radius: 24px;
+  }
+
+  /* Desktop: the piece card sits in the side column with room to grow, so show every field and Done. */
+  html:not(.native-app) .create-piece:has(.create-piece-offers) {
+    max-height: none;
+  }
+
+  html:not(.native-app) .create-piece:has(.create-piece-offers) .create-piece-dock {
+    position: static;
   }
 
   /* Desktop: the pin dock is a white card, so Done is the standard ghost on white (same hairline and Ink text as Back),

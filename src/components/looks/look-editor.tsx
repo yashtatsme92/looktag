@@ -993,6 +993,8 @@ export function LookEditor({
           onRemoveExtra={removeExtra}
           onMoveExtra={moveExtra}
           onSetCover={(key, pins) => void setCover(key, pins)}
+          onSearchPin={(tag) => void handleSearchPin(tag)}
+          searchingId={searchingId}
         />
       ) : studio ? (
         <div className="look-studio-body mt-1">
