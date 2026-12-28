@@ -13,6 +13,10 @@ import {
   pieceChrome,
   pieceCountLabel,
   pinThumbFrame,
+  BAND,
+  houseMeta,
+  shopButtonChrome,
+  tabBarMetrics,
   shareMessage,
   slideBadge,
   slideCount,
@@ -141,5 +145,34 @@ describe("pin thumbnail crop", () => {
     const corner = pinThumbFrame(0, 100);
     expect(corner.left).toBe(0);
     expect(corner.top).toBe(44 - 176);
+  });
+});
+
+describe("editorial polish", () => {
+  it("has one filled primary Shop: selected is ink, the rest are ghosts, same border width", () => {
+    const on = shopButtonChrome(true);
+    const off = shopButtonChrome(false);
+    expect(on.button).toMatchObject({ backgroundColor: "#111111", borderRadius: 12, height: 44 });
+    expect(on.text.color).toBe("#FFFFFF");
+    expect(off.button).toMatchObject({ backgroundColor: "#FFFFFF", borderColor: "#E0E0E0", height: 44 });
+    expect(off.text.color).toBe("#111111");
+    expect(on.button.borderWidth).toBe(off.button.borderWidth);
+  });
+
+  it("uses a #1C1B1A band with light type", () => {
+    expect(BAND.surface).toBe("#1C1B1A");
+    expect(BAND.title).toBe("#FFFFFF");
+  });
+
+  it("puts city and Scouted on one line", () => {
+    expect(houseMeta({ city: "Berlin", scouted: true })).toBe("Berlin · Scouted");
+    expect(houseMeta({ city: "Paris", scouted: false })).toBe("Paris");
+    expect(houseMeta({ city: "", scouted: true })).toBe("Scouted");
+    expect(houseMeta({ city: "" })).toBe("");
+  });
+
+  it("pads the tab bar 8px above and below plus the home indicator", () => {
+    expect(tabBarMetrics(34)).toEqual({ height: 48 + 16 + 34, paddingTop: 8, paddingBottom: 42 });
+    expect(tabBarMetrics(0).paddingBottom).toBe(8);
   });
 });

@@ -136,6 +136,49 @@ export function pieceChrome(selected: boolean) {
   };
 }
 
+/** Title/action band under the look photo: #1C1B1A surface with light type, as on thelooktag.com. */
+export const BAND = {
+  surface: TITLE_INK,
+  title: SURFACE,
+  meta: "rgba(255,255,255,0.64)",
+  caption: "rgba(255,255,255,0.84)",
+  control: "rgba(255,255,255,0.08)",
+  controlBorder: "rgba(255,255,255,0.22)",
+} as const;
+
+/**
+ * One filled primary CTA per view: only the selected piece's Shop is ink-filled,
+ * the rest are outlined ghosts. Border width is 1 in both states (zero jump).
+ */
+export function shopButtonChrome(selected: boolean) {
+  return {
+    button: {
+      backgroundColor: selected ? INK : SURFACE,
+      borderColor: selected ? INK : "#E0E0E0",
+      borderWidth: 1,
+      borderRadius: CONTROL_RADIUS,
+      height: TOUCH,
+    },
+    text: { color: selected ? SURFACE : INK },
+  };
+}
+
+/** Houses card: one muted line, e.g. "Berlin · Scouted", so every card keeps the same height. */
+export function houseMeta(house: { city?: string | null; scouted?: boolean }): string {
+  return [house.city?.trim() ?? "", house.scouted ? "Scouted" : ""].filter(Boolean).join(" · ");
+}
+
+/** Bottom tab bar: 8px breathing room above and below the 44px Create square, plus the home indicator inset. */
+export const TAB_BAR_PAD = 8;
+export function tabBarMetrics(bottomInset: number) {
+  const content = 48;
+  return {
+    height: content + TAB_BAR_PAD * 2 + bottomInset,
+    paddingTop: TAB_BAR_PAD,
+    paddingBottom: TAB_BAR_PAD + bottomInset,
+  };
+}
+
 export function feedMetrics(width: number) {
   const padding = 16;
   const columnGap = 12;

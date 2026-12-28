@@ -11,16 +11,32 @@ export function EditorialBar({
   onSearch,
   onBack,
   title,
+  backIcon = "back",
 }: {
   onSearch?: () => void;
   onBack?: () => void;
   title?: string;
+  /** "close" for modal sheets such as Sign in. */
+  backIcon?: "back" | "close";
 }) {
   return (
     <View style={[styles.bar, onBack ? styles.withBack : null]}>
       {onBack ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.icon}>
-          <SymbolView name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }} tintColor={theme.foreground} size={20} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={backIcon === "close" ? "Close" : "Back"}
+          onPress={onBack}
+          style={styles.icon}
+        >
+          <SymbolView
+            name={
+              backIcon === "close"
+                ? { ios: "xmark", android: "close", web: "close" }
+                : { ios: "chevron.left", android: "arrow_back", web: "arrow_back" }
+            }
+            tintColor={theme.foreground}
+            size={backIcon === "close" ? 18 : 20}
+          />
         </Pressable>
       ) : null}
       <Text style={[styles.wordmark, title ? styles.title : null]} accessibilityRole="header" numberOfLines={1}>

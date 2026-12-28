@@ -2,10 +2,13 @@ import { SymbolView } from "expo-symbols";
 import { Tabs } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { selectionHaptic } from "@/src/lib/haptics";
-import { createTabButtonStyle } from "@/src/lib/editorial";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { createTabButtonStyle, tabBarMetrics } from "@/src/lib/editorial";
 import { theme } from "@/src/theme";
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+  const bar = tabBarMetrics(insets.bottom);
   return (
     <Tabs
       screenListeners={{
@@ -21,6 +24,9 @@ export default function TabLayout() {
           backgroundColor: theme.card,
           borderTopColor: theme.hairline,
           borderTopWidth: 1,
+          height: bar.height,
+          paddingBottom: bar.paddingBottom,
+          paddingTop: bar.paddingTop,
           elevation: 0,
           shadowOpacity: 0,
         },

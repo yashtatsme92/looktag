@@ -70,7 +70,7 @@ export default function RootLayout() {
         <Stack.Screen name="look/[id]" options={{ headerShown: false, gestureEnabled: true }} />
         <Stack.Screen name="house/[id]" options={{ headerShown: false, gestureEnabled: true }} />
         <Stack.Screen name="search" options={{ headerShown: false, gestureEnabled: true }} />
-        <Stack.Screen name="sign-in" options={{ title: "Sign in", presentation: "modal" }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
         <Stack.Screen name="username" options={{ title: "Pick your username", headerBackVisible: false, gestureEnabled: false }} />
       </Stack>
     </SessionProvider>

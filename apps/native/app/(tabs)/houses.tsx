@@ -7,6 +7,7 @@ import { api } from "@/src/api";
 import { API_URL } from "@/src/config";
 import { EditorialBar } from "@/src/components/editorial-bar";
 import { EmptyState, ErrorState, LoadingState } from "@/src/components/states";
+import { houseMeta } from "@/src/lib/editorial";
 import { absoluteMediaUrl } from "@/src/lib/media";
 import { theme } from "@/src/theme";
 
@@ -62,6 +63,7 @@ export default function HousesScreen() {
                   source={{ uri: absoluteMediaUrl(API_URL, item.coverSrc) }}
                   contentFit="cover"
                   cachePolicy="memory-disk"
+                  contentPosition="top"
                   style={styles.cover}
                 />
               ) : (
@@ -69,8 +71,7 @@ export default function HousesScreen() {
               )}
               <View style={styles.cardText}>
                 <Text style={styles.title}>{item.name}</Text>
-                {item.city ? <Text style={styles.city}>{item.city}</Text> : null}
-                {item.scouted ? <Text style={styles.scouted}>Scouted</Text> : null}
+                {houseMeta(item) ? <Text style={styles.city}>{houseMeta(item)}</Text> : null}
               </View>
             </Pressable>
           )}
@@ -100,5 +101,4 @@ const styles = StyleSheet.create({
   cardText: { flex: 1, gap: 3 },
   title: { color: theme.foreground, fontFamily: theme.fontDisplay, fontSize: 18, lineHeight: 23 },
   city: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 14 },
-  scouted: { color: theme.mutedForeground, fontFamily: theme.fontSansMedium, fontSize: 12, marginTop: 2 },
 });

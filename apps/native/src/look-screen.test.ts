@@ -13,13 +13,22 @@ const mockApi = {
 
 type ControlNode = HTMLElement & { press?: () => void };
 
+function fillOf(style: unknown): string {
+  const flat = (value: unknown): Record<string, unknown>[] =>
+    Array.isArray(value) ? value.flatMap(flat) : value && typeof value === "object" ? [value as Record<string, unknown>] : [];
+  const fill = flat(style).reduce<unknown>((current, row) => row.backgroundColor ?? current, "");
+  return String(fill);
+}
+
 function mockControl(tag: string) {
   function MockControl({
     children,
     onPress,
     accessibilityLabel,
     accessibilityState,
+    style,
   }: {
+    style?: unknown;
     children?: ReactNode;
     onPress?: () => void;
     accessibilityLabel?: string;
@@ -34,6 +43,7 @@ function mockControl(tag: string) {
         },
         "data-label": accessibilityLabel,
         "data-selected": accessibilityState?.selected ? "true" : "false",
+        "data-fill": fillOf(style),
       },
       children,
     );
@@ -219,6 +229,22 @@ describe("Look detail screen", () => {
     expect(piece?.getAttribute("data-selected")).toBe("true");
     expect(other?.getAttribute("data-selected")).toBe("false");
     expect(container.querySelectorAll('[data-label="Shop Zalando"]')).toHaveLength(2);
+  });
+
+  it("fills only the selected piece's Shop button and pins Back and Share outside the scroll", async () => {
+    await renderLook();
+    const fills = () => [...container.querySelectorAll('[data-label="Shop Zalando"]')].map((node) => node.getAttribute("data-fill"));
+    expect(fills()).toEqual(["#FFFFFF", "#FFFFFF"]);
+    await act(async () => press(container, "Pin 2"));
+    expect(fills()).toEqual(["#FFFFFF", "#111111"]);
+    await act(async () => press(container, "Pin 1"));
+    expect(fills()).toEqual(["#111111", "#FFFFFF"]);
+    // The editorial band under the photo is the #1C1B1A surface.
+    expect([...container.querySelectorAll("[data-fill]")].some((node) => node.getAttribute("data-fill") === "#1C1B1A")).toBe(true);
+    // Back and Share render after the scrolling content, i.e. as a pinned overlay.
+    const order = labels(container);
+    expect(order.lastIndexOf("Shop Zalando")).toBeLessThan(order.indexOf("Back"));
+    expect(order.indexOf("Back")).toBeLessThan(order.indexOf("Share"));
   });
 
   it("opens the shop in the in-app browser and saves optimistically", async () => {

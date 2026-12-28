@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useSession } from "@/src/auth/session";
+import { EditorialBar } from "@/src/components/editorial-bar";
 import { theme } from "@/src/theme";
 
 export default function SignInScreen() {
@@ -12,12 +14,18 @@ export default function SignInScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  /** Works as a modal and when opened directly: there is always a way out. */
+  function dismiss() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
+
   async function submit() {
     setBusy(true);
     setError("");
     try {
       await session.signIn(email, password);
-      router.back();
+      dismiss();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");
     } finally {
@@ -26,6 +34,8 @@ export default function SignInScreen() {
   }
 
   return (
+    <SafeAreaView style={styles.fill} edges={["top"]}>
+    <EditorialBar title="Sign in" onBack={dismiss} backIcon="close" />
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
     <ScrollView style={styles.fill} contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text style={styles.lead}>Sign in with email.</Text>
@@ -66,6 +76,7 @@ export default function SignInScreen() {
       </Pressable>
     </ScrollView>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 

@@ -11,13 +11,14 @@ import { API_URL } from "@/src/config";
 import { ErrorState, LoadingState } from "@/src/components/states";
 import {
   PIN_PULSE_MS,
-  TITLE_INK,
   detailPieces,
   focusFromPin,
   focusFromRow,
   lookHandle,
   lookSlides,
   pieceChrome,
+  shopButtonChrome,
+  BAND,
   pieceCountLabel,
   pinThumbFrame,
   shareMessage,
@@ -153,6 +154,7 @@ export default function LookDetailScreen() {
   const photoHeight = width * (4 / 3);
 
   return (
+    <View style={styles.screen}>
     <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.content}>
       <View accessibilityLabel="Look photo" style={[styles.hero, { height: photoHeight }]}>
         <ScrollView
@@ -202,18 +204,6 @@ export default function LookDetailScreen() {
             ))}
           </View>
         ) : null}
-        <View style={[styles.chrome, { top: insets.top + 8 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goBack} style={styles.float}>
-            <SymbolView name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }} tintColor="#FFFFFF" size={20} />
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Share" onPress={() => void shareLook()} style={styles.float}>
-            <SymbolView
-              name={{ ios: "square.and.arrow.up", android: "share", web: "share" }}
-              tintColor="#FFFFFF"
-              size={18}
-            />
-          </Pressable>
-        </View>
       </View>
 
       <View style={styles.band}>
@@ -282,6 +272,20 @@ export default function LookDetailScreen() {
         </View>
       ) : null}
     </ScrollView>
+    {/* Pinned outside the ScrollView so Back and Share stay reachable while scrolling. */}
+    <View pointerEvents="box-none" style={[styles.chrome, { top: insets.top + 8 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goBack} style={styles.float}>
+        <SymbolView name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }} tintColor="#FFFFFF" size={20} />
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Share" onPress={() => void shareLook()} style={styles.float}>
+        <SymbolView
+          name={{ ios: "square.and.arrow.up", android: "share", web: "share" }}
+          tintColor="#FFFFFF"
+          size={18}
+        />
+      </Pressable>
+    </View>
+    </View>
   );
 }
 
@@ -337,9 +341,9 @@ function PieceRow({
         accessibilityState={{ disabled: !piece.url }}
         disabled={!piece.url}
         onPress={onShop}
-        style={[styles.shop, !piece.url && styles.shopOff]}
+        style={[styles.shop, shopButtonChrome(selected).button, !piece.url && styles.shopOff]}
       >
-        <Text style={styles.shopText}>{piece.shopText}</Text>
+        <Text style={[styles.shopText, shopButtonChrome(selected).text]}>{piece.shopText}</Text>
       </Pressable>
     </Pressable>
   );
@@ -401,6 +405,7 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 1, flex: 1, height: 2 },
   barOn: { backgroundColor: "#FFFFFF" },
   chrome: {
+    zIndex: 10,
     flexDirection: "row",
     justifyContent: "space-between",
     left: 12,
@@ -416,21 +421,19 @@ const styles = StyleSheet.create({
     width: 44,
   },
   band: {
-    backgroundColor: theme.card,
-    borderBottomColor: theme.hairline,
-    borderBottomWidth: 1,
+    backgroundColor: BAND.surface,
     paddingBottom: 16,
     paddingHorizontal: 16,
     paddingTop: 16,
   },
   title: {
-    color: TITLE_INK,
+    color: BAND.title,
     fontFamily: theme.fontDisplay,
     fontSize: 32,
     lineHeight: 38,
   },
   meta: {
-    color: theme.meta,
+    color: BAND.meta,
     fontFamily: theme.fontSans,
     fontSize: 14,
     marginTop: 6,
@@ -438,8 +441,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: 8, marginTop: 14 },
   action: {
     alignItems: "center",
-    backgroundColor: theme.card,
-    borderColor: theme.hairline,
+    backgroundColor: BAND.control,
+    borderColor: BAND.controlBorder,
     borderRadius: 12,
     borderWidth: 1,
     height: 44,
@@ -447,9 +450,9 @@ const styles = StyleSheet.create({
     minWidth: 72,
     paddingHorizontal: 14,
   },
-  actionText: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 14 },
+  actionText: { color: BAND.title, fontFamily: theme.fontSansMedium, fontSize: 14 },
   caption: {
-    color: theme.foreground,
+    color: BAND.caption,
     fontFamily: theme.fontSans,
     fontSize: 15,
     lineHeight: 21,
@@ -485,7 +488,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   shopOff: { opacity: 0.35 },
-  shopText: { color: theme.card, fontFamily: theme.fontSansMedium, fontSize: 14 },
+  shopText: { fontFamily: theme.fontSansMedium, fontSize: 14 },
   pinHit: {
     alignItems: "center",
     height: 44,
