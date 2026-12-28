@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Image,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,6 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
+import { EditorialBar } from "@/src/components/editorial-bar";
 import { ErrorState, LoadingState } from "@/src/components/states";
 import { imageDataUrl, newPin, pinPoint, validateCreateLook, type LookPinDraft } from "@/src/lib/create-look";
 import { theme } from "@/src/theme";
@@ -151,9 +154,7 @@ export default function CreateScreen() {
   if (!session.signedIn) {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
-        <Text style={styles.wordmark} accessibilityRole="header">
-          Create
-        </Text>
+        <EditorialBar title="Create" />
         <View style={styles.prompt}>
           <Text style={styles.promptTitle}>Sign in to publish a look.</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/sign-in")} style={styles.primary}>
@@ -166,10 +167,9 @@ export default function CreateScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <Text style={styles.wordmark} accessibilityRole="header">
-          Create
-        </Text>
+      <EditorialBar title="Create" />
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
         <Pressable accessibilityRole="button" onPress={() => void choosePhoto()} style={styles.secondary}>
           <Text style={styles.secondaryText}>{imageSrc ? "Change photo" : "Choose photo"}</Text>
         </Pressable>
@@ -281,6 +281,7 @@ export default function CreateScreen() {
           <Text style={styles.primaryText}>{busy ? "Publishing..." : "Publish"}</Text>
         </Pressable>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -288,12 +289,6 @@ export default function CreateScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.background },
   body: { padding: 16, paddingBottom: 40, gap: 8 },
-  wordmark: {
-    color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
-    fontSize: 32,
-    paddingTop: 4,
-  },
   prompt: { flex: 1, justifyContent: "center", padding: 24, gap: 16 },
   promptTitle: {
     color: theme.foreground,
@@ -315,7 +310,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   caption: { minHeight: 88, paddingTop: 12, textAlignVertical: "top" },
-  frame: { backgroundColor: theme.muted, borderRadius: theme.radiusLg, overflow: "hidden", width: "100%" },
+  frame: { backgroundColor: theme.muted, borderRadius: theme.radiusMd, overflow: "hidden", width: "100%" },
   photo: { height: "100%", width: "100%" },
   pinHit: {
     alignItems: "center",
@@ -337,20 +332,22 @@ const styles = StyleSheet.create({
   pinOn: { backgroundColor: theme.foreground },
   section: {
     color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
+    fontFamily: theme.fontDisplay,
     fontSize: 24,
     marginTop: 8,
   },
   piece: { gap: 8 },
   row: {
     backgroundColor: theme.card,
-    borderRadius: theme.radiusLg,
+    borderColor: theme.hairline,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
     justifyContent: "center",
     minHeight: 44,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  rowOn: { borderColor: theme.foreground, borderWidth: 1 },
+  rowOn: { backgroundColor: theme.background, borderColor: theme.foreground },
   rowText: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 15 },
   rowMeta: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 13, marginTop: 2 },
   primary: {

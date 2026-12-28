@@ -19,6 +19,7 @@ import {
   lookSlides,
   pieceChrome,
   pieceCountLabel,
+  pinThumbFrame,
   shareMessage,
   type DetailPiece,
 } from "@/src/lib/editorial";
@@ -249,6 +250,8 @@ export default function LookDetailScreen() {
           <PieceRow
             key={piece.id}
             piece={piece}
+            cover={slides[0]?.uri ?? null}
+            pin={pins.find((entry) => entry.id === piece.id)?.pin ?? null}
             selected={selected === piece.id}
             onLayout={(y) => {
               rowOffset.current[piece.id] = y;
@@ -284,12 +287,16 @@ export default function LookDetailScreen() {
 
 function PieceRow({
   piece,
+  cover,
+  pin,
   selected,
   onPress,
   onShop,
   onLayout,
 }: {
   piece: DetailPiece;
+  cover: string | null;
+  pin: { x: number; y: number; visible: boolean } | null;
   selected: boolean;
   onPress: () => void;
   onShop: () => void;
@@ -307,6 +314,15 @@ function PieceRow({
     >
       {piece.thumbnail ? (
         <Image source={{ uri: piece.thumbnail }} style={styles.thumb} contentFit="cover" cachePolicy="memory-disk" />
+      ) : cover && pin?.visible ? (
+        <View style={[styles.thumb, styles.thumbEmpty, styles.thumbCrop]}>
+          <Image
+            source={{ uri: cover }}
+            style={[styles.thumbZoom, pinThumbFrame(pin.x, pin.y)]}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+          />
+        </View>
       ) : (
         <View style={[styles.thumb, styles.thumbEmpty]} />
       )}
@@ -453,6 +469,8 @@ const styles = StyleSheet.create({
   },
   thumb: { borderRadius: 8, height: 44, width: 44 },
   thumbEmpty: { backgroundColor: theme.muted },
+  thumbCrop: { overflow: "hidden" },
+  thumbZoom: { position: "absolute" },
   pinNumber: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 13, width: 16 },
   pieceCopy: { flex: 1 },
   pieceName: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 15 },

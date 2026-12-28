@@ -11,11 +11,24 @@ jest.mock("expo-router", () => {
   function Screen({
     options,
   }: {
-    options?: { title?: string; tabBarIcon?: (props: { color: string }) => import("react").ReactNode };
+    options?: {
+      title?: string;
+      tabBarIcon?: (props: { color: string }) => import("react").ReactNode;
+      tabBarLabel?: unknown;
+      tabBarAccessibilityLabel?: string;
+      tabBarButton?: unknown;
+    };
   }) {
+    const label = options?.tabBarLabel;
+    const hidesLabel = typeof label === "function" && (label as () => unknown)() === null;
     return createElement(
       "div",
-      { "data-tab": options?.title },
+      {
+        "data-tab": options?.title,
+        "data-hides-label": String(hidesLabel),
+        "data-a11y": options?.tabBarAccessibilityLabel ?? "",
+        "data-custom-button": String(typeof options?.tabBarButton === "function"),
+      },
       options?.title,
       options?.tabBarIcon?.({ color: "#111111" }),
     );
@@ -71,6 +84,13 @@ describe("tab bar", () => {
     });
     const titles = [...container.querySelectorAll("[data-tab]")].map((node) => node.getAttribute("data-tab"));
     expect(titles).toEqual(["Home", "Houses", "Create", "You"]);
+    // The 44x44 Create square owns its whole slot: no label under it, so nothing collides.
+    const create = container.querySelector('[data-tab="Create"]');
+    expect(create?.getAttribute("data-hides-label")).toBe("true");
+    expect(create?.getAttribute("data-a11y")).toBe("Create");
+    expect(create?.getAttribute("data-custom-button")).toBe("true");
+    const home = container.querySelector('[data-tab="Home"]');
+    expect(home?.getAttribute("data-hides-label")).toBe("false");
     await act(async () => root.unmount());
   });
 });

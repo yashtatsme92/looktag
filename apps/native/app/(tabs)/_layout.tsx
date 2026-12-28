@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { Tabs } from "expo-router";
-import { View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { selectionHaptic } from "@/src/lib/haptics";
 import { createTabButtonStyle } from "@/src/lib/editorial";
 import { theme } from "@/src/theme";
@@ -60,10 +60,23 @@ export default function TabLayout() {
         name="create"
         options={{
           title: "Create",
-          tabBarIcon: () => (
-            <View style={createTabButtonStyle()}>
-              <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor={theme.card} size={21} />
-            </View>
+          // The 44x44 ink square is the whole control: no label under it, and the
+          // button fills the tab slot so the square sits centred above the safe area.
+          tabBarLabel: () => null,
+          tabBarAccessibilityLabel: "Create",
+          tabBarIcon: () => <CreateGlyph />,
+          tabBarButton: ({ onPress, onLongPress, accessibilityState, testID }) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Create"
+              accessibilityState={accessibilityState}
+              onLongPress={onLongPress ?? undefined}
+              onPress={onPress ?? undefined}
+              style={styles.createSlot}
+              testID={testID}
+            >
+              <CreateGlyph />
+            </Pressable>
           ),
         }}
       />
@@ -79,3 +92,15 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+
+function CreateGlyph() {
+  return (
+    <View style={createTabButtonStyle()}>
+      <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor={theme.card} size={21} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  createSlot: { alignItems: "center", flex: 1, justifyContent: "center" },
+});

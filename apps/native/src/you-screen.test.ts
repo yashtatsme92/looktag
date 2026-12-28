@@ -72,6 +72,8 @@ jest.mock("react-native-safe-area-context", () => ({
   SafeAreaView: mockControl("div"),
 }));
 
+jest.mock("@/src/components/editorial-bar", () => ({ EditorialBar: () => null }), { virtual: true });
+jest.mock("expo-image", () => ({ Image: mockControl("div") }));
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useFocusEffect: (callback: () => void) => mockUseEffect(callback, [callback]),

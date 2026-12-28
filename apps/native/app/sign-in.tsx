@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import { useSession } from "@/src/auth/session";
 import { theme } from "@/src/theme";
@@ -26,7 +26,8 @@ export default function SignInScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
+    <ScrollView style={styles.fill} contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text style={styles.lead}>Sign in with email.</Text>
       <Text style={styles.label}>Email</Text>
       <TextInput
@@ -36,6 +37,7 @@ export default function SignInScreen() {
         autoCorrect={false}
         keyboardType="email-address"
         onChangeText={setEmail}
+        returnKeyType="next"
         style={styles.input}
         textContentType="emailAddress"
         value={email}
@@ -46,6 +48,8 @@ export default function SignInScreen() {
         autoCapitalize="none"
         autoComplete="password"
         onChangeText={setPassword}
+        onSubmitEditing={() => void submit()}
+        returnKeyType="go"
         secureTextEntry
         style={styles.input}
         textContentType="password"
@@ -60,12 +64,14 @@ export default function SignInScreen() {
       >
         <Text style={styles.buttonText}>{busy ? "Signing in" : "Sign in"}</Text>
       </Pressable>
-    </View>
+    </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.background, padding: 16, gap: 8 },
+  fill: { flex: 1, backgroundColor: theme.background },
+  screen: { padding: 16, gap: 8 },
   lead: { color: theme.foreground, fontFamily: theme.fontSans, fontSize: 16, marginBottom: 8 },
   label: { color: theme.mutedForeground, fontFamily: theme.fontSansMedium, fontSize: 13, marginTop: 8 },
   input: {

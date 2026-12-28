@@ -2,15 +2,37 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { theme } from "@/src/theme";
 
-export function EditorialBar({ onSearch }: { onSearch: () => void }) {
+/**
+ * Editorial top bar: white surface, 1px #E5E5E5 hairline, Playfair Display left.
+ * Feed and Houses show the LOOKTAG wordmark with Search; other tabs pass a title,
+ * pushed screens pass onBack.
+ */
+export function EditorialBar({
+  onSearch,
+  onBack,
+  title,
+}: {
+  onSearch?: () => void;
+  onBack?: () => void;
+  title?: string;
+}) {
   return (
-    <View style={styles.bar}>
-      <Text style={styles.wordmark} accessibilityRole="header">
-        LOOKTAG
+    <View style={[styles.bar, onBack ? styles.withBack : null]}>
+      {onBack ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.icon}>
+          <SymbolView name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }} tintColor={theme.foreground} size={20} />
+        </Pressable>
+      ) : null}
+      <Text style={[styles.wordmark, title ? styles.title : null]} accessibilityRole="header" numberOfLines={1}>
+        {title ?? "LOOKTAG"}
       </Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={onSearch} style={styles.search}>
-        <SymbolView name={{ ios: "magnifyingglass", android: "search", web: "search" }} tintColor={theme.foreground} size={21} />
-      </Pressable>
+      {onSearch ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={onSearch} style={styles.icon}>
+          <SymbolView name={{ ios: "magnifyingglass", android: "search", web: "search" }} tintColor={theme.foreground} size={21} />
+        </Pressable>
+      ) : (
+        <View style={styles.icon} />
+      )}
     </View>
   );
 }
@@ -22,18 +44,20 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.hairline,
     borderBottomWidth: 1,
     flexDirection: "row",
-    justifyContent: "space-between",
     minHeight: 52,
     paddingLeft: 16,
     paddingRight: 6,
   },
+  withBack: { paddingLeft: 6 },
   wordmark: {
     color: theme.foreground,
+    flex: 1,
     fontFamily: theme.fontDisplay,
     fontSize: 22,
     letterSpacing: 0.6,
   },
-  search: {
+  title: { letterSpacing: 0 },
+  icon: {
     alignItems: "center",
     height: 44,
     justifyContent: "center",

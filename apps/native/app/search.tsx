@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextStyle } from "react-native";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { api } from "@/src/api";
 import { API_URL } from "@/src/config";
+import { LoadingState } from "@/src/components/states";
 import { lookHandle } from "@/src/lib/editorial";
 import { feedImageUrl } from "@/src/lib/media";
 import { theme } from "@/src/theme";
@@ -14,7 +15,7 @@ type Look = Awaited<ReturnType<typeof api.listLooks>>[number];
 
 export default function SearchScreen() {
   const router = useRouter();
-  const [looks, setLooks] = useState<Look[]>([]);
+  const [looks, setLooks] = useState<Look[] | null>(null);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +36,7 @@ export default function SearchScreen() {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    if (!looks) return [];
     if (!needle) return looks;
     return looks.filter((look) => {
       const handle = lookHandle(look).toLowerCase();
@@ -51,19 +53,25 @@ export default function SearchScreen() {
         <TextInput
           accessibilityLabel="Search looks"
           autoCapitalize="none"
+          autoFocus
+          clearButtonMode="while-editing"
+          returnKeyType="search"
           autoCorrect={false}
           onChangeText={setQuery}
           placeholder="Search looks"
           placeholderTextColor={theme.meta}
-          style={styles.input}
+          style={[styles.input, Platform.OS === "web" ? webNoOutline : null]}
           value={query}
         />
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {looks === null && !error ? <LoadingState label="Loading looks" /> : null}
+      {looks ? (
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={styles.list}
         ListEmptyComponent={<Text style={styles.empty}>{query.trim() ? "No looks match." : "No looks yet."}</Text>}
         renderItem={({ item }) => {
@@ -89,9 +97,13 @@ export default function SearchScreen() {
           );
         }}
       />
+      ) : null}
     </SafeAreaView>
   );
 }
+
+/** Web preview only: drop the browser focus ring. iOS has none. */
+const webNoOutline = { outlineStyle: "none" } as unknown as TextStyle;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.background },
@@ -102,15 +114,20 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: "row",
     gap: 4,
-    paddingRight: 12,
+    minHeight: 52,
+    paddingLeft: 6,
+    paddingRight: 16,
   },
   back: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   input: {
+    backgroundColor: theme.background,
+    borderRadius: theme.radiusMd,
     color: theme.foreground,
     flex: 1,
     fontFamily: theme.fontSans,
     fontSize: 16,
-    height: 44,
+    height: 40,
+    paddingHorizontal: 12,
   },
   list: { paddingBottom: 24, paddingTop: 8 },
   row: {
@@ -123,7 +140,7 @@ const styles = StyleSheet.create({
   },
   thumb: { backgroundColor: theme.muted, borderRadius: 8, height: 52, width: 40 },
   copy: { flex: 1 },
-  title: { color: theme.foreground, fontFamily: theme.fontDisplay, fontSize: 16 },
+  title: { color: theme.foreground, fontFamily: theme.fontDisplay, fontSize: 16, lineHeight: 21 },
   handle: { color: theme.meta, fontFamily: theme.fontSans, fontSize: 12, marginTop: 2 },
   empty: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 15, padding: 16 },
   error: { color: theme.destructive, fontFamily: theme.fontSans, padding: 16 },

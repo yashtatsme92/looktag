@@ -35,6 +35,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 const styles = StyleSheet.create({
   center: {
     alignItems: "center",
+    flex: 1,
     gap: 12,
     justifyContent: "center",
     padding: 24,

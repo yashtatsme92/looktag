@@ -41,6 +41,9 @@ jest.mock("react-native", () => ({
   StyleSheet: { create: (styles: unknown) => styles },
 }));
 
+jest.mock("@/src/components/editorial-bar", () => ({ EditorialBar: () => null }), { virtual: true });
+jest.mock("expo-image", () => ({ Image: mockNative("div") }));
+jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: mockNative("div") }));
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
   useRouter: () => ({ push: jest.fn() }),

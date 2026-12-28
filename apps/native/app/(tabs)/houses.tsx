@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api } from "@/src/api";
@@ -57,7 +58,12 @@ export default function HousesScreen() {
               style={styles.card}
             >
               {item.coverSrc ? (
-                <Image source={{ uri: absoluteMediaUrl(API_URL, item.coverSrc) }} style={styles.cover} />
+                <Image
+                  source={{ uri: absoluteMediaUrl(API_URL, item.coverSrc) }}
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
+                  style={styles.cover}
+                />
               ) : (
                 <View style={[styles.cover, styles.coverEmpty]} />
               )}
@@ -80,17 +86,19 @@ const styles = StyleSheet.create({
   card: {
     alignItems: "center",
     backgroundColor: theme.card,
-    borderRadius: theme.radiusLg,
+    borderColor: theme.hairline,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
     flexDirection: "row",
     gap: 14,
     marginBottom: 12,
     minHeight: 92,
     padding: 10,
   },
-  cover: { backgroundColor: theme.muted, borderRadius: theme.radiusMd, height: 72, width: 72 },
-  coverEmpty: { borderWidth: 1, borderColor: theme.border },
+  cover: { backgroundColor: theme.muted, borderRadius: theme.radiusSm, height: 72, width: 72 },
+  coverEmpty: {},
   cardText: { flex: 1, gap: 3 },
-  title: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 16 },
+  title: { color: theme.foreground, fontFamily: theme.fontDisplay, fontSize: 18, lineHeight: 23 },
   city: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 14 },
   scouted: { color: theme.mutedForeground, fontFamily: theme.fontSansMedium, fontSize: 12, marginTop: 2 },
 });

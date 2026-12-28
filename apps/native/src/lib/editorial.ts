@@ -67,8 +67,8 @@ export type DetailPiece = {
   pinNumber: number;
   name: string;
   retailer: string;
-  /** Visible button. Always "Shop". Never a price or "cheapest". */
-  shopText: "Shop";
+  /** Visible button. Always "Shop ↗". Never a price or "cheapest". */
+  shopText: "Shop ↗";
   shopA11y: string;
   url: string | null;
   thumbnail: string | null;
@@ -83,12 +83,25 @@ export function detailPieces(tags: ProductTag[]): DetailPiece[] {
       pinNumber: index + 1,
       name: row.name,
       retailer: row.retailer,
-      shopText: "Shop",
+      shopText: "Shop ↗",
       shopA11y: row.url ? `Shop ${row.retailer}` : "Shop unavailable",
       url: row.url,
       thumbnail,
     };
   });
+}
+
+/**
+ * Fallback piece thumbnail when no offer image exists: the look's own 3:4 photo,
+ * zoomed and centred on the pin, clamped so the crop never shows empty edges.
+ */
+export function pinThumbFrame(xPercent: number, yPercent: number, size = TOUCH, zoom = 3) {
+  const width = size * zoom;
+  const height = (width * 4) / 3;
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  const left = clamp(size / 2 - (xPercent / 100) * width, size - width, 0);
+  const top = clamp(size / 2 - (yPercent / 100) * height, size - height, 0);
+  return { width, height, left, top };
 }
 
 export type PieceFocus = {

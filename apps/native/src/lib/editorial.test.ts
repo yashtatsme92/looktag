@@ -12,6 +12,7 @@ import {
   lookSlides,
   pieceChrome,
   pieceCountLabel,
+  pinThumbFrame,
   shareMessage,
   slideBadge,
   slideCount,
@@ -79,7 +80,7 @@ describe("look detail model", () => {
   it("keeps every piece row the same shape and never shows a price", () => {
     const rows = detailPieces([tag("a", "Sunday Coat"), tag("b", "Trouser")]);
     expect(rows.map((row) => row.pinNumber)).toEqual([1, 2]);
-    expect(rows.every((row) => row.shopText === "Shop")).toBe(true);
+    expect(rows.every((row) => row.shopText === "Shop ↗")).toBe(true);
     expect(rows[0]?.thumbnail).toBe("https://cdn.example/coat.jpg");
     const visible = rows.map((row) => [row.name, row.retailer, row.shopText].join(" ")).join(" ");
     expect(visible).not.toMatch(/cheapest|[$€£¥]/i);
@@ -127,5 +128,18 @@ describe("feed and tabs", () => {
     expect(button.borderRadius).toBe(12);
     expect(button.borderRadius).not.toBe(button.width / 2);
     expect(button.backgroundColor).toBe("#111111");
+  });
+});
+
+describe("pin thumbnail crop", () => {
+  it("centres the pin and never shows empty edges", () => {
+    const mid = pinThumbFrame(50, 50);
+    expect(mid.width).toBe(132);
+    expect(mid.height).toBe(176);
+    expect(mid.left).toBe(22 - 66);
+    expect(mid.top).toBe(22 - 88);
+    const corner = pinThumbFrame(0, 100);
+    expect(corner.left).toBe(0);
+    expect(corner.top).toBe(44 - 176);
   });
 });
