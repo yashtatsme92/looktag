@@ -72,6 +72,8 @@ jest.mock("react-native-safe-area-context", () => ({
   SafeAreaView: mockControl("div"),
 }));
 
+jest.mock("@/src/components/editorial-bar", () => ({ EditorialBar: () => null }), { virtual: true });
+jest.mock("expo-image", () => ({ Image: mockControl("div") }));
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useFocusEffect: (callback: () => void) => mockUseEffect(callback, [callback]),
@@ -117,7 +119,7 @@ function pressButton(container: HTMLElement, label: string) {
 }
 
 function alertButtons(callIndex: number) {
-  const buttons = mockAlert.mock.calls[callIndex]?.[2] as Array<{ text: string; onPress?: () => void }>;
+  const buttons = mockAlert.mock.calls[callIndex]?.[2] as { text: string; onPress?: () => void }[];
   return buttons ?? [];
 }
 

@@ -1,10 +1,14 @@
 import { useCallback, useRef, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
 import { API_URL } from "@/src/config";
+import { EditorialBar } from "@/src/components/editorial-bar";
 import { EmptyState, ErrorState, LoadingState } from "@/src/components/states";
+import { houseMeta, lookHandle } from "@/src/lib/editorial";
 import { feedImageUrl, absoluteMediaUrl } from "@/src/lib/media";
 import { theme } from "@/src/theme";
 
@@ -84,18 +88,38 @@ function HouseDetail({ houseId }: { houseId: string }) {
     }
   }
 
-  if (!house && !error) return <LoadingState label="Loading House" />;
-  if (error && !house) return <ErrorState message={error} onRetry={() => void load()} />;
-  if (!house) return null;
+  function goBack() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/houses");
+  }
+
+  if (!house) {
+    return (
+      <SafeAreaView style={styles.safe} edges={["top"]}>
+        <EditorialBar onBack={goBack} onSearch={() => router.push("/search")} />
+        {!house && !error ? <LoadingState label="Loading House" /> : null}
+        {error && !house ? <ErrorState message={error} onRetry={() => void load()} /> : null}
+      </SafeAreaView>
+    );
+  }
 
   const cover = house.label.coverSrc || house.styles[0]?.imageSrc;
 
   return (
+    <SafeAreaView style={styles.safe} edges={["top"]}>
+    <EditorialBar onBack={goBack} onSearch={() => router.push("/search")} />
     <ScrollView style={styles.safe} contentContainerStyle={styles.content}>
-      {cover ? <Image source={{ uri: absoluteMediaUrl(API_URL, cover) }} style={styles.cover} /> : null}
+      {cover ? (
+        <Image
+          source={{ uri: absoluteMediaUrl(API_URL, cover) }}
+          contentFit="cover"
+          contentPosition="top"
+          cachePolicy="memory-disk"
+          style={styles.cover}
+        />
+      ) : null}
       <Text style={styles.title} accessibilityRole="header">{house.label.name}</Text>
-      {house.label.city ? <Text style={styles.city}>{house.label.city}</Text> : null}
-      {house.label.scouted ? <Text style={styles.scouted}>Scouted</Text> : null}
+      {houseMeta(house.label) ? <Text style={styles.city}>{houseMeta(house.label)}</Text> : null}
       {house.label.bio ? <Text style={styles.bio}>{house.label.bio}</Text> : null}
       {session.ready ? (
         <Pressable
@@ -119,14 +143,21 @@ function HouseDetail({ houseId }: { houseId: string }) {
           onPress={() => router.push({ pathname: "/look/[id]", params: { id: look.id } })}
           style={styles.look}
         >
-          <Image source={{ uri: feedImageUrl(API_URL, look) }} style={styles.lookImage} />
+          <Image
+            source={{ uri: feedImageUrl(API_URL, look) }}
+            contentFit="cover"
+            contentPosition="top"
+            cachePolicy="memory-disk"
+            style={styles.lookImage}
+          />
           <View style={styles.lookText}>
             <Text style={styles.lookTitle}>{look.title}</Text>
-            {look.creator ? <Text style={styles.lookCreator}>{look.creator}</Text> : null}
+            {lookHandle(look) ? <Text style={styles.lookCreator}>{lookHandle(look)}</Text> : null}
           </View>
         </Pressable>
       ))}
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -136,13 +167,13 @@ const styles = StyleSheet.create({
   cover: { aspectRatio: 4 / 3, backgroundColor: theme.muted, width: "100%" },
   title: {
     color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
+    fontFamily: theme.fontDisplay,
     fontSize: 30,
+    lineHeight: 38,
     paddingHorizontal: 16,
     paddingTop: 16,
   },
   city: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 14, paddingHorizontal: 16, marginTop: 4 },
-  scouted: { color: theme.mutedForeground, fontFamily: theme.fontSansMedium, fontSize: 13, paddingHorizontal: 16, marginTop: 8 },
   bio: { color: theme.foreground, fontFamily: theme.fontSans, fontSize: 15, paddingHorizontal: 16, marginTop: 10 },
   follow: {
     alignItems: "center",
@@ -159,24 +190,26 @@ const styles = StyleSheet.create({
   error: { color: theme.destructive, fontFamily: theme.fontSans, marginHorizontal: 16, marginTop: 8 },
   section: {
     color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
+    fontFamily: theme.fontDisplay,
     fontSize: 24,
+    lineHeight: 30,
     marginTop: 20,
     paddingHorizontal: 16,
   },
   look: {
     alignItems: "center",
     backgroundColor: theme.card,
-    borderRadius: theme.radiusLg,
+    borderColor: theme.hairline,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
     flexDirection: "row",
-    gap: 12,
     marginHorizontal: 16,
     marginTop: 10,
     minHeight: 112,
     padding: 10,
   },
-  lookImage: { backgroundColor: theme.muted, borderRadius: theme.radiusMd, height: 92, width: 70 },
-  lookText: { flex: 1, gap: 4 },
-  lookTitle: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 15 },
+  lookImage: { backgroundColor: theme.muted, borderRadius: theme.radiusSm, height: 92, width: 69 },
+  lookText: { flex: 1, flexShrink: 1, gap: 4, minWidth: 0, paddingHorizontal: 16 },
+  lookTitle: { color: theme.foreground, fontFamily: theme.fontDisplay, fontSize: 17, lineHeight: 22 },
   lookCreator: { color: theme.mutedForeground, fontFamily: theme.fontSans, fontSize: 13 },
 });

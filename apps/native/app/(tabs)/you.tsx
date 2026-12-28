@@ -1,11 +1,14 @@
 import { useCallback, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { useSession } from "@/src/auth/session";
 import { API_URL } from "@/src/config";
+import { EditorialBar } from "@/src/components/editorial-bar";
 import { ErrorState, LoadingState } from "@/src/components/states";
+import { lookHandle } from "@/src/lib/editorial";
 import { savedLookEntries, savedLookTitle } from "@/src/lib/saved-look";
 import { feedImageUrl } from "@/src/lib/media";
 import { theme } from "@/src/theme";
@@ -14,8 +17,8 @@ type Look = Awaited<ReturnType<typeof api.listLooks>>[number];
 
 type Library = {
   saves: { lookId: string; title: string; imageUrl: string | null }[];
-  creators: { userId: string }[];
-  houses: { labelId: string }[];
+  creators: { userId: string; name: string }[];
+  houses: { labelId: string; name: string }[];
   owned: { id: string; title: string; imageUrl: string | null }[];
 };
 
@@ -32,16 +35,20 @@ export default function YouScreen() {
       return;
     }
     try {
-      const [me, saves, follows, looks] = await Promise.all([
+      const [me, saves, follows, looks, houses] = await Promise.all([
         api.me(),
         api.listSaves(),
         api.listFollows(),
         api.listLooks().catch(() => [] as Look[]),
+        api.listHouses().catch(() => [] as { id: string; name: string }[]),
       ]);
+      // Follows only carry ids. Show the creator's @handle and the House name, never a raw id.
+      const handles = new Map(looks.map((look) => [look.userId, lookHandle(look)] as const));
+      const houseNames = new Map(houses.map((house) => [house.id, house.name] as const));
       setLibrary({
         saves: savedLookEntries(saves.saves, looks, API_URL),
-        creators: follows.creators,
-        houses: follows.houses,
+        creators: follows.creators.map((row) => ({ userId: row.userId, name: handles.get(row.userId) || "Creator" })),
+        houses: follows.houses.map((row) => ({ labelId: row.labelId, name: houseNames.get(row.labelId) || "House" })),
         owned: looks
           .filter((look) => look.userId === me.user.id)
           .map((look) => {
@@ -127,9 +134,7 @@ export default function YouScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <Text style={styles.wordmark} accessibilityRole="header">
-        You
-      </Text>
+      <EditorialBar title="You" />
       {!session.ready ? <LoadingState label="Loading" /> : null}
       {session.ready && !session.signedIn ? (
         <View style={styles.prompt}>
@@ -150,7 +155,7 @@ export default function YouScreen() {
               {library.owned.length === 0 ? <Text style={styles.muted}>You have not published a look yet.</Text> : null}
               {library.owned.map((look) => (
                 <View key={look.id} style={styles.row}>
-                  {look.imageUrl ? <Image source={{ uri: look.imageUrl }} style={styles.cover} /> : null}
+                  {look.imageUrl ? <Image source={{ uri: look.imageUrl }} contentFit="cover" cachePolicy="memory-disk" style={styles.cover} /> : null}
                   <Text style={styles.rowText}>{look.title}</Text>
                   <Pressable
                     accessibilityRole="button"
@@ -172,7 +177,7 @@ export default function YouScreen() {
                   onPress={() => router.push({ pathname: "/look/[id]", params: { id: save.lookId } })}
                   style={styles.row}
                 >
-                  {save.imageUrl ? <Image source={{ uri: save.imageUrl }} style={styles.cover} /> : null}
+                  {save.imageUrl ? <Image source={{ uri: save.imageUrl }} contentFit="cover" cachePolicy="memory-disk" style={styles.cover} /> : null}
                   <Text style={styles.rowText}>{save.title}</Text>
                 </Pressable>
               ))}
@@ -183,13 +188,13 @@ export default function YouScreen() {
               {library.creators.length > 0 ? <Text style={styles.kicker}>Creators</Text> : null}
               {library.creators.map((creator) => (
                 <View key={creator.userId} style={styles.row}>
-                  <Text style={styles.rowText}>{creator.userId}</Text>
+                  <Text style={styles.rowText}>{creator.name}</Text>
                 </View>
               ))}
               {library.houses.length > 0 ? <Text style={styles.kicker}>Houses</Text> : null}
               {library.houses.map((house) => (
                 <View key={house.labelId} style={styles.row}>
-                  <Text style={styles.rowText}>{house.labelId}</Text>
+                  <Text style={styles.rowText}>{house.name}</Text>
                 </View>
               ))}
             </>
@@ -213,13 +218,6 @@ export default function YouScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.background },
-  wordmark: {
-    color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
-    fontSize: 32,
-    paddingHorizontal: 16,
-    paddingTop: 4,
-  },
   prompt: { flex: 1, justifyContent: "center", padding: 24, gap: 16 },
   promptTitle: {
     color: theme.foreground,
@@ -231,7 +229,7 @@ const styles = StyleSheet.create({
   email: { color: theme.foreground, fontFamily: theme.fontSansMedium, fontSize: 16, marginBottom: 8 },
   section: {
     color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
+    fontFamily: theme.fontDisplay,
     fontSize: 24,
     marginTop: 16,
   },
@@ -245,7 +243,9 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     backgroundColor: theme.card,
-    borderRadius: theme.radiusLg,
+    borderColor: theme.hairline,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
     flexDirection: "row",
     gap: 12,
     minHeight: 44,

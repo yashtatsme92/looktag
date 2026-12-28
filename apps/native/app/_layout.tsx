@@ -3,7 +3,10 @@ import {
   Figtree_500Medium,
   Figtree_600SemiBold,
 } from "@expo-google-fonts/figtree";
-import { PlayfairDisplay_400Regular_Italic } from "@expo-google-fonts/playfair-display";
+import {
+  PlayfairDisplay_400Regular,
+  PlayfairDisplay_400Regular_Italic,
+} from "@expo-google-fonts/playfair-display";
 import { useFonts } from "expo-font";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { usernameGateRedirect } from "@looktag/shared";
@@ -37,6 +40,7 @@ export default function RootLayout() {
     Figtree_400Regular,
     Figtree_500Medium,
     Figtree_600SemiBold,
+    PlayfairDisplay_400Regular,
     PlayfairDisplay_400Regular_Italic,
   });
 
@@ -63,9 +67,10 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="look/[id]" options={{ title: "Look", headerBackTitle: "Feed" }} />
-        <Stack.Screen name="house/[id]" options={{ title: "House", headerBackTitle: "Houses" }} />
-        <Stack.Screen name="sign-in" options={{ title: "Sign in", presentation: "modal" }} />
+        <Stack.Screen name="look/[id]" options={{ headerShown: false, gestureEnabled: true }} />
+        <Stack.Screen name="house/[id]" options={{ headerShown: false, gestureEnabled: true }} />
+        <Stack.Screen name="search" options={{ headerShown: false, gestureEnabled: true }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
         <Stack.Screen name="username" options={{ title: "Pick your username", headerBackVisible: false, gestureEnabled: false }} />
       </Stack>
     </SessionProvider>

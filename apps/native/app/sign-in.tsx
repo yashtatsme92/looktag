@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useSession } from "@/src/auth/session";
+import { EditorialBar } from "@/src/components/editorial-bar";
 import { theme } from "@/src/theme";
 
 export default function SignInScreen() {
@@ -12,12 +14,18 @@ export default function SignInScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  /** Works as a modal and when opened directly: there is always a way out. */
+  function dismiss() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
+
   async function submit() {
     setBusy(true);
     setError("");
     try {
       await session.signIn(email, password);
-      router.back();
+      dismiss();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");
     } finally {
@@ -26,7 +34,10 @@ export default function SignInScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView style={styles.fill} edges={["top"]}>
+    <EditorialBar title="Sign in" onBack={dismiss} backIcon="close" />
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
+    <ScrollView style={styles.fill} contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text style={styles.lead}>Sign in with email.</Text>
       <Text style={styles.label}>Email</Text>
       <TextInput
@@ -36,6 +47,7 @@ export default function SignInScreen() {
         autoCorrect={false}
         keyboardType="email-address"
         onChangeText={setEmail}
+        returnKeyType="next"
         style={styles.input}
         textContentType="emailAddress"
         value={email}
@@ -46,6 +58,8 @@ export default function SignInScreen() {
         autoCapitalize="none"
         autoComplete="password"
         onChangeText={setPassword}
+        onSubmitEditing={() => void submit()}
+        returnKeyType="go"
         secureTextEntry
         style={styles.input}
         textContentType="password"
@@ -60,12 +74,15 @@ export default function SignInScreen() {
       >
         <Text style={styles.buttonText}>{busy ? "Signing in" : "Sign in"}</Text>
       </Pressable>
-    </View>
+    </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.background, padding: 16, gap: 8 },
+  fill: { flex: 1, backgroundColor: theme.background },
+  screen: { padding: 16, gap: 8 },
   lead: { color: theme.foreground, fontFamily: theme.fontSans, fontSize: 16, marginBottom: 8 },
   label: { color: theme.mutedForeground, fontFamily: theme.fontSansMedium, fontSize: 13, marginTop: 8 },
   input: {

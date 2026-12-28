@@ -69,6 +69,8 @@ mockErrorState.displayName = "ErrorState";
 
 jest.mock("react-native", () => ({
   Image: mockControl("div"),
+  KeyboardAvoidingView: mockControl("div"),
+  Platform: { OS: "ios" },
   Pressable: mockControl("button"),
   ScrollView: mockControl("div"),
   Text: mockControl("span"),
@@ -81,6 +83,7 @@ jest.mock("react-native-safe-area-context", () => ({
   SafeAreaView: mockControl("div"),
 }));
 
+jest.mock("@/src/components/editorial-bar", () => ({ EditorialBar: () => null }), { virtual: true });
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
 }));

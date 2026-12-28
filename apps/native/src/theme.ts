@@ -27,7 +27,12 @@ export const theme = {
   fontSans: "Figtree_400Regular",
   fontSansMedium: "Figtree_500Medium",
   fontSansSemibold: "Figtree_600SemiBold",
+  fontDisplay: "PlayfairDisplay_400Regular",
   fontDisplayItalic: "PlayfairDisplay_400Regular_Italic",
   sansFamily: fonts.find((font) => font.token === "font-sans")?.family ?? "Figtree",
   displayFamily: fonts.find((font) => font.token === "font-display")?.family ?? "Playfair Display",
+  /** Editorial ink for look titles. */
+  titleInk: "#1C1B1A",
+  hairline: "#E5E5E5",
+  meta: "#666666",
 } as const;
