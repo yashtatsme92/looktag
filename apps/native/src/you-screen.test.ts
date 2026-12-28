@@ -117,7 +117,7 @@ function pressButton(container: HTMLElement, label: string) {
 }
 
 function alertButtons(callIndex: number) {
-  const buttons = mockAlert.mock.calls[callIndex]?.[2] as Array<{ text: string; onPress?: () => void }>;
+  const buttons = mockAlert.mock.calls[callIndex]?.[2] as { text: string; onPress?: () => void }[];
   return buttons ?? [];
 }
 

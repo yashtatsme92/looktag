@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api } from "@/src/api";
 import { API_URL } from "@/src/config";
+import { EditorialBar } from "@/src/components/editorial-bar";
 import { EmptyState, ErrorState, LoadingState } from "@/src/components/states";
 import { absoluteMediaUrl } from "@/src/lib/media";
 import { theme } from "@/src/theme";
@@ -36,9 +37,7 @@ export default function HousesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <Text style={styles.wordmark} accessibilityRole="header">
-        Houses
-      </Text>
+      <EditorialBar onSearch={() => router.push("/search")} />
       {houses === null && !error ? <LoadingState label="Loading Houses" /> : null}
       {error && houses === null ? <ErrorState message={error} onRetry={() => void load("initial")} /> : null}
       {houses && houses.length === 0 ? <EmptyState title="No Houses yet." /> : null}
@@ -77,15 +76,7 @@ export default function HousesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.background },
-  wordmark: {
-    color: theme.foreground,
-    fontFamily: theme.fontDisplayItalic,
-    fontSize: 32,
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-    paddingTop: 4,
-  },
-  list: { paddingHorizontal: 16, paddingBottom: 24 },
+  list: { paddingHorizontal: 16, paddingBottom: 24, paddingTop: 16 },
   card: {
     alignItems: "center",
     backgroundColor: theme.card,

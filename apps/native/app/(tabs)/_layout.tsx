@@ -1,46 +1,44 @@
 import { SymbolView } from "expo-symbols";
 import { Tabs } from "expo-router";
+import { View } from "react-native";
+import { selectionHaptic } from "@/src/lib/haptics";
+import { createTabButtonStyle } from "@/src/lib/editorial";
 import { theme } from "@/src/theme";
 
 export default function TabLayout() {
   return (
     <Tabs
+      screenListeners={{
+        tabPress: () => {
+          selectionHaptic();
+        },
+      }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.foreground,
-        tabBarInactiveTintColor: theme.mutedForeground,
+        tabBarInactiveTintColor: theme.meta,
         tabBarStyle: {
           backgroundColor: theme.card,
-          borderTopColor: theme.border,
+          borderTopColor: theme.hairline,
+          borderTopWidth: 1,
+          elevation: 0,
+          shadowOpacity: 0,
         },
         tabBarLabelStyle: {
           fontFamily: theme.fontSansMedium,
-          fontSize: 13,
+          fontSize: 11,
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Feed",
+          title: "Home",
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{ ios: "square.grid.2x2", android: "grid_view", web: "grid_view" }}
               tintColor={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="create"
-        options={{
-          title: "Create",
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: "plus", android: "add", web: "add" }}
-              tintColor={color}
-              size={24}
+              size={21}
             />
           ),
         }}
@@ -53,8 +51,19 @@ export default function TabLayout() {
             <SymbolView
               name={{ ios: "building.2", android: "storefront", web: "storefront" }}
               tintColor={color}
-              size={24}
+              size={21}
             />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: "Create",
+          tabBarIcon: () => (
+            <View style={createTabButtonStyle()}>
+              <SymbolView name={{ ios: "plus", android: "add", web: "add" }} tintColor={theme.card} size={21} />
+            </View>
           ),
         }}
       />
@@ -63,11 +72,7 @@ export default function TabLayout() {
         options={{
           title: "You",
           tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: "person", android: "person", web: "person" }}
-              tintColor={color}
-              size={24}
-            />
+            <SymbolView name={{ ios: "person", android: "person", web: "person" }} tintColor={color} size={21} />
           ),
         }}
       />

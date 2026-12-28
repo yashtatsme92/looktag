@@ -4,6 +4,7 @@ import {
   deleteMeResponseSchema,
   deleteSaveResponseSchema,
   deleteHouseFollowResponseSchema,
+  echoResponseSchema,
   getHouseResponseSchema,
   getLookResponseSchema,
   listFollowsResponseSchema,
@@ -86,6 +87,7 @@ export function createApiClient(options: ApiClientOptions) {
   return {
     listLooks: () => request("/api/v1/looks", listLooksResponseSchema),
     getLook: (id: string) => request(`/api/v1/looks/${encodeURIComponent(id)}`, getLookResponseSchema),
+    getEcho: (id: string) => request(`/api/v1/looks/${encodeURIComponent(id)}/echo`, echoResponseSchema),
     /** Create a look. Photo bytes can be a data URL; the image route replaces them. */
     createLook: (input: z.input<typeof createLookRequestSchema>) => {
       const body = createLookRequestSchema.parse(input);
