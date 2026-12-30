@@ -4657,6 +4657,13 @@ html[data-chrome="phone"] .look-plate-canvas {
   background: #ffffff;
 }
 
+/* Short phones: the 78dvh cover cap made slide 1 shorter than the 3:4 detail
+   slides, so the flex track stretched slide 1 and object-contain letterboxed
+   the cover with side gutters while the 1 / N counter sat below the photo. */
+html[data-chrome="phone"] .look-plate .look-gallery-slide .look-photo-cover {
+  max-height: none;
+}
+
 .look-plate-bar {
   position: absolute;
   top: 0;
@@ -4689,8 +4696,15 @@ html[data-chrome="phone"] .look-plate-canvas {
   gap: 8px;
 }
 
+/* Own stacking context below the bar (z 30), meta (z 20) and vignette (z 15).
+   iOS Safari can paint the promoted slide/img layers (translateZ below) above
+   later positioned siblings, which hid Back/Save/Share on multi-photo looks.
+   Containing the gallery here keeps those layers under the controls. Was
+   display: contents, which cannot form a stacking context. */
 .look-plate-stage {
-  display: contents;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
 
 .look-plate-glass {
@@ -11092,6 +11106,15 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+/* Keep the promoted photo under the pins and the "+N" chip inside its slide. */
+.look-gallery-slide img {
+  z-index: 0;
+}
+
+.look-gallery-slide :is(.tag-pin, .pin-more) {
+  z-index: 2;
 }
 
 .look-gallery-slide .look-plate-canvas,

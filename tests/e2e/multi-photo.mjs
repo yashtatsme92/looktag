@@ -843,6 +843,72 @@ try {
   await galleryReady(safariLook);
   await slideShows(safariLook, "Photo 1 of 6");
   await assertFraming(safariLook, "webkit preview 6");
+
+  // Multi-photo layering: the gallery sits in its own stacking context below the
+  // on-photo controls, pins paint above the promoted slide image, and on short
+  // phones the cover keeps the 3:4 frame of the detail slides (no side gutters,
+  // counter stays on the photo).
+  async function layeringState(view) {
+    return view.evaluate(() => {
+      const stage = document.querySelector(".look-plate-stage");
+      const stageStyle = stage ? getComputedStyle(stage) : null;
+      const bar = document.querySelector(".look-plate-bar");
+      const hit = (el) => {
+        const b = el.getBoundingClientRect();
+        if (b.width === 0 || b.height === 0) return "hidden";
+        const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return top && (el === top || el.contains(top)) ? "ok" : "covered";
+      };
+      const controls = [...document.querySelectorAll(".look-plate-bar button, .look-plate-bar a")]
+        .filter((el) => getComputedStyle(el).visibility !== "hidden")
+        .map((el) => `${el.getAttribute("aria-label") || "control"}:${hit(el)}`);
+      const pins = [...document.querySelectorAll('.look-gallery-slide[aria-label^="Photo 1 of"] .tag-pin')];
+      const canvas = document.querySelector(".look-gallery-slide .look-plate-canvas");
+      const slides = [...document.querySelectorAll(".look-gallery-slide")];
+      const img = document.querySelector(".look-gallery-slide img");
+      const counter = document.querySelector(".look-gallery-phone");
+      const rect = (el) => (el ? el.getBoundingClientRect() : null);
+      const c = rect(canvas);
+      const i = rect(img);
+      const k = rect(counter);
+      return {
+        stageDisplay: stageStyle?.display ?? "missing",
+        stageIsolated: Boolean(stageStyle && (stageStyle.isolation === "isolate" || stageStyle.zIndex !== "auto")),
+        stageZ: stageStyle?.zIndex ?? "missing",
+        barZ: bar ? getComputedStyle(bar).zIndex : "missing",
+        controls,
+        pins: pins.map(hit),
+        imgZ: img ? getComputedStyle(img).zIndex : "missing",
+        canvasRatio: c ? c.height / c.width : 0,
+        slideHeights: slides.map((sl) => Math.round(sl.getBoundingClientRect().height)),
+        imgWidth: i ? Math.round(i.width) : 0,
+        canvasWidth: c ? Math.round(c.width) : 0,
+        counterBottom: k ? Math.round(k.bottom) : -1,
+        canvasBottom: c ? Math.round(c.bottom) : -1,
+      };
+    });
+  }
+
+  for (const height of [844, 664, 600]) {
+    await safariLook.setViewportSize({ width: 390, height });
+    await safariLook.goto(`${base}/looks/${look.id}`, { waitUntil: "domcontentloaded" });
+    await galleryReady(safariLook);
+    await slideShows(safariLook, "Photo 1 of 4");
+    const state = await layeringState(safariLook);
+    const label = `webkit layering 390x${height}`;
+    assert.notEqual(state.stageDisplay, "contents", `${label}: gallery stage must form a box that can stack`);
+    assert.ok(state.stageIsolated, `${label}: gallery stage must be its own stacking context`);
+    assert.ok(Number(state.barZ) > Number(state.stageZ), `${label}: controls (${state.barZ}) must stack above the gallery (${state.stageZ})`);
+    assert.ok(state.controls.length >= 3, `${label}: expected Back, Share, Save, got ${state.controls.join(",")}`);
+    assert.ok(state.controls.every((c) => c.endsWith(":ok")), `${label}: controls hidden behind the carousel: ${state.controls.join(",")}`);
+    assert.ok(state.pins.length > 0, `${label}: cover pins missing`);
+    assert.ok(state.pins.every((p) => p === "ok"), `${label}: cover pins hidden: ${state.pins.join(",")}`);
+    assert.ok(Math.abs(state.canvasRatio - 4 / 3) < 0.03, `${label}: cover frame ratio ${state.canvasRatio}`);
+    assert.ok(state.slideHeights.every((h) => Math.abs(h - state.slideHeights[0]) <= 1), `${label}: slide heights differ ${state.slideHeights.join(",")}`);
+    assert.ok(state.counterBottom <= state.canvasBottom + 1, `${label}: counter (${state.counterBottom}) hangs below the cover (${state.canvasBottom})`);
+    await safariLook.screenshot({ path: join(root, "docs/pr-previews/multi-photo-layering", `layering-390x${height}.png`) });
+  }
+  console.log("multi-photo layering ok");
   await safariPhone.close();
 
   const safariDesktop = await safari.newContext({
