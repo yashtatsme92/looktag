@@ -4696,15 +4696,8 @@ html[data-chrome="phone"] .look-plate .look-gallery-slide .look-photo-cover {
   gap: 8px;
 }
 
-/* Own stacking context below the bar (z 30), meta (z 20) and vignette (z 15).
-   iOS Safari can paint the promoted slide/img layers (translateZ below) above
-   later positioned siblings, which hid Back/Save/Share on multi-photo looks.
-   Containing the gallery here keeps those layers under the controls. Was
-   display: contents, which cannot form a stacking context. */
 .look-plate-stage {
-  position: relative;
-  z-index: 0;
-  isolation: isolate;
+  display: contents;
 }
 
 .look-plate-glass {
@@ -11100,21 +11093,34 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
 }
 
 /* Static layer promotion: iOS Safari composites each slide once instead of
-   re-promoting layers mid-swipe, which showed as a flicker. */
-.look-gallery-slide,
-.look-gallery-slide img {
+   re-promoting layers mid-swipe, which showed as a flicker. Only the slide is
+   promoted: promoting the img separately gave the photo its own layer, which
+   iOS Safari could paint over the pins that sit on top of it. */
+.look-gallery-slide {
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
-/* Keep the promoted photo under the pins and the "+N" chip inside its slide. */
-.look-gallery-slide img {
+/* Multi-photo look plate: the gallery is its own stacking context below the
+   on-photo controls (.look-plate-bar, z 30), which are siblings inside
+   .look-plate-stage. Promoted slide layers stay inside it. */
+.look-plate .look-gallery {
   z-index: 0;
+  isolation: isolate;
 }
 
-.look-gallery-slide :is(.tag-pin, .pin-more) {
-  z-index: 2;
+/* Pins get their own composited layer, like the counter that stayed visible
+   on iPhone. will-change keeps the CSS translate(-50%, -50%) and the inline
+   nudge transform on the dot untouched. */
+.look-plate .look-gallery .tag-pin,
+.look-plate .look-gallery .pin-more {
+  will-change: transform;
+}
+
+html[data-chrome="phone"] .look-plate:has(.look-gallery) .look-plate-bar {
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .look-gallery-slide .look-plate-canvas,
