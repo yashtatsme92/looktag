@@ -54,6 +54,23 @@ async function assertWidePinRows(page, label) {
   }
 }
 
+/**
+ * The dev server can paint a look before React hydrates it. A click before then
+ * does nothing (desktop pin) or is ignored (consent Decline), which failed
+ * desktop.pin-selects-row and phone390.meta-shop-gap-after-decline in CI.
+ * React marks hydrated DOM nodes with __react* keys.
+ */
+async function waitForHydration(page, selector) {
+  await page.waitForFunction(
+    (sel) => {
+      const el = document.querySelector(sel);
+      return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react"));
+    },
+    selector,
+    { timeout: 20_000 },
+  );
+}
+
 async function dismissConsent(page) {
   const decline = page.locator("[data-consent-banner] button").filter({ hasText: /^(Decline|Opt out)$/ });
   if (await decline.count()) {
@@ -392,6 +409,7 @@ try {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${origin}/looks/seed-sunday-coat`, { waitUntil: "domcontentloaded" });
     await page.locator(".tag-pin").first().waitFor({ timeout: 12_000 });
+    await waitForHydration(page, ".wide-look .tag-pin");
     await dismissConsent(page);
     await page.locator(".tag-pin").first().click();
     await page.locator(".wide-prow.is-on").waitFor({ timeout: 6_000 }).catch(() => {});
@@ -419,6 +437,7 @@ try {
     const view = await phone.newPage();
     await view.goto(`${origin}/looks/seed-sunday-coat`, { waitUntil: "domcontentloaded" });
     await view.locator(".look-plate .tag-pin").first().waitFor({ timeout: 12_000 });
+    await waitForHydration(view, ".look-plate .tag-pin");
     const decline = view.locator('[data-consent-banner="look"] button', { hasText: "Decline" });
     if (await decline.count()) {
       await decline.first().click();

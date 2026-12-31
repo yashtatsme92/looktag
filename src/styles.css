@@ -5418,6 +5418,16 @@ html[data-chrome="phone"] .look-plate-meta .look-plate-actions .look-plate-shop-
   }
 }
 
+/* Tablet pin card is the pin sheet here: 24px inset (23px padding + 1px border) and radius 12. */
+html[data-chrome="tablet"] .look-plate-piece {
+  padding: calc(1.5rem - 1px);
+  border-radius: var(--radius-md);
+}
+
+html[data-chrome="tablet"] .look-plate-piece-x {
+  margin: calc(-1.5rem + 1px) calc(-1.5rem + 1px) 0 0;
+}
+
 @keyframes look-piece-rise {
   from {
     opacity: 0;
