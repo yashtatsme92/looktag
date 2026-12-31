@@ -410,6 +410,61 @@ try {
     );
   }
 
+
+  // After consent is answered, the phone meta Shop sits between Echo and the description.
+  // It keeps the same 0.5rem gap above and below.
+  {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await prime(phone);
+    const view = await phone.newPage();
+    await view.goto(`${origin}/looks/seed-sunday-coat`, { waitUntil: "domcontentloaded" });
+    await view.locator(".look-plate .tag-pin").first().waitFor({ timeout: 12_000 });
+    const decline = view.locator('[data-consent-banner="look"] button', { hasText: "Decline" });
+    if (await decline.count()) {
+      await decline.first().click();
+      await view.locator('[data-consent-banner="look"]').waitFor({ state: "detached", timeout: 8_000 }).catch(() => {});
+    }
+    await view.evaluate(() => {
+      const plate = document.querySelector(".look-plate");
+      if (plate) plate.scrollTop = plate.scrollHeight;
+    });
+    await view.waitForTimeout(300);
+    const gaps = await view.evaluate(() => {
+      const shop = [...document.querySelectorAll(".look-plate-meta .look-plate-shop")].find((el) => (el.textContent || "").trim() === "Shop");
+      const echo = document.querySelector(".look-plate-echo");
+      const geo = document.querySelector(".geo-summary");
+      if (!shop || !echo || !geo) return { missing: true };
+      const s = shop.getBoundingClientRect();
+      return {
+        inMeta: true,
+        consentShop: shop.hasAttribute("data-consent-shop"),
+        above: Math.round(s.top - echo.getBoundingClientRect().bottom),
+        below: Math.round(geo.getBoundingClientRect().top - s.bottom),
+        banner: Boolean(document.querySelector("[data-consent-banner]")),
+      };
+    });
+    record(
+      "phone390.meta-shop-gap-after-decline",
+      !gaps.missing && !gaps.banner && !gaps.consentShop && Math.abs(gaps.above - 8) <= 1 && Math.abs(gaps.below - 8) <= 1,
+      JSON.stringify(gaps),
+    );
+
+    await view.evaluate(() => {
+      const plate = document.querySelector(".look-plate");
+      if (plate) plate.scrollTop = 0;
+    });
+    await view.locator(".look-plate .tag-pin").first().click();
+    const card = await view.locator(".look-plate-piece").waitFor({ state: "visible", timeout: 6_000 }).then(() => true).catch(() => false);
+    const sheetsAfterPin = await view.locator(".look-sheet").count();
+    record("phone390.pin-still-opens-card-only", card && sheetsAfterPin === 0, `card=${card} sheets=${sheetsAfterPin}`);
+    await view.locator(".look-plate-piece").getByRole("button", { name: "Dismiss" }).click();
+    await view.locator(".look-plate-piece").waitFor({ state: "hidden", timeout: 4_000 }).catch(() => {});
+    await view.locator(".look-plate-meta .look-plate-shop").filter({ hasText: /^Shop$/ }).click();
+    const sheet = await view.locator(".look-sheet").waitFor({ state: "visible", timeout: 6_000 }).then(() => true).catch(() => false);
+    record("phone390.meta-shop-opens-sheet", sheet);
+    await phone.close();
+  }
+
   await context.close();
 } finally {
   await browser.close();

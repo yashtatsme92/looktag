@@ -4823,6 +4823,12 @@ html[data-chrome="phone"] .look-plate .look-gallery-slide .look-photo-cover {
   font-weight: 600;
 }
 
+/* Phone meta Shop sits under Echo after consent is answered. It already has
+   0.5rem above it; the description started flush under it. Match that gap below. */
+html[data-chrome="phone"] .look-plate-meta .look-plate-actions .look-plate-shop-full {
+  margin-bottom: 0.5rem;
+}
+
 /* Pin spotlight (Look 2): soft vignette + piece card over the plate. */
 .look-plate-vignette {
   position: absolute;
