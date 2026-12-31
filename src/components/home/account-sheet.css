@@ -25,3 +25,10 @@
     padding-top: 24px;
   }
 }
+
+/* The sheet stack uses an 8px gap. The OR row adds 4px padding, so Google-to-OR
+   and OR-to-Email read as 12px. Match that between the email field and
+   Continue with email. */
+.account-sheet-modal input[type="email"] + button {
+  margin-top: 0.25rem;
+}

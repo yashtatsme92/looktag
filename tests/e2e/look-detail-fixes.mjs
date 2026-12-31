@@ -465,6 +465,44 @@ try {
     await phone.close();
   }
 
+
+  // Report sign-in sheet: email field to Continue with email should match the 12px rhythm around OR.
+  {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await prime(phone);
+    const view = await phone.newPage();
+    await view.goto(`${origin}/looks/seed-sunday-coat`, { waitUntil: "domcontentloaded" });
+    await view.locator(".look-plate").waitFor({ timeout: 12_000 });
+    await dismissConsent(view);
+    await view.evaluate(() => {
+      const plate = document.querySelector(".look-plate");
+      if (plate) plate.scrollTop = plate.scrollHeight;
+    });
+    await view.getByRole("button", { name: "Report", exact: true }).click();
+    await view.getByText("Sign in to report").waitFor({ timeout: 8_000 });
+    await view.waitForTimeout(400);
+    const gaps = await view.evaluate(() => {
+      const sheet = document.querySelector(".account-sheet-modal");
+      const input = sheet?.querySelector('input[type="email"]');
+      const primary = [...(sheet?.querySelectorAll("button") || [])].find((el) => (el.textContent || "").trim() === "Continue with email");
+      const label = [...(sheet?.querySelectorAll("label") || [])].find((el) => (el.textContent || "").trim() === "Email");
+      const cancel = [...(sheet?.querySelectorAll("button") || [])].find((el) => (el.textContent || "").trim() === "Cancel");
+      if (!input || !primary || !label || !cancel) return { missing: true };
+      const gap = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+      return {
+        labelToInput: gap(label, input),
+        inputToButton: gap(input, primary),
+        buttonToCancel: gap(primary, cancel),
+      };
+    });
+    record(
+      "phone390.report-signin-input-button-gap",
+      !gaps.missing && gaps.inputToButton === 12 && gaps.labelToInput === 8 && gaps.buttonToCancel === 8,
+      JSON.stringify(gaps),
+    );
+    await phone.close();
+  }
+
   await context.close();
 } finally {
   await browser.close();
