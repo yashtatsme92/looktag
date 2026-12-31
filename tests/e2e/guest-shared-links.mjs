@@ -377,25 +377,46 @@ async function sharedLook(page, viewport, bodies) {
   await domClick(page.locator(".tag-pin").first());
   const sheet = page.locator(".look-sheet");
   const piece = page.locator(".look-plate-piece");
-  const sheetFromPin = await sheet
-    .waitFor({ state: "visible", timeout: 2_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (sheetFromPin) {
-    pass(`${viewport}.look.pin-opens-sheet`, "Shop this look opened from the pin");
+  await page.waitForTimeout(400);
+  const sheetsAfterPin = await sheet.count();
+  const scrimsAfterPin = await page.locator(".look-sheet-scrim").count();
+  if (viewport === "desktop") {
+    const selectedRow = await page.locator(".wide-prow.is-on").count();
+    const cardOpen = await piece.isVisible().catch(() => false);
+    // Desktop split layout is unchanged, including its existing pin behaviour.
+    check(
+      `${viewport}.look.pin-selects-row`,
+      selectedRow === 1 && !cardOpen,
+      `selected-rows=${selectedRow} card=${cardOpen} sheets=${sheetsAfterPin}`,
+    );
   } else {
     const pieceOpen = await piece.isVisible().catch(() => false);
-    const selectedRow = await page.locator(".wide-prow.is-on").count();
-    fail(
-      `${viewport}.look.pin-opens-sheet`,
-      pieceOpen
-        ? "selected-piece"
-        : selectedRow > 0
-          ? `selected-rows=${selectedRow}`
-          : "sheet stayed closed",
+    check(
+      `${viewport}.look.pin-opens-card`,
+      pieceOpen && sheetsAfterPin === 0 && scrimsAfterPin === 0,
+      `card=${pieceOpen} sheets=${sheetsAfterPin} scrims=${scrimsAfterPin}`,
     );
+    if (!(pieceOpen && sheetsAfterPin === 0 && scrimsAfterPin === 0)) {
+      await shot(page, `${viewport}-shop`);
+      return;
+    }
+    if (viewport === "phone") {
+      await domClick(piece.getByRole("button", { name: "Dismiss" }));
+      await piece.waitFor({ state: "hidden", timeout: 3_000 }).catch(() => {});
+    }
+    const shop = page.locator(".look-plate-shop").filter({ hasText: /^Shop$/ }).first();
+    await domClick(shop);
+  }
+  const sheetFromShop = viewport === "desktop"
+    ? false
+    : await sheet.waitFor({ state: "visible", timeout: 4_000 }).then(() => true).catch(() => false);
+  if (viewport !== "desktop" && !sheetFromShop) {
+    fail(`${viewport}.look.shop-button-opens-sheet`, "Shop this look stayed closed");
     await shot(page, `${viewport}-shop`);
     return;
+  }
+  if (viewport === "desktop") {
+    await sheet.waitFor({ state: "visible", timeout: 4_000 }).catch(() => {});
   }
 
   await sheet.locator(".look-sheet-shop").first().waitFor({ timeout: 4_000 }).catch(() => {});
