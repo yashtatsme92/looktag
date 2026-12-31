@@ -290,7 +290,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       "signin-sheet": "all",
       "feedback-sheet": "all",
       "privacy-choices": "all",
-      "shop-sheet": "all",
+      "shop-sheet": ["phone-390", "desktop-1194", "desktop-1440"],
     },
     values: [20, 28],
     // TODO(V14): Sheet padding 20 / 28 (same fix as V14 sheet-padding).
@@ -369,7 +369,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       "signin-sheet": "all",
       "feedback-sheet": "all",
       "privacy-choices": "all",
-      "shop-sheet": "all",
+      "shop-sheet": ["phone-390", "desktop-1194", "desktop-1440"],
     },
     values: [24],
     // TODO(R01): Overlay radius 24, rule is 12 (radius audit 13 Dec 2026): drawer.tsx:58 rounded-t-xl, consent sheet/modal, styles.css:4343 .look-sheet var(--radius-xl).
@@ -863,7 +863,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
   {
     id: "S01",
     rule: "spacing-scale",
-    at: { "shop-sheet": "all" },
+    at: { "shop-sheet": ["phone-390", "desktop-1194", "desktop-1440"] },
     values: [5.6],
     // TODO(S01): Off-scale spacing values in CSS (194 of 665 declarations in src/styles.css are off the --space-* scale). Move to the scale, then remove the value here.
     todo: "Off-scale spacing values in CSS (194 of 665 declarations in src/styles.css are off the --space-* scale). Move to the scale, then remove the value here.",

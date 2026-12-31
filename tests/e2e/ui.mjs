@@ -20,14 +20,10 @@ function hasNoPriceCopy(text) {
   return !/[€$£]|\bcheapest\b|\bfrom\b/i.test(text);
 }
 
-/** Pin tap opens the Shop sheet. Close it so the piece card and the next pin are reachable. */
+/** Pin tap opens only the piece card. If a shop sheet is already up, close it so the card stays reachable. */
 async function dismissPinShopSheet(page) {
   const sheet = page.locator(".look-sheet");
-  const open = await sheet
-    .waitFor({ state: "visible", timeout: 2_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!open) return false;
+  if ((await sheet.count()) === 0) return false;
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "hidden", timeout: 4_000 }).catch(() => {});
   return true;

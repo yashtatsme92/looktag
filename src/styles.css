@@ -4657,6 +4657,13 @@ html[data-chrome="phone"] .look-plate-canvas {
   background: #ffffff;
 }
 
+/* Short phones: the 78dvh cover cap made slide 1 shorter than the 3:4 detail
+   slides, so the flex track stretched slide 1 and object-contain letterboxed
+   the cover with side gutters while the 1 / N counter sat below the photo. */
+html[data-chrome="phone"] .look-plate .look-gallery-slide .look-photo-cover {
+  max-height: none;
+}
+
 .look-plate-bar {
   position: absolute;
   top: 0;
@@ -4814,6 +4821,12 @@ html[data-chrome="phone"] .look-plate-canvas {
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
+}
+
+/* Phone meta Shop sits under Echo after consent is answered. It already has
+   0.5rem above it; the description started flush under it. Match that gap below. */
+html[data-chrome="phone"] .look-plate-meta .look-plate-actions .look-plate-shop-full {
+  margin-bottom: 0.5rem;
 }
 
 /* Pin spotlight (Look 2): soft vignette + piece card over the plate. */
@@ -5403,6 +5416,16 @@ html[data-chrome="phone"] .look-plate-canvas {
   .look-plate-piece {
     left: auto;
   }
+}
+
+/* Tablet pin card is the pin sheet here: 24px inset (23px padding + 1px border) and radius 12. */
+html[data-chrome="tablet"] .look-plate-piece {
+  padding: calc(1.5rem - 1px);
+  border-radius: var(--radius-md);
+}
+
+html[data-chrome="tablet"] .look-plate-piece-x {
+  margin: calc(-1.5rem + 1px) calc(-1.5rem + 1px) 0 0;
 }
 
 @keyframes look-piece-rise {
@@ -11086,12 +11109,34 @@ html[data-chrome="phone"] .native-main-flush:has(.you-home) > .site-footer .site
 }
 
 /* Static layer promotion: iOS Safari composites each slide once instead of
-   re-promoting layers mid-swipe, which showed as a flicker. */
-.look-gallery-slide,
-.look-gallery-slide img {
+   re-promoting layers mid-swipe, which showed as a flicker. Only the slide is
+   promoted: promoting the img separately gave the photo its own layer, which
+   iOS Safari could paint over the pins that sit on top of it. */
+.look-gallery-slide {
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+/* Multi-photo look plate: the gallery is its own stacking context below the
+   on-photo controls (.look-plate-bar, z 30), which are siblings inside
+   .look-plate-stage. Promoted slide layers stay inside it. */
+.look-plate .look-gallery {
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* Pins get their own composited layer, like the counter that stayed visible
+   on iPhone. will-change keeps the CSS translate(-50%, -50%) and the inline
+   nudge transform on the dot untouched. */
+.look-plate .look-gallery .tag-pin,
+.look-plate .look-gallery .pin-more {
+  will-change: transform;
+}
+
+html[data-chrome="phone"] .look-plate:has(.look-gallery) .look-plate-bar {
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .look-gallery-slide .look-plate-canvas,

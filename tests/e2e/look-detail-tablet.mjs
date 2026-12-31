@@ -152,9 +152,10 @@ try {
   });
   if (pinHit) {
     await page.mouse.click(pinHit.x, pinHit.y);
-    const sheet = page.locator(".look-sheet");
-    const opened = await sheet.waitFor({ state: "visible", timeout: 4_000 }).then(() => true).catch(() => false);
-    record("834.pin-under-row-opens", opened && pinHit.tag && pinHit.underRow, JSON.stringify(pinHit));
+    const card = page.locator(".look-plate-piece");
+    const opened = await card.waitFor({ state: "visible", timeout: 4_000 }).then(() => true).catch(() => false);
+    const sheets = await page.locator(".look-sheet").count();
+    record("834.pin-under-row-opens", opened && sheets === 0 && pinHit.tag && pinHit.underRow, JSON.stringify({ ...pinHit, sheets }));
     if (opened) await page.keyboard.press("Escape");
   } else {
     record("834.pin-under-row-opens", false, "no pin");

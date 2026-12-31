@@ -267,13 +267,14 @@ export function LookPlate({
     setShareOpen(false);
     setSelectedId(id);
     if (!id) return;
+    // Phone and tablet: a pin tap opens only the floating piece card.
+    // The Shop this look sheet opens from the Shop button, the +N chip, or the consent dock.
+    // If the sheet is already open, selecting the pin highlights that piece in it
+    // and does not add another layer.
     setRestoreShopFocus(false);
-    setShopSheetOpen(true);
     const now = Date.now();
     if (!acceptPinTap(pinTapAt.current, now)) return;
     pinTapAt.current = now;
-    openShopSheet(true);
-    setRestoreShopFocus(false);
     recordPinTap({
       chrome: chromeLayout(),
       lookId: look.id,
