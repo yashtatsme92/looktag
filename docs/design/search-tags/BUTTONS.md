@@ -120,3 +120,39 @@ The same tokens on desktop web: pill text buttons at 44pt and radius 22, 44×44 
 ## Frames
 
 Locked frames are in `/workspace/native-app-redesign/final-pill/`. Only button, icon and chip styling changed. Layouts stay as approved, except the Look pin card, which is P2 as chosen by Yash, with a round 44pt piece thumbnail. The Shop this look rows use the same round thumbnail.
+
+## Look card (D)
+Picked by Yash, 2027-01-02. Applies to look cards in grids and rails on Home, House detail, Search + Tags and You. The Home hero card keeps its overlaid title.
+
+| Part | Rule |
+|---|---|
+| Photo | 3:4, top-anchored, r12 corners, 1px #E5E5E5 inset hairline, no shadow. |
+| Catalogue index | "01", 10pt below the photo. Figtree 11pt medium, uppercase, 0.12em tracking, #666666. |
+| Title | Playfair Display regular 16pt, line-height 1.25, -0.01em, #111111, `text-wrap: balance`, 4pt under the index. The full title wraps and is never truncated. |
+| @handle | Optional line under the title, Figtree 12pt #666666, where the grid mixes creators (Home, Search, House detail, Saved). |
+| Reason line | Where Home shows a reason, it stays under the handle, Figtree 12pt #666666. |
+| Row alignment | Cards in a row share the row; photo tops line up even when titles wrap to different lengths (`align-items: start`). |
+| Spacing | 20pt page margins, 18pt column gutter and 28pt row gap on phone; 20pt gutter and 32pt row gap on web. |
+| Not on the card | No prices, follower counts or "cheapest". |
+
+### Numbering
+The index is the look's position in the current grid, written with 2 digits ("01", "02" …). It restarts at 01 for each grid, tab or section. It is not the creator's look number. A feature card keeps its position number.
+
+### Feature card and cadence
+Rule: two full regular rows, then one feature block, repeating. This holds on every breakpoint, so a feature never leaves an orphan gap.
+
+| Breakpoint | Columns | Before each feature | Feature block | Cycle | Features at |
+|---|---|---|---|---|---|
+| Phone | 2 | 4 regular items (2 rows) | the feature, full width, 4:5 photo | 5 items | 05, 10, 15 |
+| Tablet | 3 | 6 regular items (2 rows) | feature spans 2 columns × 2 rows, with 2 cards stacked in the third column | 9 items | 07, 16, 25 |
+| Desktop | 4 | 8 regular items (2 rows) | feature spans 2 columns × 2 rows, with a 2×2 block of 4 cards beside it | 13 items | 09, 22, 35 |
+
+On tablet and desktop the feature photo height matches the block beside it, so the feature photo bottom lines up with the lowest side photo bottom.
+
+Minimum length: a feature block appears only once a grid has at least one full cycle (phone 5, tablet 9, desktop 13 items). A shorter grid uses plain D cards. So 6 results show no feature on tablet or desktop; on phone, 6 results show feature 05, with 06 as the next regular card, which starts the next cycle.
+
+Feature type: the index is Playfair Display italic 20pt #666666, the title Playfair Display italic 20pt #111111, line-height 1.25. The phone feature uses a 4:5 photo.
+
+Where the feature appears: long grids such as the Search Looks tab (07a) and the You grids. Short sections and strips (Search All tab Looks section, photo results, typo results, the no-results "Trending worldwide" strip, Home discovery rails) use the plain D card with no feature.
+
+Compact Home discovery rails (01b, 01c) keep their approved short photo crops; they take the D index, title and handle.

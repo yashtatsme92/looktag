@@ -44,7 +44,7 @@ Admin skins (Paper, Night, Snow, Stone, Carbon, Slate, Bone, Navy, Moss) remain 
 
 - **Figtree** — kicker 11 · caption 13 · body 14 · lead/inputs **16**
 - **Playfair Display** — card title 20 · section clamp 20–28 · screen clamp 24–36 · hero wordmark 72 italic (desktop masthead)
-- Titles wrap (max ~2 lines) — never ellipsis screen/section/card/native-header titles
+- Titles wrap (max ~2 lines) — never ellipsis screen/section/card/native-header titles *Amended 2027-01-02 (user), Look card D:* Look card D titles show the full title with balanced wrap and no line cap.
 
 ---
 
@@ -177,6 +177,7 @@ Theme palettes (Paper, Night, Snow…) remain admin-selectable via `html[data-th
 | radius-md | 12px | Buttons, inputs, chips | *Amended 2027-01-01 (user), Search + Tags:* Superseded by the Jan 1 system: buttons full pills, icon buttons circles, chips pills, single-line inputs full pills; containers, cards and multi-line boxes stay r12.
 | radius-lg | 16px | Nested panels |
 | radius-xl | 24px | Cards, plates, sheets |
+*Amended 2027-01-02 (user), Look card D:* **Look card (D)** (Yash, 2027-01-02, everywhere): Look cards in grids and rails use look card D: 3:4 top-anchored photo, r12, 1px #E5E5E5 inset hairline; 2-digit catalogue index (position in the current grid, restarts per grid, tab or section) in Figtree 11pt #666666; full title in Playfair Display regular 16pt with balanced wrap, never truncated; @handle where creators mix; rows aligned at the top. Feature cadence: two full regular rows, then one feature block, only once a grid has one full cycle: phone (2 col) cycle 5, features at 05, 10, 15, full width; tablet (3 col) cycle 9, features at 07, 16, 25; desktop (4 col) cycle 13, features at 09, 22, 35. Shorter grids use plain D cards. No prices, no follower counts.
 
 **Nested radius:** outer = inner + padding. Cards `xl`; controls `md`.
 

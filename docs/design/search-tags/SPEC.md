@@ -1,6 +1,6 @@
 # Looktag Search + tagging, and removing moods (product spec)
 
-Status: v2, updated with Yash's decisions of 2027-01-01 (see §5). Previous version kept as `search-and-tagging-spec.v1.md`. Product level only, no code, nothing filed, no locked doc edited.
+Status: v3, updated with Yash's decisions of 2027-01-01 (see §5) and look card D (Yash, 2027-01-02, see §1.6). Previous versions kept as `search-and-tagging-spec.v1.md` and `search-and-tagging-spec.v2-pre-card-d.md`. Previous version kept as `search-and-tagging-spec.v1.md`. Product level only, no code, nothing filed, no locked doc edited.
 Grounded in `origin/main` at `9c43aff` (PR #348 merge, 2026-12-31), read through `git archive` into `/workspace/issues-search/src-main` so the local checkout and its amended locked docs were not touched. Locked docs read from `/workspace/looktag-main/.superdesign/`.
 Request (Yash, Jan 1 2027): Search must be super intuitive; remove "moods" altogether on native AND web; the tagging/algorithm behind search is important.
 
@@ -47,13 +47,13 @@ Hard rules kept throughout: zero prices anywhere (never rank, filter, display or
 
 | State | What the shopper sees | Behaviour |
 |---|---|---|
-| **Pre-search** (field empty) | 1) **Recent** searches (last 8, each removable, "Clear" at the row end). 2) **Trending in <country>**: a short horizontal strip of looks with the most saves + shop taps in the last 7 days from viewers in the shopper's country (country from request geo, falling back to locale region). Country name in English, e.g. "Trending in Germany", "Trending in United States". 3) **Trending worldwide**: the same strip across all countries. 4) **Browse by style**: up to 8 shortcut tiles built from the new tags (e.g. Knitwear, Tailoring, Evening, Street, Linen, Denim), each a tag with enough public looks behind it. | Guests: Recent is stored on the device only. Signed-in: Recent syncs to the account. No mood words anywhere. **Country threshold:** the country strip shows only if that country has at least **12 distinct public looks** with at least **20 combined saves + shop taps** in the last 7 days, from at least **5 distinct viewers**; otherwise the country strip hides and only "Trending worldwide" shows. If the country can't be determined, or the country's trending set overlaps worldwide by 80% or more, the country strip also hides. Worldwide needs no threshold beyond having looks; if it is empty, the Trending strips hide and style shortcuts remain. Seed looks follow the seed-content flag. |
+| **Pre-search** (field empty) | 1) **Recent** searches (last 8, each removable, "Clear" at the row end). 2) **Trending in <country>**: a short horizontal strip of looks with the most saves + shop taps in the last 7 days from viewers in the shopper's country (country from request geo, falling back to locale region). Country name in English, e.g. "Trending in Germany", "Trending in United States". 3) **Trending worldwide**: the same strip across all countries. Looks in both Trending strips use the plain look card D (§1.6). 4) **Browse by style**: up to 8 shortcut tiles built from the new tags (e.g. Knitwear, Tailoring, Evening, Street, Linen, Denim), each a tag with enough public looks behind it. | Guests: Recent is stored on the device only. Signed-in: Recent syncs to the account. No mood words anywhere. **Country threshold:** the country strip shows only if that country has at least **12 distinct public looks** with at least **20 combined saves + shop taps** in the last 7 days, from at least **5 distinct viewers**; otherwise the country strip hides and only "Trending worldwide" shows. If the country can't be determined, or the country's trending set overlaps worldwide by 80% or more, the country strip also hides. Worldwide needs no threshold beyond having looks; if it is empty, the Trending strips hide and style shortcuts remain. Seed looks follow the seed-content flag. |
 | **Typing** (1+ chars) | Instant suggestions after ~150 ms debounce, grouped: **Looks/Pieces tags** ("black coat", "linen"), **Creators** (@handle, name), **Houses**, **Styles**. Max 3 per group, 8 total. Matched text in medium weight. | Tapping a suggestion runs it (tag/text) or opens the entity (creator, House, Style). Keyboard "Search" runs the raw query. Typo-tolerant (see §3). |
-| **Results** | Tabs: **All · Looks · Pieces · Houses · Creators**. All = top 4 Looks (2-col), then up to 3 Pieces rows, 2 Houses rows, 2 Creators rows, each with "See all". Looks tab = grid. Pieces tab = rows: piece crop thumb, piece name, brand · retailer name, parent look title (no price). Houses/Creators = rows as in the mockup. | Tabs are text tabs with underline (selection controls), horizontally scrollable on 390. Counts may show per section as today; never follower counts. |
+| **Results** | Tabs: **All · Looks · Pieces · Houses · Creators**. All = top 4 Looks (2-col, plain look card D, no feature), then up to 3 Pieces rows, 2 Houses rows, 2 Creators rows, each with "See all". Looks tab = grid of look card D, with the feature cadence once the grid has one full cycle (§1.6). Pieces tab = rows: piece crop thumb, piece name, brand · retailer name, parent look title (no price). Houses/Creators = rows as in the mockup. | Tabs are text tabs with underline (selection controls), horizontally scrollable on 390. Counts may show per section as today; never follower counts. |
 | **Refinement chips** | Under the tabs: up to 6 chips derived from tags present in the current results (e.g. Black, Wool, Long, Evening, Tailored). Pill chips (Jan 1 button system). Tap toggles; selected chip shows a check and an ink outline on #F4F4F4. | Chips are filters, never prices, never "moods". Max 3 active. Chips never become the filled primary. |
-| **Search by photo** | A camera/photo icon inside the right end of the search field. Pick from library or take a photo, optionally tap a garment to focus it. Results = Pieces first (visually similar pinned pieces), then Looks. | Reuses `readLookPhoto` to name the garments, then matches against piece tags + look tags. Photo is processed and not stored. **Signed-in only (decided 2027-01-01):** the camera icon is visible to everyone; a guest tapping it opens the existing account sheet (same pattern as Save), and after sign-in photo search resumes. Per-account daily limit as for Create vision. |
-| **No results** | One calm line: "No looks for 'xyz' yet." Then "Did you mean …?" if a close spelling exists, then the Browse by style shortcuts and Trending strip. | Never a dead end, never a mood wall. |
-| **Typo** | Results for the corrected query with a quiet line "Showing results for **coat**. Search instead for *cot*." | Correction only when the original has weak results. |
+| **Search by photo** | A camera/photo icon inside the right end of the search field. Pick from library or take a photo, optionally tap a garment to focus it. Results = Pieces first (visually similar pinned pieces), then Looks (plain look card D). | Reuses `readLookPhoto` to name the garments, then matches against piece tags + look tags. Photo is processed and not stored. **Signed-in only (decided 2027-01-01):** the camera icon is visible to everyone; a guest tapping it opens the existing account sheet (same pattern as Save), and after sign-in photo search resumes. Per-account daily limit as for Create vision. |
+| **No results** | One calm line: "No looks for 'xyz' yet." Then "Did you mean …?" if a close spelling exists, then the Browse by style shortcuts and Trending strip (plain look card D). | Never a dead end, never a mood wall. |
+| **Typo** | Results for the corrected query (plain look card D) with a quiet line "Showing results for **coat**. Search instead for *cot*." | Correction only when the original has weak results. |
 | **Loading / error** | Skeleton tiles in the grid shape; error: "Search isn't available right now." + ghost **Try again**. | Keeps the query. |
 
 ### 1.3 Guest behaviour, Back, viewports
@@ -88,6 +88,24 @@ Hard rules kept throughout: zero prices anywhere (never rank, filter, display or
 - Containers (result tiles, rows, sheets, suggestion panels): r12.
 - Results tabs All / Looks / Pieces / Houses / Creators: underline text tabs, like For you | Following.
 - One filled primary per view: Search screens have none by default; the account sheet keeps its single filled **Sign in**.
+
+### 1.6 Look card D (Yash, 2027-01-02: "D, numbers + serif titles", everywhere)
+Source: LOOK-CARD-D.md and "Look card (D)" in buttons/BUTTONS.md under /workspace/native-app-redesign/.
+
+- **Card:** 3:4 top-anchored photo, r12, 1px #E5E5E5 inset hairline, no shadow. Below it a 2-digit catalogue index ("01") in Figtree 11pt medium, #666666; the full title in Playfair Display regular 16pt with balanced wrap, never truncated; the @handle where creators mix (Search does). Rows align at the top.
+- **Numbering:** the look's position in the current grid, restarting at 01 for each grid, tab or section.
+- **Where in Search:** the Looks tab grid; the All tab Looks section; photo-search "Looks with similar pieces"; typo-correction results; pre-search **Trending in <country>** and **Trending worldwide** strips; the no-results Trending strip.
+- **Feature cadence (Looks tab grid only):** two full regular rows, then one feature block, only once the grid has one full cycle.
+
+| Breakpoint | Columns | Cycle | Features at | Feature block |
+|---|---|---|---|---|
+| Phone | 2 | 5 | 05, 10, 15 | feature full width, 4:5 photo |
+| Tablet | 3 | 9 | 07, 16, 25 | feature spans 2 columns × 2 rows, 2 cards stacked beside it |
+| Desktop | 4 | 13 | 09, 22, 35 | feature spans 2 columns × 2 rows, 2×2 block of 4 cards beside it |
+
+  A shorter grid uses plain D cards. Example: 6 Looks results show feature 05 on phone, and plain D cards on tablet and desktop.
+- **Plain D, no feature:** All tab Looks section, photo results, typo results, Trending strips (short sections and strips).
+- **Still holds:** zero prices, no follower counts, no "cheapest", no moods.
 
 ---
 
@@ -292,6 +310,7 @@ Search never reads `price`, `offers`, or currency; no price sort, filter, range 
 - **YOU-ACCEPTANCE.md:** Must-not-add "Mood pills…" and "Still kill … mood pills".
 - **HOUSES-ACCEPTANCE.md:** "No mood chip filter on Phase 1 Houses"; Later list "mood filters on Houses"; Must-not-add "mood pills on Houses".
 - **ADMIN-ACCEPTANCE.md:** "no Rank · no mood chips"; Must-not-add "mood pills on apply"; decision "Moods out of House apply"; add the admin Tags review.
+- **Look card D (Yash, 2027-01-02), added locally as *Amended 2027-01-02 (user), Look card D:*:** HOME-ACCEPTANCE (Default Home, after "No mood pills…"); HOUSES-ACCEPTANCE (Separation bullet, look card); RESPONSIVE-ACCEPTANCE G17 and H3; RESPONSIVE-PATTERN §3 grid table and Tiles bullet; design-system "Titles wrap" rule and §5 Radius. Search results Looks grids, Trending strips and no-results Trending use look card D.
 - Also non-acceptance references: RESPONSIVE-PATTERN.md (no search in top bar; filters/sort/search) and design-system.md mood notes.
 
 ---
@@ -334,8 +353,8 @@ Design only. Nothing goes to engineering until Yash approves the frames. Spec re
 | 3 | Pre-search | Pill search field (focused) with round camera icon inside its right end and Cancel/Back; **Recent** (removable rows, Clear); **Trending in <country>** strip (e.g. "Trending in Germany"); **Trending worldwide** strip; **Browse by style** shortcuts as pill chips from the new tags | 390, 834, 1194, 1440 + native 390 |
 | 4 | Pre-search, country fallback | Country strip hidden, only "Trending worldwide" shown | 390, 1440 |
 | 5 | Typing suggestions | Grouped suggestions: tags ("black coat", "linen"), Creators, Houses, Styles; matched text emphasised | 390, 834, 1194, 1440 + native 390 |
-| 6 | Results, All tab | Underline tabs **All · Looks · Pieces · Houses · Creators**; pill refinement chips under the tabs; Looks grid, then Pieces, Houses, Creators sections with "See all" | 390, 834, 1194, 1440 + native 390 |
-| 7 | Results, each other tab | Looks grid; Pieces rows (round piece crop, piece name, brand · retailer, parent look; no price); Houses rows; Creators rows (no follower counts). One chip selected in at least one frame | 390, 834, 1194, 1440 |
+| 6 | Results, All tab (plain look card D) | Underline tabs **All · Looks · Pieces · Houses · Creators**; pill refinement chips under the tabs; Looks grid, then Pieces, Houses, Creators sections with "See all" | 390, 834, 1194, 1440 + native 390 |
+| 7 | Results, each other tab | Looks grid (look card D, feature cadence once a full cycle fits); Pieces rows (round piece crop, piece name, brand · retailer, parent look; no price); Houses rows; Creators rows (no follower counts). One chip selected in at least one frame | 390, 834, 1194, 1440 |
 | 8 | Photo search, signed-in | Photo picked, optional garment focus tap, loading, results with Pieces first then Looks | 390, 834, 1194, 1440 + native 390 |
 | 9 | Guest camera tap | Guest taps camera in the search field, existing account sheet opens over Search (context line for photo search); Cancel returns to Search with the query kept | 390, 834, 1194, 1440 + native 390 |
 | 10 | Typo correction | "Showing results for **coat**. Search instead for *cot*." above results | 390, 1440 |

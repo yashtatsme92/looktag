@@ -37,6 +37,7 @@ There are only three layouts, with no "large tablet" or "wide" variant. Each fra
 | Side margin | 24 | 32 min | centred 1280 |
 | Gutter | 16 | 24 | 24 |
 | Look tile grids (Home, Echo, Houses) | **2** | **3** | **4** |
+*Amended 2027-01-02 (user), Look card D:* Look cards in grids and rails use look card D: 3:4 top-anchored photo, r12, 1px #E5E5E5 inset hairline; 2-digit catalogue index (position in the current grid, restarts per grid, tab or section) in Figtree 11pt #666666; full title in Playfair Display regular 16pt with balanced wrap, never truncated; @handle where creators mix; rows aligned at the top. Feature cadence: two full regular rows, then one feature block, only once a grid has one full cycle: phone (2 col) cycle 5, features at 05, 10, 15, full width; tablet (3 col) cycle 9, features at 07, 16, 25; desktop (4 col) cycle 13, features at 09, 22, 35. Shorter grids use plain D cards. No prices, no follower counts.
 | You · Saved | 3 | 4 | 4 |
 | You · Drafts | list / rail at every size | ← | ← |
 
@@ -51,7 +52,7 @@ There are only three layouts, with no "large tablet" or "wide" variant. Each fra
 - **Desktop:** a portrait lead plate spans **2 columns**. The A′ caption (kicker CREATOR, Playfair title, hairline, "N pieces"), **Echo** (ghost hangtag) and **Save** sit off-plate in the adjacent columns, bottom-aligned. Then a **4-col** grid (3-col at 1024–1279, where the lead spans 2 and the caption takes the third).
 - **Lead crop at 1024–1279:** the viewport height cap makes the 2-of-3-col lead about **1.1:1**, so the image anchors to its top focal band: `object-position: center 20%` (never center/center). Heads and faces are never cut. At ≥ 1280 the lead stays portrait and uses the look's own focal point. See H-L1 `b16418e0` v2.
 - **Echo:** a visible ghost hangtag control on the **lead look only**, never on tiles, and **never sticky** *(amended 2026-10-11, #92)*. Echo opens the lane: the soft kicker "More like this", the source look stays as the lead, and the grid is reweighted. **Back (For you)** returns to the same lead and scroll position *(stay-on-look, #94; a reload or deep link into a look makes Back go to Home For you at the top with no error or empty state; amended 2026-10-11, #94)*.
-- **Tiles:** quiet A′ caption on a soft vignette, with the **Save** hangtag (ghost) at rest. No Echo or Share on tiles.
+- **Tiles:** quiet A′ caption on a soft vignette, with the **Save** hangtag (ghost) at rest. No Echo or Share on tiles. *Amended 2027-01-02 (user), Look card D:* Look tiles use look card D: index, full Playfair 16pt title and @handle below the photo instead of the vignette caption; Save hangtag rules unchanged.
 - **Beat:** one full-width row every 5–7 looks, with the kicker "From the edit" and a Playfair italic one-liner. Never a chip row.
 - **States:** a loading skeleton at the final column count (3:4, grey, no shimmer under reduced motion). Empty is one calm line plus ghost **Browse all styles**. Error is one calm line plus **Try again**.
 
