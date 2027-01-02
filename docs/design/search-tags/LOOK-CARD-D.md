@@ -31,14 +31,14 @@ Title: Playfair Display regular 16pt everywhere (the size Yash saw in D.png), in
 - `final-pill/04-house-detail-v2.png`
 
 ### Search + Tags
-Plain D, no feature: 06 (All tab, Looks section), 08c (photo results, "Looks with similar pieces"), 09 and 09b (guest camera sheet, results behind it), 10 (typo results), 11 (no results, "Trending worldwide" strip).
+Plain D, no feature: 03 (pre-search, Trending strips), 04 (pre-search fallback, Trending worldwide strip), 06 (All tab, Looks section), 08c (photo results, "Looks with similar pieces"), 09 and 09b (guest camera sheet, results behind it), 10 (typo results), 11 (no results, "Trending worldwide" strip).
 D with the feature cadence where the grid reaches one full cycle: 07a (Looks tab).
 
-- `search-tags/native-390/`: 06-results-all, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 11-no-results
-- `search-tags/web-390/`: 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 10-typo, 11-no-results
-- `search-tags/web-834/`: 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 11-no-results
-- `search-tags/web-1194/`: 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 11-no-results
-- `search-tags/web-1440/`: 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 10-typo, 11-no-results
+- `search-tags/native-390/`: 03-pre-search, 06-results-all, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 11-no-results
+- `search-tags/web-390/`: 03-pre-search, 04-pre-search-fallback, 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 10-typo, 11-no-results
+- `search-tags/web-834/`: 03-pre-search, 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 11-no-results
+- `search-tags/web-1194/`: 03-pre-search, 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 11-no-results
+- `search-tags/web-1440/`: 03-pre-search, 04-pre-search-fallback, 06-results-all, 07a-results-looks, 08c-photo-results, 09-guest-camera, 09b-guest-camera-email, 10-typo, 11-no-results
 
 07a shows the 6 long-coat looks, labelled "6 looks". Six is below one full cycle on tablet (9) and desktop (13), so those show plain D cards; phone (cycle 5) shows feature 05 full width, then 06 as the next regular card. The feature cadence itself is shown in the You v2 frames.
 
